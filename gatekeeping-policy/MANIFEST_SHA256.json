@@ -2,7 +2,7 @@
   "slug": "gatekeeping-policy",
   "dossier_number": "007",
   "archetype": "policy_copula",
-  "generated_at_utc": "2026-11-02T19:14:54.211461+00:00",
+  "generated_at_utc": "2026-11-07T03:20:05.349811+00:00",
   "attestation": "probabilistic_structural",
   "files": {
     "data/policy_condition_summary.csv": {
@@ -14,8 +14,8 @@
       "sha256": "16d38051f28c75c02998b2e7d30b109cf09948255e8ce064f89529777d3a2320"
     },
     "gatekeeping-policy_preprint.pdf": {
-      "bytes": 153064,
-      "sha256": "0d270767a40b6eb93d9ab5a4841b5165e9923387878e8ab1704bb5c986b6c57d"
+      "bytes": 152840,
+      "sha256": "4c53989bbd012e0e40b33dd079e145403617714100495298c52000d7e9484c45"
     },
     "index.html": {
       "bytes": 20739,

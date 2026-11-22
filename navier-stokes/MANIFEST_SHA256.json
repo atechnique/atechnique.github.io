@@ -2,32 +2,76 @@
   "slug": "navier-stokes",
   "dossier_number": "003",
   "archetype": "formal_systems",
-  "generated_at_utc": "2026-11-02T19:14:52.824457+00:00",
+  "generated_at_utc": "2026-11-07T03:20:03.682161+00:00",
   "attestation": "probabilistic_structural",
   "files": {
     "data/bsar_millennium_syndicate_certificate.json": {
-      "bytes": 6325,
-      "sha256": "1d47e31e7eaf8d7f7f14b78dc70a91333319319bf755cd577c0c1f8c5e1f4020"
+      "bytes": 7513,
+      "sha256": "02bd8492fe1bd9d1e909db5742b85a72dfa940c217396b5b019059e0123d4cde"
+    },
+    "data/provenance_waterfall_11d_certificate.json": {
+      "bytes": 31399,
+      "sha256": "87f513b04b476b72631481b10141662b10adee110a038cf9b3e5e213c113e985"
     },
     "data/Step2ViscousCooldown.lean": {
       "bytes": 16281,
       "sha256": "13a17328952ca91827afef31089b947f668df09cd0ead06d56c9f4703fcb9893"
     },
+    "data/step3_round2_arbitrary_data_certificate.json": {
+      "bytes": 7585,
+      "sha256": "171d65e9d3f5483597f4abefd4ac6dfa9113b976c4b375bad14f4237c3d9d978"
+    },
+    "data/Step3ArbitraryDataRound2.lean": {
+      "bytes": 26622,
+      "sha256": "63def4f8460f379a8ac8cf88a57adc871b491ba91e85a5ed20890a0fa9157b40"
+    },
+    "data/step4_round3_uv_gevrey_certificate.json": {
+      "bytes": 5138,
+      "sha256": "6c97b2933a0d0666bbda91b2f33d47726e02c53297f9213bb3e88bcf60a50f3e"
+    },
+    "data/Step4UltravioletGevreyRound3.lean": {
+      "bytes": 22594,
+      "sha256": "7ea50e38ddb81145d4dda284d0a1c86ad097cd4e431332fe47f96a6d4c172a65"
+    },
+    "data/step5_round4_spectral_variance_certificate.json": {
+      "bytes": 2617,
+      "sha256": "a526309b4649229373ceedd677bb1aea53ab7861abbdb07e86f8bcb6f76d2eca"
+    },
+    "data/Step5SpectralVarianceTaoRound4.lean": {
+      "bytes": 20240,
+      "sha256": "61368a551e7bc11ec6de808317959eb9bec47069916c11bbaf50ec9c73e1db56"
+    },
+    "data/step6_round5_biot_savart_certificate.json": {
+      "bytes": 6216,
+      "sha256": "6d1a8c5c148d5e520b11b74869c7f4cc32d9567790a500d5c2776b19db5282e5"
+    },
+    "data/Step6BiotSavartCommutatorRound5.lean": {
+      "bytes": 46362,
+      "sha256": "63c388723faf6a39dbec2547db923c0aa0a143b1ab3e07bdb1b044e22be69888"
+    },
+    "data/step7_round6_vorticity_direction_certificate.json": {
+      "bytes": 5069,
+      "sha256": "6771f5e79992a6a587b72d9183217ebd2c7ea290930b01f8b0d0beabffe4f59d"
+    },
+    "data/Step7VorticityDirectionPdeRound6.lean": {
+      "bytes": 53628,
+      "sha256": "9840a4d252426ef8cf6d3a511c0e298735577baa25c3db5d9faa3f809d0dc329"
+    },
     "index.html": {
-      "bytes": 21160,
-      "sha256": "6864cb892d67b1c99e0db57c91664652f7a4d49c896f5ea9c72b2b320f00af1c"
+      "bytes": 23476,
+      "sha256": "4ce7185be0d363fbb758aa494f04a61e7f00355feddb4069a08aae44d9fcf8f6"
     },
     "navier-stokes_preprint.pdf": {
-      "bytes": 153745,
-      "sha256": "df1e337b06de2ec4c37fb32baab3014d1fe7bf58ec431bd7265071264c8516dc"
+      "bytes": 265784,
+      "sha256": "b7b94916a81086273288f61f1185a3f8131c4f5876d6d7912c1c55daedf4b67b"
     },
     "scripts/reproduce_audit.py": {
-      "bytes": 1331,
-      "sha256": "e1d1f11ca3d3577ef97dbd0d06c18f2258950404cfa8fd68f81e74dc986fce91"
+      "bytes": 2049,
+      "sha256": "f0801c8b9c589b58afc2d3f1fc535ed125c015f7e12951df168b3cd8ff8613fe"
     },
     "workbench.html": {
-      "bytes": 3980,
-      "sha256": "d1033f35fa841b93edbedd26b7e2d9a0f56c147b29062fc301056a73f27a0c0b"
+      "bytes": 4233,
+      "sha256": "e8e584427927a64146ca60a294e6c5cd4fe3dda3d3d17bd4a2455ce040b420d9"
     }
   }
 }

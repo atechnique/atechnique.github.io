@@ -1,0 +1,27 @@
+{
+  "suite": "bsar_navier_stokes_step12_rp2_tensor_and_helicity",
+  "attestation": "probabilistic_structural",
+  "lean4_version": "4.35.0",
+  "lean4_module": "bsa-r/lean/Step12RP2ProjectiveTensorAndHelicity.lean",
+  "lean4_exit_code": 0,
+  "sorry_count": 0,
+  "classical_choice_used": false,
+  "external_forcing_f_identically_zero": true,
+  "post_tao_exact_biot_savart_geometry": true,
+  "verified_theorems": [
+    "step12_rp2_tensor_sign_invariance",
+    "step12_rp2_frobenius_dist_eq_two_cross_sq",
+    "step12_biot_savart_rp2_tensor_bound",
+    "step12_rp2_tensor_tangent_energy_general",
+    "step12_rp2_tensor_tangent_energy_orthogonal",
+    "step12_beltrami_lamb_vanishes",
+    "step12_helicity_lamb_pythagorean_identity",
+    "step12_helicity_depletes_lamb_nonlinearity"
+  ],
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "honest_node1_verdict": "RP2_NEMATIC_TENSOR_AND_HELICITY_DEPLETION_PROVEN: Proves Q(-xi) = Q(xi), ||Q(xi) - Q(eta)||_F^2 = 2|eta x xi|^2, 8*(cfKernel)^2 <= |y|^4*|xi|^2*||Q(xi)-Q(eta)||_F^2, smooth tangent curvature energy ||dQ||_F^2 = 2|xi|^2|d|^2, and exact Lamb-Helicity depletion Q^2*|w x u|^2 <= (Q^2 - p^2)*|u|^2*|w|^2.",
+  "lean_file_sha256": "7379839fde331f63124c2f30eb0f27bab4199a5d193c4733ffece8a30b1119a8"
+}

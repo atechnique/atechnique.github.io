@@ -11,10 +11,13 @@ MANIFEST = json.loads((HERE / "MANIFEST_SHA256.json").read_text(encoding="utf-8"
 EXPECTED_METRICS = {
   "suite_compression_a": "84.60",
   "suite_compression_b": "84.77",
+  "suite_compression_5chore": "85.99",
   "data_plane_factor": "782.0",
+  "pinned_data_plane_factor": "791.8",
+  "crewai_public_factor": "1{,}597.0",
   "gate_latency_us": "35.12"
 }
-DATA_FILES = []
+DATA_FILES = ['data/bsar_benchmark_metrics.csv']
 
 verified = 0
 for rel, meta in MANIFEST["files"].items():

@@ -1,0 +1,13 @@
+{
+  "dossier": "PARHDM_012_MI_STATS_ROSETTA",
+  "attestation": "probabilistic_structural",
+  "seed": 20261115,
+  "oxford_aigi_pdf_sha256": "5b4c0cc3ac706d6d5733b9071cbee282f6048f5158b0e180b87d127f24dd1950",
+  "files": {
+    "index.html": "2302ac2ff23c6a1acc411f254586265e3f9c9e71edcd45f3c037a9a57e3e2a85",
+    "data/mi_stats_rosetta_verified.csv": "42a676d98932167788124999407a392175fd76fc1cc3ad806964223b015aad1f",
+    "data/simulation_benchmarks.json": "3d486bb285aa1abcdd04781d671d3c44a91f3fff4af4644e5b937f1671dc4965",
+    "scripts/reproduce_analysis.py": "b84d4be1cc53293a2d6cb169c90cf4b2bc3fd3b54915adc91e29e510ac9f88ca"
+  },
+  "license": "AGPL-3.0-or-later (Commercial / Co-Op Dual-Licensing Available)"
+}

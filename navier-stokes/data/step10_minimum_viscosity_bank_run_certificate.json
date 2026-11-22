@@ -1,0 +1,26 @@
+{
+  "suite": "bsar_navier_stokes_step10_minimum_viscosity_bank_run_floor",
+  "attestation": "probabilistic_structural",
+  "lean4_version": "4.35.0",
+  "lean4_module": "bsa-r/lean/Step10MinimumViscosityBankRunFloor.lean",
+  "lean4_exit_code": 0,
+  "sorry_count": 0,
+  "classical_choice_used": false,
+  "external_forcing_f_identically_zero": true,
+  "verified_theorems": [
+    "step10_linear_viscosity_calm_zone",
+    "step10_linear_viscosity_panic_blowup",
+    "step10_linear_min_viscosity_forced_positive",
+    "step10_polar_direction_lowers_linear_floor",
+    "step10_ladyzhenskaya_quartic_sos_identity",
+    "step10_ladyzhenskaya_unconditional_bank_run_cap",
+    "step10_ladyzhenskaya_critical_arrest_velocity",
+    "step10_oobleck_strictly_beats_linear_everyday_friction"
+  ],
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "honest_node1_verdict": "COMPLETE_CLOSED_FORM_THEOREM: Proves constructively that linear clearing viscosity forces a strictly positive everyday drag floor nu0 >= C * X_max (lowered by polar direction curvature), whereas Ladyzhenskaya nonlinear Oobleck viscosity (nu0 + nu1 * x^2) obeys the exact quartic sum-of-squares identity capping all bank runs unconditionally even at nu0 = 0, reducing calm everyday friction strictly by (x_calm / X_max)^2.",
+  "lean_file_sha256": "71837ea022a1a6f85b6c989f8f9175d3e42c5d548a418054b86d56f96ceb69a5"
+}

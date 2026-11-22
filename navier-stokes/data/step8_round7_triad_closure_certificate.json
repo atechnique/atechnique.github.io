@@ -1,0 +1,23 @@
+{
+  "suite": "bsar_navier_stokes_round7_step8_triad_closure_s2_cone",
+  "attestation": "probabilistic_structural",
+  "lean4_version": "4.35.0",
+  "lean4_module": "bsa-r/lean/Step8TriadClosureS2ConeRound7.lean",
+  "lean4_exit_code": 0,
+  "sorry_count": 0,
+  "classical_choice_used": false,
+  "external_forcing_f_identically_zero": true,
+  "verified_theorems": [
+    "step8_complete_triad_partition_exhaustive",
+    "step8_low_low_collar_triad_bound",
+    "step8_triad_three_channel_uv_closure",
+    "step8_s2_cone_polar_curvature_absorption",
+    "step8_sharp_s2_cone_dichotomy"
+  ],
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "honest_node1_verdict": "TRIAD_CLOSURE_AND_SHARP_S2_DICHOTOMY_PROVEN: All 3 Bony triad channels are exhaustively partitioned with collar localization and UV closure; instantaneously either polar curvature absorbs quadratic D^2 stretching (dD/dt <= 0) or the flow enters the supercritical cone window 4*nu^2*P_dir < (C*kh*D)^2, isolating int_0^T K_xi(t) D(t) dt < infty as the sole remaining unforced (f = 0) frontier.",
+  "lean_file_sha256": "600c023dff73dd923555d0a019ca98256f543be1766620688d7cf1983b186ee3"
+}

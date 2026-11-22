@@ -2,7 +2,7 @@
   "slug": "trans-neuro-meta",
   "dossier_number": "005",
   "archetype": "bayesian_meta",
-  "generated_at_utc": "2026-11-02T19:14:53.608565+00:00",
+  "generated_at_utc": "2026-11-07T03:20:04.380259+00:00",
   "attestation": "probabilistic_structural",
   "files": {
     "data/trans_empirical_data.csv": {
@@ -26,8 +26,8 @@
       "sha256": "1d8ac4177165cfed593b414707c35e12e370b7e1f19e2ee6fda0b1a780f4b05e"
     },
     "trans-neuro-meta_preprint.pdf": {
-      "bytes": 175681,
-      "sha256": "d15e018945b7639090a3b4ec792fc783b0464cce49cdffe209ff723a4afb8be0"
+      "bytes": 175450,
+      "sha256": "218dabb85e4a0e66c119c5c1f2a4b5971ff182a72761831bbc53d4226e3786f2"
     },
     "workbench.html": {
       "bytes": 4061,

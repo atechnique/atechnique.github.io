@@ -1,0 +1,24 @@
+{
+  "suite": "bsar_navier_stokes_round8_step9_scissors_scaling_barrier",
+  "attestation": "probabilistic_structural",
+  "lean4_version": "4.35.0",
+  "lean4_module": "bsa-r/lean/Step9ScissorsScalingBarrierRound8.lean",
+  "lean4_exit_code": 0,
+  "sorry_count": 0,
+  "classical_choice_used": false,
+  "external_forcing_f_identically_zero": true,
+  "verified_theorems": [
+    "step9_scissors_core_identity",
+    "step9_high_twist_curvature_crush",
+    "step9_exact_d3_needle_peak_bound",
+    "step9_needle_equality_iff",
+    "step9_off_needle_quantitative_depletion",
+    "step9_complete_unforced_blowup_obstruction_trichotomy"
+  ],
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "honest_node1_verdict": "SCISSORS_SCALING_BARRIER_AND_TRICHOTOMY_PROVEN: Proves constructively that maximizing the bulk-twist quadratic C^2*K_xi*D^2 - 4*nu^2*c_tube*K_xi^2*D recovers the exact classical D^3/nu^3 critical scaling at the unique Leray needle 8*nu^2*c_tube*K_xi = C^2*D, with (1 - delta^2) off-needle depletion and complete 3-regime obstruction trichotomy for unforced (f = 0) 3D Navier-Stokes.",
+  "lean_file_sha256": "4be839eb46b7db93a58c1a2d0d7c4f75b61fb1ba56847a90592b21b4f71f272b"
+}

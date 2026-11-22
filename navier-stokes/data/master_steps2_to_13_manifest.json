@@ -1,0 +1,121 @@
+{
+  "suite": "bsar_navier_stokes_master_tower_steps_2_to_13",
+  "attestation": "probabilistic_structural",
+  "lean4_version": "4.35.0",
+  "external_forcing_f_identically_zero": true,
+  "all_12_modules_verified": true,
+  "module_count": 12,
+  "total_printed_axiom_theorems": 85,
+  "zero_sorry": true,
+  "zero_classical_choice": true,
+  "modules": [
+    {
+      "file": "Step2ViscousCooldown.lean",
+      "sha256": "13a17328952ca91827afef31089b947f668df09cd0ead06d56c9f4703fcb9893",
+      "exit_code": 0,
+      "verified_theorem_prints": 2,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step3ArbitraryDataRound2.lean",
+      "sha256": "63def4f8460f379a8ac8cf88a57adc871b491ba91e85a5ed20890a0fa9157b40",
+      "exit_code": 0,
+      "verified_theorem_prints": 5,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step4UltravioletGevreyRound3.lean",
+      "sha256": "7ea50e38ddb81145d4dda284d0a1c86ad097cd4e431332fe47f96a6d4c172a65",
+      "exit_code": 0,
+      "verified_theorem_prints": 5,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step5SpectralVarianceTaoRound4.lean",
+      "sha256": "61368a551e7bc11ec6de808317959eb9bec47069916c11bbaf50ec9c73e1db56",
+      "exit_code": 0,
+      "verified_theorem_prints": 6,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step6BiotSavartCommutatorRound5.lean",
+      "sha256": "63c388723faf6a39dbec2547db923c0aa0a143b1ab3e07bdb1b044e22be69888",
+      "exit_code": 0,
+      "verified_theorem_prints": 13,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step7VorticityDirectionPdeRound6.lean",
+      "sha256": "9840a4d252426ef8cf6d3a511c0e298735577baa25c3db5d9faa3f809d0dc329",
+      "exit_code": 0,
+      "verified_theorem_prints": 13,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step8TriadClosureS2ConeRound7.lean",
+      "sha256": "600c023dff73dd923555d0a019ca98256f543be1766620688d7cf1983b186ee3",
+      "exit_code": 0,
+      "verified_theorem_prints": 5,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step9ScissorsScalingBarrierRound8.lean",
+      "sha256": "4be839eb46b7db93a58c1a2d0d7c4f75b61fb1ba56847a90592b21b4f71f272b",
+      "exit_code": 0,
+      "verified_theorem_prints": 6,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step10MinimumViscosityBankRunFloor.lean",
+      "sha256": "71837ea022a1a6f85b6c989f8f9175d3e42c5d548a418054b86d56f96ceb69a5",
+      "exit_code": 0,
+      "verified_theorem_prints": 8,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step11BiotSavartGeometricDepletion.lean",
+      "sha256": "c207f2d0d7d79f2a22640519b8b0b5fcd0a435684800c3d2cd6337bf6b016444",
+      "exit_code": 0,
+      "verified_theorem_prints": 7,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step12RP2ProjectiveTensorAndHelicity.lean",
+      "sha256": "7379839fde331f63124c2f30eb0f27bab4199a5d193c4733ffece8a30b1119a8",
+      "exit_code": 0,
+      "verified_theorem_prints": 8,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    },
+    {
+      "file": "Step13CknLocalScalingAndQ88FixedPoint.lean",
+      "sha256": "6874695b32d452c25f32685ae25bf0a6a26efc40aaa0931f66cb7cfdc61da02b",
+      "exit_code": 0,
+      "verified_theorem_prints": 7,
+      "has_sorry": false,
+      "uses_classical_choice": false,
+      "ok": true
+    }
+  ]
+}

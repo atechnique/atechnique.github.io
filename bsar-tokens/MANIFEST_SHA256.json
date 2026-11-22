@@ -2,24 +2,28 @@
   "slug": "bsar-tokens",
   "dossier_number": "004",
   "archetype": "formal_systems",
-  "generated_at_utc": "2026-11-02T19:14:53.239010+00:00",
+  "generated_at_utc": "2026-11-08T21:31:32.938451+00:00",
   "attestation": "probabilistic_structural",
   "files": {
     "bsar-tokens_preprint.pdf": {
-      "bytes": 190600,
-      "sha256": "93e95b9dad34a0d7967fb7e5d5cf25a10be727d3b41d4f14d378b8d68c937f96"
+      "bytes": 196491,
+      "sha256": "b606b7d447cb77ea0e72c6e73f89bbe1883b567a04d9c866bec005a69976d168"
+    },
+    "data/bsar_benchmark_metrics.csv": {
+      "bytes": 3616,
+      "sha256": "6c65ff4017399787e2f27adfca33b59132e9a5707c5589b4af4d83ace83bc448"
     },
     "index.html": {
-      "bytes": 20833,
-      "sha256": "d130352cfd2b8c753a2f13323d5e634458d9521a485b64adb88ae303f783d72e"
+      "bytes": 21214,
+      "sha256": "ab46a6db89ee09575e7e448046211d3bcafa4a982d650dcb47e5fba3fee57fd0"
     },
     "scripts/reproduce_audit.py": {
-      "bytes": 1265,
-      "sha256": "7197d5b3d1aa067a1db34a6703ac85dce6b366b31f1459711f03cb1e00cd3f4f"
+      "bytes": 1418,
+      "sha256": "ce9d3bcc801710b62af81037fa5e13534c68bc5e8cf94a4e50d75a00bf8ca460"
     },
     "workbench.html": {
-      "bytes": 4010,
-      "sha256": "abba0fd7d00bf01db8288fd221f46ad7a0b7f30e2a4aea5cabf2fcdfe3301299"
+      "bytes": 4169,
+      "sha256": "f75291d1ef0777c7cb1a9423b1ba0db2fd00aed3612ba08f1f779dfc900a602b"
     }
   }
 }

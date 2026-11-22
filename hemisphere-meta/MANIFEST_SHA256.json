@@ -2,7 +2,7 @@
   "slug": "hemisphere-meta",
   "dossier_number": "006",
   "archetype": "bayesian_meta",
-  "generated_at_utc": "2026-11-02T19:14:53.934310+00:00",
+  "generated_at_utc": "2026-11-07T03:20:04.868868+00:00",
   "attestation": "probabilistic_structural",
   "files": {
     "data/mcgilchrist_empirical_data.csv": {
@@ -14,8 +14,8 @@
       "sha256": "73a45f0210faa4bad3cd0f5702ae5378b58cfa7977e3c2ea95b621af96f53707"
     },
     "hemisphere-meta_preprint.pdf": {
-      "bytes": 186680,
-      "sha256": "460fe3d4f515e8a5fae0faf80dce0242e9fd55afbecae5189a1d923bde7978d5"
+      "bytes": 186449,
+      "sha256": "adb9f0468beb6ca81b1d9c2ff9fde455a81a732ad169f6f637ad5b0abacd5f00"
     },
     "index.html": {
       "bytes": 21015,

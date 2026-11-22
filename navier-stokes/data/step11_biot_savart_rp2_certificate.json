@@ -1,0 +1,26 @@
+{
+  "suite": "bsar_navier_stokes_step11_biot_savart_rp2_depletion",
+  "attestation": "probabilistic_structural",
+  "lean4_version": "4.35.0",
+  "lean4_module": "bsa-r/lean/Step11BiotSavartGeometricDepletion.lean",
+  "lean4_exit_code": 0,
+  "sorry_count": 0,
+  "classical_choice_used": false,
+  "external_forcing_f_identically_zero": true,
+  "post_tao_exact_biot_savart_geometry": true,
+  "verified_theorems": [
+    "step11_det3_parallel_vanishes",
+    "step11_det3_axial_vanishes",
+    "step11_cf_kernel_vanishes_if_orthogonal",
+    "step11_biot_savart_det_sq_le_norm_cross",
+    "step11_constantin_fefferman_sharp_half_bound",
+    "step11_rp2_cross_product_identity",
+    "step11_rp2_projective_antiparallel_depletion"
+  ],
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "honest_node1_verdict": "POST_TAO_RP2_GEOMETRIC_DEPLETION_PROVEN: Proves exact 3D Biot-Savart determinant vanishing (parallel, anti-parallel, axial, orthogonal), the sharp factor-of-1/2 orthogonality bound 4*(cfKernel)^2 <= |y|^4*|xi|^2*|eta x xi|^2, and exact RP^2 projective factorization 16*(cfKernel)^2 <= |y|^4*|xi|^2*|xi-eta|^2*|xi+eta|^2, showing anti-parallel reconnection sheets deplete quadratically identically to parallel tubes.",
+  "lean_file_sha256": "c207f2d0d7d79f2a22640519b8b0b5fcd0a435684800c3d2cd6337bf6b016444"
+}

@@ -1,0 +1,43 @@
+{
+  "dossier": "PARHDM_012_MI_STATS_ROSETTA",
+  "seed": 20261115,
+  "attestation": "probabilistic_structural",
+  "primary_monograph": {
+    "title": "Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety",
+    "institution": "Oxford Martin AI Governance Initiative",
+    "date": "2026-11-09",
+    "pages": 183,
+    "pdf_sha256": "5b4c0cc3ac706d6d5733b9071cbee282f6048f5158b0e180b87d127f24dd1950"
+  },
+  "sim1_bifactor_vs_flat_sae": {
+    "n_tokens": 1500,
+    "child_tokens": 516,
+    "lambda_l1": 0.34,
+    "flat_sae_parent_recall_on_child": 0.0078,
+    "flat_sae_absorption_rate": 0.9922,
+    "flat_sae_r2": 0.9218,
+    "schmid_leiman_parent_recall_on_child": 1.0,
+    "schmid_leiman_absorption_rate": 0.0,
+    "schmid_leiman_r2": 0.9808
+  },
+  "sim2_probe_confounding_and_lda_steering": {
+    "raw_diff_means_cosine_true": 0.4291,
+    "raw_diff_means_id_acc": 0.8912,
+    "raw_diff_means_ood_acc": 0.135,
+    "whitened_lda_cosine_true": 0.9944,
+    "whitened_lda_id_acc": 0.9912,
+    "whitened_lda_ood_acc": 0.9675,
+    "fwl_amnesic_cosine_true": 0.9733,
+    "fwl_amnesic_id_acc": 0.7887,
+    "fwl_amnesic_ood_acc": 0.9738
+  },
+  "sim3_multi_env_invariance_vs_iid_rotation": {
+    "pooled_iid_true_basis_mcc": 0.8227,
+    "pooled_iid_cross_seed_mcc": 0.8389,
+    "pooled_iid_seed_match_rate_gt85": 0.5,
+    "multi_env_true_basis_mcc": 0.9984,
+    "multi_env_cross_seed_mcc": 0.9859,
+    "multi_env_seed_match_rate_gt85": 1.0
+  },
+  "rosetta_row_count": 15
+}
