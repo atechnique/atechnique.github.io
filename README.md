@@ -7,7 +7,7 @@
 
 > **Live Site:** **[https://atechnique.github.io](https://atechnique.github.io)**  
 > **Author:** Christopher Vivian Duguay (PhD Student in Quantitative Psychology, University of Manitoba · Bayesian Psychometrician & Statistical Consultant; writing as Vivian Sweetbrier)  
-> **ORCID:** [`0009-0006-8693-6839`](https://orcid.org/0009-0006-8693-6839) · **Contact:** `kit.v.duguay@gmail.com`
+> **ORCID:** [`0009-0006-8693-6839`](https://orcid.org/0009-0006-8693-6839) · **Contact:** `webmaster@sweetbrier.si`
 
 ---
 
