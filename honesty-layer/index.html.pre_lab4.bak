@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
+<title>The Honesty Layer — 4-Layer Digital Economy Stack | A Technique</title>
+<style>
+  :root {
+    --bg: #0c0a13; --panel: #161224; --panel2: #1f1932; --border: #31274c;
+    --txt: #f5f2fc; --muted: #a79cb9; --accent: #c084fc; --ok: #10b981;
+    --warn: #f59e0b; --danger: #f43f5e; --cyan: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 26px; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+  .wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header.hero { background: linear-gradient(135deg, #1f1636, #120e1f); border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; }
+  .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  h1 { margin: 6px 0 8px 0; font-size: 26px; letter-spacing: -0.02em; }
+  .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { background: var(--panel2); color: var(--txt); border: 1px solid var(--border); border-radius: 9px; padding: 8px 13px; font-size: 13px; cursor: pointer; font-weight: 500; transition: all 0.12s ease; }
+  button.active, button:hover { background: var(--accent); color: #12091f; border-color: var(--accent); font-weight: 700; }
+  button.btn-ok { border-color: rgba(16,185,129,0.5); }
+  button.btn-ok:hover { background: var(--ok); color: #052e16; border-color: var(--ok); }
+  button.btn-warn { border-color: rgba(245,158,11,0.5); }
+  button.btn-warn:hover { background: var(--warn); color: #1f1202; border-color: var(--warn); }
+  button.btn-danger { border-color: rgba(244,63,94,0.5); }
+  button.btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  @media (max-width: 920px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .card h2 { margin: 0 0 10px 0; font-size: 16px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card h3 { margin: 12px 0 6px 0; font-size: 13.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi { font-size: 24px; font-weight: 700; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .small { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; }
+  .badge.ok { background: rgba(16,185,129,0.2); color: #065f46; border: 1px solid rgba(16,185,129,0.45); }
+  .badge.warn { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+  .badge.danger { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+  .badge.cyan { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+  .panel-inner { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tab-panel { display: none; flex-direction: column; gap: 16px; }
+  .tab-panel.active { display: flex; }
+  code { background: #241c38; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e9d5ff; }
+  input[type="text"], select { background: #100d1a; color: var(--txt); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(84px, 118px)); gap: 10px; justify-content: center; margin: 14px 0; }
+  .tile-cell {
+    aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid var(--border);
+    background: #120e1f; color: var(--txt); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer; user-select: none;
+    transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    padding: 6px; text-align: center;
+  }
+  .tile-cell:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .tile-cell.bit-on { background: linear-gradient(145deg, #2e1d54, #1e3a5f); border-color: var(--cyan); box-shadow: 0 0 16px rgba(56,189,248,0.3); }
+  .tile-cell.edge-cell { border-style: solid; }
+  .tile-cell.diag-cell { border-style: dashed; }
+  .tile-cell.center-cell { cursor: default; border-width: 2.5px; }
+  .tile-cell.center-high { background: rgba(16,185,129,0.2); border-color: var(--ok); box-shadow: 0 0 18px rgba(16,185,129,0.35); }
+  .tile-cell.center-unknown { background: rgba(245,158,11,0.18); border-color: var(--warn); box-shadow: 0 0 18px rgba(245,158,11,0.28); }
+  .tile-cell.center-low { background: rgba(244,63,94,0.14); border-color: var(--danger); }
+  .cell-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .cell-val { font-size: 20px; font-weight: 800; margin: 2px 0; }
+  .gauge-row { display: grid; grid-template-columns: 140px 1fr 78px; align-items: center; gap: 10px; margin: 9px 0; font-size: 12.5px; }
+  .track { height: 10px; background: #261e3b; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #38bdf8); transition: width 0.18s ease; }
+  .fill.ok { background: linear-gradient(90deg, #059669, #10b981); }
+  .fill.warn { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .fill.danger { background: linear-gradient(90deg, #e11d48, #f43f5e); }
+  .log-box { background: #100d1a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; max-height: 270px; overflow-y: auto; line-height: 1.5; }
+  .log-entry { padding: 6px 8px; border-left: 3px solid var(--border); margin-bottom: 6px; background: rgba(255,255,255,0.02); border-radius: 4px; }
+  .log-entry.ok { border-left-color: var(--ok); }
+  .log-entry.warn { border-left-color: var(--warn); }
+  .log-entry.danger { border-left-color: var(--danger); }
+  .edge-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; margin-bottom: 7px; background: #120e1f; font-size: 12.5px; }
+  .edge-row.closed { opacity: 0.45; border-style: dashed; }
+  .seal-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: #120e1f; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 12.5px; }
+  a.src-link { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  a.src-link:hover { text-decoration: underline; }
+</style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">← 🅰 Technique Home</a> &nbsp;&bull;&nbsp; One Big Backend &times; X-Road &times; Sweetbrier &square; (GNU AGPLv3 &bull; 100% Browser-Local)</div>
+    <h1>The Honesty Layer: Silicon Tamper Physics, 3-Valued Truth Gates &amp; Zero-PII Civic Exchange</h1>
+    <p class="sub">
+      An interactive engineering workbench showing how four real, non-overlapping layers compose into an auditable honesty layer for local businesses, co-ops, and municipal safety nets—<strong>running 100% inside your browser</strong> (<code>connect-src 'none'</code>, zero servers, zero tracking, live WebCrypto SHA-256 verification).
+    </p>
+  </header>
+
+  <details open class="card" style="padding:14px 18px">
+    <summary style="cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);list-style:none;display:flex;justify-content:space-between;align-items:center">
+      <span>30-Second Plain-English Field Guide: What Are the 4 Layers?</span>
+      <span class="small" style="font-weight:500">Click to collapse/expand</span>
+    </summary>
+    <div class="grid4" style="margin-top:12px">
+      <div class="panel-inner">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Layer 0 — Physical Silicon Root</div>
+        <div class="small">Uses real Maxwell near-field coupling (<code>C_m dV/dt</code>, <code>M dI/dt</code>) and Ring-Oscillator PUFs so physical probing, decapsulation, or cloning breaks hardware attestation immediately.</div>
+      </div>
+      <div class="panel-inner">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Layer 1 — X-Road Peer Exchange</div>
+        <div class="small">Estonia &amp; Finland's open-source standard: independent organizations trade signed, timestamped receipts directly. <strong>The Central Directory sees 0 bytes of payload.</strong></div>
+      </div>
+      <div class="panel-inner">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Layer 2 — One Big Backend + Cyberstride</div>
+        <div class="small">Member-owned local tools with <strong>1-Click Git Undo</strong>, 3-day private-first Algedonic radar (zero bureaucratic snitching), and 3-semiring surplus routing.</div>
+      </div>
+      <div class="panel-inner">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Layer 3 — 3-Valued / Belnap Truth Gate</div>
+        <div class="small">AI drafts and unconfirmed directories stay clamped in <code>UNKNOWN (0)</code> and can never silently masquerade as <code>VERIFIED (+1)</code>; conflicts quarantine in <code>CONTRADICTORY (⊤)</code>.</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="toolbar">
+    <div class="btns" id="tabBtns">
+      <button class="active" data-tab="lab-tile">1. 3&times;3 Coupled-Tile EM Playground (Layer 0)</button>
+      <button data-tab="lab-epistemic">2. 3-Valued Truth Gate &amp; LeCun Firewall (Layer 3)</button>
+      <button data-tab="lab-xroad">3. Civic X-Road &times; Cyberstride 3-Regime Radar (Layers 1–2)</button>
+    </div>
+    <span class="badge cyan" id="activeBadge">CSP: connect-src 'none' (0 outbound bytes)</span>
+  </div>
+
+  <!-- ===================== LAB 1: 3x3 COUPLED TILE ===================== -->
+  <section id="lab-tile" class="tab-panel active">
+    <div class="grid2">
+      <div class="card">
+        <h2>
+          <span>Interactive 3&times;3 Cube-Face Coupled Tile</span>
+          <span class="badge cyan" id="tileRegimeBadge">28nm Silicon CMOS</span>
+        </h2>
+        <p class="small">
+          Click any of the <strong>8 outer perimeter cells</strong> (1 byte / ASCII character) to toggle <code>0 &harr; 1</code>.
+          Solid borders = 4 cardinal strip-of-3 edge neighbors (stronger coupling); dashed borders = 4 diagonal corners.
+          The <strong>9th center cell</strong> is non-driven/floating and senses the overlapping electric &amp; magnetic fields of its neighbors.
+        </p>
+
+        <div class="toolbar" style="margin-top:10px;padding:10px 12px">
+          <div class="btns">
+            <button class="active" id="btnSi" onclick="setSpec('si')">28nm Silicon (1.0V, 50ps)</button>
+            <button id="btnPcb" onclick="setSpec('pcb')">FR-4 PCB Strip (3.3V, 1.5ns)</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <label for="asciiInput" class="small">ASCII:</label>
+            <input id="asciiInput" type="text" maxlength="1" value="A" style="width:48px;text-align:center;font-weight:700"/>
+            <span class="small" id="hexReadout">0x41</span>
+          </div>
+        </div>
+
+        <div class="tile-grid" id="tileGrid"></div>
+
+        <div class="btns" style="justify-content:center">
+          <button onclick="setByte(0xAA)">0xAA (4 Cardinal Strips)</button>
+          <button onclick="setByte(0x55)">0x55 (4 Diagonal Corners)</button>
+          <button onclick="setByte(0xFF)">0xFF (All 8 Active)</button>
+          <button onclick="setByte(0x00)">0x00 (All Quiet)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Exact Maxwell Readout &amp; Tamper Gate</span>
+          <span class="badge ok" id="tamperBadge">HARDWARE INTACT (□P)</span>
+        </h2>
+
+        <div class="grid4" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div class="panel-inner">
+            <div class="small">Capacitive V<sub>cap</sub> (νMOS)</div>
+            <div class="kpi" id="kpiVcap">—</div>
+            <div class="small" id="kpiIcap">I<sub>disp</sub>: —</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Inductive Kick V<sub>ind</sub> (Faraday)</div>
+            <div class="kpi" id="kpiVind">—</div>
+            <div class="small" id="kpiRatio">Cap/Ind Ratio: —</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Thermal k<sub>B</sub>T/C Noise &amp; SNR</div>
+            <div class="kpi" id="kpiSnr">—</div>
+            <div class="small" id="kpiNoise">v<sub>rms</sub>: —</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">9th Carrier (Schmitt 3-State)</div>
+            <div class="kpi" id="kpiCarrier">—</div>
+            <div class="small" id="kpiPop">Popcount: —</div>
+          </div>
+        </div>
+
+        <h3>Strict 2nd-Law Energy Conservation Audit</h3>
+        <div class="gauge-row">
+          <span>E<sub>center</sub> / E<sub>driver</sub></span>
+          <div class="track"><div class="fill ok" id="effBar" style="width:0%"></div></div>
+          <strong id="effPct">0.0%</strong>
+        </div>
+        <div class="small" id="effNote">Step-driven capacitive transfer is strictly bounded below 50% (remaining energy dissipates in driver R<sub>on</sub>; zero free thermal energy).</div>
+
+        <h3>Layer-0 Physical Tamper Injection</h3>
+        <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px">
+              <span>Microprobe Load (&Delta;C<sub>probe</sub>)</span>
+              <strong id="probeValLabel">0.0 fF</strong>
+            </div>
+            <input type="range" id="probeSlider" min="0" max="30" step="0.5" value="0" oninput="renderTile()"/>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px">
+              <span>Top Passivation Dielectric Shift (k)</span>
+              <strong id="dielValLabel">1.00&times;</strong>
+            </div>
+            <input type="range" id="dielSlider" min="0.75" max="1.15" step="0.01" value="1.00" oninput="renderTile()"/>
+          </div>
+          <div class="btns">
+            <button class="btn-danger" onclick="applyAttack('probe')">Touch +15 fF / +2 pF Probe</button>
+            <button class="btn-warn" onclick="applyAttack('decap')">Decapsulate (-12% k)</button>
+            <button class="btn-danger" id="btnClone" onclick="toggleClone()">Swap Die Clone: OFF</button>
+            <button class="btn-ok" onclick="resetTamper()">Restore Intact Chip</button>
+          </div>
+          <div class="small" id="tamperDetail">Max deviation vs enrolled 8-basis + ASCII signature: 0.000 mV (10&sigma; averaged tolerance).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LAB 2: 3-VALUED EPISTEMIC GATE ===================== -->
+  <section id="lab-epistemic" class="tab-panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>
+          <span>Sweetbrier &square; Gate: Kleene K3 / Belnap B4</span>
+          <span class="badge cyan">P({T, F}) Lattice</span>
+        </h2>
+        <p class="small">
+          Standard software forces every record into binary <code>True / False</code>—which lets LLM guesses and unconfirmed directories silently corrupt ledgers.
+          Test how our <strong>4-state Belnap bilattice</strong> (<code>VERIFIED +1</code>, <code>UNKNOWN 0</code>, <code>FALSIFIED -1</code>, <code>CONTRADICTORY ⊤</code>) guards every commit boundary.
+        </p>
+
+        <h3>1-Click Adversarial &amp; Epistemic Tests</h3>
+        <div class="btns" style="margin-bottom:12px">
+          <button class="btn-warn" onclick="epiRun('llm')">1. Submit LLM Chatbot Claim as VERIFIED</button>
+          <button class="btn-danger" onclick="epiRun('pii')">2. Inject Resident SSN / Phone (Node 0 Test)</button>
+          <button onclick="epiRun('draft')">3. Stage Unconfirmed Schedule (confirmed=0)</button>
+          <button class="btn-ok" onclick="epiRun('promote')">4. Human Coordinator Verifies Draft &rarr; □P</button>
+          <button class="btn-danger" onclick="epiRun('conflict')">5. Send Conflicting Verified Report &rarr; ⊤</button>
+          <button class="btn-ok" onclick="epiRun('resolve')">6. Human Auditor Resolves Conflict</button>
+          <button onclick="epiRun('undo')">↶ 1-Click Local Undo</button>
+        </div>
+
+        <h3>Scott-Sober Knowledge Join (&vee;<sub>k</sub>) Mini-Calculator</h3>
+        <div class="panel-inner" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <select id="joinA" onchange="updateJoinCalc()">
+            <option value="UNKNOWN">UNKNOWN (∅ / 0)</option>
+            <option value="VERIFIED" selected>VERIFIED ({T} / +1)</option>
+            <option value="FALSIFIED">FALSIFIED ({F} / -1)</option>
+            <option value="CONTRADICTORY">CONTRADICTORY ({T,F} / ⊤)</option>
+          </select>
+          <strong>&vee;<sub>k</sub></strong>
+          <select id="joinB" onchange="updateJoinCalc()">
+            <option value="UNKNOWN">UNKNOWN (∅ / 0)</option>
+            <option value="VERIFIED">VERIFIED ({T} / +1)</option>
+            <option value="FALSIFIED" selected>FALSIFIED ({F} / -1)</option>
+            <option value="CONTRADICTORY">CONTRADICTORY ({T,F} / ⊤)</option>
+          </select>
+          <strong>=</strong>
+          <span class="badge danger" id="joinOut">CONTRADICTORY ({T, F} / ⊤)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Live Partitioned State &amp; Audit Trail</span>
+          <span class="small" id="epiSnapCount">Snapshots: 1</span>
+        </h2>
+        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div class="panel-inner">
+            <div class="small">Verified (□P)</div>
+            <div class="kpi" style="color:var(--ok)" id="epiVerCount">0</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Staged (UNKNOWN)</div>
+            <div class="kpi" style="color:var(--warn)" id="epiUnkCount">0</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Conflicts (⊤)</div>
+            <div class="kpi" style="color:var(--danger)" id="epiConCount">0</div>
+          </div>
+        </div>
+        <div class="log-box" id="epiLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LAB 3: X-ROAD x CYBERSTRIDE ===================== -->
+  <section id="lab-xroad" class="tab-panel">
+    <div class="panel-inner" style="border-left:3px solid var(--cyan)">
+      <strong>Research Prototype Disclosure (Node 1):</strong> The municipal corridor below is a read-only architectural simulation built strictly from public directories illustrating how open-access regional fiber, open-source X-Road Security Servers, and Semiring-Cyberstride compose. <strong>Zero organizations or public officials have been contacted; zero resident PII exists anywhere in this simulation.</strong>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>
+          <span>Cyberstride 3-Regime Algedonic Gate &rarr; X-Road</span>
+          <span class="badge ok">Central Dir Bytes: 0</span>
+        </h2>
+        <p class="small">
+          Local kitchens, shelters, and shops run <strong>Harrison–Stevens 5-regime Bayesian filtering</strong> locally first.
+          Step across the three Subsidiarity switching regimes (<code>u = 0</code> coast, <code>0 &lt; u &lt; 1</code> private self-solve, <code>u = 1</code> X-Road escalation):
+        </p>
+
+        <div class="btns" style="margin:12px 0">
+          <button class="active" id="btnReg0" onclick="setAlgedonic(0)">1. Steady / 1-Day Snowstorm (u = 0)</button>
+          <button id="btnReg1" onclick="setAlgedonic(1)">2. Day 2 Active Surge (Private Self-Solve)</button>
+          <button id="btnReg2" onclick="setAlgedonic(2)">3. Day 4+ Sustained Surge (X-Road Escalate)</button>
+        </div>
+
+        <div class="panel-inner" id="algedonicBox"></div>
+
+        <h3>Architectural Invariants Proven</h3>
+        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
+          <div class="panel-inner">
+            <div class="small">Central Dir Payload</div>
+            <div class="kpi" style="color:var(--ok)">0 B</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Resident / HMIS PII</div>
+            <div class="kpi" style="color:var(--ok)">0 B</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Bytes Sent (Current)</div>
+            <div class="kpi" id="kpiXroadBytes">0 B</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>3-Semiring Kleene Surplus Router</span>
+          <span class="badge cyan" id="routeBadge">Optimal: 15.5 min</span>
+        </h2>
+        <p class="small">
+          The exact same algebraic Kleene closure solves <strong>fastest transit time (Tropical Min-Plus)</strong>, <strong>reachability (Boolean)</strong>, and <strong>all receipt lineages (Provenance Polynomials)</strong> at once.
+          Click any corridor edge below to simulate a road closure or hub outage and watch it reroute live:
+        </p>
+
+        <div id="corridorEdges" style="margin:10px 0"></div>
+        <div class="panel-inner" id="routeSummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WEBCRYPTO SHA-256 AUDIT & SOURCES ===================== -->
+  <div class="seal-bar">
+    <div>
+      <strong>WebCrypto SHA-256 Live State Seal:</strong>
+      <code id="liveSha">computing...</code>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <a class="src-link" href="./obb_coupled_tile_sim.py">obb_coupled_tile_sim.py</a>
+      <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a>
+      <a class="src-link" href="./obb_xroad_bridge.py">obb_xroad_bridge.py</a>
+      <a class="src-link" href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>
+      <a class="src-link" href="../cyberstride/index.html">Full Cyberstride Workbench &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// TAB SWITCHING
+// =========================================================================
+document.querySelectorAll('#tabBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tabBtns button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    updateLiveSha();
+  });
+});
+
+// =========================================================================
+// LAB 1: 3x3 COUPLED-TILE MAXWELL SIMULATOR (EXACT PORT OF obb_coupled_tile_sim.py)
+// =========================================================================
+const KB = 1.380649e-23;
+const SPECS = {
+  si: {
+    name: '28nm Silicon CMOS', vdd: 1.0, tr: 50e-12,
+    cEdge: 2.5e-15, cDiag: 1.0e-15, cGnd: 4.0e-15,
+    mEdge: 0.05e-12, mDiag: 0.02e-12, iDrv: 100e-6,
+    probeUnit: 'fF', probeScale: 1e-15, probeMax: 30, probeDefaultAttack: 15,
+    vIl: 0.30, vIh: 0.52, skew: [0.018, -0.021, 0.014, 0.024, -0.012, 0.019, -0.025, 0.008],
+    cloneSkew: [-0.024, 0.026, -0.019, -0.015, 0.022, -0.023, 0.017, -0.018]
+  },
+  pcb: {
+    name: 'FR-4 PCB Coupled Strip', vdd: 3.3, tr: 1.5e-9,
+    cEdge: 0.8e-12, cDiag: 0.25e-12, cGnd: 1.5e-12,
+    mEdge: 1.8e-9, mDiag: 0.5e-9, iDrv: 25e-3,
+    probeUnit: 'pF', probeScale: 1e-12, probeMax: 5, probeDefaultAttack: 2,
+    vIl: 0.30, vIh: 0.52, skew: [0.022, -0.018, 0.031, -0.027, 0.015, 0.029, -0.021, 0.012],
+    cloneSkew: [-0.029, 0.028, -0.025, 0.019, -0.030, -0.016, 0.024, -0.026]
+  }
+};
+const EDGE_IDX = new Set([1, 3, 5, 7]);
+const GRID_LAYOUT = [
+  { bit: 0, pos: 'NW (b0)' }, { bit: 1, pos: 'N (b1)' }, { bit: 2, pos: 'NE (b2)' },
+  { bit: 7, pos: 'W (b7)' },  { bit: -1, pos: 'CENTER (9th)' }, { bit: 3, pos: 'E (b3)' },
+  { bit: 6, pos: 'SW (b6)' }, { bit: 5, pos: 'S (b5)' }, { bit: 4, pos: 'SE (b4)' }
+];
+
+let curSpecKey = 'si';
+let curByte = 0x41; // 'A'
+let cloneActive = false;
+
+function evalTile(spec, byteVal, probeF, dielScale, useClone) {
+  const skews = useClone ? spec.cloneSkew : spec.skew;
+  const cM = [];
+  const mMut = [];
+  for (let i = 0; i < 8; i++) {
+    const isEdge = EDGE_IDX.has(i);
+    cM.push((isEdge ? spec.cEdge : spec.cDiag) * (1 + skews[i]) * dielScale);
+    mMut.push((isEdge ? spec.mEdge : spec.mDiag) * (1 + skews[i]));
+  }
+  const cGnd = spec.cGnd; // bottom substrate capacitance invariant under top passivation decap
+  let cAct = 0, cInact = 0, mAct = 0, pop = 0;
+  for (let i = 0; i < 8; i++) {
+    const b = (byteVal >> i) & 1;
+    if (b) { cAct += cM[i]; mAct += mMut[i]; pop++; }
+    else { cInact += cM[i]; }
+  }
+  const cB = cGnd + probeF + cInact;
+  const cTot = cAct + cB;
+  const vCap = (cAct / cTot) * spec.vdd;
+  const iCap = cAct * (spec.vdd / spec.tr);
+  const vInd = mAct * (spec.iDrv / spec.tr);
+  const vTot = vCap + vInd;
+  const ratio = vInd > 0 ? vCap / vInd : Infinity;
+  const vNoise = Math.sqrt((KB * 300.0) / cTot);
+  const snrDb = vTot > 0 ? 20 * Math.log10(vTot / vNoise) : -Infinity;
+
+  let eff = 0;
+  if (cAct > 0) {
+    const cEq = (cAct * cB) / cTot;
+    const eDrv = cEq * spec.vdd * spec.vdd;
+    const eCtr = 0.5 * cB * vCap * vCap;
+    eff = eCtr / eDrv;
+  }
+
+  let carrier = 'INDETERMINATE';
+  if (vTot >= spec.vIh * spec.vdd) carrier = 'HIGH';
+  else if (vTot <= spec.vIl * spec.vdd) carrier = 'LOW';
+
+  return { vCap, iCap, vInd, vTot, ratio, vNoise, snrDb, eff, carrier, pop };
+}
+
+function checkTileTamper(spec, probeF, dielScale, useClone) {
+  const basis = [1, 2, 4, 8, 16, 32, 64, 128, 0xAA, 0x55, 0xFF];
+  let maxDev = 0;
+  for (const b of basis) {
+    const ref = evalTile(spec, b, 0, 1.0, false).vTot;
+    const obs = evalTile(spec, b, probeF, dielScale, useClone).vTot;
+    maxDev = Math.max(maxDev, Math.abs(obs - ref));
+  }
+  // 12-bit matched-class pairwise ordinal PUF
+  const pufBits = (pf, ds, cl) => {
+    const sv = Array.from({length: 8}, (_, i) => evalTile(spec, 1 << i, pf, ds, cl).vTot);
+    const out = [];
+    for (const grp of [[1,3,5,7], [0,2,4,6]]) {
+      for (let a = 0; a < grp.length; a++)
+        for (let b = a + 1; b < grp.length; b++)
+          out.push(sv[grp[a]] > sv[grp[b]] ? '1' : '0');
+    }
+    return out.join('');
+  };
+  const refPuf = pufBits(0, 1.0, false);
+  const obsPuf = pufBits(probeF, dielScale, useClone);
+  let hd = 0;
+  for (let i = 0; i < refPuf.length; i++) if (refPuf[i] !== obsPuf[i]) hd++;
+
+  const refNoise = evalTile(spec, 0, 0, 1.0, false).vNoise;
+  const tolV = Math.max(10.0 * (refNoise / Math.sqrt(64)), 0.0008 * spec.vdd);
+  const intact = (maxDev <= tolV) && (hd === 0);
+  return { intact, maxDevMv: maxDev * 1e3, tolMv: tolV * 1e3, hd };
+}
+
+function setSpec(key) {
+  curSpecKey = key;
+  document.getElementById('btnSi').classList.toggle('active', key === 'si');
+  document.getElementById('btnPcb').classList.toggle('active', key === 'pcb');
+  const sl = document.getElementById('probeSlider');
+  sl.max = SPECS[key].probeMax;
+  sl.step = key === 'si' ? 0.5 : 0.1;
+  sl.value = 0;
+  document.getElementById('dielSlider').value = 1.00;
+  cloneActive = false;
+  document.getElementById('btnClone').textContent = 'Swap Die Clone: OFF';
+  renderTile();
+}
+
+function setByte(val) {
+  curByte = val & 0xFF;
+  document.getElementById('asciiInput').value = (curByte >= 32 && curByte <= 126) ? String.fromCharCode(curByte) : '';
+  renderTile();
+}
+
+document.getElementById('asciiInput').addEventListener('input', e => {
+  const ch = e.target.value;
+  if (ch.length > 0) {
+    curByte = ch.charCodeAt(0) & 0xFF;
+    renderTile();
+  }
+});
+
+function applyAttack(kind) {
+  const spec = SPECS[curSpecKey];
+  if (kind === 'probe') document.getElementById('probeSlider').value = spec.probeDefaultAttack;
+  if (kind === 'decap') document.getElementById('dielSlider').value = 0.88;
+  renderTile();
+}
+
+function toggleClone() {
+  cloneActive = !cloneActive;
+  document.getElementById('btnClone').textContent = 'Swap Die Clone: ' + (cloneActive ? 'ON (COUNTERFEIT)' : 'OFF');
+  renderTile();
+}
+
+function resetTamper() {
+  document.getElementById('probeSlider').value = 0;
+  document.getElementById('dielSlider').value = 1.00;
+  cloneActive = false;
+  document.getElementById('btnClone').textContent = 'Swap Die Clone: OFF';
+  renderTile();
+}
+
+function renderTile() {
+  const spec = SPECS[curSpecKey];
+  const probeRaw = parseFloat(document.getElementById('probeSlider').value);
+  const probeF = probeRaw * spec.probeScale;
+  const dielScale = parseFloat(document.getElementById('dielSlider').value);
+
+  document.getElementById('tileRegimeBadge').textContent = spec.name;
+  document.getElementById('hexReadout').textContent = '0x' + curByte.toString(16).toUpperCase().padStart(2, '0');
+  document.getElementById('probeValLabel').textContent = probeRaw.toFixed(1) + ' ' + spec.probeUnit;
+  document.getElementById('dielValLabel').textContent = dielScale.toFixed(2) + '×';
+
+  const res = evalTile(spec, curByte, probeF, dielScale, cloneActive);
+  const tam = checkTileTamper(spec, probeF, dielScale, cloneActive);
+
+  // Render 3x3 grid
+  const grid = document.getElementById('tileGrid');
+  grid.innerHTML = '';
+  for (const cell of GRID_LAYOUT) {
+    const div = document.createElement('div');
+    if (cell.bit === -1) {
+      const cls = res.carrier === 'HIGH' ? 'center-high' : (res.carrier === 'LOW' ? 'center-low' : 'center-unknown');
+      div.className = 'tile-cell center-cell ' + cls;
+      div.innerHTML = `<span class="cell-label">9th Carrier</span><span class="cell-val" style="font-size:16px">${(res.vTot*1e3).toFixed(1)} mV</span><span class="cell-label" style="font-weight:700;color:var(--txt)">${res.carrier}</span>`;
+    } else {
+      const bitOn = ((curByte >> cell.bit) & 1) === 1;
+      const isEdge = EDGE_IDX.has(cell.bit);
+      div.className = 'tile-cell ' + (isEdge ? 'edge-cell' : 'diag-cell') + (bitOn ? ' bit-on' : '');
+      div.innerHTML = `<span class="cell-label">${cell.pos}</span><span class="cell-val">${bitOn ? '1' : '0'}</span><span class="cell-label">${isEdge ? 'Strip Edge' : 'Corner'}</span>`;
+      div.onclick = () => setByte(curByte ^ (1 << cell.bit));
+    }
+    grid.appendChild(div);
+  }
+
+  document.getElementById('kpiVcap').textContent = (res.vCap * 1e3).toFixed(2) + ' mV';
+  document.getElementById('kpiIcap').textContent = 'I_disp: ' + (res.iCap * 1e6).toFixed(1) + ' µA';
+  document.getElementById('kpiVind').textContent = (res.vInd * 1e3).toFixed(res.vInd < 1e-4 ? 5 : 2) + ' mV';
+  document.getElementById('kpiRatio').textContent = 'Cap/Ind: ' + (isFinite(res.ratio) ? (res.ratio > 1000 ? (res.ratio/1e6).toFixed(2) + 'M×' : res.ratio.toFixed(1) + '×') : '∞');
+  document.getElementById('kpiSnr').textContent = isFinite(res.snrDb) ? res.snrDb.toFixed(1) + ' dB' : '—';
+  document.getElementById('kpiNoise').textContent = 'v_rms: ' + (res.vNoise * 1e3).toFixed(3) + ' mV';
+  document.getElementById('kpiCarrier').textContent = res.carrier === 'HIGH' ? '+1 HIGH' : (res.carrier === 'LOW' ? '-1 LOW' : '0 UNKNOWN');
+  document.getElementById('kpiPop').textContent = 'Popcount: ' + res.pop + ' / 8 bits';
+
+  const effPct = res.eff * 100;
+  document.getElementById('effPct').textContent = effPct.toFixed(2) + '%';
+  document.getElementById('effBar').style.width = Math.min(100, effPct * 2) + '%';
+
+  const tBadge = document.getElementById('tamperBadge');
+  if (tam.intact) {
+    tBadge.className = 'badge ok';
+    tBadge.textContent = 'HARDWARE INTACT (□P)';
+  } else {
+    tBadge.className = 'badge danger';
+    tBadge.textContent = 'TAMPER / CLONE -> FALSIFIED (-1)';
+  }
+  document.getElementById('tamperDetail').textContent =
+    `Max basis deviation: ${tam.maxDevMv.toFixed(3)} mV (10σ averaged tolerance: ${tam.tolMv.toFixed(3)} mV) | Pairwise PUF Hamming distance: ${tam.hd}/12.`;
+
+  updateLiveSha();
+}
+
+// =========================================================================
+// LAB 2: 3-VALUED KLEENE K3 / BELNAP B4 EPISTEMIC GATE
+// =========================================================================
+let epiState = {
+  history: [{ verified: {}, staged: {}, conflicts: {} }],
+  logs: ['[INIT] Sweetbrier □ Epistemic Gate online (Node 0 Zero-PII + Node 1 K3/B4 + Node 2 Undo).']
+};
+function curEpi() { return epiState.history[epiState.history.length - 1]; }
+function pushEpi(nextState, logMsg, cls) {
+  epiState.history.push(JSON.parse(JSON.stringify(nextState)));
+  epiState.logs.unshift({ msg: logMsg, cls });
+  renderEpi();
+}
+
+function epiRun(action) {
+  const st = JSON.parse(JSON.stringify(curEpi()));
+  if (action === 'llm') {
+    epiState.logs.unshift({
+      msg: '[BLOCKED — LECUN FIREWALL] Source=LLM_SYNTHESIS tried proposing VERIFIED ("pure logic gates beat Boltzmann limit"). Hard-clamped to UNKNOWN (0) and refused from finalized commit.',
+      cls: 'warn'
+    });
+    renderEpi();
+    return;
+  }
+  if (action === 'pii') {
+    epiState.logs.unshift({
+      msg: '[BLOCKED — NODE 0 SAFETY FLOOR] Forbidden PII keys detected (ssn, phone_number, date_of_birth). 0 bytes written; zero resident PII allowed on shared coordination bus.',
+      cls: 'danger'
+    });
+    renderEpi();
+    return;
+  }
+  if (action === 'draft') {
+    st.staged['ram_house_meals'] = { org: 'RAM House', confirmed: 0, truth: 'UNKNOWN (0)' };
+    pushEpi(st, '[STAGED — UNKNOWN (0)] Seeded unconfirmed schedule (confirmed=0) into isolated staged_unconfirmed lane. Coverage count stays honest (0).', 'warn');
+    return;
+  }
+  if (action === 'promote') {
+    if (!st.staged['ram_house_meals']) {
+      st.staged['ram_house_meals'] = { org: 'RAM House', confirmed: 0, truth: 'UNKNOWN (0)' };
+    }
+    delete st.staged['ram_house_meals'];
+    st.verified['ram_house_meals'] = { org: 'RAM House', confirmed: 1, truth: 'VERIFIED (+1)', verifier: 'human_coordinator' };
+    pushEpi(st, '[PROMOTED -> □P] Human coordinator attested schedule directly. Lifted UNKNOWN (0) -> VERIFIED (+1) and committed with snapshot.', 'ok');
+    return;
+  }
+  if (action === 'conflict') {
+    st.verified['shift_coverage'] = { staff: 3, truth: 'VERIFIED (+1)' };
+    delete st.verified['shift_coverage'];
+    st.conflicts['shift_coverage'] = { reportA: 3, reportB: 1, truth: 'CONTRADICTORY (⊤)' };
+    pushEpi(st, '[QUARANTINED — BELNAP ⊤] Conflicting verified reports (staff=3 vs staff=1) collided under Scott-sober join (∨_k). Refused silent overwrite; quarantined for human review.', 'danger');
+    return;
+  }
+  if (action === 'resolve') {
+    if (!st.conflicts['shift_coverage']) {
+      epiState.logs.unshift({ msg: '[INFO] Trigger test #5 first to create a CONTRADICTORY (⊤) quarantine.', cls: 'warn' });
+      renderEpi();
+      return;
+    }
+    delete st.conflicts['shift_coverage'];
+    st.verified['shift_coverage'] = { staff: 2, truth: 'VERIFIED (+1)', auditor: 'coop_steward' };
+    pushEpi(st, '[ADJUDICATED — NODE 0/1] Human steward reconciled punch clock (staff=2) and cleared CONTRADICTORY quarantine into VERIFIED (□P).', 'ok');
+    return;
+  }
+  if (action === 'undo') {
+    if (epiState.history.length <= 1) {
+      epiState.logs.unshift({ msg: '[UNDO] Already at initial genesis snapshot.', cls: 'warn' });
+    } else {
+      epiState.history.pop();
+      epiState.logs.unshift({ msg: '[1-CLICK ATOMIC UNDO] Restored previous verified snapshot cleanly while preserving immutable audit trail.', cls: 'ok' });
+    }
+    renderEpi();
+  }
+}
+
+function updateJoinCalc() {
+  const sets = { UNKNOWN: [], VERIFIED: ['T'], FALSIFIED: ['F'], CONTRADICTORY: ['T','F'] };
+  const a = sets[document.getElementById('joinA').value];
+  const b = sets[document.getElementById('joinB').value];
+  const u = new Set([...a, ...b]);
+  const hasT = u.has('T'), hasF = u.has('F');
+  const out = document.getElementById('joinOut');
+  if (hasT && hasF) { out.className = 'badge danger'; out.textContent = 'CONTRADICTORY ({T, F} / ⊤)'; }
+  else if (hasT) { out.className = 'badge ok'; out.textContent = 'VERIFIED ({T} / +1)'; }
+  else if (hasF) { out.className = 'badge danger'; out.textContent = 'FALSIFIED ({F} / -1)'; }
+  else { out.className = 'badge warn'; out.textContent = 'UNKNOWN (∅ / 0)'; }
+}
+
+function renderEpi() {
+  const st = curEpi();
+  document.getElementById('epiVerCount').textContent = Object.keys(st.verified).length;
+  document.getElementById('epiUnkCount').textContent = Object.keys(st.staged).length;
+  document.getElementById('epiConCount').textContent = Object.keys(st.conflicts).length;
+  document.getElementById('epiSnapCount').textContent = 'Snapshots: ' + epiState.history.length;
+  const box = document.getElementById('epiLog');
+  box.innerHTML = epiState.logs.map(item => {
+    const msg = typeof item === 'string' ? item : item.msg;
+    const cls = typeof item === 'string' ? 'ok' : item.cls;
+    return `<div class="log-entry ${cls}">${msg}</div>`;
+  }).join('');
+  updateLiveSha();
+}
+
+// =========================================================================
+// LAB 3: X-ROAD x CYBERSTRIDE 3-REGIME ALGEDONIC + 3-SEMIRING KLEENE ROUTER
+// =========================================================================
+const ALGEDONIC_MODES = [
+  {
+    action: 'COAST_LOCAL_ONLY', u: '0.0', bytes: '0 B', badge: 'ok',
+    title: 'Steady State / 1-Day Weather Blip (u = 0)',
+    desc: 'Harrison-Stevens Bayesian filter recognizes normal variance or a 1-day snowstorm blip. Stays 100% local — zero alarms, zero bytes sent over X-Road.'
+  },
+  {
+    action: 'PRIVATE_SELF_SOLVE_WINDOW', u: '0.50 (Days 1–3)', bytes: '0 B', badge: 'warn',
+    title: 'Day 2 Active Surge — Private Local Self-Solve Window (0 < u < 1)',
+    desc: 'Structural surge detected locally (180 -> 320 plates/day). Stafford Beer\'s 3-day Subsidiarity rule alerts the local kitchen director privately FIRST — zero snitching to City Hall or regional hub while the team resolves it locally.'
+  },
+  {
+    action: 'ESCALATED_OVER_XROAD', u: '1.0 (Escalated)', bytes: '612 B (Zero-PII)', badge: 'danger',
+    title: 'Day 4+ Unresolved Surge — Peer-to-Peer X-Road Escalation (u = 1)',
+    desc: 'Unresolved past Day 3: local Security Server signs a Zero-PII VERIFIED Algedonic receipt (RO-PUF + HSM + TSA timestamp) directly to the regional coordination hub over open-access fiber. Central Directory still observes 0 payload bytes.'
+  }
+];
+let curAlgIdx = 0;
+
+function setAlgedonic(idx) {
+  curAlgIdx = idx;
+  [0,1,2].forEach(i => document.getElementById('btnReg' + i).classList.toggle('active', i === idx));
+  const m = ALGEDONIC_MODES[idx];
+  document.getElementById('kpiXroadBytes').textContent = m.bytes;
+  document.getElementById('algedonicBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong>${m.title}</strong>
+      <span class="badge ${m.badge}">${m.action}</span>
+    </div>
+    <div class="small">${m.desc}</div>
+    <div class="small" style="margin-top:8px">Switching Control: <code>u = ${m.u}</code> &bull; Wire Payload: <code>${m.bytes}</code> &bull; Central Directory Sees: <code>0 B</code></div>
+  `;
+  updateLiveSha();
+}
+
+const CORRIDOR_NODES = [
+  'Feeding SWVA Bainbridge (NW)',
+  'Feeding SWVA Melrose (NW)',
+  'Melrose Plaza Anchor (NW)',
+  'Rescue Mission (SE)',
+  'RAM House (SW)'
+];
+const CORRIDOR_EDGES = [
+  { u: 0, v: 1, min: 6.0, rcpt: 'ROA-RCPT-BW-MEL-01', open: true },
+  { u: 1, v: 3, min: 9.5, rcpt: 'ROA-RCPT-MEL-RM-02', open: true },
+  { u: 0, v: 2, min: 7.0, rcpt: 'ROA-RCPT-BW-PLZ-03', open: true },
+  { u: 2, v: 4, min: 8.0, rcpt: 'ROA-RCPT-PLZ-RAM-04', open: true },
+  { u: 4, v: 3, min: 5.5, rcpt: 'ROA-RCPT-RAM-RM-05', open: true }
+];
+
+function toggleEdge(idx) {
+  CORRIDOR_EDGES[idx].open = !CORRIDOR_EDGES[idx].open;
+  renderCorridor();
+}
+
+function renderCorridor() {
+  const n = CORRIDOR_NODES.length;
+  // 1. Tropical Min-Plus + Boolean + Provenance Polynomial Kleene Closure
+  const dist = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? { w: 0, path: [] } : { w: Infinity, path: [] }));
+  const reach = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j));
+  const prov = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? [[]] : []));
+
+  for (const e of CORRIDOR_EDGES) {
+    if (!e.open) continue;
+    if (e.min < dist[e.u][e.v].w) dist[e.u][e.v] = { w: e.min, path: [e.rcpt] };
+    reach[e.u][e.v] = true;
+    prov[e.u][e.v].push([e.rcpt]);
+  }
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (dist[i][k].w + dist[k][j].w < dist[i][j].w) {
+          dist[i][j] = { w: dist[i][k].w + dist[k][j].w, path: [...dist[i][k].path, ...dist[k][j].path] };
+        }
+        if (reach[i][k] && reach[k][j]) reach[i][j] = true;
+        if (k !== i && k !== j && prov[i][k].length && prov[k][j].length) {
+          for (const p1 of prov[i][k]) {
+            for (const p2 of prov[k][j]) {
+              const combined = [...p1, ...p2];
+              const key = combined.join('|');
+              if (!prov[i][j].some(x => x.join('|') === key)) prov[i][j].push(combined);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const list = document.getElementById('corridorEdges');
+  list.innerHTML = CORRIDOR_EDGES.map((e, idx) => `
+    <div class="edge-row ${e.open ? '' : 'closed'}">
+      <div><strong>${CORRIDOR_NODES[e.u]}</strong> &rarr; <strong>${CORRIDOR_NODES[e.v]}</strong> <span class="small">(${e.min.toFixed(1)} min &bull; <code>${e.rcpt}</code>)</span></div>
+      <button onclick="toggleEdge(${idx})" style="padding:4px 10px;font-size:11.5px">${e.open ? 'Open (Click to Close)' : 'CLOSED (Reopen)'}</button>
+    </div>
+  `).join('');
+
+  const best = dist[0][3];
+  const ok = reach[0][3];
+  const badge = document.getElementById('routeBadge');
+  badge.className = ok ? 'badge ok' : 'badge danger';
+  badge.textContent = ok ? `Optimal: ${best.w.toFixed(1)} min` : 'DISCONNECTED (Contagion Alert!)';
+
+  const pathsHtml = prov[0][3].length
+    ? prov[0][3].map(p => `<code>${p.join(' &rarr; ')}</code>`).join('<br/>')
+    : '<span style="color:var(--danger)">None — hub isolated!</span>';
+  document.getElementById('routeSummary').innerHTML = `
+    <div class="small"><strong>Boolean Reachability (NW Hub &rarr; SE Kitchen):</strong> ${ok ? '<span style="color:var(--ok)">REACHABLE</span>' : '<span style="color:var(--danger)">SEVERED</span>'}</div>
+    <div class="small" style="margin-top:5px"><strong>Tropical Min-Plus Fastest Route:</strong> ${ok ? `<code>${best.path.join(' &rarr; ')}</code> (${best.w.toFixed(1)} min)` : 'N/A'}</div>
+    <div class="small" style="margin-top:5px"><strong>Provenance Polynomials (All Active Receipt Lineages):</strong><br/>${pathsHtml}</div>
+  `;
+  updateLiveSha();
+}
+
+// =========================================================================
+// LIVE WEBCRYPTO SHA-256 PROVENANCE SEAL (100% OFFLINE)
+// =========================================================================
+async function updateLiveSha() {
+  const snap = JSON.stringify({
+    spec: curSpecKey, byte: curByte, clone: cloneActive,
+    probe: document.getElementById('probeSlider').value,
+    diel: document.getElementById('dielSlider').value,
+    epiSnaps: epiState.history.length,
+    algedonic: curAlgIdx,
+    openEdges: CORRIDOR_EDGES.map(e => e.open)
+  });
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(snap));
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    document.getElementById('liveSha').textContent = hex.slice(0, 32) + '…';
+  } catch {
+    document.getElementById('liveSha').textContent = 'WebCrypto unavailable in non-secure context';
+  }
+}
+
+renderTile();
+renderEpi();
+setAlgedonic(0);
+renderCorridor();
+</script>
+</body>
+</html>
