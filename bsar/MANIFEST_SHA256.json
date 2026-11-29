@@ -1,0 +1,29 @@
+{
+  "slug": "bsar",
+  "dossier_number": "002",
+  "archetype": "formal_systems",
+  "generated_at_utc": "2026-11-29T14:04:25.768851+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "bsar_benchmark_metrics.csv": {
+      "bytes": 3616,
+      "sha256": "6c65ff4017399787e2f27adfca33b59132e9a5707c5589b4af4d83ace83bc448"
+    },
+    "cerebral_valley_benchmark.json": {
+      "bytes": 16770,
+      "sha256": "44fc5cca5b7600bd1c6be194bf43b221c72f55f86256beaa347b11857068dfce"
+    },
+    "cerebral_valley_metrics.csv": {
+      "bytes": 1154,
+      "sha256": "4bba6cc9e738e3934bfbcccf1ae77e01517c15eea3c0e58cefd7dfe33fde98bf"
+    },
+    "index.html": {
+      "bytes": 33286,
+      "sha256": "17515f32f4b07ca092b954d42f9510be2232383768eb0bccac668ae745fdf463"
+    },
+    "scripts/reproduce_bsar.py": {
+      "bytes": 4306,
+      "sha256": "1b0b7bf29fccf4e8967b2bcb88b5ea4fde02fd966773a98978e0117a74c4beba"
+    }
+  }
+}

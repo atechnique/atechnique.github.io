@@ -2,7 +2,7 @@
   "dossier": "PARHDM-010-pigeon-math",
   "attestation": "probabilistic_structural",
   "files": {
-    "index.html": "78a4acb436abdad6750b89fb1eab075801bff5b8d9a340b5dd913b5739edb307",
+    "index.html": "d227fdb9c652f69cfb7201b51c442a2da17962d3dcca45f5e88142ceacfa8d30",
     "data/comparative_probability_studies.csv": "fd8aa6b4611d8dc0ca46d6fd8a89d5595177d575b57183c126023646bd360292",
     "data/simdesign_foraging_summary.csv": "772c20b3e83379437dab60ea8b13d95cb16efa9d6b4294ee8e9621949c870a40",
     "scripts/pigeon_simdesign_suite.R": "21ecde77f9f287af9c1e1d9c781408eef15ecc80451e09dd272d45c1d91bfd76",

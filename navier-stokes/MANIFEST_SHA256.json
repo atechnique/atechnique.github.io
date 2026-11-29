@@ -58,20 +58,24 @@
       "sha256": "9840a4d252426ef8cf6d3a511c0e298735577baa25c3db5d9faa3f809d0dc329"
     },
     "index.html": {
-      "bytes": 24251,
-      "sha256": "4c975e17ab90ffa655b37c38d44fecbba1210d32474de78f5cc25d391a3963b4"
+      "bytes": 24380,
+      "sha256": "b4f87dc3dd3073e09c6321ccae3370fa0ca5e46175f7dcea4706d436245c762c"
     },
     "navier-stokes_preprint.pdf": {
       "bytes": 265784,
       "sha256": "b7b94916a81086273288f61f1185a3f8131c4f5876d6d7912c1c55daedf4b67b"
     },
     "scripts/reproduce_audit.py": {
-      "bytes": 2049,
-      "sha256": "f0801c8b9c589b58afc2d3f1fc535ed125c015f7e12951df168b3cd8ff8613fe"
+      "bytes": 2757,
+      "sha256": "7eb342888a020a25bd54bc1272df979aad63d954f2df5ec01de54a300be8b13c"
     },
     "workbench.html": {
       "bytes": 5014,
       "sha256": "32b3ca52b3bcaca163fad0b36c84360296a3ec9558c17487a1944a19db8d8150"
+    },
+    "data/navier_stokes_lean_tower_summary.csv": {
+      "bytes": 1575,
+      "sha256": "4a9750debafcc2a78a8290f863854ac9f96366d8f6ef4b5ee62ba575acac2bcd"
     }
   }
 }

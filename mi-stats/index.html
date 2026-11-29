@@ -177,6 +177,7 @@
       <a class="btn" href="./data/mi_stats_rosetta_verified.csv" download>⬇ 15-Row Rosetta Stone (.csv)</a>
       <a class="btn secondary" href="./data/simulation_benchmarks.json" download>⬇ Simulation Benchmarks (.json)</a>
       <a class="btn secondary" href="./scripts/reproduce_analysis.py" download>⬇ Zero-Dep Verifier .py (&lt;0.2s)</a>
+      <a class="btn secondary" href="./MANIFEST_SHA256.json" download>🔐 MANIFEST_SHA256.json</a>
       <a class="btn secondary" href="../LICENSE" target="_blank" rel="noopener">⚖️ GNU AGPLv3 · Commercial Dual-License Available</a>
       <button class="btn emerald" onclick="verifyManifest()">🔐 Run In-Browser SHA-256 Audit</button>
     </div>
@@ -226,7 +227,7 @@
   <!-- SANDBOX 2 & 3 SIDE BY SIDE -->
   <div class="grid-2">
     <!-- SANDBOX 2: ENDOGENOUS PROBES, FWL & WHITENED LDA STEERING -->
-    <div class="card" style="margin-bottom:0;">
+    <div class="card" id="sandbox-b" style="margin-bottom:0;scroll-margin-top:72px;">
       <div class="eyebrow" style="color:var(--cyan);">SANDBOX B · OXFORD AIGI SEC 8.6 &amp; 9.3 (PP. 72–80)</div>
       <h3>Confounded Probes &amp; Steering: Mean-Diff (<code>Δμ</code>) vs. Fisher LDA (<code>Σ_W⁻¹Δμ</code>) &amp; FWL</h3>
       <p class="sub">

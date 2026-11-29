@@ -38,8 +38,8 @@
       "sha256": "7fd46b7707772f655186e3fae9d43e6f10f669bcdd66fffeadaf4a3cac67da50"
     },
     "index.html": {
-      "bytes": 111194,
-      "sha256": "05e95f316dc2183235bba515d82055a7fe996518fca2291ccbef8ea40cef922c"
+      "bytes": 111193,
+      "sha256": "6191fffd0e772ed3d3d54619be3c023c08049cc343f0dd1af0786bf8e127c96c"
     },
     "scripts/reproduce_analysis.py": {
       "bytes": 2742,
