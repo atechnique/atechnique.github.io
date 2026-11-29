@@ -15,7 +15,7 @@
 
 Because **"Wait — why is it *uh-oh!*?"** is the exact question an auditor is supposed to ask.
 
-**uh-oh! TECHNIQUE** builds plain-English, browser-verifiable statistical tools so teams, independent businesses, researchers, and citizens can check whether a study, an AI benchmark, a viral map, or a piece of legislation actually holds up—without trusting a black box. Every public dossier ships with primary-source data, `<1s` Python verification scripts, and in-browser WebCrypto `SHA-256` receipts.
+**uh-oh! TECHNIQUE** builds plain-English, browser-verifiable statistical tools so teams, independent businesses, researchers, and citizens can check whether a study, an AI benchmark, a viral map, or a piece of legislation actually holds up—without trusting a black box. Every public dossier ships with primary-source data, standalone Python verification scripts, and in-browser WebCrypto `SHA-256` receipts.
 
 ---
 
