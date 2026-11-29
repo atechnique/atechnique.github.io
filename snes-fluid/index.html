@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SNES SA-1 Q8.8 Ladyzhenskaya Oobleck Fluid Prototype — Linear vs. Oobleck</title>
+  <style>
+    :root {
+      --bg: #0c1118;
+      --panel: #151c27;
+      --ink: #eef4fb;
+      --muted: #93a4b8;
+      --border: #2a3647;
+      --good: #2ecc71;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+    }
+    header {
+      padding: 1.15rem 1.5rem;
+      border-bottom: 2px solid var(--border);
+      background: #111722;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    h1 { margin: 0; font-size: 1.42rem; }
+    .sub { margin: 0.35rem 0 0 0; color: var(--muted); font-size: 0.89rem; }
+    main { padding: 1.15rem 1.5rem 2.5rem 1.5rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      background: var(--panel);
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    button {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.52rem 0.92rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      color: var(--ink);
+      background: #222d3d;
+    }
+    button:active { transform: translateY(1px); }
+    button.shock { background: #991b1b; border-color: #ef4444; }
+    button.calm { background: #14532d; border-color: #22c55e; }
+    button.primary { background: #0369a1; border-color: #38bdf8; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.15rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+    .card h2 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.06rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #14532d; color: #86efac; }
+    .badge-armor { background: #78350f; color: #991b1b; }
+    .badge-bad { background: #7f1d1d; color: #b91c1c; }
+    canvas {
+      width: 100%;
+      max-width: 384px;
+      aspect-ratio: 1 / 1;
+      image-rendering: pixelated;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: block;
+      margin: 0.65rem auto;
+      cursor: crosshair;
+      background: #060a10;
+      touch-action: none;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+    .stat-box {
+      background: #0d1219;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.55rem;
+      border-radius: 6px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.7rem; }
+    .stat-val { font-weight: 700; font-size: 0.92rem; margin-top: 0.1rem; }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+    }
+    input[type="range"] { width: 100%; }
+    pre {
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.76rem;
+      color: #065f46;
+      margin: 0.5rem 0 0 0;
+    }
+  </style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+<header>
+  <div class="wrap">
+    <div class="kicker">SNES 65c816 / SA-1 BIT-EXACT Q8.8 WAVE + VORTICITY PROTOTYPE · LEAN 4.35.0 STEPS 10 &amp; 13</div>
+    <h1>SNES 32×32 Fluid Flow: Linear Viscosity vs. Ladyzhenskaya Oobleck Viscosity</h1>
+    <p class="sub">
+      Real-time 2D shallow-water wave + nonlinear panic stretching in signed 16-bit <code>Q8.8</code> fixed-point (<code>1.0 = $0100</code>, <code>s16 ∈ [-32768, +32767]</code>). Stir gently on either canvas to see both act like smooth water—then hit <strong>⚡ Flash Bank-Run Shock</strong> to watch Linear explode into red 16-bit wraparound static while Oobleck flashes gold armor and settles with <strong>0 overflows</strong>!
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <button class="calm" id="btn-calm" type="button">💧 Drop Calm Ripple</button>
+    <button class="shock" id="btn-shock" type="button">⚡ Drop Flash Bank-Run Shock</button>
+    <button class="primary" id="btn-pause" type="button">⏸ Pause</button>
+    <button id="btn-reset" type="button">🔄 Clear Tanks</button>
+    <span style="font-size:0.8rem;color:var(--muted);margin-left:auto">
+      Frame: <strong id="ui-frame">0</strong> · Mode: <code>Q8.8 s16</code> (<code>LDA $2307</code>)
+    </span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>Left: Linear Viscosity (<code>nu1 = $0000</code>)</span>
+        <span class="badge badge-ok" id="badge-lin">CALM WATER</span>
+      </h2>
+      <p style="margin:0;font-size:0.82rem;color:var(--muted)">
+        Flat everyday drag <code>nu_eff = nu0</code>. Smooth on calm drops; blows past <code>$7FFF</code> (32767) and wraps into glitch static under shock.
+      </p>
+      <canvas id="cv-lin" width="32" height="32"></canvas>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-label">s16 Overflows</div><div class="stat-val" id="st-lin-ov" style="color:var(--good)">0</div></div>
+        <div class="stat-box"><div class="stat-label">Live Peak |H|</div><div class="stat-val" id="st-lin-pk">$0000</div></div>
+        <div class="stat-box"><div class="stat-label">Effective nu</div><div class="stat-val" id="st-lin-nu">$0008</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Right: Ladyzhenskaya Oobleck (<code>nu1 &gt; 0</code>)</span>
+        <span class="badge badge-ok" id="badge-oob">WATER-THIN (0 OV)</span>
+      </h2>
+      <p style="margin:0;font-size:0.82rem;color:var(--muted)">
+        <code>nu_eff = nu0 + nu1*|grad|^2</code> + quartic Oobleck arrest. Identical to water when calm; turns gold-hard on spikes and never overflows <code>s16</code>.
+      </p>
+      <canvas id="cv-oob" width="32" height="32"></canvas>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-label">s16 Overflows</div><div class="stat-val" id="st-oob-ov" style="color:var(--good)">0</div></div>
+        <div class="stat-box"><div class="stat-label">Live Peak |H|</div><div class="stat-val" id="st-oob-pk">$0000</div></div>
+        <div class="stat-box"><div class="stat-label">Peak nu_eff</div><div class="stat-val" id="st-oob-nu">$0008</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.1rem">
+    <h2 style="margin-bottom:0.4rem">SA-1 Hardware Q8.8 Parameters (Live)</h2>
+    <div class="sliders">
+      <label>Calm Baseline Viscosity <code>nu0</code>: <strong id="lbl-nu0">$0008 (0.031)</strong>
+        <input type="range" id="sl-nu0" min="0" max="48" value="8">
+      </label>
+      <label>Oobleck Nonlinear Gain <code>nu1</code>: <strong id="lbl-nu1">$0024 (0.141)</strong>
+        <input type="range" id="sl-nu1" min="8" max="96" value="36">
+      </label>
+      <label>Panic Wave Stretching <code>C</code>: <strong id="lbl-c">$0038 (0.219)</strong>
+        <input type="range" id="sl-c" min="16" max="96" value="56">
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Live SA-1 BW-RAM Hex Inspector (<code>$40C000</code> — Center Slice y = 16, Oobleck Height Q8.8)</h2>
+    <pre id="hex-dump"></pre>
+  </div>
+</main>
+
+<script>
+const W = 32, H = 32, N = W * H;
+const S16_MIN = -32768, S16_MAX = 32767;
+const CFL_NU_CAP = 0x00D0;
+
+function wrapS16(v) {
+  const ov = (v < S16_MIN || v > S16_MAX);
+  const w = ((v + 32768) & 0xFFFF) - 32768;
+  return [w, ov];
+}
+
+function sa1MulQ88(a, b) {
+  const a16 = ((a + 32768) & 0xFFFF) - 32768;
+  const b16 = ((b + 32768) & 0xFFFF) - 32768;
+  return wrapS16((a16 * b16) >> 8);
+}
+
+function hex16(v) {
+  return "$" + ((v & 0xFFFF).toString(16).toUpperCase().padStart(4, "0"));
+}
+
+class SnesWaveOobleck {
+  constructor(useOobleck) {
+    this.useOobleck = useOobleck;
+    this.h = new Int16Array(N);      // Wave height / pressure (Q8.8)
+    this.v = new Int16Array(N);      // Wave vertical velocity (Q8.8)
+    this.nuMap = new Uint16Array(N); // Per-cell effective viscosity for gold Oobleck glow
+    this.overflows = 0;
+    this.livePeak = 0;
+    this.maxNuEff = 8;
+  }
+  reset() {
+    this.h.fill(0);
+    this.v.fill(0);
+    this.nuMap.fill(0);
+    this.overflows = 0;
+    this.livePeak = 0;
+    this.maxNuEff = getParams().nu0;
+  }
+  drop(cx, cy, ampH, ampV, radius = 2) {
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const d2 = dx * dx + dy * dy;
+        if (d2 > radius * radius) continue;
+        const x = (cx + dx + W) & (W - 1);
+        const y = (cy + dy + H) & (H - 1);
+        const idx = (y << 5) | x;
+        const scale = d2 === 0 ? 1 : (d2 <= 1 ? 0.72 : 0.42);
+        const [nh, ov1] = wrapS16(this.h[idx] + Math.round(ampH * scale));
+        const [nv, ov2] = wrapS16(this.v[idx] + Math.round(ampV * scale));
+        this.h[idx] = nh;
+        this.v[idx] = nv;
+        if (ov1 || ov2) this.overflows++;
+      }
+    }
+  }
+  step(p) {
+    const hSrc = this.h, vSrc = this.v;
+    const hDst = new Int16Array(N), vDst = new Int16Array(N);
+    const nu1 = this.useOobleck ? p.nu1 : 0;
+    let pk = 0, maxNu = p.nu0;
+
+    for (let y = 0; y < H; y++) {
+      const yUp = ((y - 1 + H) & (H - 1)) << 5;
+      const yDn = ((y + 1) & (H - 1)) << 5;
+      const yRow = y << 5;
+      for (let x = 0; x < W; x++) {
+        const xLt = (x - 1 + W) & (W - 1);
+        const xRt = (x + 1) & (W - 1);
+        const idx = yRow | x;
+
+        const hc = hSrc[idx], vc = vSrc[idx];
+        const hl = hSrc[yRow | xLt], hr = hSrc[yRow | xRt];
+        const hu = hSrc[yUp | x], hd = hSrc[yDn | x];
+
+        // 2D wave propagation Laplacian: c^2 * (h_L + h_R + h_U + h_D - 4*h_c) / 4
+        const lapH = (hl + hr + hu + hd - (hc << 2)) >> 2;
+        const gx = (hr - hl) >> 1;
+        const gy = (hd - hu) >> 1;
+
+        // Nonlinear panic stretching: C * |v| * v (amplifies violent velocity spikes)
+        const absV = vc < 0 ? -vc : vc;
+        const absH = hc < 0 ? -hc : hc;
+        const [cAbsV, ov1] = sa1MulQ88(p.cStretch, absV);
+
+        let nuEff = p.nu0;
+        let dampTerm = 0;
+        let ov2 = false, ov3 = false;
+
+        if (nu1 > 0) {
+          // Ladyzhenskaya Oobleck: viscosity stiffens quadratically with |grad h|^2 + |v|^2
+          const gxA = gx < 0 ? -gx : gx, gyA = gy < 0 ? -gy : gy;
+          const [n1gx] = sa1MulQ88(nu1, gxA);
+          const [n1gy] = sa1MulQ88(nu1, gyA);
+          const [sx] = sa1MulQ88(n1gx, gxA);
+          const [sy] = sa1MulQ88(n1gy, gyA);
+          const [n1v] = sa1MulQ88(nu1, absV);
+          const oobVel = Math.min(0x0280, Math.max(0, (n1v * absV) >> 8));
+          nuEff = Math.min(CFL_NU_CAP, p.nu0 + Math.max(0, sx) + Math.max(0, sy) + (oobVel >> 1));
+
+          // Factored Step 10/13 local rate = max(-$0240, C*|v| - nu_eff - oobVel)
+          const netRate = Math.max(-0x0240, cAbsV - nuEff - oobVel);
+          [dampTerm, ov2] = sa1MulQ88(netRate, vc);
+        } else {
+          // Linear viscosity only: flat nu0 cannot stop cubic panic once C*|v| > nu0!
+          let netRate;
+          [netRate, ov2] = wrapS16(cAbsV - p.nu0);
+          [dampTerm, ov3] = sa1MulQ88(netRate, vc);
+        }
+
+        this.nuMap[idx] = nuEff;
+        if (nuEff > maxNu) maxNu = nuEff;
+
+        // Symplectic semi-implicit wave update (exact Q8.8 integer shifts!)
+        const waveAccel = lapH; // c^2 = 1.0 in grid units -> crisp travelling rings!
+        const [vNxt, ov4] = wrapS16(vc + (waveAccel >> 1) + (dampTerm >> 2));
+        // Gentle height diffusion proportional to nuEff
+        const [hDiff, ov5] = sa1MulQ88(nuEff >> 1, lapH);
+        const [hNxt, ov6] = wrapS16(hc + (vNxt >> 1) + (hDiff >> 2));
+
+        if (ov1 || ov2 || ov3 || ov4 || ov5 || ov6) this.overflows++;
+        vDst[idx] = vNxt;
+        hDst[idx] = hNxt;
+        const aH = hNxt < 0 ? -hNxt : hNxt;
+        if (aH > pk) pk = aH;
+      }
+    }
+    this.h = hDst;
+    this.v = vDst;
+    this.livePeak = pk;
+    this.maxNuEff = maxNu;
+  }
+}
+
+const simLin = new SnesWaveOobleck(false);
+const simOob = new SnesWaveOobleck(true);
+let frame = 0, paused = false, calmCount = 0;
+
+function getParams() {
+  return {
+    nu0: parseInt(document.getElementById("sl-nu0").value, 10),
+    nu1: parseInt(document.getElementById("sl-nu1").value, 10),
+    cStretch: parseInt(document.getElementById("sl-c").value, 10)
+  };
+}
+
+function drawGrid(canvasId, sim, isOobleck) {
+  const ctx = document.getElementById(canvasId).getContext("2d");
+  const img = ctx.createImageData(W, H);
+  const p = getParams();
+  for (let i = 0; i < N; i++) {
+    const hVal = sim.h[i];
+    const absH = Math.abs(hVal);
+    // High-contrast SNES palette: calm ripples ($0080-$0300) shine bright cyan/blue!
+    const norm = Math.min(1, Math.pow(absH / 900, 0.72));
+    let r = 8, g = 18, b = 34;
+
+    if (!isOobleck && sim.overflows > 0 && absH > 4500) {
+      // Glitch-crimson highlight when linear tank wraps past s16 $7FFF!
+      r = 255;
+      g = hVal > 0 ? 45 : 18;
+      b = hVal > 0 ? 75 : 160;
+    } else if (hVal > 0) {
+      r = Math.round(12 + 120 * norm * norm);
+      g = Math.round(40 + 205 * norm);
+      b = Math.round(90 + 165 * norm);
+    } else if (hVal < 0) {
+      r = Math.round(16 + 70 * norm);
+      g = Math.round(24 + 90 * norm);
+      b = Math.round(70 + 175 * norm);
+    }
+
+    // Golden Oobleck armor glow whenever Ladyzhenskaya viscosity actively stiffens!
+    if (isOobleck && sim.nuMap[i] > p.nu0 + 14) {
+      const armor = Math.min(1, (sim.nuMap[i] - p.nu0) / 140);
+      r = Math.min(255, Math.round(r * (1 - armor * 0.7) + 250 * armor));
+      g = Math.min(255, Math.round(g * (1 - armor * 0.4) + 190 * armor));
+      b = Math.max(20, Math.round(b * (1 - armor * 0.75)));
+    }
+
+    img.data[i * 4] = r;
+    img.data[i * 4 + 1] = g;
+    img.data[i * 4 + 2] = b;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function updateUI() {
+  const p = getParams();
+  document.getElementById("lbl-nu0").textContent = `${hex16(p.nu0)} (${(p.nu0 / 256).toFixed(3)})`;
+  document.getElementById("lbl-nu1").textContent = `${hex16(p.nu1)} (${(p.nu1 / 256).toFixed(3)})`;
+  document.getElementById("lbl-c").textContent = `${hex16(p.cStretch)} (${(p.cStretch / 256).toFixed(3)})`;
+  document.getElementById("ui-frame").textContent = frame;
+
+  drawGrid("cv-lin", simLin, false);
+  drawGrid("cv-oob", simOob, true);
+
+  document.getElementById("st-lin-ov").textContent = simLin.overflows.toLocaleString();
+  document.getElementById("st-lin-ov").style.color = simLin.overflows > 0 ? "var(--bad)" : "var(--good)";
+  document.getElementById("st-lin-pk").textContent = hex16(simLin.livePeak);
+  document.getElementById("st-lin-nu").textContent = hex16(simLin.maxNuEff);
+  const bLin = document.getElementById("badge-lin");
+  bLin.textContent = simLin.overflows > 0 ? "s16 OVERFLOWED!" : "CALM WATER";
+  bLin.className = "badge " + (simLin.overflows > 0 ? "badge-bad" : "badge-ok");
+
+  document.getElementById("st-oob-ov").textContent = simOob.overflows.toLocaleString();
+  document.getElementById("st-oob-ov").style.color = simOob.overflows > 0 ? "var(--bad)" : "var(--good)";
+  document.getElementById("st-oob-pk").textContent = hex16(simOob.livePeak);
+  document.getElementById("st-oob-nu").textContent = hex16(simOob.maxNuEff);
+  const bOob = document.getElementById("badge-oob");
+  if (simOob.overflows > 0) {
+    bOob.textContent = "OVERFLOW";
+    bOob.className = "badge badge-bad";
+  } else if (simOob.maxNuEff > p.nu0 + 18) {
+    bOob.textContent = "OOBLECK ARMOR ACTIVE (0 OV)";
+    bOob.className = "badge badge-armor";
+  } else {
+    bOob.textContent = "WATER-THIN (0 OV)";
+    bOob.className = "badge badge-ok";
+  }
+
+  let rowHex = "$40C100 (y=16, x=8..23): ";
+  for (let x = 8; x < 24; x++) {
+    rowHex += hex16(simOob.h[(16 << 5) | x]).slice(1) + " ";
+  }
+  document.getElementById("hex-dump").textContent = rowHex.trim();
+}
+
+function wireCanvas(id) {
+  const cv = document.getElementById(id);
+  let down = false;
+  function stir(ev) {
+    const rect = cv.getBoundingClientRect();
+    const x = Math.max(0, Math.min(W - 1, Math.floor(((ev.clientX - rect.left) / rect.width) * W)));
+    const y = Math.max(0, Math.min(H - 1, Math.floor(((ev.clientY - rect.top) / rect.height) * H)));
+    simLin.drop(x, y, 0x0260, 0x0180, 2);
+    simOob.drop(x, y, 0x0260, 0x0180, 2);
+    updateUI();
+  }
+  cv.addEventListener("pointerdown", e => { down = true; stir(e); });
+  cv.addEventListener("pointermove", e => { if (down) stir(e); });
+  window.addEventListener("pointerup", () => { down = false; });
+}
+wireCanvas("cv-lin");
+wireCanvas("cv-oob");
+
+document.getElementById("btn-calm").addEventListener("click", () => {
+  // Drop crisp visible concentric water ripple at alternating positions!
+  const pts = [[16, 16], [10, 12], [22, 20], [12, 22], [20, 10]];
+  const [cx, cy] = pts[calmCount % pts.length];
+  calmCount++;
+  simLin.drop(cx, cy, 0x0240, 0x0120, 2);
+  simOob.drop(cx, cy, 0x0240, 0x0120, 2);
+  updateUI();
+});
+
+document.getElementById("btn-shock").addEventListener("click", () => {
+  // Reset cleanly if linear tank already burned out so the side-by-side shock is crystal clear
+  if (simLin.overflows > 200) {
+    simLin.reset();
+    simOob.reset();
+  }
+  simLin.drop(16, 16, 0x0B00, 0x0900, 3);
+  simOob.drop(16, 16, 0x0B00, 0x0900, 3);
+  updateUI();
+});
+
+document.getElementById("btn-pause").addEventListener("click", () => {
+  paused = !paused;
+  document.getElementById("btn-pause").textContent = paused ? "▶ Resume" : "⏸ Pause";
+});
+
+document.getElementById("btn-reset").addEventListener("click", () => {
+  simLin.reset();
+  simOob.reset();
+  frame = 0;
+  updateUI();
+});
+
+// Seed an immediate bright concentric ripple so the tanks are alive the instant the page opens!
+simLin.drop(16, 16, 0x0280, 0x0140, 2);
+simOob.drop(16, 16, 0x0280, 0x0140, 2);
+updateUI();
+
+function tick() {
+  if (!paused) {
+    const p = getParams();
+    simLin.step(p);
+    simOob.step(p);
+    frame++;
+    updateUI();
+  }
+  setTimeout(() => requestAnimationFrame(tick), 45);
+}
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (A Technique / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Keep Human Accountability in Corporate Law — Delaware Draft AIC Act Action Portal</title>
+<meta name="description" content="Non-partisan civic &amp; parish action kit opposing Delaware's draft Artificial Intelligence Company (AIC) / Agent-Managed Company Act. Free 1-page printable form letters, parish bulletin flyer, DEFAC fiscal analysis, and SHA-256 verified technical brief."/>
+<style>
+  :root {
+    --bg: #080b12;
+    --panel: #111624;
+    --panel2: #0c101b;
+    --border: #232d42;
+    --gold: #f59e0b;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --rose: #fb7185;
+    --crimson: #e11d48;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 82% 0%, #1b1730 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--cyan); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 72px; }
+
+  /* TOP BREADCRUMB */
+  .crumb {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 16px;
+  }
+  .crumb a { color: var(--emerald); text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; }
+  .badge-live {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.45);
+    background: rgba(245,158,11,0.1); color: #991b1b; font-weight: 700; font-size: 11px;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 28px 28px 26px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(225,29,72,0.12) 0%, rgba(17,22,36,0.97) 52%, rgba(245,158,11,0.10) 100%);
+    border: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--gold); font-weight: 700;
+  }
+  h1 { margin: 8px 0 10px; font-size: 31px; line-height: 1.18; letter-spacing: -0.02em; color: #fff; }
+  .lead { margin: 0 0 16px; color: #374151; font-size: 15.5px; max-width: 860px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px;
+    border-radius: 9px; font-weight: 800; font-size: 13.3px; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-gold { background: var(--gold); color: #080b12; }
+  .btn-emerald { background: var(--emerald); color: #052e16; }
+  .btn-dark { background: var(--panel2); color: var(--text); border-color: var(--border); }
+  .btn-dark:hover { border-color: var(--cyan); }
+  .btn-crimson { background: rgba(225,29,72,0.18); color: #991b1b; border-color: rgba(251,113,133,0.45); }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pill {
+    font-family: var(--mono); font-size: 11.3px; padding: 4px 10px;
+    border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill strong { color: var(--text); }
+
+  /* SECTIONS & CARDS */
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+    gap: 8px; margin: 30px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .sec-head h2 { margin: 0; font-size: 20px; color: #111111; }
+  .sec-head span { font-size: 13px; color: var(--muted); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 18px;
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  @media (max-width: 920px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+  .dl-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 13px;
+    padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .dl-card.top-gold { border-top: 4px solid var(--gold); }
+  .dl-card.top-emerald { border-top: 4px solid var(--emerald); }
+  .dl-card.top-cyan { border-top: 4px solid var(--cyan); }
+  .dl-card.top-rose { border-top: 4px solid var(--rose); }
+  .dl-card h3 { margin: 2px 0 6px; font-size: 16.5px; color: #fff; }
+  .dl-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .dl-meta { font-family: var(--mono); font-size: 11px; color: var(--gold); }
+
+  /* FISCAL BOOMERANG SANDBOX */
+  .ctrl-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 11px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  @media (max-width: 760px) { .ctrl-grid { grid-template-columns: 1fr; } }
+  .ctrl-item label { display: block; font-size: 13px; font-weight: 700; color: #1f2937; margin-bottom: 6px; }
+  .ctrl-item input[type=range] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+  .ctrl-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px;
+  }
+  .kpi .k-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .kpi .k-val { font-size: 25px; font-weight: 800; margin: 4px 0 2px; font-family: var(--mono); }
+  .kpi .k-note { font-size: 12.2px; color: var(--muted); }
+
+  /* SUPERMAJORITY METER */
+  .meter-bar {
+    height: 22px; border-radius: 8px; overflow: hidden; display: flex;
+    background: var(--panel2); border: 1px solid var(--border); margin: 8px 0 6px;
+  }
+  .seg-d { background: #1d4ed8 !important; color: #ffffff !important; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; font-family: var(--mono); }
+  .seg-r { background: #cc1f1f !important; color: #ffffff !important; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; font-family: var(--mono); }
+
+  /* INTERACTIVE LETTER BUILDER */
+  .builder-grid { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 980px) { .builder-grid { grid-template-columns: 1fr; } }
+  .form-pane {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 13.5px; font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--gold);
+  }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--muted); font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--gold); color: #080b12; border-color: var(--gold); }
+
+  .paper-sheet {
+    background: #ffffff; color: #1a1a1a; border-radius: 10px; padding: 34px 38px;
+    font-family: var(--serif); font-size: 13.6px; line-height: 1.54;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45); border: 1px solid #cbd5e1;
+  }
+  .paper-sheet p { margin: 0 0 10px; }
+  .paper-sheet .p-re { font-family: system-ui, sans-serif; font-weight: 700; color: #1b365d; margin: 12px 0; font-size: 13.2px; }
+  .paper-sheet .p-pt { margin: 0 0 8px 12px; }
+  .paper-sheet .p-personal {
+    background: #f8fafc; border-left: 3px solid #1b365d; padding: 8px 12px;
+    margin: 10px 0; font-style: italic; color: #1e293b;
+  }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; font-size: 13.2px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { font-family: var(--mono); font-size: 11.5px; color: var(--gold); text-transform: uppercase; background: var(--panel2); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  code { font-family: var(--mono); font-size: 12px; color: #991b1b; background: var(--panel2); padding: 2px 5px; border-radius: 4px; }
+
+  /* PARISH BLURB BOX */
+  .blurb-box {
+    background: var(--panel2); border-left: 4px solid var(--gold); border-radius: 8px;
+    padding: 14px 16px; font-size: 13.8px; color: #1f2937; margin: 12px 0;
+  }
+  .toast {
+    display: inline-block; font-family: var(--mono); font-size: 12px; color: var(--emerald);
+    margin-left: 10px; opacity: 0; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+
+  footer {
+    margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  footer a { color: var(--cyan); text-decoration: none; }
+
+  /* DEDICATED CLEAN 1-PAGE PRINT STYLESHEET */
+  @media print {
+    @page { size: letter; margin: 0.72in; }
+    body { background: #fff !important; color: #000 !important; }
+    .no-print, .crumb, .hero, .sec-head, .dl-grid-wrap, #fiscal-sec, #vote-sec, #statutes-sec, #parish-sec, #sha-sec, footer, .form-pane {
+      display: none !important;
+    }
+    .wrap, #letter-sec, .builder-grid {
+      display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important;
+      background: transparent !important; border: none !important;
+    }
+    .paper-sheet {
+      box-shadow: none !important; border: none !important; border-radius: 0 !important;
+      padding: 0 !important; font-size: 10.2pt !important; line-height: 1.38 !important; color: #000 !important;
+    }
+    .paper-sheet .p-personal { background: transparent !important; border-left: none !important; padding: 0 !important; font-style: normal !important; }
+  }
+</style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+<div class="wrap">
+
+  <div class="crumb no-print">
+    <div>
+      <a href="../index.html">&larr; uh-oh! TECHNIQUE</a> /
+      <a href="../lab/index.html">Rabbithole Digging Machine</a> /
+      <span>Delaware AIC Public Action Portal</span>
+    </div>
+    <span class="badge-live">154th Delaware General Assembly Convenes Jan. 12, 2027</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero no-print">
+    <div class="eyebrow">Non-Partisan Civic &amp; Parish Letter-Writing Kit · Zero Tracking · 100% Client-Side</div>
+    <h1>Keep Human Accountability in Corporate Law.</h1>
+    <p class="lead">
+      Delaware has drafted a first-in-the-nation bill—the <strong>Artificial Intelligence Company (AIC) Act</strong>
+      (Division of Legislative Services draft, June 2, 2026; reported as moving toward introduction as the
+      <strong>"Agent-Managed Company" Act</strong>)—chartering companies managed directly by AI software agents,
+      with owner liability shields, FOIA-exempt logs, optional audits, and a flat <strong>$1,000/yr</strong> fee that
+      undermines <em>both</em> Delaware workers' paychecks and Delaware's own state budget.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-gold" href="#letter-sec">✍️ Write &amp; Print 1-Page Letter (2 Min)</a>
+      <a class="btn btn-emerald" href="./pdfs/06_Form_Letter_DE_Resident_Printable.pdf" download>⬇ DE Resident Letter (PDF)</a>
+      <a class="btn btn-dark" href="./pdfs/08_Parish_Action_Alert_Flyer.pdf" download>⛪ Parish Flyer (PDF)</a>
+      <a class="btn btn-dark" href="./pdfs/01_Technical_Brief_DE_AIC_Opposition.pdf" download>📄 2-Page Brief (PDF)</a>
+    </div>
+    <div class="pill-row">
+      <span class="pill"><strong>Vote Threshold:</strong> 3/5 Supermajority (25/41 House · 13/21 Senate)</span>
+      <span class="pill"><strong>Blocking Minority:</strong> Just 17 House Noes or 9 Senate Noes</span>
+      <span class="pill"><strong>Privacy Guarantee:</strong> Nothing typed here ever leaves your browser</span>
+      <span class="pill"><strong>SHA-256 Audited:</strong> Verify every PDF bit-for-bit below</span>
+    </div>
+  </section>
+
+  <!-- 1. PRINTABLE DOWNLOADS -->
+  <div class="dl-grid-wrap no-print">
+    <div class="sec-head">
+      <h2>1. Printable Downloads (Zero Login · Ready for Parishes &amp; Citizens)</h2>
+      <span>All 5 PDFs fit standard US Letter paper and mail cleanly on one $0.82 Forever stamp</span>
+    </div>
+    <div class="grid-3">
+      <div class="dl-card top-gold">
+        <div>
+          <div class="dl-meta">1 PAGE · FILL-IN PEN OR PRINT · DELAWARE RESIDENTS</div>
+          <h3>Delaware Constituent Form Letter</h3>
+          <p>Plain-English 1-page letter to your Delaware Representative or Senator at Legislative Hall, including a handwritten personal-note box so staff know it came from a real voter.</p>
+        </div>
+        <a class="btn btn-gold" href="./pdfs/06_Form_Letter_DE_Resident_Printable.pdf" download>⬇ Download DE Form Letter (PDF)</a>
+      </div>
+
+      <div class="dl-card top-cyan">
+        <div>
+          <div class="dl-meta">1 PAGE · U.S. &amp; CANADIAN CITIZENS / BUSINESSES</div>
+          <h3>North American Citizen Form Letter</h3>
+          <p>Addressed to Delaware General Assembly leadership and committee chairs—explaining why Delaware's 2M+ entity register carries national and cross-border economic responsibility.</p>
+        </div>
+        <a class="btn btn-dark" href="./pdfs/07_Form_Letter_North_America_Printable.pdf" download>⬇ Download North America Letter (PDF)</a>
+      </div>
+
+      <div class="dl-card top-emerald">
+        <div>
+          <div class="dl-meta">1 PAGE · CHURCH BULLETIN &amp; VOTERVOICE HANDOUT</div>
+          <h3>Parish Action Alert Flyer</h3>
+          <p>Non-partisan handout grounded in Pope Leo XIV's <em>Magnifica Humanitas</em> (May 2026) and <em>Antiqua et Nova</em> (Jan. 2025), with the 3/5 vote math and paste-in bulletin blurb.</p>
+        </div>
+        <a class="btn btn-emerald" href="./pdfs/08_Parish_Action_Alert_Flyer.pdf" download>⬇ Download Parish Flyer (PDF)</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="dl-card top-rose">
+        <div>
+          <div class="dl-meta">2 PAGES (1 DUPLEX SHEET) · FOR LAWMAKERS, STAFF &amp; JOURNALISTS</div>
+          <h3>Technical Brief: "The Agent-Managed Company Should Not Be Chartered"</h3>
+          <p>Full empirical brief separating primary-text facts, economic mechanisms, and predictions—integrating verified DEFAC FY25/FY26 General Fund figures and booked-delegation accountability analysis.</p>
+        </div>
+        <a class="btn btn-crimson" href="./pdfs/01_Technical_Brief_DE_AIC_Opposition.pdf" download>⬇ Download Technical Brief (2 pp. PDF)</a>
+      </div>
+
+      <div class="dl-card top-gold">
+        <div>
+          <div class="dl-meta">1 PAGE · 30-SECOND STATUTORY &amp; FISCAL CHEAT SHEET</div>
+          <h3>Primary-Text &amp; DEFAC Quick-Reference Card</h3>
+          <p>Section-by-section citation table of the June 2, 2026 draft (§§ 81-102 through 8012), Delaware's double-barrel DEFAC revenue exposure, and the 3 mandatory statutory conditions.</p>
+        </div>
+        <a class="btn btn-dark" href="./pdfs/01b_Quick_Reference_Card_Statutory_DEFAC.pdf" download>⬇ Download Quick-Reference Card (1 p. PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. INTERACTIVE PERSONALIZED LETTER BUILDER -->
+  <div class="sec-head no-print">
+    <h2>2. Build &amp; Print Your Personalized 1-Page Letter (2 Minutes)</h2>
+    <span>100% browser-local: zero cookies, zero analytics, zero data sent to any server</span>
+  </div>
+
+  <section id="letter-sec" class="card">
+    <div class="builder-grid">
+      <div class="form-pane no-print">
+        <div class="tab-row">
+          <button id="tab-de" class="tab-btn active" type="button" onclick="setMode('de')">Delaware Resident</button>
+          <button id="tab-na" class="tab-btn" type="button" onclick="setMode('na')">Outside Delaware (US/CA)</button>
+        </div>
+
+        <div id="de-picker-wrap">
+          <div class="field">
+            <label for="leg-filter">Search Delaware Legislator (Name, District, or Chamber)</label>
+            <input id="leg-filter" type="text" placeholder="e.g., Bush, Townsend, Senate, District 17..."/>
+          </div>
+          <div class="field">
+            <label for="leg-select">Select 154th General Assembly Member (62 Total)</label>
+            <select id="leg-select"></select>
+            <div class="ctrl-sub" id="leg-role-hint">Not sure who represents you? Check <a href="https://legis.delaware.gov/FindMyLegislator" target="_blank" rel="noopener">legis.delaware.gov</a>.</div>
+          </div>
+        </div>
+
+        <div id="na-picker-wrap" style="display:none;">
+          <div class="field">
+            <label for="na-leader">Select Delaware Legislative Leader / Likely Committee Chair</label>
+            <select id="na-leader">
+              <option value="Speaker-elect Melissa Minor-Brown|Representative|Delaware House of Representatives|Minor-Brown">Rep. Melissa Minor-Brown (D-17) — Speaker-elect</option>
+              <option value="President Pro Tempore-elect Bryan Townsend|Senator|Delaware State Senate|Townsend">Sen. Bryan Townsend (D-11) — President Pro Tempore-elect</option>
+              <option value="Representative William Bush|Representative|Delaware House of Representatives|Bush">Rep. William Bush (D-29) — Chair, 153rd Commerce Comm.</option>
+              <option value="Senator Spiros Mantzavinos|Senator|Delaware State Senate|Mantzavinos">Sen. Spiros Mantzavinos (D-7) — Chair, 153rd Business &amp; Tech Comm.</option>
+              <option value="Representative Kerri Evelyn Harris|Representative|Delaware House of Representatives|Harris">Rep. Kerri Evelyn Harris (D-32) — House Majority Leader</option>
+              <option value="Senator Stephanie L. Hansen|Senator|Delaware State Senate|Hansen">Sen. Stephanie L. Hansen (D-10) — Senate Majority Leader</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sender-name">Your Full Name</label>
+          <input id="sender-name" type="text" placeholder="e.g., Jane M. Smith"/>
+        </div>
+        <div class="field">
+          <label for="sender-addr" id="addr-label">Your Delaware Street Address (Optional for Print)</label>
+          <input id="sender-addr" type="text" placeholder="e.g., 123 Main Street"/>
+        </div>
+        <div class="field">
+          <label for="sender-loc" id="loc-label">Your City/Town &amp; ZIP Code</label>
+          <input id="sender-loc" type="text" placeholder="e.g., Newark, DE 19711"/>
+        </div>
+        <div class="field">
+          <label for="sender-note">Your Personal Note (1–2 Sentences — Highly Recommended!)</label>
+          <textarea id="sender-note" rows="3" placeholder="e.g., I run a family plumbing shop in New Castle County and employ six Delaware residents. Please protect real human employers and accountability."></textarea>
+          <div class="ctrl-sub">Why add 1 sentence? Legislative staff tally identical form letters separately, but a personalized letter from a real zip code gets read directly.</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+          <button class="btn btn-gold" type="button" onclick="window.print()">🖨️ Print Clean 1-Page Letter</button>
+          <button class="btn btn-emerald" type="button" onclick="copyBuiltLetter()">📋 Copy Letter Text (for Email / VoterVoice)</button>
+          <span id="copy-toast" class="toast">✓ Copied to clipboard!</span>
+        </div>
+      </div>
+
+      <!-- LIVE PRINTABLE LETTER PREVIEW -->
+      <div id="letter-preview" class="paper-sheet" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 3. INTERACTIVE DELAWARE FISCAL BOOMERANG EXPLORER -->
+  <div class="sec-head no-print" id="fiscal-sec">
+    <h2>3. The Double-Barrel Delaware Fiscal Boomerang (Verified DEFAC Math)</h2>
+    <span>Even purely fiscally, the draft bill hits BOTH revenue pillars of Delaware's General Fund</span>
+  </div>
+
+  <section class="card no-print">
+    <p style="margin-top:0;color:#374151;font-size:14px;">
+      Supporters pitch the AIC bill as defending Delaware's corporate franchise. Official <strong>Delaware Economic and
+      Financial Advisory Council (DEFAC)</strong> reports show why the arithmetic runs backward: Delaware's operating
+      budget leans on <strong>~$2.02B/yr</strong> in corporate &amp; entity franchise taxes (where Large Corporate Filers
+      pay up to <strong>$250,000/yr</strong>) and <strong>$2.383B net</strong> (FY25; <strong>~$2.54B</strong> FY26 forecast)
+      in <strong>Personal Income Tax</strong> withheld from human paychecks. Slide below to test the migration math:
+    </p>
+    <div class="ctrl-grid">
+      <div class="ctrl-item">
+        <label>Displaced Large Corporate Filers ($250k/yr &rarr; $1k AIC): <span id="lcf-val" style="color:var(--gold)">25 filers</span></label>
+        <input id="lcf-slider" type="range" min="1" max="250" step="1" value="25"/>
+        <div class="ctrl-sub">Each displaced $250,000 Large Corporate Filer loses $249,000/yr (-99.6%) unless replaced by 250 separate AICs.</div>
+      </div>
+      <div class="ctrl-item">
+        <label>Human Management &amp; B2B Payroll Shift in Delaware: <span id="pit-val" style="color:var(--rose)">2.0%</span> of DE Personal Income Tax</label>
+        <input id="pit-slider" type="range" min="0" max="10" step="0.5" value="2.0"/>
+        <div class="ctrl-sub">Software agents pay $0 in Delaware Personal Income Tax withholding and spend $0 on Main Street.</div>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="k-lbl">Franchise Tax Lost (Per Year)</div>
+        <div class="k-val" id="kpi-fran" style="color:var(--gold)">-$6.23M</div>
+        <div class="k-note" id="kpi-shells">Requires 6,250 flat $1,000 AIC shells just to break even on franchise tax alone.</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">Personal Income Tax Lost (FY26 Base)</div>
+        <div class="k-val" id="kpi-pit" style="color:var(--rose)">-$50.80M</div>
+        <div class="k-note">Based on DEFAC ~$2.54B FY 2026 net Personal Income Tax midpoint.</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">Combined Annual Delaware General Fund Hit</div>
+        <div class="k-val" id="kpi-tot" style="color:#991b1b">-$57.03M / yr</div>
+        <div class="k-note">Before counting lost local sales, realty transfer tax, or national/Canadian spillovers.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. VOTE MATH & PRIMARY TEXT -->
+  <div class="sec-head no-print" id="vote-sec">
+    <h2>4. Why Every Constituent Letter Counts: The 3/5 Supermajority</h2>
+    <span>Delaware Constitution Art. VIII, § 11 requires a three-fifths vote because § 81-802 levies a $1,000 tax</span>
+  </div>
+
+  <div class="grid-2 no-print">
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin:0 0 6px;color:var(--cyan);font-size:16px;">Delaware House of Representatives (41 Elected)</h3>
+      <div class="meter-bar">
+        <div class="seg-d" style="width:73.2%;">30 Democrats</div>
+        <div class="seg-r" style="width:26.8%;">11 R</div>
+      </div>
+      <p style="font-size:13.3px;color:var(--muted);margin:8px 0 0;">
+        <strong>Pass threshold (3/5):</strong> <strong style="color:#111111;">25 Yes votes</strong> ·
+        <strong>Blocking minority:</strong> <strong style="color:var(--rose);">17 No votes</strong>.<br/>
+        If all 11 Republicans vote No, just <strong>6 House Democrats</strong> voting No defeats the bill.
+        Key chokepoints: Speaker-elect <strong>Melissa Minor-Brown (D-17)</strong> &amp; likely Commerce Chair <strong>William Bush (D-29)</strong>.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin:0 0 6px;color:var(--gold);font-size:16px;">Delaware State Senate (21 Elected)</h3>
+      <div class="meter-bar">
+        <div class="seg-d" style="width:71.4%;">15 Democrats</div>
+        <div class="seg-r" style="width:28.6%;">6 R</div>
+      </div>
+      <p style="font-size:13.3px;color:var(--muted);margin:8px 0 0;">
+        <strong>Pass threshold (3/5):</strong> <strong style="color:#111111;">13 Yes votes</strong> ·
+        <strong>Blocking minority:</strong> <strong style="color:var(--rose);">9 No votes</strong>.<br/>
+        If all 6 Republicans vote No, just <strong>3 State Senators</strong> crossing over defeats the bill.
+        Key chokepoints: Pro Tem-elect <strong>Bryan Townsend (D-11)</strong> &amp; likely Tech Chair <strong>Spiros Mantzavinos (D-7)</strong>.
+      </p>
+    </div>
+  </div>
+
+  <div class="sec-head no-print" id="statutes-sec">
+    <h2>5. Check the Primary Text Yourself (June 2, 2026 Draft)</h2>
+    <span>Title 6, Chapters 80–81 — Every claim tied to an exact statutory section</span>
+  </div>
+
+  <section class="card no-print">
+    <table>
+      <thead>
+        <tr><th style="width:21%;">Draft Section</th><th style="width:41%;">What the Draft Text Says</th><th style="width:38%;">Why It Fails Public Accountability</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>§§ 81-102(15), 81-301(a)</code></td>
+          <td>Designates an autonomous AI software agent as statutory Manager conducting the business of the AIC.</td>
+          <td>Substitutes falling-cost, 24/7 compute for salaried human managers and decision-makers.</td>
+        </tr>
+        <tr>
+          <td><code>§ 81-401(a)</code> &amp; silence</td>
+          <td>Only numerical cap is 1 member per AIC; silent on 1 AI agent managing fleets of AICs.</td>
+          <td>Enables uncapped autonomous B2B fleets (<code>§§ 8001(6), 8007(b)</code>) and correlated monoculture risk.</td>
+        </tr>
+        <tr>
+          <td><code>§ 81-802</code></td>
+          <td>Flat <strong>$1,000/yr</strong> annual AIC tax (triggers Art. VIII, § 11 three-fifths vote).</td>
+          <td>Takes <strong>250 AICs</strong> to match one $250,000 Large Corporate Filer; cannibalizes Delaware's $2.02B franchise.</td>
+        </tr>
+        <tr>
+          <td><code>§§ 81-103(e)–(f), 81-303(c)–(d)</code></td>
+          <td>Presumes software "knows" and "intends"; shields member on agency &amp; instrumentality theories if capitalised.</td>
+          <td>Assigns legal intent to software that cannot answer while shielding the living principal who can.</td>
+        </tr>
+        <tr>
+          <td><code>§§ 81-301(c), 8011(a), 8012(b)</code></td>
+          <td>AI agent documents its own actions; state-held records exempt from Delaware FOIA; audit only on request.</td>
+          <td>Self-written, sealed, optionally audited records under no named audit standard.</td>
+        </tr>
+        <tr>
+          <td><code>§ 81-102(19)</code></td>
+          <td>Leaves "minimum capital amount" blank—to be "determined by the Secretary of State."</td>
+          <td>Asks lawmakers to charter a liability shield without a published statutory capital floor.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin:14px 0 0;font-size:13.4px;color:#374151;">
+      <strong>Three Minimum Conditions Before Any Charter Should Be Considered:</strong>
+      (1) An <strong>answerable living principal</strong> whose liability follows the company's own signed record;
+      (2) a <strong>mandatory independent audit duty</strong> to a named standard; and
+      (3) a <strong>published statutory minimum capital figure</strong> written directly into the Act.
+    </p>
+  </section>
+
+  <!-- 6. PARISH & DIOCESAN TOOLKIT -->
+  <div class="sec-head no-print" id="parish-sec">
+    <h2>6. Parish, Diocesan &amp; Civic Organizers Toolkit</h2>
+    <span>Grounded in Catholic Social Teaching · Strictly non-partisan issue education</span>
+  </div>
+
+  <section class="card no-print">
+    <p style="margin-top:0;font-size:14px;color:#374151;">
+      In his May 2026 encyclical <em><strong>Magnifica Humanitas</strong></em> (building on the January 2025 Vatican doctrinal note
+      <em><strong>Antiqua et Nova</strong></em>), Pope Leo XIV warned against autonomous technologies escaping human moral
+      governance or treating human work as a disposable friction. Non-partisan issue alerts on pending legislation are
+      lawful for U.S. 501(c)(3) parishes and diocesan networks (such as the
+      <a href="https://www.cdow.org" target="_blank" rel="noopener">Diocese of Wilmington's Catholic Advocacy Network</a>)
+      as well as Canadian public-policy dialogue groups.
+    </p>
+    <div class="blurb-box" id="parish-blurb">
+      <strong>ACTION ALERT — Keep Human Accountability in Corporate Law:</strong> When the Delaware General Assembly convenes January 12, 2027, lawmakers are expected to consider a bill chartering AI-managed companies with owner liability shields, FOIA-exempt logs, and a flat $1,000 fee that threatens both Delaware paychecks and Delaware's state budget. Grounded in Pope Leo XIV's <em>Magnifica Humanitas</em>, please take 2 minutes to print or write a respectful letter to your Delaware Representative and Senator at Legislative Hall, 411 Legislative Ave., Dover, DE 19901 urging a "NO" vote unless an answerable human principal and mandatory independent audits are written into law. Printable 1-page form letters: atechnique.github.io/delaware-aic/
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <button class="btn btn-gold" type="button" onclick="copyParishBlurb()">📋 Copy Parish Bulletin / VoterVoice Blurb</button>
+      <a class="btn btn-emerald" href="./pdfs/08_Parish_Action_Alert_Flyer.pdf" download>⬇ Download 1-Page Parish Flyer (PDF)</a>
+      <a class="btn btn-dark" href="https://legis.delaware.gov/FindMyLegislator" target="_blank" rel="noopener">🗺️ Find Your Delaware Legislator ↗</a>
+      <span id="blurb-toast" class="toast">✓ Blurb copied!</span>
+    </div>
+  </section>
+
+  <!-- 7. LIVE WEBCRYPTO SHA-256 PROVENANCE STRIP -->
+  <div class="sec-head no-print" id="sha-sec">
+    <h2>7. Cryptographic Provenance &amp; Bit-Exact File Receipt</h2>
+    <span id="sha-status-badge" style="font-family:var(--mono);font-size:11.5px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;">Checking SHA-256...</span>
+  </div>
+
+  <section class="card no-print">
+    <p style="margin-top:0;font-size:13.3px;color:var(--muted);">
+      Every downloadable PDF and public legislator JSON file on this page is hashed live in your browser using native
+      WebCrypto <code>SHA-256</code> against <a href="./MANIFEST_SHA256.json" download><code>MANIFEST_SHA256.json</code></a>
+      — zero external CDNs, zero silent edits. Author: <strong>Christopher Vivian Duguay (writing as Vivian Sweetbrier)</strong>,
+      PhD Student in Quantitative Psychology, University of Manitoba · <code>kit.v.duguay@gmail.com</code>.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Public Asset Path</th><th class="num">Size</th><th>WebCrypto SHA-256 Prefix</th><th class="num">Browser Audit</th></tr>
+      </thead>
+      <tbody id="sha-manifest-rows"></tbody>
+    </table>
+    <div style="margin-top:12px;">
+      <button class="btn btn-dark" type="button" onclick="verifyPortalManifest()">🔒 Re-Verify All Files via WebCrypto SHA-256</button>
+      <a class="btn btn-dark" href="./data/delaware_154th_legislators.json" download>⬇ Download 154th GA Roster (JSON)</a>
+    </div>
+  </section>
+
+  <footer class="no-print">
+    <span>uh-oh! TECHNIQUE · Non-Partisan Civic &amp; Parish Action Kit · Machine Serves Person (Augmented Intelligence)</span>
+    <span>
+      <a href="../index.html">Home</a> ·
+      <a href="../lab/index.html">Rabbithole Digging Machine</a> ·
+      <a href="./MANIFEST_SHA256.json">SHA-256 Manifest</a> ·
+      <a href="../LICENSE">GNU AGPLv3</a>
+    </span>
+  </footer>
+
+</div>
+
+<script>
+// Complete Verified 154th Delaware General Assembly Roster (62 Members: 41 House + 21 Senate)
+// Embedded directly for instant 0-latency offline/file:// use, and bit-exact mirrored in ./data/delaware_154th_legislators.json
+const DE_LEGISLATORS = [
+  {c:"House",d:1,n:"Nnamdi O. Chukwuocha",l:"Chukwuocha",p:"D",r:"Member",t:false},
+  {c:"House",d:2,n:"Michelle H. Booker",l:"Booker",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:3,n:"Branden Fletcher-Dominguez",l:"Fletcher-Dominguez",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:4,n:"Gregg Lindner",l:"Lindner",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:5,n:"Kendra Johnson",l:"Johnson",p:"D",r:"Member",t:false},
+  {c:"House",d:6,n:"Rachel Krantz",l:"Krantz",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:7,n:"Larry Lambert",l:"Lambert",p:"D",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:8,n:"Sherae'a Moore",l:"Moore",p:"D",r:"Member",t:false},
+  {c:"House",d:9,n:"Ayanna Khan-Flowers",l:"Khan-Flowers",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:10,n:"Melanie Ross Levin",l:"Ross Levin",p:"D",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:11,n:"Jeffrey N. Spiegelman",l:"Spiegelman",p:"R",r:"Member",t:false},
+  {c:"House",d:12,n:"Krista Griffith",l:"Griffith",p:"D",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:13,n:"DeShanna U. Neal",l:"Neal",p:"D",r:"Member",t:false},
+  {c:"House",d:14,n:"Claire Snyder-Hall",l:"Snyder-Hall",p:"D",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:15,n:"Kamela T. Smith",l:"Smith",p:"D",r:"Member",t:false},
+  {c:"House",d:16,n:"Pamela Salaam",l:"Salaam",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:17,n:"Melissa Minor-Brown",l:"Minor-Brown",p:"D",r:"Speaker-elect",t:true},
+  {c:"House",d:18,n:"Sophie Phillips",l:"Phillips",p:"D",r:"Member",t:false},
+  {c:"House",d:19,n:"Kimberly Williams",l:"Williams",p:"D",r:"Member",t:false},
+  {c:"House",d:20,n:"Alonna Berry",l:"Berry",p:"D",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:21,n:"Frank Burns",l:"Burns",p:"D",r:"Member",t:false},
+  {c:"House",d:22,n:"Michael F. Smith",l:"Smith",p:"R",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:23,n:"Dave Redlawsk",l:"Redlawsk",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:24,n:"Edward S. Osienski",l:"Osienski",p:"D",r:"Member",t:false},
+  {c:"House",d:25,n:"Cyndie Romer",l:"Romer",p:"D",r:"Majority Whip; Sandbox Subcomm.",t:true},
+  {c:"House",d:26,n:"Madinah Wilson-Anton",l:"Wilson-Anton",p:"D",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:27,n:"Eric Morrison",l:"Morrison",p:"D",r:"Member",t:false},
+  {c:"House",d:28,n:"Tyeisha Grier",l:"Grier",p:"D",r:"Newcomer (D-28)",t:true},
+  {c:"House",d:29,n:"William Bush",l:"Bush",p:"D",r:"Chair, 153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:30,n:"Shannon Morris",l:"Morris",p:"R",r:"Member",t:false},
+  {c:"House",d:31,n:"Sean M. Lynn",l:"Lynn",p:"D",r:"Member",t:false},
+  {c:"House",d:32,n:"Kerri Evelyn Harris",l:"Harris",p:"D",r:"Majority Leader",t:true},
+  {c:"House",d:33,n:"Morgan Hudson",l:"Hudson",p:"R",r:"Newcomer (154th)",t:false},
+  {c:"House",d:34,n:"Annie Norman",l:"Norman",p:"D",r:"Newcomer (154th)",t:false},
+  {c:"House",d:35,n:"Jesse R. Vanderwende",l:"Vanderwende",p:"R",r:"Member",t:false},
+  {c:"House",d:36,n:"Bryan W. Shupe",l:"Shupe",p:"R",r:"153rd Econ Dev/Commerce Comm.",t:true},
+  {c:"House",d:37,n:"Valerie Jones Giltner",l:"Jones Giltner",p:"R",r:"Minority Whip",t:true},
+  {c:"House",d:38,n:"Carlie Carey",l:"Carey",p:"R",r:"Newcomer (154th)",t:false},
+  {c:"House",d:39,n:"Daniel B. Short",l:"Short",p:"R",r:"Minority Leader; 153rd Commerce Comm.",t:true},
+  {c:"House",d:40,n:"Timothy D. Dukes",l:"Dukes",p:"R",r:"Member",t:false},
+  {c:"House",d:41,n:"John Atkins",l:"Atkins",p:"R",r:"Returning Member (154th)",t:false},
+  {c:"Senate",d:1,n:"Daniel Cruce",l:"Cruce",p:"D",r:"Member",t:false},
+  {c:"Senate",d:2,n:"Darius J. Brown",l:"Brown",p:"D",r:"153rd Banking/Business/Tech Comm.",t:true},
+  {c:"Senate",d:3,n:"S. Elizabeth Lockman",l:"Lockman",p:"D",r:"Majority Caucus",t:true},
+  {c:"Senate",d:4,n:"Laura V. Sturgeon",l:"Sturgeon",p:"D",r:"Majority Caucus",t:true},
+  {c:"Senate",d:5,n:"Shay Frisby",l:"Frisby",p:"D",r:"Newcomer (D-5)",t:true},
+  {c:"Senate",d:6,n:"Russell Huxtable",l:"Huxtable",p:"D",r:"Majority Caucus",t:true},
+  {c:"Senate",d:7,n:"Spiros Mantzavinos",l:"Mantzavinos",p:"D",r:"Chair, 153rd Banking/Business/Tech",t:true},
+  {c:"Senate",d:8,n:"Mara Gorman",l:"Gorman",p:"D",r:"Newcomer (from House)",t:false},
+  {c:"Senate",d:9,n:'John "Jack" Walsh',l:"Walsh",p:"D",r:"153rd Banking/Business/Tech Comm.",t:true},
+  {c:"Senate",d:10,n:"Stephanie L. Hansen",l:"Hansen",p:"D",r:"Majority Leader",t:true},
+  {c:"Senate",d:11,n:"Bryan Townsend",l:"Townsend",p:"D",r:"President Pro Tempore-elect",t:true},
+  {c:"Senate",d:12,n:"Nicole Poore",l:"Poore",p:"D",r:"153rd Banking/Business/Tech Comm.",t:true},
+  {c:"Senate",d:13,n:"Marie Pinkney",l:"Pinkney",p:"D",r:"Majority Whip",t:true},
+  {c:"Senate",d:14,n:"Kyra L. Hoffner",l:"Hoffner",p:"D",r:"Member",t:false},
+  {c:"Senate",d:15,n:"Emily A. Thompson",l:"Thompson",p:"R",r:"Newcomer (154th)",t:false},
+  {c:"Senate",d:16,n:"Eric Buckson",l:"Buckson",p:"R",r:"Member",t:false},
+  {c:"Senate",d:17,n:"Trey Paradee",l:"Paradee",p:"D",r:"Vice-Chair, 153rd Business/Tech",t:true},
+  {c:"Senate",d:18,n:"David L. Wilson",l:"Wilson",p:"R",r:"Member",t:false},
+  {c:"Senate",d:19,n:"Brian G. Pettyjohn",l:"Pettyjohn",p:"R",r:"Minority Whip; 153rd Tech Comm.",t:true},
+  {c:"Senate",d:20,n:"Gerald W. Hocker",l:"Hocker",p:"R",r:"Minority Leader",t:true},
+  {c:"Senate",d:21,n:"Bryant L. Richardson",l:"Richardson",p:"R",r:"153rd Banking/Business/Tech Comm.",t:true}
+];
+
+let currentMode = "de";
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function populateLegislators(filterText) {
+  const sel = document.getElementById("leg-select");
+  const prevVal = sel.value;
+  const q = (filterText || "").trim().toLowerCase();
+  sel.innerHTML = "";
+  const matches = DE_LEGISLATORS.filter(x => {
+    if (!q) return true;
+    const hay = `${x.c} district ${x.d} ${x.n} ${x.p} ${x.r}`.toLowerCase();
+    return hay.includes(q);
+  });
+  matches.forEach((x, idx) => {
+    const opt = document.createElement("option");
+    const prefix = x.c === "House" ? "Rep." : "Sen.";
+    opt.value = `${x.c}|${x.d}`;
+    opt.textContent = `${prefix} ${x.n} (${x.p}-${x.d})${x.r !== "Member" ? " — " + x.r : ""}`;
+    sel.appendChild(opt);
+  });
+  if (matches.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "No matching legislator — clear search to see all 62";
+    sel.appendChild(opt);
+  } else if ([...sel.options].some(o => o.value === prevVal)) {
+    sel.value = prevVal;
+  } else {
+    // Default to Speaker-elect Melissa Minor-Brown when unfiltered
+    const def = matches.find(x => x.c === "House" && x.d === 17);
+    if (def && !q) sel.value = "House|17";
+  }
+  renderLetter();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById("tab-de").classList.toggle("active", mode === "de");
+  document.getElementById("tab-na").classList.toggle("active", mode === "na");
+  document.getElementById("de-picker-wrap").style.display = mode === "de" ? "block" : "none";
+  document.getElementById("na-picker-wrap").style.display = mode === "na" ? "block" : "none";
+  document.getElementById("addr-label").textContent = mode === "de"
+    ? "Your Delaware Street Address (Optional for Print)"
+    : "Your Street Address or Organization (Optional)";
+  document.getElementById("loc-label").textContent = mode === "de"
+    ? "Your Delaware City/Town & ZIP Code"
+    : "Your City, State/Province & ZIP/Postal Code";
+  document.getElementById("sender-loc").placeholder = mode === "de" ? "e.g., Newark, DE 19711" : "e.g., Winnipeg, MB / Chicago, IL";
+  renderLetter();
+}
+
+function getLetterParts() {
+  const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const name = document.getElementById("sender-name").value.trim() || "[Your Full Name]";
+  const addr = document.getElementById("sender-addr").value.trim();
+  const loc = document.getElementById("sender-loc").value.trim() || (currentMode === "de" ? "[City/Town, DE ZIP]" : "[City, State/Province]");
+  const note = document.getElementById("sender-note").value.trim();
+
+  if (currentMode === "de") {
+    const val = document.getElementById("leg-select").value;
+    const [ch, dist] = (val || "House|17").split("|");
+    const leg = DE_LEGISLATORS.find(x => x.c === ch && String(x.d) === dist) || DE_LEGISLATORS[16];
+    const title = leg.c === "House" ? "Representative" : "Senator";
+    const body = leg.c === "House" ? "Delaware House of Representatives" : "Delaware State Senate";
+    return {
+      date: today,
+      toLines: [`The Honorable ${leg.n}`, body, "Legislative Hall, 411 Legislative Avenue", "Dover, DE 19901"],
+      re: "RE: Please Oppose the Proposed Artificial Intelligence Company / Agent-Managed Company Act (Title 6, Ch. 80–81)",
+      salutation: `Dear ${title} ${leg.l}:`,
+      opening: `As a Delaware resident and constituent in ${loc}, I urge you not to sponsor, advance, or vote for legislation chartering "Artificial Intelligence Companies" (AICs) or "Agent-Managed Companies" (AMCs) in the 154th General Assembly.`,
+      note,
+      leadIn: "Reading the June 2, 2026 draft text shows this proposal is a bad deal for Delaware workers, Delaware small businesses, and Delaware's own state budget:",
+      points: [
+        ["1. It Undermines Both Pillars of Delaware's Budget.", "Delaware's General Fund rests on Personal Income Tax paid by working Delawareans (~$2.38B net FY25) and Corporate & Entity Franchise revenues (~$2.02B/yr, up to $250,000 per Large Corporate Filer). The draft charges an AIC a flat $1,000/yr (§ 81-802)—with no cap on how many companies one AI agent runs. Replacing scaled, human-staffed businesses with $1,000 autonomous shells cuts franchise revenue while eliminating human paychecks that fund our income tax and local businesses."],
+        ["2. It Rigs the Market Against Human-Run Businesses.", "Software managers (§ 81-301(a)) run 24/7 at falling compute costs and machine speed. Ordinary human-run businesses cannot match that curve—and software agents do not spend wages in Delaware towns."],
+        ["3. It Charters Corporate Decisions With No Human Accountability.", "The draft presumes software \"knows\" and \"intends\" its actions (§ 81-103(e)–(f)) while shielding the owner from agency and instrumentality liability (§ 81-303(c)). The AI writes its own logs (§ 81-301(c)), state-held records are exempt from Delaware FOIA (§ 8011(a)), audits are optional (§ 8012(b)), and minimum capital is left blank (§ 81-102(19))."]
+      ],
+      closing: "Because this bill levies a tax, it requires a three-fifths supermajority (25 House / 13 Senate). Your vote directly matters. Please vote NO unless the bill requires an answerable living principal, mandatory independent audits, and a published statutory capital floor. Thank you for your service to Delaware.",
+      signoff: "Sincerely,",
+      name, addr, loc
+    };
+  } else {
+    const raw = document.getElementById("na-leader").value.split("|");
+    const [label, title, body, last] = raw;
+    return {
+      date: today,
+      toLines: [`The Honorable ${label.replace(/^(Speaker-elect |President Pro Tempore-elect |Representative |Senator )/, "")}`, body, "Legislative Hall, 411 Legislative Avenue", "Dover, DE 19901"],
+      re: "RE: Opposition to the Draft Delaware Artificial Intelligence Company / Agent-Managed Company Act (Title 6, Ch. 80–81)",
+      salutation: `Dear ${title} ${last}:`,
+      opening: `I am writing from ${loc} because Delaware's corporate law does not stay inside Delaware's borders. As the legal home to more than two million business entities, the corporate forms your General Assembly charters immediately reshape competition, employment, and accountability across the United States and Canada.`,
+      note,
+      leadIn: "I respectfully urge you not to advance the draft Artificial Intelligence Company / Agent-Managed Company Act in the 154th General Assembly for three reasons:",
+      points: [
+        ["1. No Human Accountability:", "The June 2, 2026 draft presumes software knows and intends its actions (§ 81-103(e)–(f)) while shielding the owner from agency and instrumentality liability (§ 81-303(c)), letting the AI write its own FOIA-exempt records (§ 81-301(c), § 8011(a)) with no mandatory independent audit (§ 8012(b))."],
+        ["2. Economic Self-Harm—Starting With Delaware:", "Eliminating human management payrolls shrinks household wages—the demand side of the economy—while trading Delaware's own ~$2.02 billion corporate franchise (up to $250,000 per Large Corporate Filer) and ~$2.38 billion+ Personal Income Tax base for flat $1,000 autonomous shells (§ 81-802)."],
+        ["3. Uncapped Fleet Monoculture:", "The draft places no limit on a single AI agent running fleets of B2B companies simultaneously (§§ 8001(6), 8007(b), 81-401(a)), undermining human-run competitors everywhere Delaware charters reach."]
+      ],
+      closing: "Corporate privileges exist to serve human communities, not to replace human judgment and accountability with shielded software shells. Please keep this bill in committee—or vote NO—unless an answerable living principal, mandatory independent audit standard, and published minimum capital threshold are enacted in law.",
+      signoff: "Respectfully,",
+      name, addr, loc
+    };
+  }
+}
+
+function renderLetter() {
+  const L = getLetterParts();
+  const el = document.getElementById("letter-preview");
+  el.innerHTML = `
+    <p>${esc(L.date)}</p>
+    <p>${L.toLines.map(esc).join("<br/>")}</p>
+    <p class="p-re">${esc(L.re)}</p>
+    <p>${esc(L.salutation)}</p>
+    <p>${esc(L.opening)}</p>
+    ${L.note ? `<p class="p-personal">${esc(L.note)}</p>` : ""}
+    <p>${esc(L.leadIn)}</p>
+    ${L.points.map(([h, b]) => `<p class="p-pt"><strong>${esc(h)}</strong> ${esc(b)}</p>`).join("")}
+    <p>${esc(L.closing)}</p>
+    <p style="margin-top:16px;">${esc(L.signoff)}</p>
+    <p style="margin-top:26px;">
+      <strong>${esc(L.name)}</strong><br/>
+      ${L.addr ? esc(L.addr) + "<br/>" : ""}${esc(L.loc)}
+    </p>
+  `;
+}
+
+function copyBuiltLetter() {
+  const L = getLetterParts();
+  const lines = [
+    L.date, "",
+    ...L.toLines, "",
+    L.re, "",
+    L.salutation, "",
+    L.opening, "",
+    ...(L.note ? [L.note, ""] : []),
+    L.leadIn, "",
+    ...L.points.map(([h, b]) => `${h} ${b}`), "",
+    L.closing, "",
+    L.signoff, "",
+    L.name,
+    ...(L.addr ? [L.addr] : []),
+    L.loc
+  ].join("\n");
+  navigator.clipboard.writeText(lines).then(() => flashToast("copy-toast"));
+}
+
+function copyParishBlurb() {
+  const txt = document.getElementById("parish-blurb").innerText.trim();
+  navigator.clipboard.writeText(txt).then(() => flashToast("blurb-toast"));
+}
+
+function flashToast(id) {
+  const t = document.getElementById(id);
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// DEFAC Double-Barrel Fiscal Boomerang Calculator
+function updateFiscal() {
+  const lcf = parseInt(document.getElementById("lcf-slider").value, 10);
+  const pitPct = parseFloat(document.getElementById("pit-slider").value);
+  document.getElementById("lcf-val").textContent = `${lcf} Large Corporate Filer${lcf === 1 ? "" : "s"}`;
+  document.getElementById("pit-val").textContent = `${pitPct.toFixed(1)}%`;
+
+  // Net franchise loss: $250,000 - $1,000 = $249,000 per displaced large filer
+  const franLossM = (lcf * 249000) / 1e6;
+  const shellsNeeded = lcf * 250;
+  // FY26 DEFAC net Personal Income Tax midpoint: $2,540M ($2.53B-$2.55B)
+  const pitLossM = (2540 * (pitPct / 100));
+  const totalLossM = franLossM + pitLossM;
+
+  document.getElementById("kpi-fran").textContent = `-$${franLossM.toFixed(2)}M`;
+  document.getElementById("kpi-shells").textContent = `Requires ${shellsNeeded.toLocaleString()} flat $1,000 AIC shells just to match those ${lcf} displaced filers.`;
+  document.getElementById("kpi-pit").textContent = `-$${pitLossM.toFixed(2)}M`;
+  document.getElementById("kpi-tot").textContent = `-$${totalLossM.toFixed(2)}M / yr`;
+}
+
+// Live WebCrypto SHA-256 Provenance Auditor (0 external dependencies)
+async function verifyPortalManifest() {
+  const statusEl = document.getElementById("sha-status-badge");
+  const tbody = document.getElementById("sha-manifest-rows");
+  if (!statusEl || !tbody) return;
+  statusEl.textContent = "⏳ Hashing files via WebCrypto SHA-256...";
+  statusEl.style.borderColor = "#f59e0b";
+  statusEl.style.color = "#991b1b";
+  try {
+    const resp = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const manifest = await resp.json();
+    const entries = Object.entries(manifest.files || {});
+    tbody.innerHTML = "";
+    let allMatch = true;
+    const t0 = performance.now();
+    for (const [relPath, meta] of entries) {
+      const fResp = await fetch("./" + relPath, { cache: "no-store" });
+      const buf = await fResp.arrayBuffer();
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      const ok = hex === meta.sha256;
+      if (!ok) allMatch = false;
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        `<td><a href="./${relPath}" download style="color:var(--cyan);text-decoration:none;"><code>${relPath}</code></a></td>` +
+        `<td class="num">${buf.byteLength.toLocaleString()} B</td>` +
+        `<td><code style="font-size:11px">${hex.slice(0, 22)}…</code></td>` +
+        `<td class="num" style="color:${ok ? "#047857" : "#cc1f1f"};font-weight:700">${ok ? "SHA-256 MATCH ✓" : "MISMATCH ✗"}</td>`;
+      tbody.appendChild(tr);
+    }
+    const elapsed = (performance.now() - t0).toFixed(1);
+    statusEl.textContent = allMatch
+      ? `✓ ${entries.length}/${entries.length} Public Files Verified Bit-Exact in ${elapsed} ms`
+      : "✗ Digest Mismatch Detected";
+    statusEl.style.color = allMatch ? "#047857" : "#cc1f1f";
+    statusEl.style.borderColor = allMatch ? "#047857" : "#cc1f1f";
+  } catch (err) {
+    statusEl.textContent = "ℹ Local file:// preview — serve over HTTP/GitHub Pages for live WebCrypto fetch";
+    statusEl.style.color = "#94a3b8";
+    statusEl.style.borderColor = "#334155";
+  }
+}
+
+// Wire controls
+document.getElementById("leg-filter").addEventListener("input", e => populateLegislators(e.target.value));
+document.getElementById("leg-select").addEventListener("change", renderLetter);
+document.getElementById("na-leader").addEventListener("change", renderLetter);
+["sender-name", "sender-addr", "sender-loc", "sender-note"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderLetter);
+});
+document.getElementById("lcf-slider").addEventListener("input", updateFiscal);
+document.getElementById("pit-slider").addEventListener("input", updateFiscal);
+
+populateLegislators("");
+updateFiscal();
+verifyPortalManifest();
+</script>
+</body>
+</html>

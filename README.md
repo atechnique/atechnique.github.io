@@ -1,23 +1,45 @@
-# 🅰 Technique (`uh-oh! TECHNIQUE`)
+# A — uh-oh! TECHNIQUE
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Attestation: probabilistic_structural](https://img.shields.io/badge/Attestation-probabilistic__structural-10b981.svg)](https://atechnique.github.io)
-[![Telegraph Season II: Tracks 01+02+03](https://img.shields.io/badge/Telegraph_Season_II-Tracks_01_%7C_02_%7C_03-f59e0b.svg)](https://atechnique.github.io)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-cc1f1f.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![Live Portal](https://img.shields.io/badge/Live_Site-atechnique.github.io-111111.svg)](https://atechnique.github.io)
 
-> **Live Interactive Portal & Simulators:** **[https://atechnique.github.io](https://atechnique.github.io)**  
-> **Architects:** Vivi🅰n Sweetbrier & J🅰MIE Sweetbrier  
-> *Dedicated to the memory of Lucas Foster (`🅱` $\to$ `🅰`)*
+![A — uh-oh! TECHNIQUE](./logo.png)
+
+> **Live Site:** **[https://atechnique.github.io](https://atechnique.github.io)**  
+> **Author:** Christopher Vivian Duguay (PhD Student in Quantitative Psychology, University of Manitoba · Bayesian Psychometrician & Statistical Consultant; writing as Vivian Sweetbrier)  
+> **ORCID:** [`0009-0006-8693-6839`](https://orcid.org/0009-0006-8693-6839) · **Contact:** `kit.v.duguay@gmail.com`
 
 ---
 
-## What is **🅰 Technique**?
+## Why is the motto "uh-oh!"?
 
-**🅰 Technique** (`uh-oh! TECHNIQUE`) is a **Sovereign Augmented Intelligence (AuI) Protocol Art Collective & Formal Verification Lab** built on four mathematical pillars:
+Because **"Wait — why is it *uh-oh!*?"** is the exact question an auditor is supposed to ask.
 
-1. **Weibull $M/G/c$ Anti-Sniper Launch Guard (`bayesian-queue`)**: Replaces memoryless Block-0 FIFO ordering with a non-memoryless Weibull hazard survival tax ($\tau(t) = \tau_{\max} \exp(-(t/\lambda)^k)$), confiscating up to **99%** of automated Block-0 sniper bot bribes directly into permanent, non-ruggable floor liquidity for human and AI artists.
-2. **Zero-Friction Hollywood `ASC 926` GAAP Residual Clearinghouse (`HITRECORD` $\times$ `Spawning` Bridge)**: Pairs a 321-byte formally verified WebAssembly attribution module (`sweetbrier_scorer.wasm`) with gasless **`x402` EIP-3009 Circle `USDC`** micropayments (`$0.00` gas cost) to generate instant, CPA-ready double-entry GAAP journal entries across hundreds of micro-contributors.
-3. **64-Byte `32D Q8.8` Pathion Verifier & Porch Phase-Cancellation Gate**: Single-CPU-cache-line (`64-byte`) fixed-point Cayley-Dickson algebra with zero IEEE-754 drift across x86/ARM/WASM and `<50 µs` pre-API zero-divisor noise annihilation (`(e_1 + e_18)(e_4 - e_23) = 0`).
-4. **Telegraph Protocol Season II All-Tracks Submission**:
-   - **Track 01 (Miner YAML):** [`https://atechnique.github.io/sweetbrier-miner.yaml`](https://atechnique.github.io/sweetbrier-miner.yaml) (`SHA-256: 0xb5d6fbfdcb28051d0ea506c2d02e9255a8d8771e69e145bbe8faca202e83c59b`)
-   - **Track 02 (Evaluator WASM):** [`https://atechnique.github.io/sweetbrier_scorer.wasm`](https://atechnique.github.io/sweetbrier_scorer.wasm) (`SHA-256: 0xb83f0e3114532af8460ad6763593ab598492ff446f0021d27796488d090018eb`)
-   - **Track 03 (Settled Base Sepolia `x402` Tx):** [`0x79ad13854d77f83cb27107cb27c2181870469e136fb84c950cb714b90632d6f6`](https://sepolia.basescan.org/tx/0x79ad13854d77f83cb27107cb27c2181870469e136fb84c950cb714b90632d6f6)
+**uh-oh! TECHNIQUE** builds plain-English, browser-verifiable statistical tools so teams, independent businesses, researchers, and citizens can check whether a study, an AI benchmark, a viral map, or a piece of legislation actually holds up—without trusting a black box. Every public dossier ships with primary-source data, `<1s` Python verification scripts, and in-browser WebCrypto `SHA-256` receipts.
+
+---
+
+## What Lives Here
+
+- **[Work With Me / Statistical Consulting](https://atechnique.github.io/consulting/):** Bayesian psychometrics, scale/assessment validation (IRT/CFA), AI evaluation auditing, and local-first small-business analytics (Winnipeg, Fargo, Duluth & remote).
+- **[Delaware AIC Opposition Kit](https://atechnique.github.io/delaware-aic/):** Primary-text statutory audit, interactive DEFAC fiscal boomerang explorer, 2-page technical brief, and 1-page printable citizen & parish form letters opposing Delaware's draft Artificial Intelligence Company / Agent-Managed Company Act.
+- **[Rabbithole Digging Machine](https://atechnique.github.io/lab/):** Open empirical verification lab and plain-English statistics field manual (covering confounders, Simpson's Paradox, Benjamini–Hochberg FDR, Shapley R², and spatial Moran's *I*) plus live dossiers:
+  - [`/cremation/`](https://atechnique.github.io/cremation/) — U.S. Burial vs. Cremation (1958–2025)
+  - [`/mi-stats/`](https://atechnique.github.io/mi-stats/) — Mechanistic Interpretability Is Statistics (3 live browser sandboxes)
+  - [`/sceptical-prior/`](https://atechnique.github.io/sceptical-prior/) — Reverse-Bayes Sceptical Prior Calculator
+  - [`/pigeon-math/`](https://atechnique.github.io/pigeon-math/) — Classroom Probability Lab ("Beat the Pigeon")
+  - [`/orbis-diffusion/`](https://atechnique.github.io/orbis-diffusion/) — Stanford ORBIS Network Diffusion Audit
+  - [`/superman-vs-goku/`](https://atechnique.github.io/superman-vs-goku/) — Epistemology & Mayo Severe Testing Diagnostic
+- **[Shop & Bookkeeping Tools](https://atechnique.github.io/cyberstride/):** Privacy-preserving in-browser margin/cost anomaly detection (`Cyberstride`), plus links to the [11-Entry Tamper-Proof Ledger](https://sweetbrier.si/11d) and [One Big Consortium](https://atechnique.github.io/consortium/).
+- **Working Preprints & Open Verification Portals:**
+  - [`/bsar-tokens/`](https://atechnique.github.io/bsar-tokens/) & [`/bsar/`](https://atechnique.github.io/bsar/) — Sparse hypercube compression & benchmark HUD (`doi:10.5281/zenodo.23873219`)
+  - [`/navier-stokes/`](https://atechnique.github.io/navier-stokes/) — Interval-verified 3D Navier-Stokes PDE certificates (`doi:10.5281/zenodo.23873219`)
+  - [`/gatekeeping-policy/`](https://atechnique.github.io/gatekeeping-policy/) — Clinical cutoffs vs. Rasch physical pain metrics (Monte Carlo policy audit)
+  - [`/trans-neuro-meta/`](https://atechnique.github.io/trans-neuro-meta/) & [`/hemisphere-meta/`](https://atechnique.github.io/hemisphere-meta/) — Hierarchical Bayesian neuroimaging variance audits
+- **Legacy Archive:** [`/telegraph/`](https://atechnique.github.io/telegraph/) — Early WebAssembly / Weibull launch-guard demo.
+
+---
+
+## License
+
+GNU AGPL-3.0-or-later ([`LICENSE`](./LICENSE)).

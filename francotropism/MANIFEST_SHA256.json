@@ -1,9 +1,9 @@
 {
   "portal": "/francotropism/",
-  "title": "Norme Francotrope NF-11 \u2014 Dakar <-> Quebec Economic Schengen Common Book",
+  "title": "Norme Francotrope NF-11 — Dakar <-> Quebec Economic Schengen Common Book",
   "attestation": "probabilistic_structural",
   "files": {
-    "index.html": "5ed538bb7a55ecbc46d2990a51e543f5a28707ee4d870248afd94670ca618dcb",
+    "index.html": "33a54fbb70f148077797039c97385267b2b289a7f6f72aff4d2332a4a3a58663",
     "nf11_francotrope.py": "77e5a4973fb264cafb723ecf4613b4876e961ca0d0e85ec4112951268d453536"
   }
 }

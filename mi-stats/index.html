@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>📐 Mechanistic Interpretability Is Statistics: The Rosetta Stone &amp; Open Linear-Algebra Syllabus | PARHDM #012</title>
+<title>📐 Mechanistic Interpretability Is Statistics: The Rosetta Stone &amp; Open Linear-Algebra Syllabus | Rabbithole Digging Machine #012</title>
 <meta name="description" content="Open-source Rosetta Stone, interactive linear-algebra sandboxes, and 7-module university &amp; actuarial curriculum translating the 183-page Oxford Martin AIGI (2026) Mechanistic Interpretability monograph into classical statistics, Schmid-Leiman (1957) bifactor models, Frisch-Waugh-Lovell projections, and reinsurance-grade AI assurance."/>
 <style>
   :root {
@@ -29,7 +29,7 @@
     color:var(--cyan); text-decoration:none; background:var(--panel);
     border:1px solid var(--border); padding:6px 12px; border-radius:7px; transition:border-color .15s;
   }
-  .nav a:hover { border-color:var(--gold); color:#fde68a; }
+  .nav a:hover { border-color:var(--gold); color:#991b1b; }
   .hero {
     background:linear-gradient(135deg,#121a2f 0%,#0f1f26 100%);
     border:1px solid rgba(245,185,66,0.48); border-left:5px solid var(--gold);
@@ -40,7 +40,7 @@
     text-transform:uppercase; letter-spacing:0.06em; font-weight:700;
   }
   h1 { margin:8px 0 12px; font-size:29px; line-height:1.22; }
-  .lead { margin:0 0 16px; color:#e2e8f0; font-size:15.2px; max-width:980px; }
+  .lead { margin:0 0 16px; color:#1f2937; font-size:15.2px; max-width:980px; }
   .kpi-row {
     display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
     gap:11px; margin-top:16px;
@@ -64,7 +64,7 @@
     background:var(--panel); border:1px solid var(--border);
     border-radius:13px; padding:20px; margin-bottom:18px;
   }
-  .card h3 { margin:4px 0 8px; font-size:18px; color:#f8fafc; }
+  .card h3 { margin:4px 0 8px; font-size:18px; color:#111111; }
   .sub { margin:0 0 14px; font-size:13.5px; color:var(--muted); }
   .btn {
     background:var(--gold); color:#07090f; border:none; border-radius:8px; padding:8px 14px;
@@ -74,7 +74,7 @@
   .btn:hover { opacity:0.92; }
   .btn.emerald { background:var(--emerald); color:#04130d; }
   .btn.secondary { background:#182235; color:var(--text); border:1px solid var(--border); }
-  .btn.secondary.active { border-color:var(--gold); color:#fde68a; background:#232c43; }
+  .btn.secondary.active { border-color:var(--gold); color:#991b1b; background:#232c43; }
   .slider-row { margin-bottom:12px; }
   .slider-row label { display:flex; justify-content:space-between; font-size:12.8px; margin-bottom:4px; gap:8px; }
   input[type=range] { width:100%; accent-color:var(--gold); cursor:pointer; }
@@ -95,7 +95,7 @@
   th { color:var(--cyan); font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.04em; }
   code {
     font-family:var(--mono); font-size:11.8px; background:rgba(15,23,42,0.85);
-    padding:2px 5px; border-radius:4px; color:#fde68a;
+    padding:2px 5px; border-radius:4px; color:#991b1b;
   }
   .pill {
     display:inline-block; padding:2px 7px; border-radius:99px; font-family:var(--mono);
@@ -106,7 +106,7 @@
     padding:14px 18px; margin-bottom:11px;
   }
   details.syl summary {
-    cursor:pointer; font-weight:700; font-size:15px; color:#f8fafc;
+    cursor:pointer; font-weight:700; font-size:15px; color:#111111;
     display:flex; justify-content:space-between; align-items:center; list-style:none;
   }
   details.syl summary::-webkit-details-marker { display:none; }
@@ -117,13 +117,31 @@
     font-family:var(--mono); font-size:12px; color:var(--muted);
   }
 </style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
 </head>
 <body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
 <div class="wrap">
   <div class="nav">
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a href="../index.html">🏠 🅰 Technique Home</a>
-      <a href="../lab/index.html">🐇 PARHDM Lab</a>
+      <a href="../lab/index.html">🐇 Rabbithole Digging Machine</a>
       <a href="../bsar/index.html">⚡ BSA-R Sparse Compute</a>
       <a href="../pigeon-math/index.html">🐦 Classroom Bayes (#010)</a>
     </div>
@@ -131,7 +149,7 @@
   </div>
 
   <section class="hero">
-    <div class="eyebrow">PARHDM Dossier #012 · Open University Curriculum &amp; Actuarial AI Assurance Standard · Oxford AIGI (2026) Audit</div>
+    <div class="eyebrow">Rabbithole Digging Machine · Dossier #012 · Open Self-Study Syllabus &amp; Actuarial AI Assurance Notes · Oxford AIGI (2026) Audit</div>
     <h1>📐 Mechanistic Interpretability Is Statistics: The Rosetta Stone &amp; Linear-Algebra Field Manual</h1>
     <p class="lead">
       Fewer than 5,000 machine learning researchers speak bespoke Mechanistic Interpretability (MI) jargon—yet <strong>hundreds of thousands of statisticians, psychometricians, actuaries, and econometricians already know 90% of the underlying math</strong>.
@@ -396,7 +414,7 @@
   </div>
 
   <footer>
-    <div>📐 PARHDM Dossier #012 &middot; 🅰 Technique (<code>sweetbrier.si/mi-stats/</code>) &times; Sweetbrier Sovereign Node</div>
+    <div>📐 Rabbithole Digging Machine · Dossier #012 &middot; uh-oh! TECHNIQUE (<code>atechnique.github.io/mi-stats/</code>) &times; Sweetbrier Sovereign Node</div>
     <div>License: <a href="../LICENSE" style="color:var(--gold);text-decoration:none;">GNU AGPLv3 (Free &amp; Open)</a> &middot; Commercial / Co-Op Dual-Licensing Available &middot; Attestation: <code>probabilistic_structural</code> (□ Verified)</div>
   </footer>
 </div>

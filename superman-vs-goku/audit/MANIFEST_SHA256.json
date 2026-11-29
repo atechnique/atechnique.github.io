@@ -1,0 +1,49 @@
+{
+  "slug": "superman-vs-goku",
+  "dossier_number": "009",
+  "generated_at_utc": "2026-11-15T02:16:58.784890+00:00",
+  "attestation": "probabilistic_structural",
+  "preregistered_crux_sha256": "dd3e945c71f47c20e6ea7cebf6b3d9e6933123f08efe5d196033c0ceaa166f21",
+  "files": {
+    "data/audit_summary.json": {
+      "bytes": 28763,
+      "sha256": "8079e72e431ed6435d4555f675860c4805bd67a5f421e88392792147d5990b0b"
+    },
+    "data/mc_stress_results.csv": {
+      "bytes": 2625,
+      "sha256": "b82da125570295e7145b4badede5060a803fd44c0cb6d4cb93ec07c53d0243ea"
+    },
+    "data/r_psychometrics/bws_feat_utilities.csv": {
+      "bytes": 849,
+      "sha256": "9459a6e2a21c674115bd880656952a2527346503e8d80e6bb2ceabfded6a6c4a"
+    },
+    "data/r_psychometrics/cfa_fit_65split.csv": {
+      "bytes": 196,
+      "sha256": "1ae055b8fda29cd2d8708b57f5f80c5be559ee5bdf62bd1ea7c1ee4f6495b28a"
+    },
+    "data/r_psychometrics/efa_oblimin_loadings_35split.csv": {
+      "bytes": 3687,
+      "sha256": "a2c961596b142b3b574356da1cfbc74a83cf9b02ce7b15106cd95b1aaf8cf28a"
+    },
+    "data/r_psychometrics/measurement_invariance.csv": {
+      "bytes": 249,
+      "sha256": "5cc33c77cb8f97371d667de56e48e74b3feb5ac7813712c41742dc803d003de0"
+    },
+    "data/r_psychometrics/ordinal_horizon_polr.csv": {
+      "bytes": 571,
+      "sha256": "98110fb7dbd58f61c4d19de2e55842b02855cd67a2f9e77641403cbf02aab463"
+    },
+    "data/verified_respondents_qc.csv": {
+      "bytes": 130897,
+      "sha256": "7fd46b7707772f655186e3fae9d43e6f10f669bcdd66fffeadaf4a3cac67da50"
+    },
+    "index.html": {
+      "bytes": 111194,
+      "sha256": "05e95f316dc2183235bba515d82055a7fe996518fca2291ccbef8ea40cef922c"
+    },
+    "scripts/reproduce_analysis.py": {
+      "bytes": 2742,
+      "sha256": "dd9c56187e1996476b23a6c7b2977f97e02c28be1ca032db4cb33e52e8f9d086"
+    }
+  }
+}

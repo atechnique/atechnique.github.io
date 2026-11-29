@@ -30,7 +30,7 @@
   .kpi { font-size: 26px; font-weight: 700; margin: 4px 0; }
   .small { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-  .badge.ok { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+  .badge.ok { background: rgba(16,185,129,0.16); color: #065f46; }
   .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
   .badge.danger { background: rgba(244,63,94,0.18); color: #fda4af; }
   .gauge-row { display: grid; grid-template-columns: 112px 1fr 52px; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
@@ -41,8 +41,26 @@
   textarea { width: 100%; height: 66px; background: #100d1a; color: var(--txt); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 12px; margin-top: 8px; }
   code { background: #241c38; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
 </style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
 </head>
 <body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
 <div class="wrap">
   <header>
     <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">← 🅰 Technique Home</a> &nbsp;&bull;&nbsp; One Big Backend &bull; Module 12 (GNU AGPLv3 &bull; 100% Private In-Browser)</div>
@@ -107,7 +125,7 @@
   <div class="grid2">
     <div class="card">
       <h2>Daily Series, Bayesian Forecast &amp; Changepoint Ribbon <span id="unitTag" class="small"></span></h2>
-      <svg id="chart" viewBox="0 0 740 270" style="width:100%;height:auto;background:#100d1a;border-radius:10px;border:1px solid #261e3b"></svg>
+      <svg id="chart" viewBox="0 0 740 270" style="width:100%;height:auto;background:#faf9f7;border-radius:10px;border:1px solid #261e3b"></svg>
       <div style="margin-top:12px">
         <div class="small"><strong>Try Your Own Shop Numbers</strong> (comma or newline separated daily sales, margin, or supplier cost — runs instantly in your browser):</div>
         <textarea id="csvBox" oninput="runCustomCSV()"></textarea>

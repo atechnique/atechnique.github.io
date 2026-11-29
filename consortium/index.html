@@ -50,16 +50,16 @@
   }
   .hero h1 { margin: 0; font-size: 32px; letter-spacing: -0.02em; color: #fff; }
   .hero h1 span { color: var(--gold); }
-  .hero p.lead { margin: 12px 0 0; color: #cbd5e1; font-size: 15.5px; max-width: 960px; }
+  .hero p.lead { margin: 12px 0 0; color: #374151; font-size: 15.5px; max-width: 960px; }
   .quote-strip {
     margin-top: 14px; padding: 11px 14px; border-radius: 10px;
     background: rgba(9, 12, 20, 0.85); border-left: 3px solid var(--emerald);
-    font-family: var(--mono); font-size: 12.5px; color: #a7f3d0;
+    font-family: var(--mono); font-size: 12.5px; color: #065f46;
   }
   .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-family: var(--mono); font-size: 11px; }
   .pill { padding: 5px 11px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); }
-  .pill.gold { border-color: rgba(245,185,66,0.55); color: #fde68a; }
-  .pill.emerald { border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+  .pill.gold { border-color: rgba(245,185,66,0.55); color: #991b1b; }
+  .pill.emerald { border-color: rgba(16,185,129,0.55); color: #065f46; }
   .pill.cyan { border-color: rgba(56,189,248,0.55); color: #bae6fd; }
   .pill.violet { border-color: rgba(167,139,250,0.55); color: #ddd6fe; }
 
@@ -74,7 +74,7 @@
   button.emerald, .btn.emerald { background: var(--emerald); color: #04130e; }
   button.cyan, .btn.cyan { background: rgba(56,189,248,0.16); color: #bae6fd; border: 1px solid rgba(56,189,248,0.5); font-weight: 700; }
   button.ghost, .btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--border); font-weight: 700; }
-  button.danger { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 6px 10px; font-weight: 700; }
+  button.danger { background: rgba(239,68,68,0.14); color: #b91c1c; border: 1px solid rgba(239,68,68,0.4); padding: 6px 10px; font-weight: 700; }
 
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
   .grid-2 { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 20px; margin-bottom: 26px; align-items: start; }
@@ -105,7 +105,7 @@
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
     padding: 8px 12px; border-radius: 8px; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
   }
-  .preset-btn.active { border-color: var(--gold); color: #fde68a; background: rgba(245,185,66,0.12); }
+  .preset-btn.active { border-color: var(--gold); color: #991b1b; background: rgba(245,185,66,0.12); }
 
   .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
   @media (max-width: 680px) { .field-grid { grid-template-columns: 1fr; } }
@@ -133,13 +133,13 @@
     display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     margin: 12px 0;
   }
-  .status-banner.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
-  .status-banner.err { background: rgba(239,68,68,0.13); border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; }
+  .status-banner.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.5); color: #065f46; }
+  .status-banner.err { background: rgba(239,68,68,0.13); border: 1px solid rgba(239,68,68,0.5); color: #b91c1c; }
 
   .clause10-box {
     display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px;
     background: var(--panel2); border: 1px solid var(--border); border-radius: 9px;
-    font-size: 12.8px; color: #cbd5e1; margin-top: 10px;
+    font-size: 12.8px; color: #374151; margin-top: 10px;
   }
   .clause10-box input[type="checkbox"] { margin-top: 3px; transform: scale(1.15); accent-color: var(--emerald); }
 
@@ -162,7 +162,7 @@
   .toast {
     display: none; margin-top: 10px; padding: 9px 12px; border-radius: 8px;
     background: rgba(16,185,129,0.18); border: 1px solid var(--emerald);
-    color: #a7f3d0; font-family: var(--mono); font-size: 11.5px;
+    color: #065f46; font-family: var(--mono); font-size: 11.5px;
   }
 
   .charter-doc {
@@ -172,7 +172,7 @@
     color: var(--gold); font-family: var(--mono); font-size: 13px; text-transform: uppercase;
     letter-spacing: 0.06em; margin: 20px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 5px;
   }
-  .charter-doc ol { padding-left: 20px; margin: 8px 0; color: #e2e8f0; font-size: 14.2px; }
+  .charter-doc ol { padding-left: 20px; margin: 8px 0; color: #1f2937; font-size: 14.2px; }
   .charter-doc li { margin-bottom: 10px; }
   .sig-grid {
     display: grid; grid-template-columns: 1fr 1fr 0.6fr; gap: 14px; margin-top: 14px;
@@ -205,8 +205,26 @@
   }
   footer a { color: var(--cyan); text-decoration: none; }
 </style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
 </head>
 <body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
 <div class="container no-print">
   <div class="breadcrumb">
     <a href="../index.html">← Back to 🅰 Technique Clearinghouse Hub</a>
@@ -396,12 +414,12 @@
   </div>
 
   <div class="charter-doc">
-    <p style="margin-top:0;color:#cbd5e1;font-style:italic;">
+    <p style="margin-top:0;color:#374151;font-style:italic;">
       Version 0.1. One page by design. Anyone may read it. There is nothing here to steal: the Consortium is the people who countersign, not the text.
     </p>
 
     <h3>What This Is</h3>
-    <p style="color:#e2e8f0;font-size:14.5px;">
+    <p style="color:#1f2937;font-size:14.5px;">
       One Big Consortium is an unincorporated association of artists and patrons who form small syndicates, one per project, to make and sell work together under a written, deterministic split of the money. The Consortium owns nothing, holds no one&rsquo;s rights, and binds no one beyond the project sheets they sign.
     </p>
 

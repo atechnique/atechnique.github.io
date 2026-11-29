@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (A Technique / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Work With Me — Christopher Vivian Duguay · Bayesian Psychometrician &amp; Statistical Consultant</title>
+<meta name="description" content="Bayesian psychometrics, statistical consulting, AI evaluation audits, and practical small-business analytics by Christopher Vivian Duguay (PhD Student in Quantitative Psychology, University of Manitoba). Winnipeg, Fargo, Duluth &amp; Remote."/>
+<style>
+  :root {
+    --bg: #080b12;
+    --panel: #111624;
+    --panel2: #0c101b;
+    --border: #232d42;
+    --gold: #f59e0b;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 80% 0%, #171d33 0%, var(--bg) 56%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.62;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 76px; }
+
+  /* TOP NAV */
+  .topnav {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 12px; margin-bottom: 22px; font-size: 13.5px;
+  }
+  .topnav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+  .topnav a:hover { color: var(--text); }
+  .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* HERO */
+  .hero {
+    padding: 34px 30px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.10) 0%, rgba(17,22,36,0.97) 55%, rgba(245,158,11,0.10) 100%);
+    border: 1px solid var(--border); margin-bottom: 30px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--gold); font-weight: 700;
+  }
+  h1 { margin: 8px 0 12px; font-size: 34px; line-height: 1.16; letter-spacing: -0.02em; max-width: 820px; }
+  .lead { margin: 0; color: #374151; font-size: 16px; max-width: 760px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; align-items: center; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
+    border-radius: 9px; background: var(--gold); color: #080b12;
+    font-weight: 800; font-size: 14px; text-decoration: none;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
+    border-radius: 9px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); font-weight: 700; font-size: 14px; text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: #fff; }
+
+  .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill {
+    font-family: var(--mono); font-size: 11.5px; padding: 4px 10px;
+    border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill strong { color: var(--text); }
+
+  /* SECTIONS */
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+    gap: 8px; margin: 36px 0 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .sec-head h2 { margin: 0; font-size: 22px; color: #111111; }
+  .sec-head span { font-size: 13.5px; color: var(--muted); }
+
+  /* 4 SERVICE PILLARS */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .pillar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .pillar.p1 { border-top: 4px solid var(--gold); }
+  .pillar.p2 { border-top: 4px solid var(--cyan); }
+  .pillar.p3 { border-top: 4px solid var(--violet); }
+  .pillar.p4 { border-top: 4px solid var(--emerald); }
+  .pillar h3 { margin: 2px 0 4px; font-size: 18px; color: #111111; }
+  .pillar p { margin: 0; font-size: 14px; color: #374151; }
+  .pillar ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+  .pillar li { margin-bottom: 5px; }
+
+  /* PRICING TIERS */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 920px) { .tiers { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .tier.featured { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245,158,11,0.25); }
+  .price { font-size: 26px; font-weight: 800; color: var(--gold); letter-spacing: -0.02em; margin: 6px 0 2px; }
+  .price-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .tier h3 { margin: 0; font-size: 18px; color: #111111; }
+  .tier p { margin: 8px 0 0; font-size: 13.8px; color: #374151; }
+  .tier ul { margin: 10px 0 0; padding-left: 18px; font-size: 13.3px; color: var(--muted); }
+  .tier li { margin-bottom: 6px; }
+
+  /* SLIDING SCALE CALLOUT */
+  .callout {
+    margin-top: 18px; padding: 18px 22px; border-radius: 12px;
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.35);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+  }
+  .callout strong { color: #065f46; }
+  .callout p { margin: 0; font-size: 14px; color: #374151; max-width: 820px; }
+
+  /* PROOF CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+    border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .chip:hover { border-color: var(--cyan); color: #fff; }
+
+  /* CONTACT BOX */
+  .contact-box {
+    margin-top: 34px; padding: 28px; border-radius: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+  }
+  .contact-box h2 { margin: 0 0 6px; font-size: 22px; }
+  .contact-box p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 640px; }
+
+  footer {
+    margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  footer a { color: var(--cyan); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+<div class="wrap">
+
+  <nav class="topnav">
+    <a href="../index.html">← Back to uh-oh! TECHNIQUE</a>
+    <div class="nav-links">
+      <a href="#services">What I Do</a>
+      <a href="#pricing">Rates &amp; Packages</a>
+      <a href="#proof">Live Proof</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">Christopher Vivian Duguay · Bayesian Psychometrician &amp; Statistical Consultant</div>
+    <h1>Hire a statistician who makes the math legible—and proves it in the open.</h1>
+    <p class="lead">
+      I am a <strong>PhD Student in Quantitative Psychology</strong> (University of Manitoba), trained as a Bayesian psychometrician, and an independent statistical consultant.
+      Organizations hire me to <strong>validate assessments and surveys, build Bayesian &amp; causal models, audit AI benchmarks, and set up practical, no-nonsense analytics</strong> for real operations.
+      Every engagement ships with plain-English decision memos and reproducible code you own outright.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="mailto:kit.v.duguay@gmail.com?subject=Consulting%20Inquiry%20—%2020-min%20Scoping%20Call">✉️ Email to Book a 20-Min Scoping Call</a>
+      <a class="btn-secondary" href="#pricing">See Rates &amp; Packages ↓</a>
+      <a class="btn-secondary" href="../lab/index.html">🐇 Inspect Rabbithole Digging Machine</a>
+    </div>
+    <div class="quick-bar">
+      <span class="pill"><strong>Base:</strong> Winnipeg, MB · Red River Valley (Fargo &amp; Duluth) · Remote Worldwide</span>
+      <span class="pill"><strong>Stack:</strong> R, Stan, PyMC, Python, IRT/CFA, Causal &amp; Reverse-Bayes</span>
+      <span class="pill"><strong>Guarantee:</strong> Zero black boxes · Full code &amp; data handoff</span>
+    </div>
+  </section>
+
+  <!-- 4 SERVICE PILLARS -->
+  <div class="sec-head" id="services">
+    <h2>What You Can Hire Me For</h2>
+    <span>Four concrete areas where rigorous measurement saves real money and prevents bad decisions</span>
+  </div>
+
+  <section class="grid-2">
+    <div class="pillar p1">
+      <div class="eyebrow" style="color:var(--gold);">01 · Psychometrics &amp; Assessment</div>
+      <h3>Make sure your tests, surveys, and rubrics actually measure what they claim</h3>
+      <p>Bad measurement quietly ruins hiring, education, clinical screening, and product research. I design and audit instruments that hold up under scrutiny.</p>
+      <ul>
+        <li>Item Response Theory (IRT / Rasch), Confirmatory Factor Analysis (CFA), and reliability/validity audits</li>
+        <li>Survey design, shortening bloated scales, and detecting differential item functioning (bias across groups)</li>
+        <li>Scoring rubrics, standard-setting, and longitudinal growth modeling</li>
+      </ul>
+    </div>
+
+    <div class="pillar p2">
+      <div class="eyebrow" style="color:var(--cyan);">02 · Bayesian Modeling &amp; Causal Inference</div>
+      <h3>Get honest uncertainty intervals instead of fragile p-values</h3>
+      <p>When data is noisy, hierarchical, or small-sample, standard off-the-shelf regressions mislead. I build transparent probabilistic models tailored to your decision.</p>
+      <ul>
+        <li>Hierarchical / multilevel Bayesian models in Stan, PyMC, and R (brms)</li>
+        <li>Meta-analysis, evidence synthesis, and Reverse-Bayes / Sceptical Prior stress-testing</li>
+        <li>Experimental design, power/precision analysis, and observational causal inference</li>
+      </ul>
+    </div>
+
+    <div class="pillar p3">
+      <div class="eyebrow" style="color:var(--violet);">03 · AI &amp; Evaluation Auditing</div>
+      <h3>Separate real model capability from benchmark theater</h3>
+      <p>AI evaluation is a measurement problem. I bring classical psychometrics and statistical rigor to LLM evals, scoring harnesses, and vendor claims.</p>
+      <ul>
+        <li>Auditing internal or vendor AI benchmarks for construct validity, contamination, and variance</li>
+        <li>Designing human + automated evaluation harnesses with calibrated confidence bounds</li>
+        <li>Translating mechanistic interpretability and AI claims into testable statistical hypotheses</li>
+      </ul>
+    </div>
+
+    <div class="pillar p4">
+      <div class="eyebrow" style="color:var(--emerald);">04 · Small Business &amp; Nonprofit Operations</div>
+      <h3>Practical AI &amp; statistical workflows without cloud lock-in</h3>
+      <p>Built for independent shops, regional businesses (Winnipeg, Fargo, Duluth &amp; beyond), and nonprofits that need honest numbers and useful automation—not enterprise bloat.</p>
+      <ul>
+        <li>Separating one-day noise from real margin/cost bleeds in sales and supplier data</li>
+        <li>Setting up practical, privacy-preserving AI assistants and local-first reporting workflows</li>
+        <li>Tamper-proof accounting/inventory ledgers and grant-ready impact evaluation</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PRICING / MONETARY SECTION -->
+  <div class="sec-head" id="pricing">
+    <h2>How Engagements &amp; Pricing Work</h2>
+    <span>Transparent USD rates · CAD at par for Canadian nonprofits &amp; independent local shops</span>
+  </div>
+
+  <section class="tiers">
+    <div class="tier">
+      <div>
+        <div class="eyebrow" style="color:var(--cyan);">Tier 1 · Fast Entry</div>
+        <h3>Diagnostic Audit / Second Opinion</h3>
+        <div class="price">$1,000 – $1,800</div>
+        <div class="price-sub">Fixed scope · 3–5 business days</div>
+        <p>The fastest way to stress-test a study, survey, AI eval, or operational dataset before you commit budget to it.</p>
+        <ul>
+          <li>Deep review of your data, code, instrument, or vendor claim</li>
+          <li>Plain-English decision memo (what holds up, what breaks, what to do next)</li>
+          <li>Reproducible verification scripts + 45-min walkthrough call</li>
+        </ul>
+      </div>
+      <a class="btn-secondary" href="mailto:kit.v.duguay@gmail.com?subject=Diagnostic%20Audit%20Inquiry">Request an Audit →</a>
+    </div>
+
+    <div class="tier featured">
+      <div>
+        <div class="eyebrow" style="color:var(--gold);">Tier 2 · Most Common</div>
+        <h3>Scoped Build or Analysis</h3>
+        <div class="price">$3,500 – $12,000+</div>
+        <div class="price-sub">Fixed-fee milestone · 50% upfront / 50% on delivery</div>
+        <p>End-to-end execution of a defined statistical, psychometric, or AI evaluation deliverable with zero hourly billing surprises.</p>
+        <ul>
+          <li>Full scale validation (IRT/CFA), custom Bayesian model, or meta-analysis</li>
+          <li>Custom AI eval harness or local-first business analytics setup</li>
+          <li>Clean, documented repository + executive summary + team handoff</li>
+        </ul>
+      </div>
+      <a class="btn-primary" href="mailto:kit.v.duguay@gmail.com?subject=Scoped%20Project%20Inquiry">Scope a Project →</a>
+    </div>
+
+    <div class="tier">
+      <div>
+        <div class="eyebrow" style="color:var(--violet);">Tier 3 · Ongoing</div>
+        <h3>Fractional Statistician / Retainer</h3>
+        <div class="price">$2,000 – $4,500<span style="font-size:15px;font-weight:600;color:var(--muted);">/mo</span></div>
+        <div class="price-sub">Monthly retainer · or $200–$250/hr ad-hoc</div>
+        <p>A dedicated quantitative &amp; Bayesian methodologist on call for AI startups, edtech/assessment teams, and research groups.</p>
+        <ul>
+          <li>Ongoing eval QA, methodology sign-off, and code/analysis review</li>
+          <li>Weekly office hours + async Slack/email review of experiments</li>
+          <li>Priority turnaround for board decks, grants, or publication revisions</li>
+        </ul>
+      </div>
+      <a class="btn-secondary" href="mailto:kit.v.duguay@gmail.com?subject=Advisory%20Retainer%20Inquiry">Discuss a Retainer →</a>
+    </div>
+  </section>
+
+  <div class="callout">
+    <p>
+      <strong>Bounded Sliding Scale (30–50% Off):</strong> Commercial engagements fund a capped number of sliding-scale slots each quarter for
+      <strong>registered nonprofits, unfunded academic/graduate researchers, and independent local businesses</strong> (especially across Winnipeg, Fargo, Duluth, and the Northern Plains).
+      Canadian nonprofits and local shops are billed in <strong>CAD at par</strong>. Mention this in your email and we will scope it upfront.
+    </p>
+  </div>
+
+  <!-- PROOF OF WORK -->
+  <div class="sec-head" id="proof">
+    <h2>Don't Take My Word For It — Inspect Live Work</h2>
+    <span>Every tool below runs directly in your browser with open data and reproducible math</span>
+  </div>
+
+  <div class="chips">
+    <a class="chip" href="../mi-stats/index.html">📐 AI Interpretability Is Statistics (3 Live Sandboxes)</a>
+    <a class="chip" href="../sceptical-prior/index.html">⚖️ Reverse-Bayes Sceptical Prior Calculator</a>
+    <a class="chip" href="../cyberstride/index.html">📈 Cyberstride Shop Radar (Margin &amp; Cost Anomaly Detection)</a>
+    <a class="chip" href="../lab/index.html">🐇 Rabbithole Digging Machine (Full Empirical Audit Index)</a>
+    <a class="chip" href="../delaware-aic/index.html">🏛️ Delaware AIC Statutory &amp; Fiscal Audit</a>
+    <a class="chip" href="https://sweetbrier.si/11d" target="_blank" rel="noopener">📒 11-Entry Tamper-Proof Ledger ↗</a>
+  </div>
+
+  <!-- CONTACT -->
+  <section class="contact-box" id="contact">
+    <div>
+      <h2>Start with a free 20-minute scoping call</h2>
+      <p>
+        Send 3–5 sentences about what you're trying to measure, audit, or build—and whether you're on a commercial or sliding-scale budget.
+        I'll reply within 1–2 business days with honest feedback on whether I'm the right fit.
+      </p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;">
+      <a class="btn-primary" href="mailto:kit.v.duguay@gmail.com?subject=Consulting%20Inquiry%20—%2020-min%20Scoping%20Call">✉️ kit.v.duguay@gmail.com</a>
+      <span style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">Christopher Vivian Duguay · Winnipeg, MB</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>🅰 Technique / Sweetbrier · Christopher Vivian Duguay · Winnipeg, Canada</span>
+    <span>
+      <a href="../index.html">Home</a> ·
+      <a href="../lab/index.html">Rabbithole Digging Machine</a> ·
+      <a href="https://sweetbrier.si" target="_blank" rel="noopener">sweetbrier.si ↗</a>
+    </span>
+  </footer>
+
+</div>
+</body>
+</html>

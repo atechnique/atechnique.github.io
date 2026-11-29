@@ -1,0 +1,56 @@
+{
+  "attestation": "probabilistic_structural",
+  "is_synthetic_seed": true,
+  "seed_notice": "Initial community benchmark seeded from Synthetic Pilot Cohort v1 (0 human respondents until Cloudflare Worker endpoint is wired).",
+  "totals": {
+    "n_total": 450,
+    "n_qc": 393,
+    "supes_share": 0.5064,
+    "mean_sev": 0.5547,
+    "mean_delta": 0.4168
+  },
+  "archetypes": [
+    {
+      "archetype_code": "Galactic Calc Empiricist",
+      "cnt": 83
+    },
+    {
+      "archetype_code": "Popperian Feat Falsifier",
+      "cnt": 82
+    },
+    {
+      "archetype_code": "Cross-Era Canon Archivist",
+      "cnt": 69
+    },
+    {
+      "archetype_code": "Axiomatic Dimensional Accountant",
+      "cnt": 67
+    },
+    {
+      "archetype_code": "Zenkai Limit-Break Teleologist",
+      "cnt": 51
+    },
+    {
+      "archetype_code": "Story-of-Superman Mystic",
+      "cnt": 41
+    }
+  ],
+  "on_the_record_quotes": [
+    {
+      "created_hour": "2026-11-15T02:00:00Z",
+      "public_moniker": "[SYNTHETIC PILOT SEED] PopperianCanon_01",
+      "pick": "Superman",
+      "archetype_code": "Popperian Feat Falsifier",
+      "sev_rigor": 0.89,
+      "statement": "Mainline Post-Crisis/Rebirth endurance ceilings scale cleanly if you state clear yellow-sun defeat conditions up front; sealed anti-feats shifted me -14 pp."
+    },
+    {
+      "created_hour": "2026-11-15T02:00:00Z",
+      "public_moniker": "[SYNTHETIC PILOT SEED] MacrocosmAudit_02",
+      "pick": "Goku",
+      "archetype_code": "Galactic Calc Empiricist",
+      "sev_rigor": 0.78,
+      "statement": "Beerus-clash macrocosm ripples + Ultra Instinct reaction loops hold under mainline canon, unless an explicit DC/Shueisha neutral crossover rules otherwise."
+    }
+  ]
+}

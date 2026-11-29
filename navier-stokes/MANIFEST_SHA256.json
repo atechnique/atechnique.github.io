@@ -58,8 +58,8 @@
       "sha256": "9840a4d252426ef8cf6d3a511c0e298735577baa25c3db5d9faa3f809d0dc329"
     },
     "index.html": {
-      "bytes": 23476,
-      "sha256": "4ce7185be0d363fbb758aa494f04a61e7f00355feddb4069a08aae44d9fcf8f6"
+      "bytes": 24251,
+      "sha256": "4c975e17ab90ffa655b37c38d44fecbba1210d32474de78f5cc25d391a3963b4"
     },
     "navier-stokes_preprint.pdf": {
       "bytes": 265784,
@@ -70,8 +70,8 @@
       "sha256": "f0801c8b9c589b58afc2d3f1fc535ed125c015f7e12951df168b3cd8ff8613fe"
     },
     "workbench.html": {
-      "bytes": 4233,
-      "sha256": "e8e584427927a64146ca60a294e6c5cd4fe3dda3d3d17bd4a2455ce040b420d9"
+      "bytes": 5014,
+      "sha256": "32b3ca52b3bcaca163fad0b36c84360296a3ec9558c17487a1944a19db8d8150"
     }
   }
 }

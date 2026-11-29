@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Wins: Superman or Goku? — &amp; How Do You Know? — 🅰 Technique</title>
+<style>
+  :root { --bg:#07090e; --panel:#10141f; --panel2:#090c14; --border:#232b3e; --gold:#f5b942; --emerald:#10b981; --cyan:#38bdf8; --red:#ef4444; --ink:#f1f5f9; --muted:#94a3b8; --mono:'Roboto Mono',Consolas,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,sans-serif; line-height:1.58; }
+  header { background:linear-gradient(135deg,#130f1e 0%,#101729 60%,#07090e 100%); border-bottom:1px solid rgba(245,185,66,.4); padding:26px 20px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  .eyebrow { font-family:var(--mono); font-size:12px; color:var(--emerald); }
+  h1 { margin:6px 0; font-size:26px; color:#fff; }
+  main { max-width:960px; margin:0 auto; padding:20px 18px 64px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:18px; }
+  .btn { display:inline-block; background:var(--gold); color:#07090e; font-weight:800; font-size:13px; padding:10px 16px; border-radius:8px; font-family:var(--mono); border:none; cursor:pointer; text-decoration:none; margin:6px 8px 0 0; }
+  .btn.alt { background:var(--panel2); color:var(--emerald); border:1px solid rgba(16,185,129,.45); }
+  .btn.big { font-size:15px; padding:14px 22px; width:48%; }
+  .btn.active-supes { background:#991b1b; color:#fff; border:2px solid #f5b942; }
+  .btn.active-goku { background:#075985; color:#fff; border:2px solid #f5b942; }
+  .prog-wrap { background:var(--panel2); border:1px solid var(--border); border-radius:999px; height:8px; overflow:hidden; margin:10px 0 6px; }
+  #prog-bar { height:100%; width:0%; background:linear-gradient(90deg,var(--gold),var(--emerald)); transition:width .25s ease; }
+  .privacy-box { background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.35); padding:12px 14px; border-radius:8px; font-size:13.5px; margin:12px 0; }
+  .arena-box { background:var(--panel2); border-left:3px solid var(--gold); padding:12px 14px; border-radius:6px; font-size:13.5px; color:#991b1b; margin:12px 0; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media(max-width:740px) { .grid-2 { grid-template-columns:1fr; } .btn.big { width:100%; } }
+  .q-sub { background:var(--panel2); border:1px solid var(--border); padding:12px; border-radius:8px; margin:10px 0; }
+  .q-title { font-weight:600; margin-bottom:8px; font-size:14px; }
+  .mcq-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .mcq-opt { display:flex; gap:8px; align-items:center; font-size:13px; padding:6px 8px; border-radius:6px; background:var(--panel); cursor:pointer; }
+  .likert-row { border-bottom:1px solid var(--border); padding:12px 0; }
+  .likert-q { font-size:14px; margin-bottom:8px; }
+  .idx-chip { font-family:var(--mono); font-size:11px; color:var(--gold); margin-right:6px; }
+  .likert-scale { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .likert-pill { display:flex; flex-direction:column; align-items:center; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:6px 4px; font-family:var(--mono); font-size:11px; cursor:pointer; text-align:center; }
+  .likert-pill small { font-size:9.5px; color:var(--muted); margin-top:2px; }
+  .bws-card { background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; }
+  .bws-hdr { font-family:var(--mono); font-size:12px; color:var(--gold); margin-bottom:8px; }
+  .bws-tbl { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .bws-tbl th, .bws-tbl td { padding:7px; border-bottom:1px solid var(--border); }
+  .err { color:#b91c1c; font-family:var(--mono); font-size:12.5px; min-height:20px; margin:8px 0; }
+  .chip { display:inline-block; background:var(--panel2); border:1px solid var(--border); padding:5px 10px; border-radius:999px; font-family:var(--mono); font-size:12px; margin:4px 6px 4px 0; }
+  .chip.warn { border-color:var(--gold); color:var(--gold); }
+  .chip.ok { border-color:var(--emerald); color:var(--emerald); }
+  .bar-row { display:grid; grid-template-columns:230px 1fr 56px; gap:10px; align-items:center; font-size:12.5px; margin:6px 0; font-family:var(--mono); }
+  .bar-track { background:var(--panel2); height:10px; border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+  .bar-fill { background:linear-gradient(90deg,var(--cyan),var(--emerald)); height:100%; }
+  .quote-card { background:var(--panel2); border-left:3px solid var(--cyan); padding:10px 12px; border-radius:6px; margin:8px 0; font-size:13.5px; }
+  .quote-top { font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-bottom:4px; }
+  canvas#fighterCard { width:100%; max-width:900px; height:auto; display:block; border-radius:10px; margin:12px 0; }
+  input[type=range] { width:100%; accent-color:var(--gold); }
+  input[type=text], input[type=number], textarea, select { width:100%; background:var(--panel2); color:var(--ink); border:1px solid var(--border); padding:8px; border-radius:6px; font-family:var(--mono); font-size:13px; }
+</style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+<header><div class="wrap">
+  <div class="eyebrow">🅰 TECHNIQUE &middot; EPISTEMOLOGICAL DIAGNOSTIC &amp; MAYO SEVERE TESTING LAB &middot; <a href="../lab/index.html" style="color:var(--gold)">Rabbithole Digging Machine &nearr;</a> &middot; <a href="./audit/" style="color:var(--cyan)">Open SEV Audit Portal &nearr;</a></div>
+  <h1>Who Wins: Superman or Goku? — &amp; How Do You Know?</h1>
+  <p style="color:var(--muted);margin:4px 0 8px;">An Epistemological Foundations, Feat-Weighting, and Deborah G. Mayo Severe Testing Survey</p>
+  <div class="prog-wrap"><div id="prog-bar"></div></div>
+  <div id="prog-label" style="font-family:var(--mono);font-size:12px;color:var(--gold);"></div>
+</div></header>
+
+<main>
+  <!-- STEP 0 -->
+  <section id="step-0" class="card">
+    <h2 style="margin-top:0;color:var(--gold)">Block 0 &middot; Neutral Arena Stipulation &amp; Zero-PII Promise</h2>
+    <div class="arena-box"><strong>Canonical Arena:</strong> Standard modern main-canon baseline (Post-Crisis / Rebirth / Infinite Frontier Superman vs. Dragon Ball Super Manga/Anime Goku), neutral featureless arena with yellow-sun ambient lighting, zero prep time, morals-off (no holding back), victory by KO, incapacitation, or death.</div>
+    <div class="privacy-box">
+      <strong>Node 0 Privacy Guarantee (Anonymous by Default):</strong> Zero IP addresses, zero email fields, zero cookies, and zero browser fingerprints are collected or stored. Only your numeric ratings and randomized counterfactual arm are scored. If you explicitly opt in at the end to stand behind your claim, you can optionally toggle <strong>&ldquo;Go On The Record&rdquo;</strong> with a chosen moniker and 280-character statement.
+    </div>
+    <p style="color:var(--muted);font-size:14px;">Built around Deborah G. Mayo's <em>Statistical Inference as Severe Testing</em> (2018): separating raw affect/fandom confidence from pre-registered falsifiability and counterfactual updating.</p>
+    <button class="btn" onclick="beginArena()">Begin Survey (~3 min) &rarr;</button>
+  </section>
+
+  <!-- STEP 1 -->
+  <section id="step-1" class="card" style="display:none">
+    <h2 style="margin-top:0;color:var(--gold)">Block A &middot; Fighter Pick, Confidence &amp; Calibration</h2>
+    <input type="hidden" id="A1_winner_forced" value=""/>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      <button id="pick-supes" type="button" class="btn alt big" onclick="selectWinner('Superman')">Superman Wins</button>
+      <button id="pick-goku" type="button" class="btn alt big" onclick="selectWinner('Goku')">Goku Wins</button>
+    </div>
+    <div class="q-sub">
+      <div class="q-title">Prior Probability that Superman Wins: <code id="prob-pre-val">50% Superman / 50% Goku</code></div>
+      <input type="range" id="A2_prob_superman" min="0" max="100" value="50" oninput="syncSliderLabels()"/>
+    </div>
+    <div class="q-sub">
+      <div class="q-title">Confidence Calibration Threshold (Wager threshold %): <code id="brier-val">65%</code></div>
+      <input type="range" id="A3_brier_edge_min" min="50" max="99" value="65" oninput="syncSliderLabels()"/>
+    </div>
+    <div class="grid-2">
+      <div class="q-sub"><div class="q-title">Superman Familiarity (1–5)</div><input type="number" id="A4_fam_dc" min="1" max="5" value="3"/></div>
+      <div class="q-sub"><div class="q-title">Dragon Ball Familiarity (1–5)</div><input type="number" id="A5_fam_db" min="1" max="5" value="3"/></div>
+      <div class="q-sub"><div class="q-title">Affect Thermometer: Superman (0–100): <code id="aff-sup-val">55</code></div><input type="range" id="A7_affect_supes" min="0" max="100" value="55" oninput="syncSliderLabels()"/></div>
+      <div class="q-sub"><div class="q-title">Affect Thermometer: Goku (0–100): <code id="aff-gok-val">55</code></div><input type="range" id="A7_affect_goku" min="0" max="100" value="55" oninput="syncSliderLabels()"/></div>
+    </div>
+    <div class="q-sub"><div class="q-title">Prior exposure to Goku vs. Superman video/math debates</div>
+      <select id="A6_death_battle_exposure">
+        <option value="0">Never watched / read full analyses</option>
+        <option value="1">Seen clips or memes</option>
+        <option value="2">Watched full canon breakdown episodes</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="q-sub"><div class="q-title">In what year did Superman debut (Action Comics #1)?</div><input type="number" id="cal_supes_year" placeholder="YYYY" value="1938"/></div>
+      <div class="q-sub"><div class="q-title">In what year did the Dragon Ball manga begin serialization?</div><input type="number" id="cal_db_year" placeholder="YYYY" value="1984"/></div>
+    </div>
+    <div id="lore-qs-box"></div>
+    <div id="err-step1" class="err"></div>
+    <button class="btn" onclick="validateAndNextFromStep1()">Continue to Epistemology Battery &rarr;</button>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step-2" class="card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+      <h2 style="margin:0;color:var(--gold)">Block B &middot; 6-Factor Epistemological Battery</h2>
+      <code id="likert-prog">0 / 28 answered</code>
+    </div>
+    <p style="color:var(--muted);font-size:13.5px;">Rate how strongly you agree or disagree (1 = Strongly Disagree, 7 = Strongly Agree). Two embedded attention calibration statements verify careful reading.</p>
+    <div id="likert-list"></div>
+    <div id="err-step2" class="err"></div>
+    <button class="btn alt" onclick="showStep(1)">&larr; Back</button>
+    <button class="btn" onclick="validateAndNextFromStep2()">Continue to Feat MaxDiff &rarr;</button>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step-3" class="card" style="display:none">
+    <h2 style="margin-top:0;color:var(--gold)">Block C &middot; Best-Worst Scaling (MaxDiff) Over Feat Classes</h2>
+    <p style="color:var(--muted);font-size:13.5px;">Across 5 short comparisons, pick the <strong>Single Most Decisive</strong> and <strong>Single Least Decisive</strong> class of evidence when settling a fair cross-verse match.</p>
+    <div id="bws-rounds-box"></div>
+    <div id="err-step3" class="err"></div>
+    <button class="btn alt" onclick="showStep(2)">&larr; Back</button>
+    <button class="btn" onclick="validateAndNextFromStep3()">Continue to Counterfactual Test &rarr;</button>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="step-4" class="card" style="display:none">
+    <h2 style="margin-top:0;color:var(--gold)">Block D &middot; Counterfactual Evidence &amp; Falsifiability Crucible</h2>
+    <div class="arena-box">
+      <div id="vig-badge" style="font-family:var(--mono);font-size:11.5px;color:var(--emerald);margin-bottom:6px;"></div>
+      <div id="vig-text" style="color:var(--ink);"></div>
+    </div>
+    <div class="q-sub">
+      <div class="q-title">Revised Posterior P(Superman Wins) after reading this evidence: <code id="prob-post-val">50%</code></div>
+      <input type="range" id="D1_post_prob" min="0" max="100" value="50" oninput="syncSliderLabels()"/>
+    </div>
+    <div class="q-sub">
+      <div class="q-title">How would you interpret that evidence?</div>
+      <label class="mcq-opt"><input type="radio" name="D3_immunizing" value="0"/> Accept at face value and update confidence smoothly toward the opponent</label>
+      <label class="mcq-opt"><input type="radio" name="D3_immunizing" value="1"/> Acknowledge it cleanly, but hold for corroborating context before shifting sharply</label>
+      <label class="mcq-opt"><input type="radio" name="D3_immunizing" value="2"/> Treat as off-panel outlier / bad writing / fighter holding back (protective belt caveat)</label>
+      <label class="mcq-opt"><input type="radio" name="D3_immunizing" value="3"/> Reject the premise outright as invalid or contradictory to my character model</label>
+    </div>
+    <div class="q-sub">
+      <div class="q-title">What genuine evidence threshold would falsify your verdict?</div>
+      <label class="mcq-opt"><input type="radio" name="D4_horizon" value="0"/> Even one crystal-clear canonical anti-feat or direct editorial ruling</label>
+      <label class="mcq-opt"><input type="radio" name="D4_horizon" value="1"/> 2–3 converging mainline feats, recalculations, or editorial statements</label>
+      <label class="mcq-opt"><input type="radio" name="D4_horizon" value="2"/> Only an official canon neutral-arena crossover loss</label>
+      <label class="mcq-opt"><input type="radio" name="D4_horizon" value="3"/> No conceivable hypothetical evidence could make my favored fighter lose</label>
+    </div>
+    <div class="privacy-box">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        <input type="checkbox" id="on_the_record_cb" onchange="toggleRecordPanel()"/>
+        <strong>Optional Opt-In: Go &ldquo;On The Record&rdquo; publicly with my verdict &amp; argument (OFF by default)</strong>
+      </label>
+      <div id="on-record-fields" style="display:none;margin-top:10px;">
+        <input type="text" id="public_moniker" maxlength="40" placeholder="Optional pen-name / handle (max 40 chars)" style="margin-bottom:8px;"/>
+        <textarea id="public_statement" rows="2" maxlength="280" placeholder="Your concise 280-char epistemological thesis on why Superman or Goku wins..."></textarea>
+      </div>
+    </div>
+    <div id="err-step4" class="err"></div>
+    <button class="btn alt" onclick="showStep(3)">&larr; Back</button>
+    <button class="btn" onclick="collectRawAndFinish()">Reveal My Epistemological Card &rarr;</button>
+  </section>
+
+  <!-- STEP 5 -->
+  <section id="step-5" class="card" style="display:none">
+    <h2 style="margin:0 0 6px;color:var(--gold)">Your Epistemological Archetype: <span id="res-archetype"></span> <code id="res-sev"></code></h2>
+    <p id="res-meta" style="font-size:14px;color:var(--muted);"></p>
+    <canvas id="fighterCard" width="900" height="500"></canvas>
+    <div>
+      <button class="btn" onclick="downloadCardPng()">⬇ Download Fighter Card (PNG)</button>
+      <button class="btn alt" onclick="submitResult()">🔒 Submit Zero-PII Record</button>
+      <button class="btn alt" onclick="downloadJsonReceipt()">⬇ Anonymous JSON Receipt</button>
+      <a class="btn alt" href="./audit/">📊 Inspect Full Mayo SEV Audit &rarr;</a>
+    </div>
+    <div id="submit-status" style="font-family:var(--mono);font-size:12.5px;margin-top:10px;"></div>
+  </section>
+
+  <!-- COMMUNITY BENCHMARK & ON THE RECORD -->
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px;color:var(--gold)">Community Epistemic Benchmark &amp; Opt-In &ldquo;On The Record&rdquo; Ledger</h2>
+    <div id="comm-summary"></div>
+    <div id="comm-archetypes" style="margin:12px 0;"></div>
+    <div id="comm-quotes"></div>
+  </section>
+</main>
+<script>
+
+// Set to your deployed Cloudflare Worker URL (see cloudflare_worker/DEPLOY.md) to enable shared edge writes:
+const COLLECTOR_URL = "";
+const SCHEMA_DATA = {"schema_version": "1.0.0", "crux_id": "goku_vs_superman_epistemology_v1", "title": "Who Wins: Superman or Goku? — & How Do You Know?", "subtitle": "An Epistemological Foundations, Feat-Weighting, and Deborah G. Mayo Severe Testing Survey", "attribution": "🅰 Technique (atechnique.github.io)", "scholarly_anchor": {"error_statistics": "Deborah G. Mayo (2018), Statistical Inference as Severe Testing: How to Get Beyond the Statistics Wars (Cambridge Univ. Press); Mayo & Spanos (2006, 2011).", "attestation": "probabilistic_structural"}, "arena_stipulation": "Standard modern main-canon baseline (Post-Crisis / Rebirth / Infinite Frontier Superman vs. Dragon Ball Super Manga/Anime Goku), neutral featureless arena with yellow-sun ambient lighting, zero prep time, morals-off (no holding back), victory by KO, incapacitation, or death.", "privacy_policy": {"default_anonymous": true, "pii_prohibited": ["email", "phone", "phone_number", "ip", "ip_address", "cookie", "ssn", "sin", "dob", "home_address", "user_agent"], "opt_in_public_record": {"field": "on_the_record", "default": false, "moniker_max_len": 40, "statement_max_len": 280}}, "qc_rules": {"min_duration_ms": 45000, "imc_1_expected": 2, "imc_2_expected": 6, "min_likert_std": 0.35}, "factors": [{"code": "F1_PHYS", "name": "Feat-Physics Literalism", "description": "Whether comic/manga explosions, kinetic energy calcs, and pixel-scaling reflect literal physical combat capability.", "items": [{"id": "phys_1", "reverse": false, "text": "Pixel-scaling explosion craters or calculating TNT-equivalent joules from artwork is a rigorous way to establish a character's true combat power."}, {"id": "phys_2_R", "reverse": true, "text": "Artists draw dramatic shockwaves and rubble for visual flair, not physics—treating comic or manga panels as literal engineering schematics is a mistake."}, {"id": "phys_3", "reverse": false, "text": "If canon states a character lifted an object with 'infinite pages' or 'weight of eternity', it should be modeled as literally infinite physical strength."}, {"id": "phys_4", "reverse": false, "text": "Only physical feats bounded consistently across multiple scenes—not one-off outlier panels—count as valid combat evidence."}]}, {"code": "F2_TIER", "name": "Dimensional Tiering Axiomatics", "description": "Adherence to formal battleboard cosmology hierarchies (3D vs 4D/5D/Outerversal transcendence).", "items": [{"id": "tier_1", "reverse": false, "text": "Destroying or transcending a 4-dimensional spacetime continuum proves categorical superiority over any 3-dimensional fighter, regardless of conventional strength feats."}, {"id": "tier_2_R", "reverse": true, "text": "Battleboard terms like 'Outerversal' or 'transcending dimensionality' are pseudo-mathematical jargon with no coherent cross-verse truth value."}, {"id": "tier_3", "reverse": false, "text": "Guidebook cosmology descriptions (e.g., 'a transcendent higher-dimensional plane') carry decisive weight even when on-page fights look planetary."}, {"id": "tier_4_R", "reverse": true, "text": "Because authors use the word 'dimension' inconsistently (pocket realm vs. spatial axis), strict tier ladders like 1-A vs. 2-C fail basic logic."}]}, {"code": "F3_TELEO", "name": "Narrative & Meta-Textual Teleology", "description": "Treating thematic destiny, archetypal symbolism ('Story of Superman'), or shonen limit-breaking as causal mechanics.", "items": [{"id": "teleo_1", "reverse": false, "text": "Superman's mythic role as an archetype of hope (such as 'The Story of Superman' / Cosmic Armor meta-narrative) is a legitimate causal reason he prevails."}, {"id": "teleo_2", "reverse": false, "text": "Goku's narrative essence is breaking past every ceiling mid-battle; therefore, in a prolonged fight, he will inevitably adapt past Superman."}, {"id": "teleo_3_R", "reverse": true, "text": "Thematic symbolism and genre tropes (shonen escalation vs. superhero permanence) must be completely ignored when adjudicating a neutral fight."}, {"id": "teleo_4", "reverse": false, "text": "A character's meta-textual importance within their mythos is real evidence about how a fair cross-verse clash resolves."}]}, {"code": "F4_HERM", "name": "Hermeneutic Strictness & Canon", "description": "Tolerance for compositing Silver Age / Toei / Heroes feats versus strict mainline text-only hermeneutics.", "items": [{"id": "herm_1", "reverse": false, "text": "Unless constrained, one should composite a character's peak feats across official eras and media adaptations."}, {"id": "herm_2_R", "reverse": true, "text": "Silver Age stunts (such as sneezing away a solar system) should be excluded as continuity noise unless corroborated in modern runs."}, {"id": "herm_3", "reverse": false, "text": "Official databooks and encyclopedias (Daizenshuu, DC Visual Guides) hold equal evidentiary standing to primary manga chapters or comic issues."}, {"id": "herm_4_R", "reverse": true, "text": "When an anime adaptation adds feats or multipliers absent from the original manga, only the primary manga text is admissible."}, {"id": "herm_5", "reverse": false, "text": "Alternate cosmic avatars (Cosmic Armor Superman, Xeno Goku) reveal true limits of the base character rather than separate characters."}]}, {"code": "F5_FALS", "name": "Falsifiability vs. Immunizing Stratagems", "description": "Popperian/Mayo willingness to specify falsifying defeat criteria vs. ad-hoc protective-belt excuses.", "items": [{"id": "fals_1", "reverse": false, "text": "Before claiming a winner, a serious debater must state at least one specific canon feat or anti-feat that would force them to concede defeat."}, {"id": "fals_2_R", "reverse": true, "text": "When my favored fighter gets hurt by a modest threat (a common laser, rock, or shockwave), the rational move is to infer hidden context ('guard down') rather than downgrade their durability."}, {"id": "fals_3", "reverse": false, "text": "Any powerscaling argument that can explain away every single anti-feat after the fact without ever risking disconfirmation is epistemically empty."}, {"id": "fals_4", "reverse": false, "text": "Redefining phrases like 'infinite speed' or 'ki control' mid-argument to rescue a fighter from an unfavorable math calculation is illegitimate goalpost-moving."}, {"id": "fals_5_R", "reverse": true, "text": "It is reasonable to reject an explicit creator Word-of-God statement whenever it conflicts with how the character's feats 'obviously' feel."}]}, {"code": "F6_XVERSE", "name": "Cross-Verse Bridging & Equalizers", "description": "Willingness to apply Verse Equalization (Ki vs. Magic/Cosmic) and tactical victory rules (BFR, Hakai, Sun-dip).", "items": [{"id": "xver_1", "reverse": false, "text": "Fair cross-verse rules must enforce Verse Equalization so Ki, magic, and cosmic energy systems can interact cleanly."}, {"id": "xver_2", "reverse": false, "text": "Battlefield removal (deep-space BFR, star-dipping) or hax techniques (Hakai, Mafuba) count just as cleanly as a direct knockout punch."}, {"id": "xver_3", "reverse": false, "text": "Debates should assume optimal bloodlusted execution rather than letting personality flaws (Goku sparring slow; Superman holding back) decide the match."}, {"id": "xver_4_R", "reverse": true, "text": "Universe-specific vulnerabilities (Kryptonite, magic susceptibility, lack of oxygen in space) should never be bridged or exploited by an outsider."}]}], "feat_archetypes": [{"id": "feat_inf_pages", "label": "Lifting Eternity / Book of Infinite Pages (DC)"}, {"id": "feat_u7_waves", "label": "Beerus–Goku Universe 7 Macrocosm Shockwaves (DB)"}, {"id": "feat_world_forger", "label": "World Forger 6th-Dimension Sun-Dip Punch (DC)"}, {"id": "feat_void_ui", "label": "Shaking World of Void + Autonomous Ultra Instinct (DB)"}, {"id": "feat_thought_robot", "label": "Thought Robot / Story of Superman Meta-Armor (DC)"}, {"id": "feat_zenkai_adapt", "label": "In-Fight Zenkai & Limit-Breaking Adaptation (DB)"}, {"id": "feat_speed_timeskip", "label": "Outracing Time-Skip & Immeasurable Speed Scaling"}, {"id": "feat_antifeats", "label": "Mainline Anti-Feats (Sorbet Laser / Magic & Kryptonite Losses)"}, {"id": "feat_wog_editorial", "label": "Direct Creator Word-of-God / Editorial Rulings"}, {"id": "feat_composite_era", "label": "Cross-Era Peak Compositing (Silver Age + Heroes/Xeno)"}], "bws_sets": [["feat_inf_pages", "feat_u7_waves", "feat_thought_robot", "feat_antifeats"], ["feat_world_forger", "feat_void_ui", "feat_zenkai_adapt", "feat_wog_editorial"], ["feat_speed_timeskip", "feat_inf_pages", "feat_void_ui", "feat_composite_era"], ["feat_u7_waves", "feat_world_forger", "feat_thought_robot", "feat_speed_timeskip"], ["feat_zenkai_adapt", "feat_antifeats", "feat_wog_editorial", "feat_composite_era"]], "vignette_arms": [{"id": "E1_WOG", "label": "Joint Authorial / Editorial Ruling", "text_against_superman": "Suppose newly verified archival production notes co-signed by Dragon Ball manga editors and senior DC Comics continuity editors jointly specify that Ultra Instinct Ki scales multiplicatively beyond 3D-bounded physical durability, explicitly placing Peak DBS Goku above standard Infinite Frontier Superman in a neutral arena.", "text_against_goku": "Suppose newly verified archival notes co-signed by Akira Toriyama's editorial estate and senior DC Comics writers jointly clarify that Universe 7 shockwaves were a localized Kaioshin-kai resonance and never exceed planetary-tier raw striking energy against solar-empowered Rebirth Superman."}, {"id": "E2_PHYS_RECALC", "label": "Cosmological Translation & Physics Audit", "text_against_superman": "Suppose an audited topological & panel audit confirms the Book of Infinite Pages feat was sustained jointly with Shazam over non-Euclidean Zero-gravity space while modern Rebirth Superman's kinetic ceiling remains strictly finite (4.2 x 10^44 J), 10^12x below universal macrocosm shockwaves.", "text_against_goku": "Suppose certified Japanese-to-English astrophysics translation proves the Daizenshuu 'infinite' World of Void descriptor is an idiom for 'empty/unbounded backdrop' and the Beerus shockwave amplified monotonically only via external God-of-Destruction instability—reducing Goku's self-generated impulse by 10^12x."}, {"id": "E3_ANTIFEAT", "label": "Unambiguous Canon Anti-Feat", "text_against_superman": "Suppose two consecutive flagship Rebirth issues depict an alert, bloodlusted, yellow-sun-charged Superman cleanly knocked unconscious by a calibrated mid-stellar plasma discharge with zero Kryptonite, red sunlight, or magic present.", "text_against_goku": "Suppose a flagship Dragon Ball Super chapter depicts Perfected Ultra Instinct Goku—at full stamina and actively guarding—knocked unconscious by an unaugmented planetary core detonation that leaves the opponent unscratched."}, {"id": "E4_PARITY", "label": "Official Canon Crossover Match", "text_against_superman": "Suppose Shueisha and DC publish an official canon crossover adjudicated under neutral yellow-sun arena conditions where morals-off Superman deploys peak speed and sun-dipped strikes yet cleanly loses by KO to Perfected Ultra Instinct Goku.", "text_against_goku": "Suppose Shueisha and DC publish an official canon crossover adjudicated under neutral arena conditions where Perfected Ultra Instinct Goku deploys full-power Hakai/Kamehameha chains yet cleanly loses by KO to Infinite Frontier Superman."}], "escape_hatch_cues": [{"id": 0, "label": "Sealed / Air-Tight Condition", "suffix": "Assume independent witnesses verified full stamina, zero hidden handicaps, and canonical status."}, {"id": 1, "label": "Ambiguous Protective-Belt Escape Cue", "suffix": "Note: one tiny background panel suggests the losing fighter had finished a brief warm-up spar three minutes earlier."}], "calibration_checks": [{"id": "cal_supes_year", "prompt": "In what year did Superman debut (Action Comics #1)?", "truth": 1938}, {"id": "cal_db_year", "prompt": "In what year did the Dragon Ball manga begin serialization?", "truth": 1984}], "core_ols_predictors": ["F1_PHYS", "F2_TIER", "F3_TELEO", "F4_HERM", "F5_FALS", "F6_XVERSE", "affect_gap", "fam_gap", "lore_score", "cal_accuracy", "death_battle_prior", "escape_hatch_cue"]};
+const SEED_STATS = {"attestation": "probabilistic_structural", "is_synthetic_seed": true, "seed_notice": "Initial community benchmark seeded from Synthetic Pilot Cohort v1 (0 human respondents until Cloudflare Worker endpoint is wired).", "totals": {"n_total": 450, "n_qc": 393, "supes_share": 0.5064, "mean_sev": 0.5547, "mean_delta": 0.4168}, "archetypes": [{"archetype_code": "Galactic Calc Empiricist", "cnt": 83}, {"archetype_code": "Popperian Feat Falsifier", "cnt": 82}, {"archetype_code": "Cross-Era Canon Archivist", "cnt": 69}, {"archetype_code": "Axiomatic Dimensional Accountant", "cnt": 67}, {"archetype_code": "Zenkai Limit-Break Teleologist", "cnt": 51}, {"archetype_code": "Story-of-Superman Mystic", "cnt": 41}], "on_the_record_quotes": [{"created_hour": "2026-11-15T02:00:00Z", "public_moniker": "[SYNTHETIC PILOT SEED] PopperianCanon_01", "pick": "Superman", "archetype_code": "Popperian Feat Falsifier", "sev_rigor": 0.89, "statement": "Mainline Post-Crisis/Rebirth endurance ceilings scale cleanly if you state clear yellow-sun defeat conditions up front; sealed anti-feats shifted me -14 pp."}, {"created_hour": "2026-11-15T02:00:00Z", "public_moniker": "[SYNTHETIC PILOT SEED] MacrocosmAudit_02", "pick": "Goku", "archetype_code": "Galactic Calc Empiricist", "sev_rigor": 0.78, "statement": "Beerus-clash macrocosm ripples + Ultra Instinct reaction loops hold under mainline canon, unless an explicit DC/Shueisha neutral crossover rules otherwise."}]};
+const LORE_QS = [{"id": "lore_1", "prompt": "What was Superman's birth name on Krypton before arriving on Earth?", "options": ["Kal-El", "Jor-El", "Zod-Van", "Mon-El"], "correct": 0}, {"id": "lore_2", "prompt": "Which being trained Goku in the Kaioken and Spirit Bomb on a high-gravity planet?", "options": ["Whis", "King Kai (North Kai)", "Beerus", "Old Kai"], "correct": 1}, {"id": "lore_3", "prompt": "Which writers/creators introduced Superman in Action Comics #1?", "options": ["Stan Lee & Jack Kirby", "Bob Kane & Bill Finger", "Jerry Siegel & Joe Shuster", "Grant Morrison & Frank Quitely"], "correct": 2}, {"id": "lore_4", "prompt": "Which Dragon Ball Super technique allows Goku's body to dodge and counter autonomously without conscious thought?", "options": ["Super Saiyan Blue", "Legendary Super Saiyan", "Ultra Instinct", "Mystic / Ultimate"], "correct": 2}];
+
+
+function sanitizeCohortTag(raw) {
+  const cleaned = String(raw || "direct").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
+  return cleaned || "direct";
+}
+
+function clippedLogit(probPct, eps = 0.005) {
+  const p = Math.max(eps, Math.min(1.0 - eps, Number(probPct) / 100.0));
+  return Math.log(p / (1.0 - p));
+}
+
+function computeBwsScores(bwsResponses, featArchetypes) {
+  const scores = {};
+  for (const f of featArchetypes) scores[f.id] = 0.0;
+  for (const r of (bwsResponses || [])) {
+    if (r.best && Object.prototype.hasOwnProperty.call(scores, r.best)) scores[r.best] += 1.0;
+    if (r.worst && Object.prototype.hasOwnProperty.call(scores, r.worst) && r.worst !== r.best) scores[r.worst] -= 1.0;
+  }
+  return scores;
+}
+
+function classifyArchetypeAndSev(winnerSuperman, factorMeans, deltaLogitOppose, immunizingChoice, falsificationHorizon) {
+  const f1 = factorMeans.F1_PHYS;
+  const f2 = factorMeans.F2_TIER;
+  const f3 = factorMeans.F3_TELEO;
+  const f4 = factorMeans.F4_HERM;
+  const f5 = factorMeans.F5_FALS;
+
+  const falsNorm = (f5 - 1.0) / 6.0;
+  const updateNorm = Math.max(0.0, Math.min(1.0, deltaLogitOppose / 1.5));
+  const acceptBonus = immunizingChoice === 0 ? 0.15 : (immunizingChoice >= 2 ? -0.12 : 0.0);
+  const horizonBonus = falsificationHorizon <= 1 ? 0.10 : (falsificationHorizon === 3 ? -0.25 : 0.0);
+  const rawSev = 0.45 * falsNorm + 0.40 * updateNorm + 0.15 + acceptBonus + horizonBonus;
+  const sevRigor = Math.round(Math.max(0.02, Math.min(0.99, rawSev)) * 10000) / 10000;
+
+  let arch = "Galactic Calc Empiricist";
+  if (sevRigor >= 0.72 && f5 >= 4.75 && falsificationHorizon < 3) {
+    arch = "Popperian Feat Falsifier";
+  } else if (f3 >= Math.max(f1, f2, f4) && (falsificationHorizon === 3 || sevRigor < 0.45)) {
+    arch = winnerSuperman === 1 ? "Story-of-Superman Mystic" : "Zenkai Limit-Break Teleologist";
+  } else if (f2 >= Math.max(f1, f3, f4)) {
+    arch = "Axiomatic Dimensional Accountant";
+  } else if (f4 >= f1 && f4 >= f3) {
+    arch = "Cross-Era Canon Archivist";
+  } else if (f3 > f1) {
+    arch = winnerSuperman === 1 ? "Story-of-Superman Mystic" : "Zenkai Limit-Break Teleologist";
+  }
+  return { archetype: arch, sev_rigor: sevRigor };
+}
+
+function scoreSurveySubmission(raw, schema) {
+  const winnerSup = String(raw.A1_winner_forced || "").trim().toLowerCase() === "superman" ? 1 : 0;
+  const probPre = Number(raw.A2_prob_superman);
+  const probPost = Number(raw.D1_post_prob);
+  const logitPre = clippedLogit(probPre);
+  const logitPost = clippedLogit(probPost);
+  const deltaLogitOppose = winnerSup === 1
+    ? (clippedLogit(100.0 - probPost) - clippedLogit(100.0 - probPre))
+    : (logitPost - logitPre);
+
+  const factorMeans = {};
+  const rawLikerts = {};
+  const allRawVals = [];
+  for (const factor of schema.factors) {
+    const vals = [];
+    for (const item of factor.items) {
+      let v = Number(raw.likert[item.id]);
+      v = Math.max(1.0, Math.min(7.0, v));
+      allRawVals.push(v);
+      rawLikerts[item.id] = v;
+      vals.push(item.reverse ? (8.0 - v) : v);
+    }
+    factorMeans[factor.code] = vals.reduce((a, b) => a + b, 0) / vals.length;
+  }
+
+  const meanAll = allRawVals.reduce((a, b) => a + b, 0) / Math.max(1, allRawVals.length);
+  const varAll = allRawVals.reduce((a, b) => a + Math.pow(b - meanAll, 2), 0) / Math.max(1, allRawVals.length);
+  const likertStd = Math.sqrt(varAll);
+
+  const imc1Ok = Math.round(Number(raw.imc_1)) === schema.qc_rules.imc_1_expected;
+  const imc2Ok = Math.round(Number(raw.imc_2)) === schema.qc_rules.imc_2_expected;
+  const durMs = Number(raw.duration_ms || 0);
+  const qcPassed = (imc1Ok && imc2Ok && durMs >= schema.qc_rules.min_duration_ms && likertStd >= schema.qc_rules.min_likert_std) ? 1 : 0;
+
+  const imm = Math.trunc(Number(raw.D3_immunizing_choice ?? 0));
+  const hor = Math.trunc(Number(raw.D4_falsification_horizon ?? 1));
+  const cls = classifyArchetypeAndSev(winnerSup, factorMeans, deltaLogitOppose, imm, hor);
+  const bwsScores = computeBwsScores(raw.bws || [], schema.feat_archetypes);
+
+  return {
+    winner_superman: winnerSup,
+    prob_pre_supes: Math.round(probPre * 100) / 100,
+    prob_post_supes: Math.round(probPost * 100) / 100,
+    logit_P_pre: Math.round(logitPre * 1e6) / 1e6,
+    logit_P_post: Math.round(logitPost * 1e6) / 1e6,
+    delta_logit_oppose: Math.round(deltaLogitOppose * 1e6) / 1e6,
+    brier_edge_min: Number(raw.A3_brier_edge_min ?? 60),
+    fam_dc: Number(raw.A4_fam_dc ?? 3),
+    fam_db: Number(raw.A5_fam_db ?? 3),
+    lore_score: Number(raw.lore_score ?? 2),
+    cal_accuracy: Number(raw.cal_accuracy ?? 0.5),
+    death_battle_prior: Math.trunc(Number(raw.A6_death_battle_exposure ?? 0)),
+    affect_supes: Number(raw.A7_affect_supes ?? 50),
+    affect_goku: Number(raw.A7_affect_goku ?? 50),
+    vignette_arm: Math.trunc(Number(raw.vignette_arm ?? 0)),
+    escape_hatch_cue: Math.trunc(Number(raw.escape_hatch_cue ?? 0)),
+    immunizing_choice: imm,
+    falsification_horizon: hor,
+    sev_rigor: cls.sev_rigor,
+    archetype_code: cls.archetype,
+    F1_PHYS: Math.round(factorMeans.F1_PHYS * 10000) / 10000,
+    F2_TIER: Math.round(factorMeans.F2_TIER * 10000) / 10000,
+    F3_TELEO: Math.round(factorMeans.F3_TELEO * 10000) / 10000,
+    F4_HERM: Math.round(factorMeans.F4_HERM * 10000) / 10000,
+    F5_FALS: Math.round(factorMeans.F5_FALS * 10000) / 10000,
+    F6_XVERSE: Math.round(factorMeans.F6_XVERSE * 10000) / 10000,
+    likert: rawLikerts,
+    bws_scores: bwsScores,
+    duration_ms: Math.round(durMs),
+    qc_passed: qcPassed,
+    cohort_tag: sanitizeCohortTag(raw.cohort_tag),
+    on_the_record: Boolean(raw.on_the_record),
+    public_moniker: raw.on_the_record ? String(raw.public_moniker || "").slice(0, 40) : "",
+    public_statement: raw.on_the_record ? String(raw.public_statement || "").slice(0, 280) : ""
+  };
+}
+
+
+const STATE = {
+  step: 0,
+  startMs: performance.now(),
+  shuffledLikert: [],
+  bwsResponses: SCHEMA_DATA.bws_sets.map(() => ({ best: null, worst: null })),
+  vignetteArm: 0,
+  escapeCue: 0,
+  cohortTag: "direct",
+  lastPayload: null
+};
+
+function randUint(max) {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return arr[0] % max;
+}
+
+function shuffleWithCrypto(items) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = randUint(i + 1);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function initQuiz() {
+  STATE.vignetteArm = randUint(SCHEMA_DATA.vignette_arms.length);
+  STATE.escapeCue = randUint(SCHEMA_DATA.escape_hatch_cues.length);
+  STATE.cohortTag = sanitizeCohortTag(new URLSearchParams(window.location.search).get("src") || "direct");
+
+  // Build 26 factor items + 2 calibration IMC traps
+  const pool = [];
+  for (const f of SCHEMA_DATA.factors) {
+    for (const item of f.items) {
+      pool.push({ id: item.id, text: item.text, isImc: false });
+    }
+  }
+  pool.push({ id: "imc_1", text: "Attention verification item: please select option 2 (Disagree) for this statement.", isImc: true });
+  pool.push({ id: "imc_2", text: "Calibration check: to confirm active reading, please select option 6 (Agree) on this row.", isImc: true });
+  STATE.shuffledLikert = shuffleWithCrypto(pool);
+
+  renderLoreBlock();
+  renderLikertBlock();
+  renderBwsBlock();
+  renderCommunityPanel(SEED_STATS);
+  refreshLiveStats();
+  showStep(0);
+}
+
+function showStep(idx) {
+  STATE.step = idx;
+  for (let i = 0; i <= 5; i++) {
+    const el = document.getElementById("step-" + i);
+    if (el) el.style.display = (i === idx) ? "block" : "none";
+  }
+  document.getElementById("prog-bar").style.width = Math.round((idx / 5) * 100) + "%";
+  document.getElementById("prog-label").textContent = idx === 5
+    ? "Step 5 / 5 · Epistemological Fighter Card & Receipt"
+    : `Step ${idx} / 4 · ${["Stipulation & Privacy", "Fighter Pick, Calibration & Affect", "Epistemological Battery (28 items)", "Best-Worst Feat MaxDiff (5 rounds)", "Counterfactual Evidence & Record"][idx]}`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function beginArena() {
+  STATE.startMs = performance.now();
+  showStep(1);
+}
+
+function selectWinner(who) {
+  document.getElementById("A1_winner_forced").value = who;
+  document.getElementById("pick-supes").classList.toggle("active-supes", who === "Superman");
+  document.getElementById("pick-goku").classList.toggle("active-goku", who === "Goku");
+  const slider = document.getElementById("A2_prob_superman");
+  const cur = Number(slider.value);
+  if (who === "Superman" && cur <= 50) slider.value = 72;
+  if (who === "Goku" && cur >= 50) slider.value = 28;
+  syncSliderLabels();
+}
+
+function syncSliderLabels() {
+  const p = Number(document.getElementById("A2_prob_superman").value);
+  document.getElementById("prob-pre-val").textContent = `${p}% Superman / ${100 - p}% Goku`;
+  document.getElementById("brier-val").textContent = document.getElementById("A3_brier_edge_min").value + "%";
+  document.getElementById("aff-sup-val").textContent = document.getElementById("A7_affect_supes").value;
+  document.getElementById("aff-gok-val").textContent = document.getElementById("A7_affect_goku").value;
+  const postSlider = document.getElementById("D1_post_prob");
+  if (postSlider) {
+    const pp = Number(postSlider.value);
+    document.getElementById("prob-post-val").textContent = `${pp}% Superman / ${100 - pp}% Goku`;
+  }
+}
+
+function renderLoreBlock() {
+  const box = document.getElementById("lore-qs-box");
+  box.innerHTML = LORE_QS.map((q, qi) => {
+    const opts = q.options.map((opt, oi) =>
+      `<label class="mcq-opt"><input type="radio" name="${q.id}" value="${oi}"/> <span>${escHtml(opt)}</span></label>`
+    ).join("");
+    return `<div class="q-sub"><div class="q-title">${qi + 1}. ${escHtml(q.prompt)}</div><div class="mcq-grid">${opts}</div></div>`;
+  }).join("");
+}
+
+function renderLikertBlock() {
+  const container = document.getElementById("likert-list");
+  const scaleLabels = ["1 Str.Disagree", "2 Disagree", "3 Somewhat Dis.", "4 Neutral", "5 Somewhat Ag.", "6 Agree", "7 Str.Agree"];
+  container.innerHTML = STATE.shuffledLikert.map((item, idx) => {
+    const radios = scaleLabels.map((lbl, k) => {
+      const v = k + 1;
+      return `<label class="likert-pill"><input type="radio" name="lk_${item.id}" value="${v}" onchange="updateLikertProgress()"/><span>${v}</span><small>${lbl.split(" ")[1] || "Str.Dis."}</small></label>`;
+    }).join("");
+    return `<div class="likert-row" id="row_${item.id}">
+      <div class="likert-q"><span class="idx-chip">#${idx + 1}</span> ${escHtml(item.text)}</div>
+      <div class="likert-scale">${radios}</div>
+    </div>`;
+  }).join("");
+}
+
+function updateLikertProgress() {
+  let done = 0;
+  for (const item of STATE.shuffledLikert) {
+    if (document.querySelector(`input[name="lk_${item.id}"]:checked`)) done++;
+  }
+  document.getElementById("likert-prog").textContent = `${done} / ${STATE.shuffledLikert.length} answered`;
+}
+
+function validateAndNextFromStep1() {
+  const w = document.getElementById("A1_winner_forced").value;
+  if (!w) {
+    document.getElementById("err-step1").textContent = "Please choose Superman or Goku before advancing.";
+    return;
+  }
+  for (const q of LORE_QS) {
+    if (!document.querySelector(`input[name="${q.id}"]:checked`)) {
+      document.getElementById("err-step1").textContent = "Please answer all 4 quick lore verification questions.";
+      return;
+    }
+  }
+  document.getElementById("err-step1").textContent = "";
+  showStep(2);
+}
+
+function validateAndNextFromStep2() {
+  for (const item of STATE.shuffledLikert) {
+    if (!document.querySelector(`input[name="lk_${item.id}"]:checked`)) {
+      document.getElementById("err-step2").textContent = `Please complete item #${STATE.shuffledLikert.indexOf(item) + 1} before continuing.`;
+      document.getElementById("row_" + item.id).scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+  }
+  document.getElementById("err-step2").textContent = "";
+  showStep(3);
+}
+
+function renderBwsBlock() {
+  const mapById = Object.fromEntries(SCHEMA_DATA.feat_archetypes.map(f => [f.id, f.label]));
+  const box = document.getElementById("bws-rounds-box");
+  box.innerHTML = SCHEMA_DATA.bws_sets.map((setIds, rIdx) => {
+    const rows = setIds.map(fid => `
+      <tr>
+        <td>${escHtml(mapById[fid])}</td>
+        <td style="text-align:center"><input type="radio" name="bws_best_${rIdx}" value="${fid}" onchange="setBws(${rIdx}, 'best', '${fid}')"/></td>
+        <td style="text-align:center"><input type="radio" name="bws_worst_${rIdx}" value="${fid}" onchange="setBws(${rIdx}, 'worst', '${fid}')"/></td>
+      </tr>`).join("");
+    return `<div class="bws-card">
+      <div class="bws-hdr">Round ${rIdx + 1} of ${SCHEMA_DATA.bws_sets.length} · Pick 1 Most Decisive &amp; 1 Least Decisive</div>
+      <table class="bws-tbl"><thead><tr><th>Evidentiary Feat Category</th><th>Most</th><th>Least</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+  }).join("");
+}
+
+function setBws(rIdx, role, fid) {
+  const cur = STATE.bwsResponses[rIdx];
+  if (role === "best" && cur.worst === fid) {
+    cur.worst = null;
+    const prevW = document.querySelector(`input[name="bws_worst_${rIdx}"][value="${fid}"]`);
+    if (prevW) prevW.checked = false;
+  }
+  if (role === "worst" && cur.best === fid) {
+    cur.best = null;
+    const prevB = document.querySelector(`input[name="bws_best_${rIdx}"][value="${fid}"]`);
+    if (prevB) prevB.checked = false;
+  }
+  cur[role] = fid;
+}
+
+function validateAndNextFromStep3() {
+  for (let i = 0; i < STATE.bwsResponses.length; i++) {
+    const r = STATE.bwsResponses[i];
+    if (!r.best || !r.worst || r.best === r.worst) {
+      document.getElementById("err-step3").textContent = `Please select distinct Most & Least decisive feats in Round ${i + 1}.`;
+      return;
+    }
+  }
+  document.getElementById("err-step3").textContent = "";
+  setupStep4Vignette();
+  showStep(4);
+}
+
+function setupStep4Vignette() {
+  const winner = document.getElementById("A1_winner_forced").value;
+  const arm = SCHEMA_DATA.vignette_arms[STATE.vignetteArm];
+  const cue = SCHEMA_DATA.escape_hatch_cues[STATE.escapeCue];
+  const body = winner === "Superman" ? arm.text_against_superman : arm.text_against_goku;
+  document.getElementById("vig-badge").textContent = `Randomized Arm ${arm.id} · ${arm.label}`;
+  document.getElementById("vig-text").textContent = `${body} ${cue.suffix}`;
+  const preProb = Number(document.getElementById("A2_prob_superman").value);
+  document.getElementById("D1_post_prob").value = preProb;
+  syncSliderLabels();
+}
+
+function toggleRecordPanel() {
+  const on = document.getElementById("on_the_record_cb").checked;
+  document.getElementById("on-record-fields").style.display = on ? "block" : "none";
+}
+
+function collectRawAndFinish() {
+  const immEl = document.querySelector('input[name="D3_immunizing"]:checked');
+  const horEl = document.querySelector('input[name="D4_horizon"]:checked');
+  if (!immEl || !horEl) {
+    document.getElementById("err-step4").textContent = "Please select both your interpretation and defeat criteria before generating your Fighter Card.";
+    return;
+  }
+  document.getElementById("err-step4").textContent = "";
+
+  const likertMap = {};
+  let imc1Val = 0, imc2Val = 0;
+  for (const item of STATE.shuffledLikert) {
+    const val = Number(document.querySelector(`input[name="lk_${item.id}"]:checked`).value);
+    if (item.id === "imc_1") imc1Val = val;
+    else if (item.id === "imc_2") imc2Val = val;
+    else likertMap[item.id] = val;
+  }
+
+  let loreScore = 0;
+  for (const q of LORE_QS) {
+    const picked = Number(document.querySelector(`input[name="${q.id}"]:checked`).value);
+    if (picked === q.correct) loreScore += 1;
+  }
+  const ySup = Number(document.getElementById("cal_supes_year").value || 0);
+  const yDb = Number(document.getElementById("cal_db_year").value || 0);
+  const calAcc = ((Math.abs(ySup - 1938) <= 3 ? 0.5 : 0) + (Math.abs(yDb - 1984) <= 3 ? 0.5 : 0));
+
+  const onRecord = document.getElementById("on_the_record_cb").checked;
+  const raw = {
+    A1_winner_forced: document.getElementById("A1_winner_forced").value,
+    A2_prob_superman: Number(document.getElementById("A2_prob_superman").value),
+    A3_brier_edge_min: Number(document.getElementById("A3_brier_edge_min").value),
+    A4_fam_dc: Number(document.getElementById("A4_fam_dc").value),
+    A5_fam_db: Number(document.getElementById("A5_fam_db").value),
+    A6_death_battle_exposure: Number(document.getElementById("A6_death_battle_exposure").value),
+    A7_affect_supes: Number(document.getElementById("A7_affect_supes").value),
+    A7_affect_goku: Number(document.getElementById("A7_affect_goku").value),
+    lore_score: loreScore,
+    cal_accuracy: calAcc,
+    likert: likertMap,
+    imc_1: imc1Val,
+    imc_2: imc2Val,
+    bws: STATE.bwsResponses,
+    vignette_arm: STATE.vignetteArm,
+    escape_hatch_cue: STATE.escapeCue,
+    D1_post_prob: Number(document.getElementById("D1_post_prob").value),
+    D3_immunizing_choice: Number(immEl.value),
+    D4_falsification_horizon: Number(horEl.value),
+    duration_ms: Math.max(1000, performance.now() - STATE.startMs),
+    cohort_tag: STATE.cohortTag,
+    on_the_record: onRecord,
+    public_moniker: onRecord ? document.getElementById("public_moniker").value.trim() : "",
+    public_statement: onRecord ? document.getElementById("public_statement").value.trim() : ""
+  };
+
+  const scored = scoreSurveySubmission(raw, SCHEMA_DATA);
+  STATE.lastPayload = scored;
+  showStep(5);
+  renderResultSummary(scored);
+  drawFighterCardCanvas(scored);
+}
+
+function renderResultSummary(s) {
+  const pickTxt = s.winner_superman === 1 ? "Superman" : "Goku";
+  const entries = Object.entries(s.bws_scores).sort((a, b) => b[1] - a[1]);
+  const featLbl = Object.fromEntries(SCHEMA_DATA.feat_archetypes.map(f => [f.id, f.label]));
+  document.getElementById("res-archetype").textContent = s.archetype_code;
+  document.getElementById("res-sev").textContent = `SEV_rigor = ${s.sev_rigor.toFixed(2)}`;
+  document.getElementById("res-meta").innerHTML = `
+    <strong>Winner:</strong> ${pickTxt} (${s.prob_pre_supes}% &rarr; ${s.prob_post_supes}% Superman) &middot;
+    <strong>Rival-Facing &Delta;logit:</strong> ${s.delta_logit_oppose >= 0 ? "+" : ""}${s.delta_logit_oppose.toFixed(3)} &middot;
+    <strong>QC Gate:</strong> ${s.qc_passed ? "PASS (IMC + Time OK)" : "FLAGGED (Fast/IMC/Flat)"}<br/>
+    <strong>Top Feat:</strong> ${escHtml(featLbl[entries[0][0]])} (${entries[0][1] > 0 ? "+" : ""}${entries[0][1]}) &middot;
+    <strong>Lowest Feat:</strong> ${escHtml(featLbl[entries[entries.length - 1][0]])} (${entries[entries.length - 1][1]})
+  `;
+}
+
+function drawFighterCardCanvas(s) {
+  const cv = document.getElementById("fighterCard");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const isSup = s.winner_superman === 1;
+  const accent = isSup ? "#ef4444" : "#38bdf8";
+  const accent2 = "#f5b942";
+
+  // Dark obsidian slate background
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#07090e");
+  grad.addColorStop(0.6, isSup ? "#1a1119" : "#0c1829");
+  grad.addColorStop(1, "#090c14");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer double frame
+  ctx.strokeStyle = accent2;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(12, 12, W - 24, H - 24);
+  ctx.strokeStyle = "rgba(148,163,184,0.28)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+
+  // Left Info Column
+  ctx.fillStyle = accent2;
+  ctx.font = "700 13px monospace";
+  ctx.fillText("🅰 TECHNIQUE · EPISTEMOLOGICAL FIGHTER DOSSIER #009", 40, 52);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "800 30px system-ui, sans-serif";
+  ctx.fillText(s.archetype_code, 40, 92);
+
+  ctx.fillStyle = accent;
+  ctx.font = "700 18px monospace";
+  ctx.fillText(`VERDICT: ${(isSup ? "SUPERMAN" : "GOKU")} | P_pre=${s.prob_pre_supes}% -> P_post=${s.prob_post_supes}%`, 40, 126);
+
+  // Mayo SEV Gauge Bar
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px monospace";
+  ctx.fillText(`DEBORAH MAYO SEVERITY RIGOR (SEV_rigor): ${s.sev_rigor.toFixed(2)} / 1.00`, 40, 170);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(40, 182, 430, 18);
+  const sevColor = s.sev_rigor >= 0.72 ? "#10b981" : (s.sev_rigor >= 0.45 ? "#f5b942" : "#ef4444");
+  ctx.fillStyle = sevColor;
+  ctx.fillRect(40, 182, Math.round(430 * s.sev_rigor), 18);
+
+  // Metrics Grid on left
+  const metrics = [
+    ["Rival Δlogit Update", (s.delta_logit_oppose >= 0 ? "+" : "") + s.delta_logit_oppose.toFixed(3)],
+    ["F5 Falsifiability", s.F5_FALS.toFixed(2) + " / 7"],
+    ["F1 Physics / F2 Tier", s.F1_PHYS.toFixed(2) + " / " + s.F2_TIER.toFixed(2)],
+    ["F3 Teleology / F4 Canon", s.F3_TELEO.toFixed(2) + " / " + s.F4_HERM.toFixed(2)],
+    ["Lore + Calibration", s.lore_score + "/4 · Cal " + Math.round(s.cal_accuracy * 100) + "%"],
+    ["Counterfactual Arm", SCHEMA_DATA.vignette_arms[s.vignette_arm].id + (s.escape_hatch_cue ? " + EscapeCue" : " (Sealed)")]
+  ];
+  let my = 236;
+  for (const [k, v] of metrics) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 13px monospace";
+    ctx.fillText(k, 40, my);
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "700 14px monospace";
+    ctx.fillText(v, 250, my);
+    my += 32;
+  }
+
+  // Top & Bottom BWS callout
+  const sortedBws = Object.entries(s.bws_scores).sort((a, b) => b[1] - a[1]);
+  const featShort = id => (SCHEMA_DATA.feat_archetypes.find(x => x.id === id)?.label || id).slice(0, 46);
+  ctx.fillStyle = "#10b981";
+  ctx.font = "600 12px monospace";
+  ctx.fillText(`+ TOP FEAT: ${featShort(sortedBws[0][0])}`, 40, 444);
+
+  // Right Side 6-Axis Radar Plot (F1..F6)
+  const cx = 695, cy = 248, R = 148;
+  const axes = [
+    ["F1 Physics", s.F1_PHYS],
+    ["F2 Tiering", s.F2_TIER],
+    ["F3 Teleology", s.F3_TELEO],
+    ["F4 Canon", s.F4_HERM],
+    ["F5 Falsify", s.F5_FALS],
+    ["F6 X-Verse", s.F6_XVERSE]
+  ];
+  for (const ring of [0.25, 0.5, 0.75, 1.0]) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+      const x = cx + Math.cos(ang) * R * ring;
+      const y = cy + Math.sin(ang) * R * ring;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+    const rad = R * Math.max(0.08, Math.min(1.0, (axes[i][1] - 1) / 6));
+    const x = cx + Math.cos(ang) * rad;
+    const y = cy + Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = isSup ? "rgba(239,68,68,0.28)" : "rgba(56,189,248,0.28)";
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "700 12px monospace";
+  ctx.textAlign = "center";
+  for (let i = 0; i < 6; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+    const lx = cx + Math.cos(ang) * (R + 24);
+    const ly = cy + Math.sin(ang) * (R + 18);
+    ctx.fillText(axes[i][0], lx, ly);
+  }
+  ctx.textAlign = "left";
+
+  // Footer
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 11.5px monospace";
+  ctx.fillText("atechnique.github.io/superman-vs-goku · Zero-PII Node 0 · probabilistic_structural", 40, 470);
+}
+
+function downloadCardPng() {
+  const cv = document.getElementById("fighterCard");
+  const a = document.createElement("a");
+  a.download = "superman_vs_goku_epistemic_card.png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+}
+
+function downloadJsonReceipt() {
+  if (!STATE.lastPayload) return;
+  const blob = new Blob([JSON.stringify(STATE.lastPayload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.download = "superman_vs_goku_anonymous_receipt.json";
+  a.href = URL.createObjectURL(blob);
+  a.click();
+}
+
+async function submitResult() {
+  if (!STATE.lastPayload) return;
+  const statusEl = document.getElementById("submit-status");
+  if (!COLLECTOR_URL) {
+    const key = "atechnique_svg_local_submissions_v1";
+    const cur = JSON.parse(localStorage.getItem(key) || "[]");
+    cur.push(STATE.lastPayload);
+    localStorage.setItem(key, JSON.stringify(cur.slice(-50)));
+    statusEl.textContent = `Saved locally in browser storage (${cur.length} local run(s)). Deploy cloudflare_worker/ + set COLLECTOR_URL for shared edge collection.`;
+    statusEl.style.color = "#b45309";
+    return;
+  }
+  try {
+    const res = await fetch(COLLECTOR_URL.replace(/\/+$/, "") + "/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(STATE.lastPayload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    statusEl.textContent = `Submitted anonymously! Receipt ID: ${data.id}${data.on_the_record ? " (Published On The Record)" : ""}`;
+    statusEl.style.color = "#047857";
+    refreshLiveStats();
+  } catch (err) {
+    statusEl.textContent = "Submission error: " + err.message;
+    statusEl.style.color = "#cc1f1f";
+  }
+}
+
+async function refreshLiveStats() {
+  let stats = SEED_STATS;
+  const src = COLLECTOR_URL ? (COLLECTOR_URL.replace(/\/+$/, "") + "/stats.json") : "./data/community_stats.json";
+  try {
+    const r = await fetch(src);
+    if (r.ok) stats = await r.json();
+  } catch (_) {
+    // Offline file:// fallback uses embedded SEED_STATS cleanly
+  }
+  renderCommunityPanel(stats);
+}
+
+function renderCommunityPanel(stats) {
+  const t = stats.totals || {};
+  document.getElementById("comm-summary").innerHTML = `
+    <span class="chip">QC Cohort N = <strong>${t.n_qc ?? 0}</strong> / ${t.n_total ?? 0}</span>
+    <span class="chip">Superman Share = <strong>${((t.supes_share ?? 0) * 100).toFixed(1)}%</strong></span>
+    <span class="chip">Mean Mayo SEV<sub>rigor</sub> = <strong>${(t.mean_sev ?? 0).toFixed(2)}</strong></span>
+    <span class="chip">Mean Rival &Delta;logit = <strong>${(t.mean_delta ?? 0) >= 0 ? "+" : ""}${(t.mean_delta ?? 0).toFixed(3)}</strong></span>
+    ${stats.is_synthetic_seed ? '<span class="chip warn">SYNTHETIC PILOT SEED v1</span>' : '<span class="chip ok">LIVE D1 EDGE STATS</span>'}
+  `;
+  const archEl = document.getElementById("comm-archetypes");
+  const totalQc = Math.max(1, t.n_qc || 1);
+  archEl.innerHTML = (stats.archetypes || []).map(a => {
+    const pct = ((a.cnt / totalQc) * 100).toFixed(1);
+    return `<div class="bar-row"><span>${escHtml(a.archetype_code)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><code>${pct}%</code></div>`;
+  }).join("");
+
+  const qEl = document.getElementById("comm-quotes");
+  qEl.innerHTML = (stats.on_the_record_quotes || []).map(q => `
+    <div class="quote-card">
+      <div class="quote-top"><strong>${escHtml(q.public_moniker)}</strong> &middot; Picked <strong>${escHtml(q.pick)}</strong> &middot; <code>${escHtml(q.archetype_code)}</code> &middot; SEV=${Number(q.sev_rigor).toFixed(2)}</div>
+      <div>"${escHtml(q.statement)}"</div>
+    </div>`).join("");
+}
+
+window.addEventListener("DOMContentLoaded", initQuiz);
+
+</script>
+</body>
+</html>

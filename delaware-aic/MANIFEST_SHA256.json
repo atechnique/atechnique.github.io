@@ -1,0 +1,32 @@
+{
+  "attestation": "probabilistic_structural",
+  "portal": "atechnique.github.io/delaware-aic/",
+  "synced_date": "2026-11-28",
+  "scope": "PUBLIC_DOWNLOADABLE_ASSETS_ONLY",
+  "files": {
+    "data/delaware_154th_legislators.json": {
+      "bytes": 20540,
+      "sha256": "d8ad51e7ea3165e17cf556d39bc05dc928c1ae962b24098a0a095ac30e6b1713"
+    },
+    "pdfs/01_Technical_Brief_DE_AIC_Opposition.pdf": {
+      "bytes": 156362,
+      "sha256": "383395edb63620731a17341e712c4daecfd7f580106dadfc3656e10b942df596"
+    },
+    "pdfs/01b_Quick_Reference_Card_Statutory_DEFAC.pdf": {
+      "bytes": 154087,
+      "sha256": "ae204f71a9a1a46ad24d8bb6fae97c77ce3bc88f80543114bb5a83c1e3e76299"
+    },
+    "pdfs/06_Form_Letter_DE_Resident_Printable.pdf": {
+      "bytes": 181859,
+      "sha256": "cadd0c8f37a788cf4bd2446bb7d119db2a09cedbdc11fac3f769c68bd0b97f31"
+    },
+    "pdfs/07_Form_Letter_North_America_Printable.pdf": {
+      "bytes": 154123,
+      "sha256": "e838d81e312afc010ec3faac1c8fe21c3234910c94581d8410116d4be97dc6b1"
+    },
+    "pdfs/08_Parish_Action_Alert_Flyer.pdf": {
+      "bytes": 210724,
+      "sha256": "037c2367515be87ae2a593aa04dc00fa719a89d3ddbda6b5aa8437851daf755a"
+    }
+  }
+}

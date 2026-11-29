@@ -1,0 +1,12 @@
+{
+  "portal": "https://atechnique.github.io/honesty-layer/",
+  "attestation": "probabilistic_structural",
+  "license": "GNU AGPLv3",
+  "files": {
+    "index.html": "f23508cb8c3ef483e298882e95fef231df97260d6016a0a09e3179115d84ae99",
+    "obb_coupled_tile_sim.py": "427ed8d3da2b08d05e80ffe66e7a3b8079b60ec83d0726965d1bc9c7d14f3747",
+    "obb_epistemic_lattice.py": "d83f0f4c488aa9abaf0a367d28d672416fab92fef697bb9d522cafc691da6085",
+    "obb_xroad_bridge.py": "7f335ca1e80757b19813846a1260a5684b48d0c640fbabaf52ea216766c927d4",
+    "obb_info_theoretic_channel.py": "6cc6a5c64c7db6d19bfd12a6c76cda3ec575ba3904202a8fede501da5b2131bf"
+  }
+}

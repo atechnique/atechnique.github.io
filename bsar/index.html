@@ -137,11 +137,29 @@
     font-size: .75rem;
   }
 </style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
 </head>
 <body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
 <header>
-  <h1>🅱💲🅰-R: Hypercubic Compiler (`bsar` v0.2.0) — Public Verification HUD</h1>
-  <p>Asar 3-Pass Deterministic Hilbert XCube Slab + Copy-on-Modify R Pipe Verbs + <strong>64-Byte L1-Cache-Line `Q8.8` 32D Cayley–Dickson Algebra</strong> (`LangChain` · `CrewAI` · `AutoGen/AG2` · `$0` GPU)</p>
+  <h1>🅱💲🅰-R: Hypercubic Compiler (<code>bsar</code> v0.2.0) — Public Verification HUD</h1>
+  <p>Asar 3-Pass Deterministic Hilbert XCube Slab + Copy-on-Modify R Pipe Verbs + <strong>64-Byte L1-Cache-Line <code>Q8.8</code> 32D Cayley–Dickson Algebra</strong> (<code>LangChain</code> · <code>CrewAI</code> · <code>AutoGen/AG2</code> · <code>$0</code> GPU)</p>
   <div class="pill-row">
     <span class="pill pill-cyan" id="p-cpu">CPU: loading…</span>
     <span class="pill pill-cyan" id="p-l1">L1D: loading…</span>
@@ -150,8 +168,8 @@
     <span class="pill" id="p-rats">Report SHA-256: loading…</span>
   </div>
   <div class="dl-row">
-    <a class="btn-dl" href="./bsar_benchmark_metrics.csv" download>⬇ Download Full Reproducible CSV (`bsar_benchmark_metrics.csv`)</a>
-    <a class="btn-dl alt" href="./cerebral_valley_metrics.csv" download>⬇ Download Base-R Audit CSV (`cerebral_valley_metrics.csv`)</a>
+    <a class="btn-dl" href="./bsar_benchmark_metrics.csv" download>⬇ Download Full Reproducible CSV (<code>bsar_benchmark_metrics.csv</code>)</a>
+    <a class="btn-dl alt" href="./cerebral_valley_metrics.csv" download>⬇ Download Base-R Audit CSV (<code>cerebral_valley_metrics.csv</code>)</a>
     <a class="btn-dl alt" href="./cerebral_valley_benchmark.json" download>⬇ Download Signed JSON Bundle</a>
   </div>
 </header>
@@ -185,13 +203,13 @@
   </div>
 
   <div class="card">
-    <h2>2. Full 5-Chore Suite Benchmark (`tiktoken==0.14.0` `o200k_base` · Zero GPU)</h2>
+    <h2>2. Full 5-Chore Suite Benchmark (<code>tiktoken==0.14.0</code> <code>o200k_base</code> · Zero GPU)</h2>
     <table>
       <thead>
         <tr>
           <th>Chore ID &amp; Workload</th>
           <th>Naive Harness (Tokens)</th>
-          <th>`bsar` Compiler (Tokens)</th>
+          <th><code>bsar</code> Compiler (Tokens)</th>
           <th>Compression</th>
           <th>Reduction</th>
           <th>Pinned CPU Latency</th>
@@ -202,15 +220,15 @@
   </div>
 
   <div class="card">
-    <h2>3. Public Multi-Agent Trace Breakdown (`LangChain` · `CrewAI` · `AutoGen / AG2`)</h2>
-    <p style="color:var(--muted);font-size:.85rem;margin-top:-.2rem">Upstream Apache-2.0 (`Arize-ai/openinference`) &amp; UC Berkeley (`mcemri/MAST-Data`) multi-agent traces verified via SHA-256 manifest before compilation:</p>
+    <h2>3. Public Multi-Agent Trace Breakdown (<code>LangChain</code> · <code>CrewAI</code> · <code>AutoGen / AG2</code>)</h2>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:-.2rem">Upstream Apache-2.0 (<code>Arize-ai/openinference</code>) &amp; UC Berkeley (<code>mcemri/MAST-Data</code>) multi-agent traces verified via SHA-256 manifest before compilation:</p>
     <table>
       <thead>
         <tr>
           <th>Public Multi-Agent Framework</th>
           <th>Raw Trace Size</th>
           <th>Naive Trace Dump (Tokens)</th>
-          <th>`bsar` RPipe Rollup (Tokens)</th>
+          <th><code>bsar</code> RPipe Rollup (Tokens)</th>
           <th>Compression</th>
           <th>SHA-256 Lock</th>
         </tr>
@@ -221,8 +239,8 @@
 
   <div class="two-col">
     <div class="card">
-      <h2>4. `Asar` 3-Pass Bit-Exact `Q8.8` Zero-Divisor Microbench (`STAR` RATS)</h2>
-      <p style="color:var(--muted);font-size:.85rem">Verifies pass-to-pass zero byte drift (`Pass 1 == Pass 2`) across all `168` `|PSL(2,7)|` 16D Sedenion edges, `1` native 32D Pathion Sand Mandala, and `8` fractional `Q8.8` Porch residuals:</p>
+      <h2>4. <code>Asar</code> 3-Pass Bit-Exact <code>Q8.8</code> Zero-Divisor Microbench (<code>STAR</code> RATS)</h2>
+      <p style="color:var(--muted);font-size:.85rem">Verifies pass-to-pass zero byte drift (<code>Pass 1 == Pass 2</code>) across all <code>168</code> <code>|PSL(2,7)|</code> 16D Sedenion edges, <code>1</code> native 32D Pathion Sand Mandala, and <code>8</code> fractional <code>Q8.8</code> Porch residuals:</p>
       <div id="asar-zd-card"></div>
       <hr style="border:0;border-top:1px solid var(--border);margin:1rem 0">
       <select id="bk-select" onchange="renderBoxKite()" style="margin-bottom:.75rem;width:100%"></select>
@@ -230,8 +248,8 @@
     </div>
 
     <div class="card">
-      <h2>5. Non-Associative `32D` Pathion vs. Bag-of-Vectors Spoof Detector &amp; Silicon Pin</h2>
-      <p style="color:var(--muted);font-size:.85rem">Associative vector sums fail (`0%`) on re-parenthesized tool trees; `32D` `PathionQ88` catches `100%` in `64 bytes` (`0.586%` of a single core's 32 KB L1D):</p>
+      <h2>5. Non-Associative <code>32D</code> Pathion vs. Bag-of-Vectors Spoof Detector &amp; Silicon Pin</h2>
+      <p style="color:var(--muted);font-size:.85rem">Associative vector sums fail (<code>0%</code>) on re-parenthesized tool trees; <code>32D</code> <code>PathionQ88</code> catches <code>100%</code> in <code>64 bytes</code> (<code>0.586%</code> of a single core's 32 KB L1D):</p>
       <div id="ast-proof"></div>
       <div id="hw-pin-box" style="margin-top:1rem"></div>
     </div>

@@ -1,0 +1,4 @@
+"step","cfi","rmsea","srmr","delta_cfi","delta_rmsea","converged","invariance_gate_passed"
+"configural",0.9884,0.0303,0.0361,0,0,TRUE,TRUE
+"metric",0.9876,0.0307,0.0394,-8e-04,4e-04,TRUE,TRUE
+"scalar",0.9879,0.0298,0.0398,3e-04,-9e-04,TRUE,TRUE

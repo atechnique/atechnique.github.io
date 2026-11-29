@@ -1,0 +1,2 @@
+"model","n_holdout","chisq","df","p_value","cfi","tli","rmsea","srmr","converged"
+"WLSMV_6Factor_65Holdout",256,262.969175677884,284,0.80977136504929,1,1.00165951560189,0,0.029459207836976,TRUE

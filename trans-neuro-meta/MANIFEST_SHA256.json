@@ -18,8 +18,8 @@
       "sha256": "faec5dd1f6c2e0cd1ec46ef9920949e0e3592bacebfb74ea6587413efa6d26be"
     },
     "index.html": {
-      "bytes": 21154,
-      "sha256": "2ac9086a30a01fe91d6a62e110475a668dd183f142221093dba8bd3ca68fee82"
+      "bytes": 21880,
+      "sha256": "ee456c58482bf7283cbdf635181c1b4cae8a59bee8841267c5a0f49609230db0"
     },
     "scripts/reproduce_audit.py": {
       "bytes": 1407,
@@ -30,8 +30,8 @@
       "sha256": "218dabb85e4a0e66c119c5c1f2a4b5971ff182a72761831bbc53d4226e3786f2"
     },
     "workbench.html": {
-      "bytes": 4061,
-      "sha256": "14a10bc7b7908e69efce6c3f557a586af59491e160ce061093f95886e3734cab"
+      "bytes": 4842,
+      "sha256": "f31cd232c037cef1ce7b01e3eea067710a6436e74029fea2f99fba43336acbd1"
     }
   }
 }

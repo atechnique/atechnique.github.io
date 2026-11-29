@@ -4,263 +4,584 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>🅰 Technique — Statistical Consulting, AI Audits &amp; Tamper-Proof Books</title>
-<meta name="description" content="🅰 Technique (Christopher Duguay, Winnipeg): proving when you don't have to be skeptical of a claim anymore. Open statistical audits, AI evaluation tools, and tamper-proof community &amp; shop ledgers."/>
+<title>uh-oh! TECHNIQUE — Statistical Auditing, Bayesian Psychometrics &amp; Open Verification</title>
+<meta name="description" content="uh-oh! TECHNIQUE (Christopher Vivian Duguay, Winnipeg): proving when you don't have to be skeptical anymore. Plain-English statistical audits, Bayesian psychometrics, Rabbithole Digging Machine, and open verification tools."/>
 <style>
   :root {
-    --bg: #080b12;
-    --panel: #111624;
-    --panel2: #0c101b;
-    --border: #232d42;
-    --gold: #f59e0b;
-    --emerald: #10b981;
-    --cyan: #38bdf8;
-    --rose: #fb7185;
-    --violet: #a78bfa;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --red: #cc1f1f;
+    --red-dark: #a61717;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
     --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: radial-gradient(circle at 80% 0%, #171d33 0%, var(--bg) 56%);
-    color: var(--text);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 20px 72px; }
 
-  /* HERO */
+  /* TOP SWISS BAR */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .brand-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .nav-links a:hover { color: var(--red); }
+  .nav-cta {
+    padding: 7px 13px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+  .nav-cta:hover { background: var(--red); }
+
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 22px 76px; }
+
+  /* LOGO-FIRST HERO */
   .hero {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 24px; padding: 30px 28px; border-radius: 16px;
-    background: linear-gradient(135deg, rgba(56,189,248,0.09) 0%, rgba(17,22,36,0.96) 55%, rgba(245,158,11,0.09) 100%);
-    border: 1px solid var(--border); margin-bottom: 26px;
+    padding: 34px 0 32px;
+    border-bottom: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: 1.22fr 0.78fr;
+    gap: 32px;
+    align-items: center;
   }
-  .hero-left { display: flex; align-items: center; gap: 22px; flex: 1 1 560px; }
-  .hero-logo {
-    width: 96px; height: auto; border-radius: 12px;
-    background: #fff; padding: 7px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; padding: 34px 0 30px; gap: 24px; }
   }
-  .eyebrow {
-    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
-    letter-spacing: 0.07em; color: var(--gold); font-weight: 700;
+  .logo-stage {
+    padding: 4px 0 14px;
   }
-  h1 { margin: 6px 0 8px; font-size: 31px; line-height: 1.18; letter-spacing: -0.02em; }
-  .lead { margin: 0; color: #cbd5e1; font-size: 15.5px; max-width: 680px; }
-  .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .pill {
-    font-family: var(--mono); font-size: 11.5px; padding: 4px 10px;
-    border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  .logo-stage img {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    mix-blend-mode: multiply;
+    height: auto;
   }
-  .pill strong { color: var(--text); }
+  .motto-kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--red);
+  }
+  .lead {
+    margin: 0 0 18px;
+    font-size: 15.8px;
+    color: var(--ink-soft);
+    max-width: 580px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 13.2px;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-red { background: var(--red); color: #ffffff; }
+  .btn-red:hover { background: var(--red-dark); }
+  .btn-ink { background: var(--ink); color: #ffffff; }
+  .btn-ink:hover { background: #262626; }
+  .btn-outline { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+  .btn-outline:hover { border-color: var(--ink); }
 
-  /* 3-DOOR SECTION */
-  .sec-head {
-    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
-    gap: 8px; margin: 30px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  .hero-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 10px;
+    padding: 22px 24px;
   }
-  .sec-head h2 { margin: 0; font-size: 20px; color: #f8fafc; }
+  .hero-box-q {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .hero-box h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .hero-box p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .facts-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-soft);
+  }
+  .pill strong { color: var(--ink); }
+
+  /* ACTIVE POLICY ALERT BANNER */
+  .alert-strip {
+    margin: 26px 0 8px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--red-tint);
+    border: 1.5px solid var(--red-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .alert-strip-copy { flex: 1 1 560px; }
+  .alert-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    background: var(--red);
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .alert-strip h3 {
+    margin: 2px 0 5px;
+    font-size: 18.5px;
+    color: var(--ink);
+  }
+  .alert-strip p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  /* SECTION HEADERS */
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 38px 0 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.015em;
+  }
   .sec-head span { font-size: 13px; color: var(--muted); }
 
-  .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
+  /* 3 DOORS */
+  .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
   @media (max-width: 920px) { .doors { grid-template-columns: 1fr; } }
-
   .door {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
   }
-  .door.d1 { border-top: 4px solid var(--gold); }
-  .door.d2 { border-top: 4px solid var(--emerald); }
-  .door.d3 { border-top: 4px solid var(--cyan); }
-  .door h3 { margin: 4px 0 6px; font-size: 18px; line-height: 1.3; }
-  .door p { margin: 0; font-size: 13.8px; color: var(--muted); }
+  .door.accent-red { border-top-color: var(--red); }
+  .door.accent-green { border-top-color: var(--green); }
+  .door-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .door.accent-red .door-num { color: var(--red); }
+  .door.accent-green .door-num { color: var(--green); }
+  .door h3 { margin: 5px 0 6px; font-size: 18px; line-height: 1.28; }
+  .door > div > p { margin: 0; font-size: 13.8px; color: var(--muted); }
 
   .link-list { display: flex; flex-direction: column; gap: 8px; }
   .item-link {
-    display: block; padding: 10px 12px; border-radius: 9px;
-    background: var(--panel2); border: 1px solid var(--border);
-    color: var(--text); text-decoration: none; transition: border-color 0.15s, transform 0.1s;
+    display: block;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .item-link:hover { border-color: var(--cyan); transform: translateY(-1px); }
-  .item-link .title { font-weight: 700; font-size: 13.5px; display: flex; justify-content: space-between; gap: 8px; }
-  .item-link .desc { font-size: 12.2px; color: var(--muted); margin-top: 2px; }
-  .tag { font-family: var(--mono); font-size: 10.5px; color: var(--cyan); white-space: nowrap; }
+  .item-link:hover {
+    border-color: var(--red);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  }
+  .item-link .title {
+    font-weight: 700;
+    font-size: 13.6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-link .desc { font-size: 12.4px; color: var(--muted); margin-top: 3px; }
+  .tag { font-family: var(--mono); font-size: 10.5px; color: var(--red); white-space: nowrap; font-weight: 700; }
 
-  /* OPEN AUDITS GRID */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  /* LOWER 2-COL ARCHIVE */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
   .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
   }
-  .card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--gold); }
-  .card p { margin: 0 0 12px; font-size: 13.3px; color: var(--muted); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+  .card p { margin: 0 0 13px; font-size: 13.4px; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
-    border-radius: 8px; background: var(--panel2); border: 1px solid var(--border);
-    color: var(--text); text-decoration: none; font-size: 12.8px; font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12.6px;
+    font-weight: 600;
   }
-  .chip:hover { border-color: var(--gold); color: #fde68a; }
+  .chip:hover { border-color: var(--red); color: var(--red); }
 
-  .btn-primary {
-    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
-    border-radius: 9px; background: var(--gold); color: #080b12;
-    font-weight: 800; font-size: 13.5px; text-decoration: none;
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
   }
-  .btn-primary:hover { opacity: 0.92; }
 
   footer {
-    margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    font-size: 12.5px; color: var(--muted);
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
   }
-  footer a { color: var(--cyan); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  footer a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  footer a:hover { color: var(--red); text-decoration: underline; }
 </style>
 </head>
 <body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-mini" href="./index.html">
+      <span class="brand-dot">A</span>
+      <span>uh-oh! <span style="color:#6b7280;font-weight:600;letter-spacing:0.12em;">TECHNIQUE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="./delaware-aic/index.html" style="color:var(--red);">Delaware AIC Action Kit</a>
+      <a href="./lab/index.html">Rabbithole Digging Machine</a>
+      <a href="./mi-stats/index.html">MI = Statistics</a>
+      <a href="./cyberstride/index.html">Cyberstride</a>
+      <a class="nav-cta" href="./consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+
 <div class="wrap">
 
-  <!-- PLAIN-ENGLISH HERO -->
+  <!-- LOGO-FIRST HERO -->
   <section class="hero">
-    <div class="hero-left">
-      <img src="./logo.png" alt="A Technique Logo" class="hero-logo"/>
-      <div>
-        <div class="eyebrow">🅰 Technique · Statistical Consultancy &amp; Open Verification Lab · Winnipeg, Canada</div>
-        <h1>Proving when you don't have to be skeptical anymore.</h1>
-        <p class="lead">
-          We build plain-English, browser-verifiable statistical tools so teams, shops, and researchers can
-          <strong>audit AI claims, check empirical studies, and keep tamper-proof books</strong>—without trusting a black box.
-          Every tool below runs locally in your browser with open data and SHA-256 receipts.
-        </p>
-        <div class="quick-bar">
-          <span class="pill"><strong>Zero-Trust Receipts:</strong> Every number verifiable in-browser</span>
-          <span class="pill"><strong>Privacy First:</strong> Local-only tools, zero cloud lock-in</span>
-          <span class="pill"><strong>Open License:</strong> GNU AGPLv3 · Commercial consulting available</span>
-        </div>
+    <div>
+      <div class="motto-kicker">Statistical Consulting · Bayesian Psychometrics · Open Audits</div>
+      <div class="logo-stage">
+        <img src="./logo-banner.png" alt="A — uh-oh! TECHNIQUE"/>
+      </div>
+      <h1>Our motto is <em>"uh-oh!"</em> — because you should always ask why.</h1>
+      <p class="lead">
+        Proving when you don't have to be skeptical anymore. Plain-English, browser-verifiable statistical tools so teams,
+        shops, researchers, and citizens can <strong>audit AI claims, check empirical studies, and keep tamper-proof books</strong>
+        without trusting a black box.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-red" href="./consulting/index.html">Work With Me &rarr;</a>
+        <a class="btn btn-ink" href="./lab/index.html">Rabbithole Digging Machine &rarr;</a>
+        <a class="btn btn-outline" href="./delaware-aic/index.html">Delaware AIC Kit</a>
       </div>
     </div>
-    <div>
-      <a class="btn-primary" href="./lab/index.html">🐇 Enter the Verification Lab →</a>
+
+    <aside class="hero-box">
+      <div class="hero-box-q">Wait… why is it "uh-oh!"?!</div>
+      <h2>That's the exact question an auditor is supposed to ask.</h2>
+      <p>
+        A <a href="./cremation/index.html" style="color:var(--ink);font-weight:700;text-decoration-color:var(--red);">viral burial-vs.-cremation map</a> looks political until you control for religion—<em>uh-oh!</em>
+        An <a href="./mi-stats/index.html" style="color:var(--ink);font-weight:700;text-decoration-color:var(--red);">AI safety probe</a> crashes to 13.5% out-of-distribution because it latched onto style instead of the real concept—<em>uh-oh!</em>
+        A <a href="./delaware-aic/index.html" style="color:var(--ink);font-weight:700;text-decoration-color:var(--red);">Delaware corporate bill</a> tries to protect its tax base by undercutting both of its own revenue pillars—<em>uh-oh!</em>
+      </p>
+      <p style="margin-bottom:0;">
+        Every dossier on this site puts the primary data, plain-English math, and SHA-256 receipts right in your browser so you
+        can test the claim yourself.
+      </p>
+      <div class="facts-mini">
+        <span class="pill"><strong>Zero-Trust:</strong> SHA-256 receipts in-browser</span>
+        <span class="pill"><strong>Local-First:</strong> Zero cloud lock-in or tracking</span>
+        <span class="pill"><strong>License:</strong> GNU AGPLv3</span>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ACTIVE CIVIC & ECONOMIC POLICY ALERT -->
+  <section class="alert-strip">
+    <div class="alert-strip-copy">
+      <span class="alert-badge">uh-oh! · Active Policy &amp; Economic Audit (Jan. 12, 2027 Session)</span>
+      <h3>Delaware's Draft AI-Managed Company Act Is Bad for Workers, Bad for Delaware's Budget, and Even Bad for AI Companies</h3>
+      <p>
+        Delaware has drafted a bill chartering companies managed by AI software with owner liability shields, FOIA-exempt logs,
+        and a flat <strong>$1,000/yr</strong> fee—draining both Delaware's ~$2.38B human Personal Income Tax and its ~$2.02B corporate
+        franchise while shrinking the wage base that AI companies' own customers pay out of. Printable 1-page form letters, parish
+        handout, and 2-page technical brief ready for citizens and allies.
+      </p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:230px;">
+      <a class="btn btn-red" style="justify-content:center;" href="./delaware-aic/index.html">Read Brief &amp; 2-Min Form Letter &rarr;</a>
+      <a class="btn btn-outline" style="justify-content:center;" href="./delaware-aic/pdfs/01_Technical_Brief_DE_AIC_Opposition.pdf" download>Download 2-Page Brief (PDF)</a>
     </div>
   </section>
 
-  <!-- 3-DOOR HUMAN FRONT DESK -->
+  <!-- 3-DOOR PLAIN-ENGLISH FRONT DESK -->
   <div class="sec-head">
-    <h2>Start Here — Pick What You Want to Do</h2>
-    <span>Three plain-English doors; full equations &amp; cryptographic receipts one click inside</span>
+    <h2>Pick What You Want to Do</h2>
+    <span>Plain English upfront; full equations, raw CSVs, and SHA-256 receipts one click inside</span>
   </div>
 
   <section class="doors">
     <!-- DOOR 1 -->
-    <div class="door d1">
+    <div class="door accent-red">
       <div>
-        <div class="eyebrow" style="color:var(--gold);">Door 1 · Research &amp; AI Audits</div>
+        <div class="door-num">01 · Research &amp; AI Audits</div>
         <h3>Check if a study or AI claim actually holds up</h3>
-        <p>Interactive statistics tools that translate AI interpretability and replication debates into clear, testable math.</p>
+        <p>Interactive statistics tools translating AI interpretability, replication debates, and mystery maps into testable math.</p>
       </div>
       <div class="link-list">
+        <a class="item-link" href="./lab/index.html">
+          <div class="title"><span>Rabbithole Digging Machine</span><span class="tag">/lab/</span></div>
+          <div class="desc">Our open empirical audit index and plain-English statistics field manual—everyone gets to audit reality.</div>
+        </a>
         <a class="item-link" href="./mi-stats/index.html">
-          <div class="title"><span>📐 AI Interpretability Is Statistics</span><span class="tag">/mi-stats/</span></div>
+          <div class="title"><span>AI Interpretability Is Statistics</span><span class="tag">/mi-stats/</span></div>
           <div class="desc">Translates the 183-page Oxford AI monograph into classical psychometrics &amp; linear algebra with 3 live sandboxes.</div>
         </a>
         <a class="item-link" href="./sceptical-prior/index.html">
-          <div class="title"><span>⚖️ Sceptical Prior Sandbox</span><span class="tag">/sceptical-prior/</span></div>
+          <div class="title"><span>Sceptical Prior Sandbox</span><span class="tag">/sceptical-prior/</span></div>
           <div class="desc">Reverse-Bayes calculator: see how strong a skeptic's prior must be before a claim falls apart.</div>
-        </a>
-        <a class="item-link" href="./lab/index.html">
-          <div class="title"><span>🐇 Public Verification Lab (PARHDM)</span><span class="tag">/lab/</span></div>
-          <div class="desc">Our full field manual &amp; empirical audit index—"Everyone Gets to Be the Auditor of Reality."</div>
         </a>
       </div>
     </div>
 
     <!-- DOOR 2 -->
-    <div class="door d2">
+    <div class="door accent-green">
       <div>
-        <div class="eyebrow" style="color:var(--emerald);">Door 2 · Shops, Nonprofits &amp; Books</div>
+        <div class="door-num">02 · Shops, Nonprofits &amp; Books</div>
         <h3>Spot real cost bleeds &amp; keep tamper-proof books</h3>
-        <p>Practical operations tools for independent businesses, community kitchens, and teams that need honest records.</p>
+        <p>Practical operations tools for independent shops, community kitchens, and teams that want honest records.</p>
       </div>
       <div class="link-list">
         <a class="item-link" href="./cyberstride/index.html">
-          <div class="title"><span>📈 Cyberstride Shop Radar</span><span class="tag">/cyberstride/</span></div>
-          <div class="desc">Paste daily sales or supplier costs (100% private in-browser) to separate 1-day snowstorms from real margin bleeds.</div>
+          <div class="title"><span>Cyberstride Shop Radar</span><span class="tag">/cyberstride/</span></div>
+          <div class="desc">Paste daily sales or supplier costs (100% private in-browser) to separate 1-day blips from real margin bleeds.</div>
+        </a>
+        <a class="item-link" href="./honesty-layer/index.html">
+          <div class="title"><span>The Honesty Layer Playground</span><span class="tag">/honesty-layer/</span></div>
+          <div class="desc">Interactive 3&times;3 silicon tamper physics, 3-valued Belnap truth gate, and zero-PII civic X-Road &times; Cyberstride simulator (100% offline).</div>
         </a>
         <a class="item-link" href="https://sweetbrier.si/11d" target="_blank" rel="noopener">
-          <div class="title"><span>📒 11-Entry Tamper-Proof Ledger</span><span class="tag">sweetbrier.si/11d ↗</span></div>
+          <div class="title"><span>11-Entry Tamper-Proof Ledger</span><span class="tag">sweetbrier.si ↗</span></div>
           <div class="desc">Bilateral Ed25519-signed accounting with provenance, delegation chains, and a formal forgiveness column.</div>
         </a>
         <a class="item-link" href="https://onebigbackend.sweetbrier.lol/foodbank" target="_blank" rel="noopener">
-          <div class="title"><span>🍞 One Big Backend (Food &amp; Ops)</span><span class="tag">sweetbrier.lol ↗</span></div>
-          <div class="desc">Shared community coordination &amp; physical shadow-pricing prototype for 18 Winnipeg food organizations.</div>
+          <div class="title"><span>One Big Backend (Food &amp; Ops)</span><span class="tag">sweetbrier.lol ↗</span></div>
+          <div class="desc">Shared community coordination &amp; shadow-pricing prototype modeled across 18 Winnipeg food organizations.</div>
         </a>
       </div>
     </div>
 
     <!-- DOOR 3 -->
-    <div class="door d3">
+    <div class="door">
       <div>
-        <div class="eyebrow" style="color:var(--cyan);">Door 3 · Open Math &amp; Papers</div>
-        <h3>Fast sparse compute &amp; technical preprints</h3>
-        <p>Benchmarks, PDFs, and zero-dependency verification scripts for engineers, reviewers, and collaborators.</p>
+        <div class="door-num">03 · Policy, Open Math &amp; Preprints</div>
+        <h3>Policy briefs, sparse compute &amp; working preprints</h3>
+        <p>Working preprints, primary-text legislative audits, and reproducible benchmarks for reviewers and collaborators.</p>
       </div>
       <div class="link-list">
-        <a class="item-link" href="./bsar-tokens/index.html">
-          <div class="title"><span>⚡ BSA-R Sparse Compute &amp; Tokens</span><span class="tag">/bsar-tokens/</span></div>
-          <div class="desc">Preprint &amp; interactive workbench for Hilbert-ordered sparse token compression.</div>
+        <a class="item-link" href="./delaware-aic/index.html">
+          <div class="title"><span>Delaware AIC Opposition Kit</span><span class="tag">/delaware-aic/</span></div>
+          <div class="desc">Primary-text statutory audit, DEFAC fiscal boomerang explorer, printable form letters &amp; parish flyer.</div>
         </a>
-        <a class="item-link" href="./bsar/index.html">
-          <div class="title"><span>📊 BSA-R Benchmark Suite</span><span class="tag">/bsar/</span></div>
-          <div class="desc">Reproducible CSV/JSON speed &amp; compression benchmarks.</div>
+        <a class="item-link" href="./bsar-tokens/index.html">
+          <div class="title"><span>BSA-R Sparse Compute Preprint</span><span class="tag">/bsar-tokens/</span></div>
+          <div class="desc">Working preprint &amp; interactive workbench for Hilbert-ordered sparse token compression.</div>
         </a>
         <a class="item-link" href="./navier-stokes/index.html">
-          <div class="title"><span>🌊 3D Navier-Stokes Certificates</span><span class="tag">/navier-stokes/</span></div>
-          <div class="desc">Interval-verified PDE certificates, preprint PDF, and browser verification workbench.</div>
+          <div class="title"><span>3D Navier-Stokes Certificates</span><span class="tag">/navier-stokes/</span></div>
+          <div class="desc">Working preprint on interval-verified PDE certificates with browser verification workbench.</div>
         </a>
         <a class="item-link" href="./gatekeeping-policy/index.html">
-          <div class="title"><span>🏛️ Gatekeeping Policy Preprint</span><span class="tag">/gatekeeping-policy/</span></div>
-          <div class="desc">Formal policy modeling preprint &amp; interactive workbench.</div>
+          <div class="title"><span>Gatekeeping Policy Preprint</span><span class="tag">/gatekeeping-policy/</span></div>
+          <div class="desc">Working preprint &amp; Monte Carlo decision-policy workbench on clinical cutoffs vs. Rasch pain metrics.</div>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- EXPLORE OPEN AUDITS & ARCHIVE -->
+  <!-- OPEN AUDITS & CREDENTIALS -->
   <div class="grid-2">
     <div class="card">
-      <h3>📂 Public Empirical Audits (Click Any Dossier to Run Live in Browser)</h3>
+      <h3>Rabbithole Digging Machine — Live Dossiers</h3>
       <p>Every dossier ships with primary-source CSVs, <code>&lt;1s</code> Python verifiers, and SHA-256 manifests—zero invented numbers.</p>
       <div class="chips">
-        <a class="chip" href="./cremation/index.html">⚱️ Burial vs. Cremation (1958–2025)</a>
-        <a class="chip" href="./pigeon-math/index.html">🐦 Classroom Bayes (Pigeon Math)</a>
-        <a class="chip" href="./orbis-diffusion/index.html">🗺️ ORBIS Diffusion</a>
-        <a class="chip" href="./trans-neuro-meta/index.html">🧠 Trans-Neuro Meta-Analysis</a>
-        <a class="chip" href="./hemisphere-meta/index.html">⚖️ Hemisphere Meta-Analysis</a>
-        <a class="chip" href="./superman-vs-goku/index.html">💥 Superman vs. Goku Benchmark</a>
+        <a class="chip" href="./cremation/index.html">Burial vs. Cremation (1958–2025)</a>
+        <a class="chip" href="./pigeon-math/index.html">Classroom Bayes (Pigeon Math)</a>
+        <a class="chip" href="./orbis-diffusion/index.html">ORBIS Diffusion</a>
+        <a class="chip" href="./trans-neuro-meta/index.html">Trans-Neuro Meta-Analysis (Preprint)</a>
+        <a class="chip" href="./hemisphere-meta/index.html">Hemisphere Meta-Analysis (Preprint)</a>
+        <a class="chip" href="./superman-vs-goku/index.html">Superman vs. Goku Epistemology</a>
+        <a class="chip" href="./bsar/index.html">BSA-R Benchmark HUD (v0.2.0)</a>
       </div>
     </div>
 
     <div class="card">
-      <h3>🧰 Repositories, Contact &amp; Legacy Demos</h3>
-      <p>Built by <strong>Christopher Vivian Duguay</strong> (Ph.D. Candidate in Quantitative Psychology, University of Manitoba) &amp; the Sweetbrier Circus.</p>
+      <h3>About, Repositories &amp; Legacy Demos</h3>
+      <p>
+        Built by <strong>Christopher Vivian Duguay</strong> (PhD Student in Quantitative Psychology, University of Manitoba ·
+        Bayesian Psychometrician &amp; Statistical Consultant; writing as Vivian Sweetbrier).
+      </p>
       <div class="chips">
-        <a class="chip" href="https://github.com/VivienSweetbrier/sweetbrier-node" target="_blank" rel="noopener">🌸 sweetbrier-node (GitHub) ↗</a>
-        <a class="chip" href="https://github.com/VivienSweetbrier/bayesian-queue" target="_blank" rel="noopener">📦 bayesian-queue (GitHub) ↗</a>
-        <a class="chip" href="./consortium/index.html">🤝 One Big Consortium</a>
-        <a class="chip" href="./telegraph/index.html">🤖 Legacy Weibull Anti-Sniper &amp; x402 Demo</a>
-        <a class="chip" href="./LICENSE">⚖️ GNU AGPLv3 License</a>
+        <a class="chip" href="./consulting/index.html">Consulting &amp; Rates</a>
+        <a class="chip" href="https://orcid.org/0009-0006-8693-6839" target="_blank" rel="noopener">ORCID ↗</a>
+        <a class="chip" href="https://github.com/VivienSweetbrier/sweetbrier-node" target="_blank" rel="noopener">sweetbrier-node (GitHub) ↗</a>
+        <a class="chip" href="https://github.com/VivienSweetbrier/bayesian-queue" target="_blank" rel="noopener">bayesian-queue (GitHub) ↗</a>
+        <a class="chip" href="./consortium/index.html">One Big Consortium</a>
+        <a class="chip" href="./telegraph/index.html">Legacy Telegraph Demo</a>
+        <a class="chip" href="./LICENSE">GNU AGPLv3 License</a>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>🅰 Technique · Winnipeg, MB, Canada · Machine Serves Person (Augmented Intelligence)</span>
+    <span><strong>uh-oh! TECHNIQUE</strong> · Christopher Vivian Duguay · Winnipeg, MB, Canada · Machine Serves Person (Augmented Intelligence)</span>
     <span>
-      <a href="./lab/index.html">Verification Lab</a> ·
-      <a href="./mi-stats/index.html">MI = Statistics</a> ·
+      <a href="./consulting/index.html">Consulting</a> ·
+      <a href="./delaware-aic/index.html">Delaware AIC Kit</a> ·
+      <a href="./lab/index.html">Rabbithole Digging Machine</a> ·
       <a href="./cyberstride/index.html">Cyberstride</a> ·
       <a href="https://sweetbrier.si/11d" target="_blank" rel="noopener">11D Ledger ↗</a>
     </span>
