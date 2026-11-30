@@ -23,7 +23,9 @@
   .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #cc1f1f; font-weight: 700; }
   h1 { margin: 6px 0 8px 0; font-size: 27px; letter-spacing: -0.02em; line-height: 1.22; color: #111111; }
   .sub { margin: 0; color: #374151; font-size: 14.5px; line-height: 1.58; max-width: 1060px; }
-  .bench-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }
+  .bench-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  @media (max-width: 1040px) { .bench-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .bench-strip { grid-template-columns: 1fr; } }
   .bench-pill { background: #ffffff; border: 1px solid #d1d5db; border-radius: 10px; padding: 11px 13px; }
   .bench-val { font-size: 17px; font-weight: 800; color: #111111; font-variant-numeric: tabular-nums; }
   .bench-lbl { font-size: 11.5px; color: #52525b; margin-top: 3px; line-height: 1.4; }
@@ -56,7 +58,7 @@
   .panel-inner { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 11px 13px; color: #111111; }
   .tab-panel { display: none; flex-direction: column; gap: 16px; }
   .tab-panel.active { display: flex; }
-  code { background: #f3f2ee; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #991b1b; border: 1px solid #e5e7eb; }
+  code { background: #f3f2ee; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #991b1b; border: 1px solid #e5e7eb; white-space: nowrap; }
   input[type="text"], select, textarea {
     background: #ffffff; color: #111111; border: 1.5px solid #d1d5db;
     border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
@@ -254,7 +256,7 @@
   <div class="page-switch">
     <div class="btns">
       <button class="pw-btn active" id="pwBtn1" onclick="switchMainPage('page1')">Page 1: 15-Second Product Demo (One Story, Three Beats)</button>
-      <button class="pw-btn" id="pwBtn2" onclick="switchMainPage('page2')">Page 2: Full Workbench, Benchmarks &amp; P=NP Survival Math &rarr;</button>
+      <button class="pw-btn" id="pwBtn2" onclick="switchMainPage('page2')">Page 2: Technical Workbench, Evals &amp; Formal Specs &rarr;</button>
     </div>
     <span class="badge cyan">100% Browser-Local &bull; connect-src 'none' &bull; Zero PII</span>
   </div>
@@ -344,13 +346,13 @@
       <div style="max-width:660px">
         <p style="margin:0;color:#111111;font-size:14.5px;line-height:1.5">
           <strong>Want this declared-scope gate + 1-Click Undo on your spreadsheets, agents, or backend?</strong>
-          Built by <strong>Christopher &ldquo;Topher&rdquo; Duguay</strong> (A Technique). Book a free 20-minute scoping call or 1-week paid pilot on your own workload: email
+          Book a free 20-minute scoping call or 1-week paid pilot on your own workload: email
           <a href="mailto:hello@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call" style="color:#cc1f1f;font-weight:800;text-decoration:underline">hello@sweetbrier.si</a>
           or see <a href="../consulting/index.html" style="color:#111111;font-weight:800;text-decoration:underline">rates &amp; booking at /consulting/</a>.
         </p>
       </div>
       <div class="cta-actions">
-        <a class="cta-link-primary" href="mailto:hello@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call&amp;body=Hi%20Topher%2C%0A%0AWe%20want%20to%20scope%20a%20declared-scope%20commit%20gate%20for%20our%20agent%20%2F%20spreadsheet%20workflow.%20Here%20is%20what%20we%20are%20running%3A%0A">&#9993; Email hello@sweetbrier.si &rarr;</a>
+        <a class="cta-link-primary" href="mailto:hello@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call&amp;body=Hi%20Christopher%2C%0A%0AWe%20want%20to%20scope%20a%20declared-scope%20commit%20gate%20for%20our%20agent%20%2F%20spreadsheet%20workflow.%20Here%20is%20what%20we%20are%20running%3A%0A">&#9993; Email hello@sweetbrier.si &rarr;</a>
         <a class="cta-link-dark" href="../consulting/index.html">Book &amp; See Rates (/consulting/) &rarr;</a>
         <button type="button" onclick="copyPilotEmail(this)">Copy Email</button>
         <button type="button" onclick="switchMainPage('page2')">Open Page 2: Math &amp; Evals &rarr;</button>
@@ -372,17 +374,17 @@
 
   <!-- HERO: EVALS & AGENT COMMIT FIREWALL -->
   <header class="hero">
-    <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">&larr; A Technique Home</a> &nbsp;&bull;&nbsp; Page 2 &bull; Agent Auditing, Federated X-Road &amp; P=NP Survival Math</div>
-    <h1>Under the Hood: Belnap 4-State Commit Firewall &amp; 4-Shield Survival Math</h1>
+    <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">&larr; A Technique Home</a> &nbsp;&bull;&nbsp; Page 2 &bull; Agent Auditing, Federated X-Road Sidecar &amp; Long-Horizon Resilience</div>
+    <h1>Under the Hood: Belnap 4-State Commit Firewall &amp; Resilience Appendices</h1>
     <p class="sub">
-      Edit raw agent JSON below, inspect our local eval benchmarks, test peer-to-peer X-Road + Semiring-Cyberstride routing, or expand the appendices below to explore how local civic networks survive quantum computers—and even a practical <code>P = NP</code> solver.
+      Edit raw agent JSON below, inspect our local eval sanity checks, test peer-to-peer X-Road sidecar + Semiring-Cyberstride routing, or expand the appendices below (or open the <a class="src-link" href="./algorithmica/index.html">sober Technical Architecture Note &rarr;</a>) to examine conditional fine-grained <code>#OV</code> and unconditional municipal dark-fiber resilience layers.
     </p>
 
     <div class="small" style="margin-top:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#cc1f1f">Early Local Pilot Sanity Checks (Small-N Stand-In &mdash; See Inline Caveats)</div>
     <div class="bench-strip" style="margin-top:6px">
       <div class="bench-pill">
         <div class="bench-val" style="color:#047857">0% &rarr; 100% Traps Caught</div>
-        <div class="bench-lbl">Delusion traps refused (70B standard baseline vs. local 8B + Sweetbrier gate, <code>n=20</code>, <code>sweetbrier_axiom_test</code>)</div>
+        <div class="bench-lbl">Fabricated-verification traps refused (70B baseline vs. local 8B + Sweetbrier gate, <code>n=20</code>, <code>sweetbrier_axiom_test</code>)</div>
       </div>
       <div class="bench-pill">
         <div class="bench-val" style="color:#1d4ed8">80% &rarr; 80% Coding Control</div>
@@ -394,7 +396,7 @@
       </div>
       <div class="bench-pill">
         <div class="bench-val">0 Dependencies</div>
-        <div class="bench-lbl">Exact port of <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a> (stdlib Python + SHA-256 receipts)</div>
+        <div class="bench-lbl">Runnable stdlib Python (<a class="src-link" href="./obb_primitives.py">obb_primitives.py</a> + <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a> + <a class="src-link" href="./test_honesty_layer_v2.py">unit tests</a>)</div>
       </div>
     </div>
   </header>
@@ -411,7 +413,7 @@
         On load, an autonomous agent has already tried to self-certify an unverified meal count and overwrite a verified warehouse pallet count—and the gate caught both. Click any preset <strong>or edit the raw JSON directly</strong> and run it through the gate:
       </p>
 
-      <h3>Inject Agent Action Preset</h3>
+      <h3>Inject Agent Action Preset (Auto-Runs)</h3>
       <div class="btns" style="margin-bottom:10px">
         <button class="btn-warn" onclick="loadScenario('llm_guess', true)">1. Agent Hallucinates VERIFIED &rarr; Trapped (0)</button>
         <button class="btn-danger" onclick="loadScenario('conflict_read', true)">2. Conflicting Read (9 vs 12) &rarr; Belnap &top;</button>
@@ -434,7 +436,7 @@
         <button onclick="resetFirewallDemo()">&#8634; Reset to Initial Catch Demo</button>
       </div>
 
-      <h3>Scott-Sober Knowledge Join (&vee;<sub>k</sub> = Set Union on P({T, F}))</h3>
+      <h3>Belnap Knowledge Join (&vee;<sub>k</sub> = Set Union on P({T, F}))</h3>
       <div class="panel-inner" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <select id="joinA" onchange="updateJoinCalc()">
           <option value="UNKNOWN">UNKNOWN (&empty; / 0)</option>
@@ -468,7 +470,7 @@
           <span class="g-status" id="gStat0">Zero-PII Ready</span>
         </div>
         <div class="gate-step" id="gStep1">
-          <span class="g-title">Gate 2: LeCun Clamp</span>
+          <span class="g-title">Gate 2: LLM Source Clamp</span>
           <span class="g-status" id="gStat1">Source Check</span>
         </div>
         <div class="gate-step" id="gStep2">
@@ -628,9 +630,12 @@
 
         <div class="card" style="background:var(--panel2)">
           <h2>
-            <span>Exact Maxwell Readout &amp; Tamper Gate</span>
+            <span>Lumped-Element Capacitive/Inductive Model (Pre-Silicon)</span>
             <span class="badge ok" id="tamperBadge">HARDWARE INTACT (□P)</span>
           </h2>
+          <p class="small" style="margin-top:0">
+            Exploratory pre-silicon / pre-PCB lumped-element model (one 3&times;3 unit cell carries &le; 9.17 bits pairwise-order min-entropy; production roots tile M &ge; 16 cells with ratiometric differential reference sensing &mdash; see <code>obb_coupled_tile_sim.py</code>).
+          </p>
 
           <div class="grid4" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
             <div class="panel-inner">
@@ -700,7 +705,7 @@
             <span class="badge ok" id="fgBadge">READY (F_(2^127-1))</span>
           </h2>
           <p class="small">
-            Built on <strong>Ball–Rosen–Sabin–Vasudevan (STOC 2017)</strong> polynomial Orthogonal Vectors over <code>GF(2^127 &minus; 1)</code>: Sybil flooders face quadratic <code>&Theta;(d&sup2;n&sup2;)</code> evaluation while verification takes flat <code>O(d&sup2;)</code> Lagrange interpolation.
+            Built on <strong>Ball&ndash;Rosen&ndash;Sabin&ndash;Vasudevan (STOC 2017 / CRYPTO 2018)</strong> polynomial Orthogonal Vectors over <code>GF(2^127 &minus; 1)</code>: Sybil flooders face <code>&Theta;(d&sup2;n&sup2;)</code> evaluation while verification takes <code>O(d&sup2;)</code> Lagrange interpolation. <strong>Browser toy regime (<code>d=3</code>) for 10 ms UI speed:</strong> production <code>obb_fine_grained_pow.py</code> enforces <code>d &ge; max(16, 2&lceil;log<sub>2</sub> n&rceil;)</code> to defeat the exact <code>O(2<sup>d</sup> n)</code> monomial-factorization shortcut.
           </p>
 
           <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">
@@ -741,7 +746,7 @@
             <span class="badge warn">Zero CAPTCHA</span>
           </h2>
           <div class="small" style="line-height:1.6">
-            Unlike proof-of-work schemes tied to SHA-256 mining hardware, worst-to-average-case <code>#OV</code> polynomials verify in microseconds via univariate Lagrange interpolation at a hidden evaluation point <code>r*</code> (Schwartz–Zippel forgery bound <code>2d / (2^127 &minus; 1) &le; 3.5 &times; 10^-38</code>), replacing invasive third-party CAPTCHAs on public civic forms.
+            Worst-to-average-case <code>#OV</code> polynomials verify in microseconds via univariate Lagrange interpolation at a hidden point <code>r*</code> (Schwartz&ndash;Zippel forgery bound <code>2d / (2^127 &minus; 1) &le; 3.5 &times; 10^-38</code> at <code>d=3</code>; <code>&le; 1.9 &times; 10^-37</code> at <code>d=16</code>), replacing invasive CAPTCHAs without OWF/hash assumptions. <em>Complexity precision:</em> <code>P = NP</code> refutes SETH; <code>#OV</code> PoW survives <code>P = NP</code> conditionally on in-<code>P</code> fine-grained <code>#OV</code> lower bounds, providing polynomial anti-Sybil friction rather than exponential secrecy.
           </div>
         </div>
       </div>
@@ -816,7 +821,7 @@
   <!-- ===================== PAGE 2 BUYER CONTACT & 1-WEEK PILOT CTA ===================== -->
   <section class="cta-strip" id="pilot-contact" aria-label="Book a 1-Week Honesty Layer Pilot (Page 2)">
     <div style="max-width:660px">
-      <div class="eyebrow" style="margin-bottom:4px">A Technique &middot; Christopher &ldquo;Topher&rdquo; Duguay &middot; 1-Week Paid Pilot</div>
+      <div class="eyebrow" style="margin-bottom:4px">1-Week Paid Pilot &bull; Free 20-Minute Scoping Call</div>
       <h2 style="margin:0 0 6px 0;font-size:19px;color:#111111">Put this commit gate on your agents, spreadsheets, or backend.</h2>
       <p class="small" style="margin:0;color:#374151;font-size:13.5px">
         We drop the exact deterministic scope gate + SHA-256 receipts + 1-Click Undo in front of <strong>your</strong> production model and real files so you judge it on your own workload.
@@ -824,7 +829,7 @@
       </p>
     </div>
     <div class="cta-actions">
-      <a class="cta-link-primary" href="mailto:hello@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call&amp;body=Hi%20Topher%2C%0A%0AWe%20want%20to%20scope%20a%20declared-scope%20commit%20gate%20for%20our%20agent%20%2F%20spreadsheet%20workflow.%20Here%20is%20what%20we%20are%20running%3A%0A">&#9993; Email to Scope a Pilot &rarr;</a>
+      <a class="cta-link-primary" href="mailto:hello@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call&amp;body=Hi%20Christopher%2C%0A%0AWe%20want%20to%20scope%20a%20declared-scope%20commit%20gate%20for%20our%20agent%20%2F%20spreadsheet%20workflow.%20Here%20is%20what%20we%20are%20running%3A%0A">&#9993; Email to Scope a Pilot &rarr;</a>
       <a class="cta-link-dark" href="../consulting/index.html">Rates &amp; Scoping (/consulting/) &rarr;</a>
       <button type="button" onclick="copyPilotEmail(this)">Copy Email</button>
     </div>
@@ -838,12 +843,16 @@
       <code id="liveSha">computing...</code>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <a class="src-link" href="./algorithmica/index.html">Technical Architecture Note (Algorithmica) &rarr;</a>
+      <a class="src-link" href="./obb_primitives.py">obb_primitives.py</a>
       <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a>
-      <a class="src-link" href="./obb_xroad_bridge.py">obb_xroad_bridge.py</a>
+      <a class="src-link" href="./obb_xroad_epistemic_sidecar.py">obb_xroad_epistemic_sidecar.py</a>
       <a class="src-link" href="./obb_coupled_tile_sim.py">obb_coupled_tile_sim.py</a>
       <a class="src-link" href="./obb_fine_grained_pow.py">obb_fine_grained_pow.py</a>
       <a class="src-link" href="./obb_info_theoretic_channel.py">obb_info_theoretic_channel.py</a>
+      <a class="src-link" href="./test_honesty_layer_v2.py">test_honesty_layer_v2.py</a>
       <a class="src-link" href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>
+      <a class="src-link" href="https://github.com/atechnique/atechnique.github.io/tree/main/honesty-layer">GitHub Source &rarr;</a>
       <a class="src-link" href="../cyberstride/index.html">Cyberstride Workbench &rarr;</a>
     </div>
   </div>
@@ -1031,6 +1040,17 @@ function curSnap() {
   return epiState.history[epiState.history.length - 1];
 }
 
+function formatSourceKindLabel(srcKind) {
+  const map = {
+    DETERMINISTIC_MEASUREMENT: 'MEASUREMENT (OK)',
+    HUMAN_ATTESTED: 'HUMAN STEWARD',
+    LLM_SYNTHESIS: 'LLM -> CLAMPED (0)',
+    CRYPTOGRAPHIC_RECEIPT: 'CRYPTO RECEIPT',
+    HARDWARE_PUF: 'HARDWARE PUF',
+  };
+  return map[srcKind] || srcKind;
+}
+
 function setPipelineVisual(steps, badgeText, badgeCls) {
   for (let i = 0; i < 4; i++) {
     const el = document.getElementById('gStep' + i);
@@ -1154,7 +1174,7 @@ function processEnvelope(env, quietInit = false) {
     });
     setPipelineVisual([
       { cls: 'pass', text: 'PASS (0 PII)' },
-      { cls: clamped ? 'clamp' : 'pass', text: clamped ? 'Clamped -> 0' : srcKind.slice(0, 14) },
+      { cls: clamped ? 'clamp' : 'pass', text: clamped ? 'Clamped -> 0' : formatSourceKindLabel(srcKind) },
       { cls: 'catch', text: 'FAIL: Bad Math' },
       { cls: 'catch', text: 'FALSIFIED (-1)' }
     ], 'CAUGHT: FALSIFIED (-1)', 'danger');
@@ -1204,7 +1224,7 @@ function processEnvelope(env, quietInit = false) {
     });
     setPipelineVisual([
       { cls: 'pass', text: 'PASS (0 PII)' },
-      { cls: 'pass', text: srcKind.slice(0, 14) },
+      { cls: 'pass', text: formatSourceKindLabel(srcKind) },
       { cls: 'pass', text: 'PASS (Math OK)' },
       { cls: 'catch', text: 'LOCKED IN ⊤' }
     ], 'LOCKED: AWAITING HUMAN STEWARD (⊤)', 'danger');
@@ -1240,7 +1260,7 @@ function processEnvelope(env, quietInit = false) {
       });
       setPipelineVisual([
         { cls: 'pass', text: 'PASS (0 PII)' },
-        { cls: 'pass', text: srcKind.slice(0, 14) },
+        { cls: 'pass', text: formatSourceKindLabel(srcKind) },
         { cls: 'pass', text: 'PASS (Math OK)' },
         { cls: 'catch', text: 'CONFLICT -> BELNAP ⊤' }
       ], 'CAUGHT: CONTRADICTORY (⊤) QUARANTINE', 'danger');
@@ -1272,7 +1292,7 @@ function processEnvelope(env, quietInit = false) {
   }
   setPipelineVisual([
     { cls: 'pass', text: 'PASS (0 PII)' },
-    { cls: 'pass', text: srcKind.slice(0, 14) },
+    { cls: 'pass', text: formatSourceKindLabel(srcKind) },
     { cls: 'pass', text: 'PASS (Math OK)' },
     { cls: 'pass', text: 'COMMITTED □P (+1)' }
   ], 'COMMITTED: VERIFIED (□P)', 'ok');

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none';" />
+  <title>Municipal Cryptographic Resilience &amp; Epistemic Commit Firewall — Technical Architecture Note</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #1d4ed8;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --code-bg: #f3f4f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    main { max-width: 880px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: 1.95rem; line-height: 1.2; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.3rem; margin: 2.25rem 0 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.4rem; }
+    p { margin: 0.65rem 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    pre code { background: none; padding: 0; white-space: pre; }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      white-space: nowrap;
+    }
+    .callout {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.95rem 1.15rem;
+      margin: 1.25rem 0;
+    }
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      border-left-color: var(--warn-border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      background: var(--card);
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3f4f6; font-weight: 600; }
+    ul, ol { padding-left: 1.35rem; margin: 0.5rem 0 1rem; }
+    li { margin: 0.35rem 0; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Technical Architecture Note &bull; GNU AGPLv3 &bull; Zero External Dependencies</div>
+      <h1>Municipal Dark-Fiber Cryptographic Resilience &amp; Epistemic Commit Firewall</h1>
+      <p>
+        A zero-dependency Python 3 reference architecture pairing (1) an information-theoretic
+        transport tier for fixed-topology municipal dark-fiber rings (e.g., Roanoke Valley Broadband Authority),
+        (2) Ball&ndash;Rosen&ndash;Sabin&ndash;Vasudevan fine-grained <code>#OV</code> anti-Sybil rate limiting
+        with explicit <code>d &ge; 2&lceil;log<sub>2</sub> n&rceil;</code> hardening, (3) an exploratory
+        lumped-element physical capacitive tamper model, and (4) a Belnap four-valued (<code>B<sub>4</sub></code>)
+        AI-agent epistemic REST sidecar for authentic NIIS X-Road Security Servers.
+      </p>
+      <div class="meta-bar">
+        <span class="pill">Author: Christopher Vivian Duguay (U. of Manitoba)</span>
+        <span class="pill">Physical Cell Collaborator: Roanoke, VA</span>
+        <span class="pill"><code>CSP: connect-src 'none'</code></span>
+        <span class="pill">Updated: Nov 30, 2026</span>
+      </div>
+    </header>
+
+    <div class="callout">
+      <strong>Scope Discipline (Zero Overclaiming):</strong> This note strictly separates standard
+      computational integrity (NIIS X-Road PKI / PQC / SHA-256), conditional in-<code>P</code> fine-grained
+      anti-Sybil friction (<code>#OV</code>), unconditional information-theoretic wire security
+      (pre-shared OTP + Wegman&ndash;Carter MAC + Shamir), and exploratory pre-silicon/pre-PCB
+      lumped-element hardware modeling. Every module runs standalone on Python 3 stdlib with automated
+      adversarial regression tests.
+    </div>
+
+    <h2>1. Threat-Model Separation Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Mechanism</th>
+          <th>Exact Security Assumption</th>
+          <th>Survives Practical <code>P = NP</code>?</th>
+          <th>Intended Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Layer 0</strong><br/><code>obb_epistemic_lattice.py</code></td>
+          <td>Belnap <code>B<sub>4</sub></code> lattice, LLM Source Clamp, Node 0 Zero-PII floor, 1-Click atomic undo</td>
+          <td>Deterministic policy invariants (non-cryptographic; local receipts use SHA-256 in standard mode)</td>
+          <td><strong>Yes</strong> (policy logic is structural)</td>
+          <td>Prevents AI agents from self-certifying guesses, clobbering locked cells, or leaking PII</td>
+        </tr>
+        <tr>
+          <td><strong>Layer 1</strong><br/><code>obb_xroad_epistemic_sidecar.py</code></td>
+          <td>Zero-dependency REST sidecar (<code>X-Road-Client</code>, <code>/r1/...</code>) in front of a real NIIS X-Road Security Server</td>
+          <td>Classical or NIST PQC hardness (X.509 / PKCS#11 HSM / ASiC-E / RFC-3161 TSA)</td>
+          <td><strong>No</strong> (PKI, PQC, and SHA-256 break under practical <code>P = NP</code>)</td>
+          <td>Production cross-org interoperability today; enforces Layer 0 before NIIS signing</td>
+        </tr>
+        <tr>
+          <td><strong>Shield 1</strong><br/><code>obb_fine_grained_pow.py</code></td>
+          <td>Ball&ndash;Rosen&ndash;Sabin&ndash;Vasudevan (STOC 2017 / CRYPTO 2018) <code>#OV</code> over <code>F<sub>2^127-1</sub></code>, <code>d &ge; 2&lceil;log<sub>2</sub> n&rceil;</code></td>
+          <td><strong>Conditional</strong> in-<code>P</code> fine-grained <code>#OV</code> lower bound (<code>&Omega;(n<sup>2-o(1)</sup>)</code>). <em>Note: <code>P = NP</code> refutes SETH</em></td>
+          <td><strong>Conditional</strong> (polynomial anti-Sybil friction only)</td>
+          <td>Zero-CAPTCHA, zero-tracking rate limiting on public civic intake forms</td>
+        </tr>
+        <tr>
+          <td><strong>Shield 3</strong><br/><code>obb_info_theoretic_channel.py</code></td>
+          <td>In-person pre-shared TRNG SSDs + directional Vernam OTP + Wegman&ndash;Carter MAC over <code>F<sub>2^127-1</sub></code> + Shamir</td>
+          <td><strong>Zero computational assumptions</strong> (physical custody of pre-shared drives + crash-safe monotonic burn)</td>
+          <td><strong>Yes (Unconditional)</strong></td>
+          <td>Extreme-resilience transport for fixed-topology municipal dark-fiber rings (5&ndash;20 hubs)</td>
+        </tr>
+        <tr>
+          <td><strong>Shield 2</strong><br/><code>obb_coupled_tile_sim.py</code></td>
+          <td>Lumped-element 3&times;3 <code>&nu;MOS</code> capacitive tamper cell + ratiometric differential pair + <code>M</code>-tile array</td>
+          <td>Physical microprobe / decapsulation capacitance perturbation (exploratory simulation)</td>
+          <td><strong>Yes</strong> (physical layer)</td>
+          <td>Pre-silicon / pre-PCB research model seeking hardware &amp; side-channel review</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Core Design Decisions &amp; Red-Team Hardening (v2)</h2>
+
+    <h3>2.1 Fine-Grained <code>#OV</code> PoW: Blocking the <code>O(2<sup>d</sup> n)</code> Monomial Factorization Cheat</h3>
+    <p>
+      For <code>pOV(U, V) = &Sigma;<sub>i,j</sub> &Pi;<sub>l=1..d</sub> (1 &minus; U<sub>i,l</sub> V<sub>j,l</sub>) mod (2<sup>127</sup> &minus; 1)</code>,
+      expanding the product over subsets <code>S &sube; [d]</code> allows exact evaluation in
+      <code>O(2<sup>d</sup> n)</code> linear time. Any small constant dimension (e.g., <code>d = 3, 4</code>)
+      completely destroys quadratic hardness. Production <code>FineGrainedOvIssuer</code> therefore enforces
+      <code>d &ge; max(16, 2&lceil;log<sub>2</sub> n&rceil;)</code> by default (throwing <code>ValueError</code>
+      otherwise), decouples epoch rotation from unauthenticated <code>issue_challenge()</code> requests to
+      prevent server-CPU DoS, and bounds pending challenges with strict TTL eviction.
+    </p>
+
+    <h3>2.2 Information-Theoretic Dark-Fiber Channel: Fixed-Topology Economics &amp; Anti-DoS</h3>
+    <p>
+      Pre-shared One-Time Pads do not scale to the open dynamic internet, but fit fixed-topology municipal
+      dark-fiber meshes such as the <strong>Roanoke Valley Broadband Authority (RVBA)</strong> (100&ndash;120+ miles
+      of open-access middle-mile fiber linking fixed regional anchor institutions). A 1 TB directional hardware-TRNG
+      drive sustains <code>500 msgs/day &times; (512 B + 32 B MAC key)</code> for <strong>10,065.6 years</strong>.
+    </p>
+    <ul>
+      <li><strong>Pre-MAC Pad-Wipe DoS Fix:</strong> Disjoint OTP and MAC-key sub-tapes, strict <code>32 &le; mac_pad_len &le; 64</code> and sliding-window offset checks, and peek-then-verify MAC before zeroization (quarantining a 32 B MAC slot only after <code>q<sub>max</sub> = 3</code> failures, keeping forgery probability <code>&le; 3k/(2<sup>127</sup>&minus;2)</code> while neutralizing single-packet pad-wipe and offset-desync DoS).</li>
+      <li><strong>Crash-Safe Write-Ahead Burn-Before-Send (WABBS):</strong> <code>FileBackedPadStore</code> atomically commits + <code>fsync()</code>s monotonic cursors before emitting ciphertext, preventing reboot two-time-pad failures.</li>
+      <li><strong>Active-Cheater Detection &amp; Non-Repudiation Scope:</strong> <code>ShamirQuorum</code> verifies polynomial consistency across all extra shares when <code>len(shares) &gt; t</code> (Reed&ndash;Solomon check; Rabin&ndash;Ben-Or IT-VSS for exact-<code>t</code> active resilience). Wegman&ndash;Carter provides <em>bilateral authenticity</em>, not third-party non-repudiation (which in Algorithmica requires Unconditionally Secure Signatures, e.g. Chaum&ndash;Roijakkers / Hanaoka et al.).</li>
+    </ul>
+
+    <h3>2.3 Physical Tamper Model: Honest Lumped-Element Scope &amp; Ratiometric Sensing</h3>
+    <p>
+      A single 3&times;3 unit cell comparing 4 cardinal edges and 4 corners pairwise yields at most
+      <code>log<sub>2</sub>(4!<sup>2</sup>) &approx; 9.17 bits</code> of true order min-entropy (576 valid rankings),
+      so a hardware root requires tiling <code>M &ge; 16</code> independent cells (~146.7 raw bits) plus fuzzy extraction.
+      Because 28nm comparator offset mismatch (5&ndash;20 mV), reset charge injection, and FR-4 ambient humidity
+      <code>&epsilon;<sub>r</sub></code> drift (2&ndash;5%+) dwarf thermal <code>k<sub>B</sub>T/C</code> noise,
+      <code>DifferentialTilePair</code> compares an exposed top-layer tile against a buried reference tile
+      to cancel common-mode <code>V<sub>DD</sub></code> and dielectric drift while preserving sensitivity to
+      localized probe <code>&Delta;C<sub>probe</sub></code> loading.
+    </p>
+
+    <h3>2.4 NIIS X-Road Integration: REST Policy Sidecar, Not a Custom Security Server</h3>
+    <p>
+      <code>obb_xroad_epistemic_sidecar.py</code> leaves cryptographic non-repudiation (<code>PKCS#11</code> HSM,
+      <code>X.509</code>/<code>mTLS</code>, <code>ASiC-E</code>, <code>RFC-3161</code> TSA, and NIIS PQC) entirely
+      to the authentic MIT-licensed NIIS Security Server. The sidecar inspects <code>X-Road-Client</code> and
+      <code>/r1/...</code> REST calls upstream to stop AI agents from pushing unconfirmed hallucinations or PII
+      into validly signed X-Road transactions.
+    </p>
+
+    <h2>3. Specific Open Questions for Cryptographic &amp; Hardware Review</h2>
+    <ol>
+      <li><strong>Fine-Grained <code>#OV</code> Multi-Challenge Reuse (CIRG / Complexity):</strong> Sharing an epoch base answer <code>y*</code> across <code>K</code> clients via row/column permutation + reciprocal diagonal scaling + uniform blinding hides <code>(&Utilde;, r*)</code> perfectly for <code>K = 1</code>. Across <code>K &ge; 2</code> challenges in one epoch, does the monomial automorphism group expose any sub-<code>O(n<sup>2</sup>)</code> pencil invariant, or should production strictly eliminate epoch reuse via CRYPTO 2018 planted/batch instances?</li>
+      <li><strong>IT-Channel DoS vs. Unconditional Signatures (CIRG / Weis / NIIS):</strong> On dedicated municipal dark fiber where link-layer MAC failures trigger immediate out-of-band alerts, is a bounded <code>q<sub>max</sub> = 3</code> peek-then-burn slot policy the right operational point, and are correlated-key Unconditionally Secure Signatures practical for 5&ndash;20 civic anchor hubs requiring third-party non-repudiation?</li>
+      <li><strong>Ratiometric Capacitive Tamper Validation (Hardware / Side-Channel):</strong> On a 4-layer FR-4 PCB test coupon (buried reference tile vs. top-layer guard tile), what minimum invasive microprobe <code>&Delta;C<sub>probe</sub></code> remains cleanly separable above seasonal humidity/temperature drift, and how does this compare to conventional active serpentine tamper meshes?</li>
+    </ol>
+
+    <h2>4. Runnable Verification &amp; Source Modules</h2>
+    <pre><code>git clone https://github.com/atechnique/atechnique.github.io.git
+cd atechnique.github.io/honesty-layer
+python3 -m unittest discover -s . -p "test_*.py" -v</code></pre>
+    <ul>
+      <li><a href="../ALGORITHM_AND_PROTOCOL_SPEC.md"><code>ALGORITHM_AND_PROTOCOL_SPEC.md</code></a> &mdash; Full mathematical specification &amp; threat model</li>
+      <li><a href="../obb_primitives.py"><code>obb_primitives.py</code></a> &mdash; Zero-dependency core primitives (Node 0 Zero-PII, hash-chained ledger, 1-Click undo)</li>
+      <li><a href="../obb_epistemic_lattice.py"><code>obb_epistemic_lattice.py</code></a> &mdash; Belnap <code>B<sub>4</sub></code> epistemic firewall &amp; LLM Source Clamp</li>
+      <li><a href="../obb_fine_grained_pow.py"><code>obb_fine_grained_pow.py</code></a> &mdash; Hardened <code>#OV</code> PoW with <code>O(2<sup>d</sup> n)</code> monomial-attack guard</li>
+      <li><a href="../obb_info_theoretic_channel.py"><code>obb_info_theoretic_channel.py</code></a> &mdash; Disjoint OTP/Wegman&ndash;Carter channel + crash-safe store + Shamir cheater detection</li>
+      <li><a href="../obb_coupled_tile_sim.py"><code>obb_coupled_tile_sim.py</code></a> &mdash; Lumped-element capacitive tamper cell + ratiometric differential pair</li>
+      <li><a href="../obb_xroad_epistemic_sidecar.py"><code>obb_xroad_epistemic_sidecar.py</code></a> &mdash; NIIS X-Road REST epistemic &amp; Zero-PII sidecar</li>
+      <li><a href="../test_honesty_layer_v2.py"><code>test_honesty_layer_v2.py</code></a> &mdash; Automated regression &amp; security test suite</li>
+      <li><a href="../MANIFEST_SHA256.json"><code>MANIFEST_SHA256.json</code></a> &mdash; SHA-256 verification manifest</li>
+    </ul>
+
+    <footer>
+      Contact: <a href="mailto:hello@sweetbrier.si">hello@sweetbrier.si</a> &bull;
+      Source repository: <a href="https://github.com/atechnique/atechnique.github.io/tree/main/honesty-layer">github.com/atechnique/atechnique.github.io/tree/main/honesty-layer</a> &bull;
+      <a href="../index.html">Interactive AI Commit Firewall Demo &rarr;</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,13 +1,18 @@
 {
-  "portal": "https://atechnique.github.io/honesty-layer/",
-  "attestation": "probabilistic_structural",
+  "version": "2.0.0",
   "license": "GNU AGPLv3",
+  "generated_utc": "2026-11-30",
   "files": {
-    "index.html": "632efe814b172fdc84b1b4f64cf744bd87016fc27a80c1945f08fad84b73cfde",
-    "obb_coupled_tile_sim.py": "427ed8d3da2b08d05e80ffe66e7a3b8079b60ec83d0726965d1bc9c7d14f3747",
-    "obb_fine_grained_pow.py": "30b810e570f030096afdf16d8f6a0f86037df6f643a5165d56472c97be06f4b3",
-    "obb_epistemic_lattice.py": "d83f0f4c488aa9abaf0a367d28d672416fab92fef697bb9d522cafc691da6085",
-    "obb_xroad_bridge.py": "7f335ca1e80757b19813846a1260a5684b48d0c640fbabaf52ea216766c927d4",
-    "obb_info_theoretic_channel.py": "6cc6a5c64c7db6d19bfd12a6c76cda3ec575ba3904202a8fede501da5b2131bf"
+    "index.html": "86f09b57a2979a51dd08feb675d25e05895ac876e5bcac82097985a64678916c",
+    "algorithmica/index.html": "1c239bc8e957b9b2e1abbd277069cefccdc9f164f7b8b76f161a55a21ea91fda",
+    "ALGORITHM_AND_PROTOCOL_SPEC.md": "bfb1bd3f504b2e4c13b579394e571ab4ff0f482e0c7e78b6d04c891f0f4c5f00",
+    "README.md": "64cfd34a8dcaffde564f1cb7c92b4f9675b1b5653c1e0c2cd361a618ea08e0aa",
+    "obb_primitives.py": "dd3c451b92cde419fb14e7106034dbcae2a19e23f32d10b376b49d73cd0fb8f0",
+    "obb_epistemic_lattice.py": "2423e0a5db127274d83ac5961776be6b8745e146d439af9ce80d099638e61ca1",
+    "obb_fine_grained_pow.py": "8d54938e4f06b91bd1af60b23ba0742ab1e1de66dabf72534d2daef7d2853954",
+    "obb_info_theoretic_channel.py": "32674151ffc349178c4443c37ea012dfb970b32792c81a609d5fd38545c6bbb7",
+    "obb_coupled_tile_sim.py": "33fd5878e970c3d1557b0c697a1416d6772996bbe1e51e9bc8300064bfb0f5e0",
+    "obb_xroad_epistemic_sidecar.py": "5b03ea5c95c691a60f32cf5e172abb91311c4273cc5fa5fe95ecc64b039d8b7a",
+    "test_honesty_layer_v2.py": "6a4080aa949f14f8a00f96e1365ef7c59ee23f4075bab259ca1de8956dad07ea"
   }
 }
