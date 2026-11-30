@@ -210,9 +210,23 @@
   }
   .undo-callout-btn:hover { background: #cc1f1f !important; color: #ffffff !important; }
   .cta-strip {
-    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
-    background: #faf9f7; border: 1.5px solid #e5e7eb; border-left: 4px solid #cc1f1f; border-radius: 10px; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;
+    background: #faf9f7; border: 1.5px solid #d1d5db; border-left: 5px solid #cc1f1f;
+    border-radius: 10px; padding: 18px 20px;
   }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  a.cta-link-primary {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px;
+    background: #cc1f1f !important; color: #ffffff !important; border: 1.5px solid #cc1f1f !important;
+    font-weight: 800; font-size: 13.5px; text-decoration: none !important;
+  }
+  a.cta-link-primary:hover { background: #a61717 !important; border-color: #a61717 !important; color: #ffffff !important; }
+  a.cta-link-dark {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px;
+    background: #111111 !important; color: #ffffff !important; border: 1.5px solid #111111 !important;
+    font-weight: 700; font-size: 13.5px; text-decoration: none !important;
+  }
+  a.cta-link-dark:hover { background: #cc1f1f !important; border-color: #cc1f1f !important; color: #ffffff !important; }
 </style>
 <link rel="stylesheet" href="../uhoh-theme.css"/>
 </head>
@@ -326,14 +340,8 @@
       </div>
     </section>
 
-    <div class="cta-strip">
-      <div class="small" style="color:#111111">
-        <strong>That's the product in fifteen seconds.</strong> Want a declared-scope gate + 1-Click Undo on your spreadsheets, co-op backend, or AI workflow?
-      </div>
-      <div class="btns">
-        <a href="../consulting/index.html" style="text-decoration:none"><button class="play-primary">Work With Me (/consulting/) &rarr;</button></a>
-        <button onclick="switchMainPage('page2')">Open Page 2: Full Workbench &amp; P=NP Math &rarr;</button>
-      </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button onclick="switchMainPage('page2')">Open Page 2: Full Workbench, Small-N Evals &amp; P=NP Survival Math &rarr;</button>
     </div>
   </div>
 
@@ -792,6 +800,23 @@
     </section>
   </details>
   </div><!-- /#page2-workbench -->
+
+  <!-- ===================== BUYER CONTACT & 1-WEEK PILOT CTA (VISIBLE ON BOTH PAGES) ===================== -->
+  <section class="cta-strip" id="pilot-contact" aria-label="Book a 1-Week Honesty Layer Pilot">
+    <div style="max-width:660px">
+      <div class="eyebrow" style="margin-bottom:4px">1-Week Paid Pilot &bull; Free 20-Minute Scoping Call</div>
+      <h2 style="margin:0 0 6px 0;font-size:19px;color:#111111">Put this commit gate on your agents, spreadsheets, or backend.</h2>
+      <p class="small" style="margin:0;color:#374151;font-size:13.5px">
+        We drop the exact deterministic scope gate + SHA-256 receipts + 1-Click Undo in front of <strong>your</strong> production model and real files so you judge it on your own workload.
+        Direct email: <a href="mailto:webmaster@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call" style="color:#cc1f1f;font-weight:800;text-decoration:underline">webmaster@sweetbrier.si</a>
+      </p>
+    </div>
+    <div class="cta-actions">
+      <a class="cta-link-primary" href="mailto:webmaster@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call&amp;body=Hi%20Christopher%2C%0A%0AWe%20want%20to%20scope%20a%20declared-scope%20commit%20gate%20for%20our%20agent%20%2F%20spreadsheet%20workflow.%20Here%20is%20what%20we%20are%20running%3A%0A">&#9993; Email to Scope a Pilot &rarr;</a>
+      <a class="cta-link-dark" href="../consulting/index.html">Rates &amp; Scoping (/consulting/) &rarr;</a>
+      <button type="button" id="copyEmailBtn" onclick="copyPilotEmail()">Copy Email</button>
+    </div>
+  </section>
 
   <!-- ===================== WEBCRYPTO SHA-256 AUDIT & PYTHON VERIFIERS ===================== -->
   <div class="seal-bar">
@@ -2126,6 +2151,20 @@ async function renderStoryBeat(beat) {
       <div>&check; <strong>Immutable receipt preserved</strong> (<code>${receiptDigest}…</code>) — proof of what the agent tried and that you undid it.</div>
       <div style="margin-top:6px;color:#1e40af"><strong>That's the product in 15 seconds.</strong> Want the deep math &amp; P=NP survival proof? Open <strong>Page 2</strong> above.</div>
     `;
+  }
+}
+
+function copyPilotEmail() {
+  const email = 'webmaster@sweetbrier.si';
+  const btn = document.getElementById('copyEmailBtn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(email).then(() => {
+      if (btn) { btn.textContent = 'Copied: webmaster@sweetbrier.si'; setTimeout(() => { btn.textContent = 'Copy Email'; }, 2400); }
+    }).catch(() => {
+      window.prompt('Copy direct email:', email);
+    });
+  } else {
+    window.prompt('Copy direct email:', email);
   }
 }
 
