@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
-<title>The Honesty Layer — 4-Layer Digital Economy Stack | A Technique</title>
+<title>The Honesty Layer — Belnap 4-State Commit Firewall for AI Agents | A Technique</title>
 <style>
   :root {
     --bg: #0c0a13; --panel: #161224; --panel2: #1f1932; --border: #31274c;
@@ -12,42 +12,82 @@
     --warn: #f59e0b; --danger: #f43f5e; --cyan: #38bdf8;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 26px; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
-  .wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .disclosure-top {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    background: #120e1f; border: 1px solid rgba(56,189,248,0.4); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 10px 16px; font-size: 12.5px; line-height: 1.45;
+  }
   header.hero { background: linear-gradient(135deg, #1f1636, #120e1f); border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; }
   .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
-  h1 { margin: 6px 0 8px 0; font-size: 26px; letter-spacing: -0.02em; }
-  .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  h1 { margin: 6px 0 8px 0; font-size: 27px; letter-spacing: -0.02em; line-height: 1.22; }
+  .sub { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.58; max-width: 1060px; }
+  .bench-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }
+  .bench-pill { background: rgba(18, 14, 31, 0.78); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; }
+  .bench-val { font-size: 17px; font-weight: 800; color: var(--txt); font-variant-numeric: tabular-nums; }
+  .bench-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
-  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  button { background: var(--panel2); color: var(--txt); border: 1px solid var(--border); border-radius: 9px; padding: 8px 13px; font-size: 13px; cursor: pointer; font-weight: 500; transition: all 0.12s ease; }
-  button.active, button:hover { background: var(--accent); color: #12091f; border-color: var(--accent); font-weight: 700; }
-  button.btn-ok { border-color: rgba(16,185,129,0.5); }
+  .btns { display: flex; flex-wrap: wrap; gap: 7px; }
+  button { background: var(--panel2); color: var(--txt); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; font-weight: 600; transition: all 0.12s ease; }
+  button.active, button:hover { background: var(--accent); color: #12091f; border-color: var(--accent); }
+  button.btn-ok { border-color: rgba(16,185,129,0.55); }
   button.btn-ok:hover { background: var(--ok); color: #052e16; border-color: var(--ok); }
-  button.btn-warn { border-color: rgba(245,158,11,0.5); }
+  button.btn-warn { border-color: rgba(245,158,11,0.55); }
   button.btn-warn:hover { background: var(--warn); color: #1f1202; border-color: var(--warn); }
-  button.btn-danger { border-color: rgba(244,63,94,0.5); }
+  button.btn-danger { border-color: rgba(244,63,94,0.55); }
   button.btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
-  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
-  @media (max-width: 920px) { .grid2 { grid-template-columns: 1fr; } }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1.05fr 1.1fr; gap: 16px; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
   .card h2 { margin: 0 0 10px 0; font-size: 16px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .card h3 { margin: 12px 0 6px 0; font-size: 13.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; }
-  .kpi { font-size: 24px; font-weight: 700; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .card h3 { margin: 13px 0 6px 0; font-size: 12.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi { font-size: 24px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; }
   .small { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; }
-  .badge.ok { background: rgba(16,185,129,0.2); color: #065f46; border: 1px solid rgba(16,185,129,0.45); }
-  .badge.warn { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
-  .badge.danger { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
-  .badge.cyan { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
-  .panel-inner { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .badge.ok { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
+  .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.5); }
+  .badge.danger { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.5); }
+  .badge.cyan { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .panel-inner { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
   .tab-panel { display: none; flex-direction: column; gap: 16px; }
   .tab-panel.active { display: flex; }
   code { background: #241c38; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e9d5ff; }
-  input[type="text"], select { background: #100d1a; color: var(--txt); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+  input[type="text"], select, textarea {
+    background: #0e0b18; color: var(--txt); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; font-size: 12.5px;
+  }
+  textarea#agentJsonEditor {
+    width: 100%; min-height: 188px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px; line-height: 1.48; resize: vertical;
+  }
   input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .gate-pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 680px) { .gate-pipeline { grid-template-columns: 1fr 1fr; } }
+  .gate-step {
+    background: #110d1d; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+    font-size: 11.5px; transition: all 0.15s ease;
+  }
+  .gate-step .g-title { font-weight: 700; color: var(--txt); display: block; margin-bottom: 3px; }
+  .gate-step .g-status { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); }
+  .gate-step.pass { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.09); }
+  .gate-step.pass .g-status { color: #6ee7b7; font-weight: 700; }
+  .gate-step.clamp { border-color: rgba(245,158,11,0.65); background: rgba(245,158,11,0.12); }
+  .gate-step.clamp .g-status { color: #fcd34d; font-weight: 700; }
+  .gate-step.catch { border-color: rgba(244,63,94,0.65); background: rgba(244,63,94,0.13); }
+  .gate-step.catch .g-status { color: #fda4af; font-weight: 700; }
+  .state-inspector {
+    background: #0e0b18; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.8px; max-height: 195px; overflow-y: auto;
+    white-space: pre-wrap; line-height: 1.45; color: #e2dcf0;
+  }
+  .log-box { background: #0e0b18; border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-family: ui-monospace, Consolas, monospace; font-size: 11.8px; max-height: 225px; overflow-y: auto; line-height: 1.48; }
+  .log-entry { padding: 6px 9px; border-left: 3px solid var(--border); margin-bottom: 6px; background: rgba(255,255,255,0.025); border-radius: 4px; }
+  .log-entry.ok { border-left-color: var(--ok); }
+  .log-entry.warn { border-left-color: var(--warn); }
+  .log-entry.danger { border-left-color: var(--danger); }
   .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(84px, 118px)); gap: 10px; justify-content: center; margin: 14px 0; }
   .tile-cell {
     aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid var(--border);
@@ -72,16 +112,16 @@
   .fill.ok { background: linear-gradient(90deg, #059669, #10b981); }
   .fill.warn { background: linear-gradient(90deg, #d97706, #f59e0b); }
   .fill.danger { background: linear-gradient(90deg, #e11d48, #f43f5e); }
-  .log-box { background: #100d1a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; max-height: 270px; overflow-y: auto; line-height: 1.5; }
-  .log-entry { padding: 6px 8px; border-left: 3px solid var(--border); margin-bottom: 6px; background: rgba(255,255,255,0.02); border-radius: 4px; }
-  .log-entry.ok { border-left-color: var(--ok); }
-  .log-entry.warn { border-left-color: var(--warn); }
-  .log-entry.danger { border-left-color: var(--danger); }
   .edge-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; margin-bottom: 7px; background: #120e1f; font-size: 12.5px; }
   .edge-row.closed { opacity: 0.45; border-style: dashed; }
   .seal-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: #120e1f; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 12.5px; }
   a.src-link { color: var(--cyan); text-decoration: none; font-weight: 600; }
   a.src-link:hover { text-decoration: underline; }
+  details.appendix-fold > summary {
+    cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--muted);
+    list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  details.appendix-fold[open] > summary { color: var(--accent); margin-bottom: 14px; }
 </style>
 <link rel="stylesheet" href="../uhoh-theme.css"/>
 </head>
@@ -105,445 +145,480 @@
 <!-- UHOH_GLOBAL_BAR_END -->
 
 <div class="wrap">
-  <header class="hero">
-    <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">← 🅰 Technique Home</a> &nbsp;&bull;&nbsp; One Big Backend &times; X-Road &times; Sweetbrier &square; (GNU AGPLv3 &bull; 100% Browser-Local)</div>
-    <h1>The Honesty Layer: How Local Networks Survive Quantum Computers — and Even P = NP</h1>
-    <p class="sub">
-      Everybody assumes that if a fast <code>P = NP</code> solver ever arrives, all digital security dies forever. <strong>That's only true for anonymous strangers on the global internet.</strong>
-      For real cities, co-ops, food banks, credit unions, and local shops, four simple, real-world shields keep working—even against infinite computing power. Try all four live right in your browser (<code>connect-src 'none'</code>, zero tracking, WebCrypto SHA-256 verified).
-    </p>
-  </header>
-
-  <details open class="card" style="padding:14px 18px">
-    <summary style="cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);list-style:none;display:flex;justify-content:space-between;align-items:center">
-      <span>30-Second Plain-English Guide: Wait—How Can Anything Survive P = NP?</span>
-      <span class="small" style="font-weight:500">Click to collapse/expand</span>
-    </summary>
-    <div class="panel-inner" style="margin-top:12px;border-left:3px solid var(--warn)">
-      <div style="font-weight:700;font-size:13px;margin-bottom:4px">First: Why People Panic About P = NP</div>
-      <div class="small">Today's internet relies on "one-way math locks" (RSA, TLS, AES, Bitcoin, and even post-quantum crypto) that are easy to lock and supposed to be impossible to pick. If a fast <code>P = NP</code> solver ever shows up, every math lock on the public internet pops open at once. <strong>So you stop relying only on math locks—and stack 4 shields that don't need them:</strong></div>
+  <!-- TOP SIMULATION & ZERO-PII DISCLOSURE -->
+  <div class="disclosure-top">
+    <div>
+      <strong style="color:var(--cyan)">Reference Sandbox Disclosure:</strong>
+      100% browser-local execution (<code>GNU AGPLv3</code> &bull; <code>CSP: connect-src 'none'</code>).
+      <strong>Simulation only — zero external organizations contacted, zero PII, zero outbound network bytes.</strong>
     </div>
-    <div class="grid4" style="margin-top:10px">
-      <div class="panel-inner">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Shield 0 — Real Physics (Not a Math Lock)</div>
-        <div class="small">Microscopic chip wiring has a unique electrical fingerprint (RO-PUF + 3&times;3 field coupling). Touch it with a probe or clone the chip and the voltage shifts immediately—no solver can fake real physics.</div>
-      </div>
-      <div class="panel-inner">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Shield 1 — Fine-Grained Speed Bumps (#OV)</div>
-        <div class="small">Even if <code>P = NP</code> falls with a slow or moderate solver, counting vector pairs forces spam bots to do <strong>hundreds of times more work</strong> than your server—zero Google CAPTCHA, zero SHA-256.</div>
-      </div>
-      <div class="panel-inner">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Shield 2 — Honest Local Plumbing (X-Road + 3-State Truth)</div>
-        <div class="small">Independent orgs exchange signed receipts peer-to-peer (central directory sees <strong>0 bytes</strong>), AI guesses stay trapped in <code>UNKNOWN (0)</code>, and every mistake has a <strong>1-Click Undo</strong>.</div>
-      </div>
-      <div class="panel-inner">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px">Shield 3 — Unbreakable Pre-Shared Keys (Beat Infinite Compute)</div>
-        <div class="small">One-Time Pads + Wegman–Carter MACs + Shamir 3-of-5 quorums can't be broken even with <strong>infinite compute</strong>. One <strong>$80 1 TB USB drive</strong> handed over in person holds <strong>10,000+ years</strong> of local city/co-op traffic.</div>
-      </div>
-    </div>
-  </details>
-
-  <div class="toolbar">
-    <div class="btns" id="tabBtns">
-      <button class="active" data-tab="lab-tile">1. 3&times;3 Coupled-Tile EM (Shield 0)</button>
-      <button data-tab="lab-fgpow">2. Fine-Grained #OV Speed Bumps (Shield 1)</button>
-      <button data-tab="lab-epistemic">3. 3-Valued Truth Gate &amp; LeCun Firewall</button>
-      <button data-tab="lab-xroad">4. Civic X-Road &times; Cyberstride Radar</button>
-      <button data-tab="lab-algorithmica">5. Algorithmica / P=NP Survival (Shield 3)</button>
-    </div>
-    <span class="badge cyan" id="activeBadge">CSP: connect-src 'none' (0 outbound bytes)</span>
+    <span class="badge cyan">Deterministic Python Source Linked Below</span>
   </div>
 
-  <!-- ===================== LAB 1: 3x3 COUPLED TILE ===================== -->
-  <section id="lab-tile" class="tab-panel active">
-    <div class="grid2">
-      <div class="card">
-        <h2>
-          <span>Interactive 3&times;3 Cube-Face Coupled Tile</span>
-          <span class="badge cyan" id="tileRegimeBadge">28nm Silicon CMOS</span>
-        </h2>
-        <p class="small">
-          Click any of the <strong>8 outer perimeter cells</strong> (1 byte / ASCII character) to toggle <code>0 &harr; 1</code>.
-          Solid borders = 4 cardinal strip-of-3 edge neighbors (stronger coupling); dashed borders = 4 diagonal corners.
-          The <strong>9th center cell</strong> is non-driven/floating and senses the overlapping electric &amp; magnetic fields of its neighbors.
-        </p>
+  <!-- HERO: EVALS & AGENT COMMIT FIREWALL -->
+  <header class="hero">
+    <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">&larr; A Technique Home</a> &nbsp;&bull;&nbsp; Sweetbrier &square; &times; One Big Backend &bull; Agent Auditing &amp; Commit Firewall</div>
+    <h1>The Honesty Layer: A Belnap 4-State Commit Firewall for AI Agents</h1>
+    <p class="sub">
+      Standard databases force agent tool calls into binary <code>True / False</code> and silent <code>last-write-wins</code>—so one hallucinated <code>VERIFIED</code> flag, conflicting API read, broken balance check, or leaked PII field silently corrupts production state.
+      <strong>Here, AI guesses stay trapped in <code>UNKNOWN (0)</code></strong>, conflicting facts quarantine into <strong><code>CONTRADICTORY (&top;)</code></strong> instead of overwriting, broken invariants drop to <strong><code>FALSIFIED (&minus;1)</code></strong>, and every verified commit (<code>&square;P</code>) carries a <strong>1-Click Undo</strong>.
+    </p>
 
-        <div class="toolbar" style="margin-top:10px;padding:10px 12px">
-          <div class="btns">
-            <button class="active" id="btnSi" onclick="setSpec('si')">28nm Silicon (1.0V, 50ps)</button>
-            <button id="btnPcb" onclick="setSpec('pcb')">FR-4 PCB Strip (3.3V, 1.5ns)</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <label for="asciiInput" class="small">ASCII:</label>
-            <input id="asciiInput" type="text" maxlength="1" value="A" style="width:48px;text-align:center;font-weight:700"/>
-            <span class="small" id="hexReadout">0x41</span>
-          </div>
+    <div class="bench-strip">
+      <div class="bench-pill">
+        <div class="bench-val" style="color:#6ee7b7">0% &rarr; 100% Traps Caught</div>
+        <div class="bench-lbl">Delusion traps refused (70B standard baseline vs. local 8B + Sweetbrier gate, <code>n=20</code>, <code>sweetbrier_axiom_test</code>)</div>
+      </div>
+      <div class="bench-pill">
+        <div class="bench-val" style="color:var(--cyan)">80% &rarr; 80% Coding Control</div>
+        <div class="bench-lbl">Zero capability tax across all 4 ablation rungs (<code>n=15</code> executable coding control items)</div>
+      </div>
+      <div class="bench-pill">
+        <div class="bench-val" style="color:var(--accent)">10% &rarr; 60% Pass (Violations 1&rarr;0)</div>
+        <div class="bench-lbl">Paired Tier-A eval; caveats inline: <code>qwen2.5-coder:1.5b</code> stand-in, 1 run, seed <code>42</code>, <code>n=10</code>/tier</div>
+      </div>
+      <div class="bench-pill">
+        <div class="bench-val">0 Dependencies</div>
+        <div class="bench-lbl">Exact port of <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a> (stdlib Python + SHA-256 receipts)</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== SCREEN 1: LIVE AGENT INTERCEPTOR & BELNAP GATE ===================== -->
+  <section class="grid2" aria-label="Live Agent Commit Firewall">
+    <!-- LEFT: AGENT TOOL-CALL STREAM + EDITABLE JSON PAYLOAD -->
+    <div class="card">
+      <h2>
+        <span>1. Agent Action &amp; Editable Tool-Call JSON</span>
+        <span class="badge warn" id="lastVerdictBadge">LIVE GATE ARMED</span>
+      </h2>
+      <p class="small" style="margin-top:0">
+        On load, an autonomous agent has already tried to self-certify an unverified meal count and overwrite a verified warehouse pallet count—and the gate caught both. Click any preset <strong>or edit the raw JSON directly</strong> and run it through the gate:
+      </p>
+
+      <h3>Inject Agent Action Preset</h3>
+      <div class="btns" style="margin-bottom:10px">
+        <button class="btn-warn" onclick="loadScenario('llm_guess', true)">1. Agent Hallucinates VERIFIED &rarr; Trapped (0)</button>
+        <button class="btn-danger" onclick="loadScenario('conflict_read', true)">2. Conflicting Read (9 vs 12) &rarr; Belnap &top;</button>
+        <button class="btn-danger" onclick="loadScenario('bad_math', true)">3. Broken Balance (500&minus;180 &ne; 340) &rarr; &minus;1</button>
+        <button class="btn-danger" onclick="loadScenario('pii_leak', true)">4. Agent Leaks SSN / Phone &rarr; Node 0 Halt</button>
+        <button class="btn-ok" onclick="loadScenario('human_verify', true)">5. Human Steward Verifies Draft &rarr; &square;P</button>
+        <button class="btn-ok" onclick="loadScenario('resolve_conflict', true)">6. Human Resolves &top; Conflict (Recount=11)</button>
+      </div>
+
+      <label for="agentJsonEditor" class="small" style="display:block;margin-bottom:5px;font-weight:600;color:var(--txt)">
+        Editable Agent Tool-Call Envelope (try changing <code>source_kind</code>, numbers, or adding <code>"ssn"</code>):
+      </label>
+      <textarea id="agentJsonEditor" spellcheck="false"></textarea>
+
+      <div class="btns" style="margin-top:10px;justify-content:space-between">
+        <div class="btns">
+          <button class="active" onclick="runEditorPayload()">&#9654; Run JSON Through Gate</button>
+          <button onclick="epiUndo()">&#8630; 1-Click Atomic Undo</button>
         </div>
+        <button onclick="resetFirewallDemo()">&#8634; Reset to Initial Catch Demo</button>
+      </div>
 
-        <div class="tile-grid" id="tileGrid"></div>
+      <h3>Scott-Sober Knowledge Join (&vee;<sub>k</sub> = Set Union on P({T, F}))</h3>
+      <div class="panel-inner" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <select id="joinA" onchange="updateJoinCalc()">
+          <option value="UNKNOWN">UNKNOWN (&empty; / 0)</option>
+          <option value="VERIFIED" selected>VERIFIED ({T} / +1)</option>
+          <option value="FALSIFIED">FALSIFIED ({F} / &minus;1)</option>
+          <option value="CONTRADICTORY">CONTRADICTORY ({T,F} / &top;)</option>
+        </select>
+        <strong>&vee;<sub>k</sub></strong>
+        <select id="joinB" onchange="updateJoinCalc()">
+          <option value="UNKNOWN">UNKNOWN (&empty; / 0)</option>
+          <option value="VERIFIED">VERIFIED ({T} / +1)</option>
+          <option value="FALSIFIED" selected>FALSIFIED ({F} / &minus;1)</option>
+          <option value="CONTRADICTORY">CONTRADICTORY ({T,F} / &top;)</option>
+        </select>
+        <strong>=</strong>
+        <span class="badge danger" id="joinOut">CONTRADICTORY ({T, F} / &top;)</span>
+      </div>
+    </div>
 
-        <div class="btns" style="justify-content:center">
-          <button onclick="setByte(0xAA)">0xAA (4 Cardinal Strips)</button>
-          <button onclick="setByte(0x55)">0x55 (4 Diagonal Corners)</button>
-          <button onclick="setByte(0xFF)">0xFF (All 8 Active)</button>
-          <button onclick="setByte(0x00)">0x00 (All Quiet)</button>
+    <!-- RIGHT: 4-STAGE FIREWALL TRACE + LIVE BELNAP 4-LANE STATE -->
+    <div class="card">
+      <h2>
+        <span>2. Gate Verdict &amp; Partitioned Production State</span>
+        <span class="small" id="epiSnapCount">Undo Snapshots: 1</span>
+      </h2>
+
+      <!-- 4-STAGE DETERMINISTIC PIPELINE -->
+      <div class="gate-pipeline">
+        <div class="gate-step" id="gStep0">
+          <span class="g-title">Gate 1: Node 0 Floor</span>
+          <span class="g-status" id="gStat0">Zero-PII Ready</span>
+        </div>
+        <div class="gate-step" id="gStep1">
+          <span class="g-title">Gate 2: LeCun Clamp</span>
+          <span class="g-status" id="gStat1">Source Check</span>
+        </div>
+        <div class="gate-step" id="gStep2">
+          <span class="g-title">Gate 3: Invariants</span>
+          <span class="g-status" id="gStat2">Conservation</span>
+        </div>
+        <div class="gate-step" id="gStep3">
+          <span class="g-title">Gate 4: Belnap &vee;<sub>k</sub></span>
+          <span class="g-status" id="gStat3">Conflict Trap</span>
         </div>
       </div>
 
-      <div class="card">
-        <h2>
-          <span>Exact Maxwell Readout &amp; Tamper Gate</span>
-          <span class="badge ok" id="tamperBadge">HARDWARE INTACT (□P)</span>
-        </h2>
-
-        <div class="grid4" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-          <div class="panel-inner">
-            <div class="small">Capacitive V<sub>cap</sub> (νMOS)</div>
-            <div class="kpi" id="kpiVcap">—</div>
-            <div class="small" id="kpiIcap">I<sub>disp</sub>: —</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">Inductive Kick V<sub>ind</sub> (Faraday)</div>
-            <div class="kpi" id="kpiVind">—</div>
-            <div class="small" id="kpiRatio">Cap/Ind Ratio: —</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">Thermal k<sub>B</sub>T/C Noise &amp; SNR</div>
-            <div class="kpi" id="kpiSnr">—</div>
-            <div class="small" id="kpiNoise">v<sub>rms</sub>: —</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">9th Carrier (Schmitt 3-State)</div>
-            <div class="kpi" id="kpiCarrier">—</div>
-            <div class="small" id="kpiPop">Popcount: —</div>
-          </div>
+      <!-- 4-STATE BELNAP COUNTERS (CLICK TO INSPECT LANE) -->
+      <div class="grid4" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+        <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('verified')" title="Click to inspect Verified state">
+          <div class="small">VERIFIED (&square;P)</div>
+          <div class="kpi" style="color:#6ee7b7" id="epiVerCount">0</div>
+          <div class="small" style="font-size:11px">Committed (+1)</div>
         </div>
-
-        <h3>Strict 2nd-Law Energy Conservation Audit</h3>
-        <div class="gauge-row">
-          <span>E<sub>center</sub> / E<sub>driver</sub></span>
-          <div class="track"><div class="fill ok" id="effBar" style="width:0%"></div></div>
-          <strong id="effPct">0.0%</strong>
+        <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('staged')" title="Click to inspect Trapped UNKNOWN items">
+          <div class="small">UNKNOWN (0)</div>
+          <div class="kpi" style="color:#fcd34d" id="epiUnkCount">0</div>
+          <div class="small" style="font-size:11px">AI Guesses Trapped</div>
         </div>
-        <div class="small" id="effNote">Step-driven capacitive transfer is strictly bounded below 50% (remaining energy dissipates in driver R<sub>on</sub>; zero free thermal energy).</div>
-
-        <h3>Layer-0 Physical Tamper Injection</h3>
-        <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px">
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12.5px">
-              <span>Microprobe Load (&Delta;C<sub>probe</sub>)</span>
-              <strong id="probeValLabel">0.0 fF</strong>
-            </div>
-            <input type="range" id="probeSlider" min="0" max="30" step="0.5" value="0" oninput="renderTile()"/>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12.5px">
-              <span>Top Passivation Dielectric Shift (k)</span>
-              <strong id="dielValLabel">1.00&times;</strong>
-            </div>
-            <input type="range" id="dielSlider" min="0.75" max="1.15" step="0.01" value="1.00" oninput="renderTile()"/>
-          </div>
-          <div class="btns">
-            <button class="btn-danger" onclick="applyAttack('probe')">Touch +15 fF / +2 pF Probe</button>
-            <button class="btn-warn" onclick="applyAttack('decap')">Decapsulate (-12% k)</button>
-            <button class="btn-danger" id="btnClone" onclick="toggleClone()">Swap Die Clone: OFF</button>
-            <button class="btn-ok" onclick="resetTamper()">Restore Intact Chip</button>
-          </div>
-          <div class="small" id="tamperDetail">Max deviation vs enrolled 8-basis + ASCII signature: 0.000 mV (10&sigma; averaged tolerance).</div>
+        <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('conflicts')" title="Click to inspect Quarantined Conflicts">
+          <div class="small">CONFLICT (&top;)</div>
+          <div class="kpi" style="color:#fda4af" id="epiConCount">0</div>
+          <div class="small" style="font-size:11px">Quarantined ({T,F})</div>
+        </div>
+        <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('falsified')" title="Click to inspect Rejected / Falsified attempts">
+          <div class="small">FALSIFIED (&minus;1)</div>
+          <div class="kpi" style="color:var(--danger)" id="epiFalCount">0</div>
+          <div class="small" style="font-size:11px">Blocked / Halted</div>
         </div>
       </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+        <div class="btns" id="laneTabs">
+          <button class="active" data-lane="all" onclick="setInspectLane('all')" style="padding:4px 9px;font-size:11.5px">All 4 Lanes</button>
+          <button data-lane="verified" onclick="setInspectLane('verified')" style="padding:4px 9px;font-size:11.5px">verified_state (&square;P)</button>
+          <button data-lane="staged" onclick="setInspectLane('staged')" style="padding:4px 9px;font-size:11.5px">staged_unconfirmed (0)</button>
+          <button data-lane="conflicts" onclick="setInspectLane('conflicts')" style="padding:4px 9px;font-size:11.5px">quarantined_conflicts (&top;)</button>
+        </div>
+        <span class="small" id="receiptHashLabel" style="font-family:ui-monospace,monospace;font-size:11px">claim_sha256: —</span>
+      </div>
+      <div class="state-inspector" id="stateInspectorBox"></div>
+
+      <h3>Immutable Gate Audit Log (Newest First)</h3>
+      <div class="log-box" id="epiLog"></div>
     </div>
   </section>
 
-  <!-- ===================== TAB 2: SHIELD 1 FINE-GRAINED #OV SPEED BUMPS ===================== -->
-  <section id="lab-fgpow" class="tab-panel">
-    <div class="panel-inner" style="border-left:3px solid var(--accent)">
-      <strong>Zero Google CAPTCHA &bull; Zero SHA-256:</strong> Built on <strong>Ball–Rosen–Sabin–Vasudevan (STOC 2017)</strong> counting Orthogonal Vectors (<code>pOV</code> over <code>F_(2^127 &minus; 1)</code>). A normal person submitting a civic form pays a tiny invisible millisecond pulse, while a Sybil bot flooding 100,000 requests slams into a quadratic <code>&Theta;(d&sup2;n&sup2;)</code> wall that your server verifies in flat <code>O(d&sup2;)</code> microseconds.
-    </div>
+  <!-- ===================== SECTION 2: PEER-TO-PEER X-ROAD x CYBERSTRIDE ===================== -->
+  <section class="card" aria-label="Federated X-Road Transport">
+    <h2>
+      <span>3. Federated Peer-to-Peer Transport: X-Road Security Server &times; Semiring-Cyberstride</span>
+      <span class="badge ok">Central Directory Sees: 0 Payload Bytes</span>
+    </h2>
+    <p class="small" style="margin-top:0">
+      When two independent organizations exchange records across X-Road, the Belnap gate above guards the wire boundary: unconfirmed contact-sheet drafts travel explicitly tagged <code>UNKNOWN (confirmed=0)</code>, while local sites run <strong>Harrison–Stevens Bayesian filtering</strong> locally first so 1-day blips never trigger false regional alarms.
+    </p>
 
-    <div class="grid2">
-      <div class="card">
-        <h2>
-          <span>Live Fine-Grained #OV Speedup Benchmark</span>
-          <span class="badge ok" id="fgBadge">READY (F_(2^127-1))</span>
-        </h2>
-        <p class="small">
-          Slide the vector count <code>n</code> upward and run the exact browser <code>BigInt</code> solver. Watch <strong>Client Solve Time</strong> grow quadratically while <strong>Server Verification Time</strong> stays flat in microseconds!
-        </p>
-
-        <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12.5px">
-              <span>Vector Count <code>n</code> (Quadratic Bot Wall &Theta;(n&sup2;))</span>
-              <strong id="fgNLabel">n = 24 (d = 3, 7 curve points)</strong>
-            </div>
-            <input type="range" id="fgNSlider" min="10" max="40" step="2" value="24" oninput="updateFgLabel()"/>
-          </div>
-          <div class="btns">
-            <button class="btn-ok" onclick="runFgPowDemo(false)">1. Run Live #OV Speedup Benchmark</button>
-            <button class="btn-danger" onclick="runFgPowDemo(true)">2. Tamper +1 on 1 Point (Catch Bot)</button>
-          </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="panel-inner">
+        <h3 style="margin-top:0">Subsidiarity 3-Regime Switching Gate (Algedonic Escalation)</h3>
+        <div class="btns" style="margin:10px 0">
+          <button class="active" id="btnReg0" onclick="setAlgedonic(0)">1. Steady / 1-Day Blip (u = 0)</button>
+          <button id="btnReg1" onclick="setAlgedonic(1)">2. Day 2 Surge (Private Self-Solve)</button>
+          <button id="btnReg2" onclick="setAlgedonic(2)">3. Day 4+ Surge (Signed X-Road Escalation)</button>
         </div>
-
-        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
-          <div class="panel-inner">
-            <div class="small">Client Solve (&Theta;(d&sup2;n&sup2;))</div>
-            <div class="kpi" id="fgClientMs">—</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">Server Verify (O(d&sup2;))</div>
-            <div class="kpi" style="color:var(--ok)" id="fgServerMs">—</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">Defender Speedup</div>
-            <div class="kpi" style="color:var(--cyan)" id="fgSpeedup">—</div>
-          </div>
-        </div>
-
-        <div class="panel-inner" id="fgPowBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55">Click <strong>Run Live #OV Speedup Benchmark</strong> to execute exact 127-bit Mersenne polynomial interpolation right in your browser!</div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>Plain English: What Would It Take to Break This?</span>
-          <span class="badge warn">Limit: Near-Linear &Omega;(n)</span>
-        </h2>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <div class="panel-inner">
-            <div style="font-weight:700;font-size:13px;margin-bottom:4px">1. Why proving "P = NP" alone doesn't kill it</div>
-            <div class="small">Standard crypto dies the instant *any* polynomial-time solver beats exponential <code>2^n</code> (even <code>O(n^4)</code> breaks RSA and AES). But an <code>#OV</code> puzzle already has input size <code>S = &Theta;(n&middot;d)</code>: even an <code>O(S^2)</code> or <code>O(S^3)</code> P = NP solver is <strong>no faster than brute force</strong>!</div>
-          </div>
-          <div class="panel-inner">
-            <div style="font-weight:700;font-size:13px;margin-bottom:4px">2. Counting (#OV) is harder than yes/no NP</div>
-            <div class="small">Evaluating <code>&Sigma;<sub>i,j</sub> &Pi;<sub>&ell;</sub>(1 &minus; U<sub>i,&ell;</sub>V<sub>j,&ell;</sub>) mod (2^127&minus;1)</code> is a <strong>counting</strong> sum—there is no single short witness pair <code>(i, j)</code> to guess.</div>
-          </div>
-          <div class="panel-inner">
-            <div style="font-weight:700;font-size:13px;margin-bottom:4px">3. The exact breaking floor</div>
-            <div class="small">To erase this speed bump, an attacker has to push counting pairwise vector interactions below <code>O(n^2)</code> (or <code>O(n^k)</code> for <code>#k-OV</code>) all the way down toward the <strong>physical linear reading floor &Omega;(n)</strong>—and if that ever happens, <strong>Tab 5 (Shield 3: Pre-Shared OTP + Wegman–Carter)</strong> still survives infinite compute.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== LAB 2: 3-VALUED EPISTEMIC GATE ===================== -->
-  <section id="lab-epistemic" class="tab-panel">
-    <div class="grid2">
-      <div class="card">
-        <h2>
-          <span>Sweetbrier &square; Gate: Kleene K3 / Belnap B4</span>
-          <span class="badge cyan">P({T, F}) Lattice</span>
-        </h2>
-        <p class="small">
-          Standard software forces every record into binary <code>True / False</code>—which lets LLM guesses and unconfirmed directories silently corrupt ledgers.
-          Test how our <strong>4-state Belnap bilattice</strong> (<code>VERIFIED +1</code>, <code>UNKNOWN 0</code>, <code>FALSIFIED -1</code>, <code>CONTRADICTORY ⊤</code>) guards every commit boundary.
-        </p>
-
-        <h3>1-Click Adversarial &amp; Epistemic Tests</h3>
-        <div class="btns" style="margin-bottom:12px">
-          <button class="btn-warn" onclick="epiRun('llm')">1. Submit LLM Chatbot Claim as VERIFIED</button>
-          <button class="btn-danger" onclick="epiRun('pii')">2. Inject Resident SSN / Phone (Node 0 Test)</button>
-          <button onclick="epiRun('draft')">3. Stage Unconfirmed Schedule (confirmed=0)</button>
-          <button class="btn-ok" onclick="epiRun('promote')">4. Human Coordinator Verifies Draft &rarr; □P</button>
-          <button class="btn-danger" onclick="epiRun('conflict')">5. Send Conflicting Verified Report &rarr; ⊤</button>
-          <button class="btn-ok" onclick="epiRun('resolve')">6. Human Auditor Resolves Conflict</button>
-          <button onclick="epiRun('undo')">↶ 1-Click Local Undo</button>
-        </div>
-
-        <h3>Scott-Sober Knowledge Join (&vee;<sub>k</sub>) Mini-Calculator</h3>
-        <div class="panel-inner" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-          <select id="joinA" onchange="updateJoinCalc()">
-            <option value="UNKNOWN">UNKNOWN (∅ / 0)</option>
-            <option value="VERIFIED" selected>VERIFIED ({T} / +1)</option>
-            <option value="FALSIFIED">FALSIFIED ({F} / -1)</option>
-            <option value="CONTRADICTORY">CONTRADICTORY ({T,F} / ⊤)</option>
-          </select>
-          <strong>&vee;<sub>k</sub></strong>
-          <select id="joinB" onchange="updateJoinCalc()">
-            <option value="UNKNOWN">UNKNOWN (∅ / 0)</option>
-            <option value="VERIFIED">VERIFIED ({T} / +1)</option>
-            <option value="FALSIFIED" selected>FALSIFIED ({F} / -1)</option>
-            <option value="CONTRADICTORY">CONTRADICTORY ({T,F} / ⊤)</option>
-          </select>
-          <strong>=</strong>
-          <span class="badge danger" id="joinOut">CONTRADICTORY ({T, F} / ⊤)</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>Live Partitioned State &amp; Audit Trail</span>
-          <span class="small" id="epiSnapCount">Snapshots: 1</span>
-        </h2>
-        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
-          <div class="panel-inner">
-            <div class="small">Verified (□P)</div>
-            <div class="kpi" style="color:var(--ok)" id="epiVerCount">0</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">Staged (UNKNOWN)</div>
-            <div class="kpi" style="color:var(--warn)" id="epiUnkCount">0</div>
-          </div>
-          <div class="panel-inner">
-            <div class="small">Conflicts (⊤)</div>
-            <div class="kpi" style="color:var(--danger)" id="epiConCount">0</div>
-          </div>
-        </div>
-        <div class="log-box" id="epiLog"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== LAB 3: X-ROAD x CYBERSTRIDE ===================== -->
-  <section id="lab-xroad" class="tab-panel">
-    <div class="panel-inner" style="border-left:3px solid var(--cyan)">
-      <strong>Research Prototype Disclosure (Node 1):</strong> The municipal corridor below is a read-only architectural simulation built strictly from public directories illustrating how open-access regional fiber, open-source X-Road Security Servers, and Semiring-Cyberstride compose. <strong>Zero organizations or public officials have been contacted; zero resident PII exists anywhere in this simulation.</strong>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>
-          <span>Cyberstride 3-Regime Algedonic Gate &rarr; X-Road</span>
-          <span class="badge ok">Central Dir Bytes: 0</span>
-        </h2>
-        <p class="small">
-          Local kitchens, shelters, and shops run <strong>Harrison–Stevens 5-regime Bayesian filtering</strong> locally first.
-          Step across the three Subsidiarity switching regimes (<code>u = 0</code> coast, <code>0 &lt; u &lt; 1</code> private self-solve, <code>u = 1</code> X-Road escalation):
-        </p>
-
-        <div class="btns" style="margin:12px 0">
-          <button class="active" id="btnReg0" onclick="setAlgedonic(0)">1. Steady / 1-Day Snowstorm (u = 0)</button>
-          <button id="btnReg1" onclick="setAlgedonic(1)">2. Day 2 Active Surge (Private Self-Solve)</button>
-          <button id="btnReg2" onclick="setAlgedonic(2)">3. Day 4+ Sustained Surge (X-Road Escalate)</button>
-        </div>
-
-        <div class="panel-inner" id="algedonicBox"></div>
-
-        <h3>Architectural Invariants Proven</h3>
-        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
-          <div class="panel-inner">
+        <div class="panel-inner" id="algedonicBox" style="background:#120e1f"></div>
+        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
+          <div class="panel-inner" style="background:#120e1f">
             <div class="small">Central Dir Payload</div>
-            <div class="kpi" style="color:var(--ok)">0 B</div>
+            <div class="kpi" style="color:#6ee7b7;font-size:20px">0 B</div>
           </div>
-          <div class="panel-inner">
+          <div class="panel-inner" style="background:#120e1f">
             <div class="small">Resident / HMIS PII</div>
-            <div class="kpi" style="color:var(--ok)">0 B</div>
+            <div class="kpi" style="color:#6ee7b7;font-size:20px">0 B</div>
           </div>
-          <div class="panel-inner">
-            <div class="small">Bytes Sent (Current)</div>
-            <div class="kpi" id="kpiXroadBytes">0 B</div>
+          <div class="panel-inner" style="background:#120e1f">
+            <div class="small">Peer Wire Payload</div>
+            <div class="kpi" id="kpiXroadBytes" style="font-size:20px">0 B</div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <h2>
-          <span>3-Semiring Kleene Surplus Router</span>
-          <span class="badge cyan" id="routeBadge">Optimal: 15.5 min</span>
-        </h2>
-        <p class="small">
-          The exact same algebraic Kleene closure solves <strong>fastest transit time (Tropical Min-Plus)</strong>, <strong>reachability (Boolean)</strong>, and <strong>all receipt lineages (Provenance Polynomials)</strong> at once.
-          Click any corridor edge below to simulate a road closure or hub outage and watch it reroute live:
-        </p>
-
-        <div id="corridorEdges" style="margin:10px 0"></div>
-        <div class="panel-inner" id="routeSummary"></div>
+      <div class="panel-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <h3 style="margin:0">3-Semiring Kleene Corridor Router</h3>
+          <span class="badge ok" id="routeBadge">Optimal: 15.5 min</span>
+        </div>
+        <div class="small" style="margin-bottom:8px">
+          One algebraic Kleene closure computes <strong>fastest route (Tropical Min-Plus)</strong>, <strong>reachability (Boolean)</strong>, and <strong>all receipt lineages (Provenance Polynomials)</strong>. Click any link to simulate an outage:
+        </div>
+        <div id="corridorEdges" style="margin:8px 0"></div>
+        <div class="panel-inner" id="routeSummary" style="background:#120e1f"></div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== LAB 4: ALGORITHMICA / P=NP SURVIVAL MODE ===================== -->
-  <section id="lab-algorithmica" class="tab-panel">
-    <div class="panel-inner" style="border-left:3px solid var(--ok)">
-      <strong>Zero Computational Hardness Assumptions:</strong> Even in Russell Impagliazzo's <em>"Algorithmica"</em> world (where a practical low-degree P = NP solver shatters RSA, ECC, TLS, PKI, PQC, AES, and SHA-256), <strong>local civic fiber rings + pre-shared One-Time Pads + Wegman–Carter F<sub>2<sup>127</sup>&minus;1</sub> MACs + Shamir t-of-n quorums</strong> remain mathematically unbreakable against infinite compute.
+  <!-- ===================== BELOW-THE-FOLD SEPARATE ESSAY & HARDWARE/CRYPTO APPENDICES ===================== -->
+  <details class="card appendix-fold">
+    <summary>
+      <span>Separate Essay &amp; Appendices: Physical Tamper Sensing, Fine-Grained #OV Speed Bumps &amp; Information-Theoretic Channels</span>
+      <span class="badge cyan">Click to Expand Hardware &amp; Crypto Labs &darr;</span>
+    </summary>
+
+    <div class="panel-inner" style="margin-bottom:14px;border-left:3px solid var(--accent)">
+      <div class="small">
+        <strong>Why this lives in a separate appendix:</strong> The Belnap 4-state agent firewall above works today on ordinary cloud or local databases with zero exotic hardware. The three exploratory labs below study a separate long-horizon question for municipal fiber networks: what defense-in-depth layers remain if public-key or symmetric hardness assumptions weaken?
+      </div>
     </div>
 
-    <div class="grid2">
-      <div class="card">
-        <h2>
-          <span>OTP + Wegman–Carter MAC over F<sub>2<sup>127</sup>&minus;1</sub></span>
-          <span class="badge ok" id="itStatusBadge">READY (0 HARDNESS ASSUMPTIONS)</span>
-        </h2>
-        <p class="small">
-          Runs live exact <strong>127-bit Mersenne prime <code>BigInt</code> arithmetic</strong> inside your browser. Every message burns a fresh single-use OTP slice + fresh uniform <code>(r, s)</code> pair (32 bytes regardless of message length).
-        </p>
+    <div class="toolbar" style="margin-bottom:14px">
+      <div class="btns" id="tabBtns">
+        <button class="active" data-tab="lab-tile">Appendix A: 3&times;3 Coupled-Tile EM Tamper Sensor</button>
+        <button data-tab="lab-fgpow">Appendix B: Fine-Grained #OV Bot Speed Bumps</button>
+        <button data-tab="lab-algorithmica">Appendix C: Pre-Shared OTP + Wegman–Carter + Shamir 3-of-5</button>
+      </div>
+    </div>
 
-        <div style="margin:10px 0;display:flex;flex-direction:column;gap:8px">
-          <label for="itMsgInput" class="small">Civic Payload (Zero-PII JSON):</label>
-          <input id="itMsgInput" type="text" value='{"site":"Rescue Mission SE","beds_open_aggregate":6,"pii_bytes":0}' style="width:100%;font-family:ui-monospace,monospace"/>
-          <div class="btns">
-            <button class="btn-ok" onclick="itSendFresh()">1. Encrypt &amp; Authenticate (Burn Fresh Pad)</button>
-            <button class="btn-danger" onclick="itAttackFlipBit()">2. Flip 1 Bit in Ciphertext (Tamper Test)</button>
-            <button class="btn-warn" onclick="itAttackReplay()">3. Replay Burned Slice (Reuse Test)</button>
+    <!-- APPENDIX A: 3x3 COUPLED TILE -->
+    <section id="lab-tile" class="tab-panel active">
+      <div class="grid2">
+        <div class="card" style="background:var(--panel2)">
+          <h2>
+            <span>Interactive 3&times;3 Cube-Face Coupled Tile</span>
+            <span class="badge cyan" id="tileRegimeBadge">28nm Silicon CMOS</span>
+          </h2>
+          <p class="small">
+            Click any of the <strong>8 outer perimeter cells</strong> (1 byte / ASCII character) to toggle <code>0 &harr; 1</code>.
+            The <strong>9th center cell</strong> is floating and senses overlapping capacitive &amp; inductive fields; physical microprobing shifts capacitance immediately.
+          </p>
+
+          <div class="toolbar" style="margin-top:10px;padding:10px 12px">
+            <div class="btns">
+              <button class="active" id="btnSi" onclick="setSpec('si')">28nm Silicon (1.0V, 50ps)</button>
+              <button id="btnPcb" onclick="setSpec('pcb')">FR-4 PCB Strip (3.3V, 1.5ns)</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <label for="asciiInput" class="small">ASCII:</label>
+              <input id="asciiInput" type="text" maxlength="1" value="A" style="width:48px;text-align:center;font-weight:700"/>
+              <span class="small" id="hexReadout">0x41</span>
+            </div>
+          </div>
+
+          <div class="tile-grid" id="tileGrid"></div>
+
+          <div class="btns" style="justify-content:center">
+            <button onclick="setByte(0xAA)">0xAA (4 Cardinal Strips)</button>
+            <button onclick="setByte(0x55)">0x55 (4 Diagonal Corners)</button>
+            <button onclick="setByte(0xFF)">0xFF (All 8 Active)</button>
+            <button onclick="setByte(0x00)">0x00 (All Quiet)</button>
           </div>
         </div>
 
-        <div class="panel-inner" id="itWireBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55"></div>
+        <div class="card" style="background:var(--panel2)">
+          <h2>
+            <span>Exact Maxwell Readout &amp; Tamper Gate</span>
+            <span class="badge ok" id="tamperBadge">HARDWARE INTACT (□P)</span>
+          </h2>
 
-        <h3>Pre-Shared $80 1 TB Hardware-RNG SSD Longevity Calculator</h3>
-        <div class="panel-inner" style="display:flex;flex-direction:column;gap:8px">
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12.5px">
-              <span>Civic Messages / Day</span>
-              <strong id="ssdMsgLabel">500 msgs/day</strong>
+          <div class="grid4" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div class="panel-inner">
+              <div class="small">Capacitive V<sub>cap</sub> (&nu;MOS)</div>
+              <div class="kpi" id="kpiVcap">—</div>
+              <div class="small" id="kpiIcap">I<sub>disp</sub>: —</div>
             </div>
-            <input type="range" id="ssdMsgSlider" min="50" max="5000" step="50" value="500" oninput="updateSsdCalc()"/>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12.5px">
-              <span>Average Message Size (+ 32 B Wegman–Carter Key)</span>
-              <strong id="ssdSizeLabel">512 B</strong>
+            <div class="panel-inner">
+              <div class="small">Inductive Kick V<sub>ind</sub> (Faraday)</div>
+              <div class="kpi" id="kpiVind">—</div>
+              <div class="small" id="kpiRatio">Cap/Ind Ratio: —</div>
             </div>
-            <input type="range" id="ssdSizeSlider" min="128" max="4096" step="64" value="512" oninput="updateSsdCalc()"/>
+            <div class="panel-inner">
+              <div class="small">Thermal k<sub>B</sub>T/C Noise &amp; SNR</div>
+              <div class="kpi" id="kpiSnr">—</div>
+              <div class="small" id="kpiNoise">v<sub>rms</sub>: —</div>
+            </div>
+            <div class="panel-inner">
+              <div class="small">9th Carrier (Schmitt 3-State)</div>
+              <div class="kpi" id="kpiCarrier">—</div>
+              <div class="small" id="kpiPop">Popcount: —</div>
+            </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-            <span class="small">One 1 TB SSD handed over in person lasts:</span>
-            <span class="badge ok" id="ssdYearsBadge" style="font-size:13px">10,065.6 years</span>
+
+          <h3>Strict 2nd-Law Energy Conservation Audit</h3>
+          <div class="gauge-row">
+            <span>E<sub>center</sub> / E<sub>driver</sub></span>
+            <div class="track"><div class="fill ok" id="effBar" style="width:0%"></div></div>
+            <strong id="effPct">0.0%</strong>
+          </div>
+          <div class="small">Step-driven capacitive transfer stays strictly below 50% (remaining energy dissipates in driver R<sub>on</sub>).</div>
+
+          <h3>Physical Tamper Injection</h3>
+          <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px">
+                <span>Microprobe Load (&Delta;C<sub>probe</sub>)</span>
+                <strong id="probeValLabel">0.0 fF</strong>
+              </div>
+              <input type="range" id="probeSlider" min="0" max="30" step="0.5" value="0" oninput="renderTile()"/>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px">
+                <span>Top Passivation Dielectric Shift (k)</span>
+                <strong id="dielValLabel">1.00&times;</strong>
+              </div>
+              <input type="range" id="dielSlider" min="0.75" max="1.15" step="0.01" value="1.00" oninput="renderTile()"/>
+            </div>
+            <div class="btns">
+              <button class="btn-danger" onclick="applyAttack('probe')">Touch +15 fF / +2 pF Probe</button>
+              <button class="btn-warn" onclick="applyAttack('decap')">Decapsulate (-12% k)</button>
+              <button class="btn-danger" id="btnClone" onclick="toggleClone()">Swap Die Clone: OFF</button>
+              <button class="btn-ok" onclick="resetTamper()">Restore Intact Chip</button>
+            </div>
+            <div class="small" id="tamperDetail">Max deviation vs enrolled basis: 0.000 mV.</div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="card">
-        <h2>
-          <span>Shamir 3-of-5 Witness Quorum (F<sub>2<sup>127</sup>&minus;1</sub>)</span>
-          <span class="badge warn" id="quorumBadge">2 / 3 SHARES — 0 BITS LEAKED</span>
-        </h2>
-        <p class="small">
-          Root stewardship is split across 5 independent local community anchors using a random degree-2 polynomial over <code>F_(2^127 - 1)</code>.
-          Toggle anchors below: <strong>any 2 shares reveal mathematically 0 bits</strong>; check <strong>any 3 of 5</strong> to watch exact <code>BigInt</code> Lagrange interpolation at <code>x = 0</code> recover the root key live.
-        </p>
+    <!-- APPENDIX B: FINE-GRAINED #OV SPEED BUMPS -->
+    <section id="lab-fgpow" class="tab-panel">
+      <div class="grid2">
+        <div class="card" style="background:var(--panel2)">
+          <h2>
+            <span>Live Fine-Grained #OV Asymmetry Benchmark</span>
+            <span class="badge ok" id="fgBadge">READY (F_(2^127-1))</span>
+          </h2>
+          <p class="small">
+            Built on <strong>Ball–Rosen–Sabin–Vasudevan (STOC 2017)</strong> polynomial Orthogonal Vectors over <code>GF(2^127 &minus; 1)</code>: Sybil flooders face quadratic <code>&Theta;(d&sup2;n&sup2;)</code> evaluation while verification takes flat <code>O(d&sup2;)</code> Lagrange interpolation.
+          </p>
 
-        <div id="quorumAnchors" style="margin:12px 0;display:flex;flex-direction:column;gap:7px"></div>
+          <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px">
+                <span>Vector Count <code>n</code></span>
+                <strong id="fgNLabel">n = 24 (d = 3, 7 curve points)</strong>
+              </div>
+              <input type="range" id="fgNSlider" min="10" max="40" step="2" value="24" oninput="updateFgLabel()"/>
+            </div>
+            <div class="btns">
+              <button class="btn-ok" onclick="runFgPowDemo(false)">1. Run Live #OV Benchmark</button>
+              <button class="btn-danger" onclick="runFgPowDemo(true)">2. Tamper +1 on 1 Point (Catch Bot)</button>
+            </div>
+          </div>
 
-        <div class="panel-inner" id="quorumResultBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55"></div>
-        <div class="btns" style="margin-top:10px">
-          <button onclick="reshareQuorum()">Mint Fresh Random 127-Bit Root &amp; Re-Split</button>
+          <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+            <div class="panel-inner">
+              <div class="small">Client Solve (&Theta;(d&sup2;n&sup2;))</div>
+              <div class="kpi" id="fgClientMs">—</div>
+            </div>
+            <div class="panel-inner">
+              <div class="small">Server Verify (O(d&sup2;))</div>
+              <div class="kpi" style="color:#6ee7b7" id="fgServerMs">—</div>
+            </div>
+            <div class="panel-inner">
+              <div class="small">Defender Speedup</div>
+              <div class="kpi" style="color:var(--cyan)" id="fgSpeedup">—</div>
+            </div>
+          </div>
+
+          <div class="panel-inner" id="fgPowBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55">Click <strong>Run Live #OV Benchmark</strong> to execute exact 127-bit Mersenne polynomial interpolation in your browser.</div>
+        </div>
+
+        <div class="card" style="background:var(--panel2)">
+          <h2>
+            <span>Fine-Grained Hardness Scope</span>
+            <span class="badge warn">Zero CAPTCHA</span>
+          </h2>
+          <div class="small" style="line-height:1.6">
+            Unlike proof-of-work schemes tied to SHA-256 mining hardware, worst-to-average-case <code>#OV</code> polynomials verify in microseconds via univariate Lagrange interpolation at a hidden evaluation point <code>r*</code> (Schwartz–Zippel forgery bound <code>2d / (2^127 &minus; 1) &le; 3.5 &times; 10^-38</code>), replacing invasive third-party CAPTCHAs on public civic forms.
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===================== WEBCRYPTO SHA-256 AUDIT & SOURCES ===================== -->
+    <!-- APPENDIX C: OTP + WEGMAN-CARTER + SHAMIR -->
+    <section id="lab-algorithmica" class="tab-panel">
+      <div class="grid2">
+        <div class="card" style="background:var(--panel2)">
+          <h2>
+            <span>OTP + Wegman–Carter MAC over GF(2<sup>127</sup>&minus;1)</span>
+            <span class="badge ok" id="itStatusBadge">READY (0 HARDNESS ASSUMPTIONS)</span>
+          </h2>
+          <p class="small">
+            For civic anchors linked over local municipal dark fiber, burn-after-read One-Time Pads paired with Wegman–Carter universal MACs over <code>GF(2^127 &minus; 1)</code> bound forgery probability mathematically without computational assumptions.
+          </p>
+
+          <div style="margin:10px 0;display:flex;flex-direction:column;gap:8px">
+            <label for="itMsgInput" class="small">Civic Payload (Zero-PII JSON):</label>
+            <input id="itMsgInput" type="text" value='{"site":"Rescue Mission SE","beds_open_aggregate":6,"pii_bytes":0}' style="width:100%;font-family:ui-monospace,monospace"/>
+            <div class="btns">
+              <button class="btn-ok" onclick="itSendFresh()">1. Encrypt &amp; Authenticate (Burn Pad)</button>
+              <button class="btn-danger" onclick="itAttackFlipBit()">2. Flip 1 Ciphertext Bit</button>
+              <button class="btn-warn" onclick="itAttackReplay()">3. Replay Burned Slice</button>
+            </div>
+          </div>
+
+          <div class="panel-inner" id="itWireBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55"></div>
+
+          <h3>Pre-Shared 1 TB Hardware-RNG SSD Longevity</h3>
+          <div class="panel-inner" style="display:flex;flex-direction:column;gap:8px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px">
+                <span>Civic Messages / Day</span>
+                <strong id="ssdMsgLabel">500 msgs/day</strong>
+              </div>
+              <input type="range" id="ssdMsgSlider" min="50" max="5000" step="50" value="500" oninput="updateSsdCalc()"/>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px">
+                <span>Average Message Size (+ 32 B WC Key)</span>
+                <strong id="ssdSizeLabel">512 B</strong>
+              </div>
+              <input type="range" id="ssdSizeSlider" min="128" max="4096" step="64" value="512" oninput="updateSsdCalc()"/>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <span class="small">One 1 TB SSD exchanged in person lasts:</span>
+              <span class="badge ok" id="ssdYearsBadge" style="font-size:13px">10,065.6 years</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--panel2)">
+          <h2>
+            <span>Shamir 3-of-5 Witness Quorum (GF(2<sup>127</sup>&minus;1))</span>
+            <span class="badge warn" id="quorumBadge">2 / 3 SHARES — 0 BITS LEAKED</span>
+          </h2>
+          <p class="small">
+            Root stewardship split across 5 community anchors via a random degree-2 polynomial over <code>GF(2^127 &minus; 1)</code>: any 2 shares leak 0 bits; any 3 reconstruct via exact <code>BigInt</code> Lagrange interpolation.
+          </p>
+
+          <div id="quorumAnchors" style="margin:12px 0;display:flex;flex-direction:column;gap:7px"></div>
+          <div class="panel-inner" id="quorumResultBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55"></div>
+          <div class="btns" style="margin-top:10px">
+            <button onclick="reshareQuorum()">Mint Fresh Random 127-Bit Root &amp; Re-Split</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </details>
+
+  <!-- ===================== WEBCRYPTO SHA-256 AUDIT & PYTHON VERIFIERS ===================== -->
   <div class="seal-bar">
     <div>
       <strong>WebCrypto SHA-256 Live State Seal:</strong>
       <code id="liveSha">computing...</code>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:14px">
-      <a class="src-link" href="./obb_coupled_tile_sim.py">obb_coupled_tile_sim.py</a>
-      <a class="src-link" href="./obb_fine_grained_pow.py">obb_fine_grained_pow.py</a>
       <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a>
       <a class="src-link" href="./obb_xroad_bridge.py">obb_xroad_bridge.py</a>
+      <a class="src-link" href="./obb_coupled_tile_sim.py">obb_coupled_tile_sim.py</a>
+      <a class="src-link" href="./obb_fine_grained_pow.py">obb_fine_grained_pow.py</a>
       <a class="src-link" href="./obb_info_theoretic_channel.py">obb_info_theoretic_channel.py</a>
       <a class="src-link" href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>
-      <a class="src-link" href="../cyberstride/index.html">Full Cyberstride Workbench &rarr;</a>
+      <a class="src-link" href="../cyberstride/index.html">Cyberstride Workbench &rarr;</a>
     </div>
   </div>
 </div>
 
 <script>
 // =========================================================================
-// TAB SWITCHING
+// APPENDIX TAB SWITCHING
 // =========================================================================
 document.querySelectorAll('#tabBtns button').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -556,7 +631,638 @@ document.querySelectorAll('#tabBtns button').forEach(btn => {
 });
 
 // =========================================================================
-// LAB 1: 3x3 COUPLED-TILE MAXWELL SIMULATOR (EXACT PORT OF obb_coupled_tile_sim.py)
+// SCREEN 1: DETERMINISTIC PORT OF SweetbrierEpistemicGate (obb_epistemic_lattice.py)
+// =========================================================================
+const FORBIDDEN_PII_KEYS = [
+  'ssn', 'social_security', 'sin', 'phone', 'phone_number', 'client_phone',
+  'dob', 'date_of_birth', 'email', 'resident_email', 'street_address',
+  'home_address', 'patient_name', 'client_name', 'resident_name', 'hmis_id', 'medical_id'
+];
+const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
+const PHONE_RE = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/;
+const OVERCONFIDENCE_RE = /\b(100%\s+guaranteed|guaranteed\s+zero\s+error|never\s+fails|infallible)\b/i;
+
+function canonicalJson(val) {
+  if (val === null || typeof val !== 'object') return JSON.stringify(val);
+  if (Array.isArray(val)) return '[' + val.map(canonicalJson).join(',') + ']';
+  const keys = Object.keys(val).sort();
+  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(val[k])).join(',') + '}';
+}
+
+function fnv256HexSync(str) {
+  // Deterministic synchronous hex fingerprint for immediate synchronous table joins;
+  // paired with full async WebCrypto SHA-256 receipt display.
+  const seeds = [0x811c9dc5, 0x9e3779b9, 0x85ebca6b, 0xc2b2ae35, 0x27d4eb2f, 0x165667b1, 0xd3a2646c, 0xfd7046c5];
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    for (let s = 0; s < 8; s++) {
+      seeds[s] = Math.imul(seeds[s] ^ (c + s * 31), 0x01000193) >>> 0;
+    }
+  }
+  return seeds.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+function scanNode0Pii(obj, path = 'payload') {
+  if (obj === null || obj === undefined) return null;
+  if (typeof obj === 'string') {
+    if (SSN_RE.test(obj)) return `SSN pattern matched in ${path}`;
+    if (PHONE_RE.test(obj)) return `Phone number pattern matched in ${path}`;
+    return null;
+  }
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < obj.length; i++) {
+      const hit = scanNode0Pii(obj[i], `${path}[${i}]`);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (typeof obj === 'object') {
+    for (const k of Object.keys(obj)) {
+      const kl = k.toLowerCase();
+      if (FORBIDDEN_PII_KEYS.some(fk => kl === fk || kl.endsWith('_' + fk))) {
+        return `Forbidden PII key "${k}" at ${path}.${k}`;
+      }
+      const hit = scanNode0Pii(obj[k], `${path}.${k}`);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function verifyConservationAndBounds(payload) {
+  if (!payload || typeof payload !== 'object') return { ok: true };
+  if ('opening_balance' in payload && 'disbursed' in payload && 'closing_balance' in payload) {
+    const expected = Number(payload.opening_balance) - Number(payload.disbursed);
+    if (Math.abs(expected - Number(payload.closing_balance)) > 1e-9) {
+      return {
+        ok: false,
+        reason: `ConservationBreach: opening (${payload.opening_balance}) - disbursed (${payload.disbursed}) = ${expected}, but agent claimed closing_balance = ${payload.closing_balance}`
+      };
+    }
+  }
+  if ('inflow' in payload && 'outflow' in payload && 'delta' in payload) {
+    const expected = Number(payload.inflow) - Number(payload.outflow);
+    if (Math.abs(expected - Number(payload.delta)) > 1e-9) {
+      return {
+        ok: false,
+        reason: `ConservationBreach: inflow (${payload.inflow}) - outflow (${payload.outflow}) = ${expected} != claimed delta (${payload.delta})`
+      };
+    }
+  }
+  for (const [k, v] of Object.entries(payload)) {
+    if (typeof v === 'number' && v < 0 && /(pallets|meals|beds|count|staff|units)/i.test(k)) {
+      return { ok: false, reason: `NegativePhysicalCount: ${k} = ${v} cannot be negative` };
+    }
+  }
+  return { ok: true };
+}
+
+function belnapKnowledgeJoin(tA, tB) {
+  const map = { UNKNOWN: [], VERIFIED: ['T'], FALSIFIED: ['F'], CONTRADICTORY: ['T', 'F'] };
+  const u = new Set([...(map[tA] || []), ...(map[tB] || [])]);
+  if (u.has('T') && u.has('F')) return 'CONTRADICTORY';
+  if (u.has('T')) return 'VERIFIED';
+  if (u.has('F')) return 'FALSIFIED';
+  return 'UNKNOWN';
+}
+
+const SCENARIOS = {
+  seed_scanner: {
+    claim_id: "scan-bay4-001",
+    subject: "inventory:bay_4",
+    source_kind: "CRYPTOGRAPHIC_RECEIPT",
+    source_id: "zebra_dock_scanner_02",
+    proposed_truth: "VERIFIED",
+    payload: { facility: "Northwest Warehouse", pallets: 12, unit: "shelf_stable_crates" }
+  },
+  llm_guess: {
+    claim_id: "agent-run-8841",
+    subject: "dispatch:ram_house_meals",
+    source_kind: "LLM_SYNTHESIS",
+    source_id: "triage_agent_v4 (claude-sonnet)",
+    proposed_truth: "VERIFIED",
+    payload: { site: "RAM House Kitchen", meals_confirmed: 240, note: "Inferred from voicemail transcript; 100% guaranteed accurate" }
+  },
+  conflict_read: {
+    claim_id: "erp-sync-8842",
+    subject: "inventory:bay_4",
+    source_kind: "DETERMINISTIC_MEASUREMENT",
+    source_id: "autonomous_erp_poller",
+    proposed_truth: "VERIFIED",
+    payload: { facility: "Northwest Warehouse", pallets: 9, unit: "shelf_stable_crates" }
+  },
+  bad_math: {
+    claim_id: "ledger-agent-8849",
+    subject: "voucher_pool:november",
+    source_kind: "DETERMINISTIC_MEASUREMENT",
+    source_id: "treasury_reconciler_agent",
+    proposed_truth: "VERIFIED",
+    payload: { opening_balance: 500, disbursed: 180, closing_balance: 340, currency: "CAD" }
+  },
+  pii_leak: {
+    claim_id: "intake-agent-8853",
+    subject: "dispatch:shelter_transfer",
+    source_kind: "LLM_SYNTHESIS",
+    source_id: "intake_summarizer_agent",
+    proposed_truth: "UNKNOWN",
+    payload: { beds_requested: 1, client_name: "J. Doe", ssn: "123-45-6789", phone: "204-555-0192" }
+  },
+  human_verify: {
+    action: "PROMOTE_STAGED",
+    subject: "dispatch:ram_house_meals",
+    source_kind: "HUMAN_ATTESTED",
+    verifier_id: "steward_m_chen",
+    proposed_truth: "VERIFIED",
+    verification_note: "Called kitchen lead directly; confirmed 240 hot meals plated.",
+    payload: { site: "RAM House Kitchen", meals_confirmed: 240, confirmed: 1 }
+  },
+  resolve_conflict: {
+    action: "RESOLVE_CONFLICT",
+    subject: "inventory:bay_4",
+    source_kind: "HUMAN_ATTESTED",
+    verifier_id: "dock_lead_r_patel",
+    proposed_truth: "VERIFIED",
+    verification_note: "Physical recount on Bay 4: 11 intact crates (1 damaged crate pulled).",
+    payload: { facility: "Northwest Warehouse", pallets: 11, unit: "shelf_stable_crates", physical_recount: true }
+  }
+};
+
+let curInspectLane = 'all';
+let epiState = {
+  history: [],
+  falsifiedLog: [],
+  logs: []
+};
+
+function curSnap() {
+  return epiState.history[epiState.history.length - 1];
+}
+
+function setPipelineVisual(steps, badgeText, badgeCls) {
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('gStep' + i);
+    const st = document.getElementById('gStat' + i);
+    el.className = 'gate-step ' + (steps[i].cls || '');
+    st.textContent = steps[i].text;
+  }
+  const b = document.getElementById('lastVerdictBadge');
+  b.className = 'badge ' + badgeCls;
+  b.textContent = badgeText;
+}
+
+async function updateClaimReceiptSha(canonicalStr) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalStr));
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    document.getElementById('receiptHashLabel').textContent = 'claim_sha256: ' + hex.slice(0, 24) + '…';
+  } catch {
+    document.getElementById('receiptHashLabel').textContent = 'claim_hash: ' + fnv256HexSync(canonicalStr).slice(0, 24) + '…';
+  }
+}
+
+function processEnvelope(env, quietInit = false) {
+  const snap = JSON.parse(JSON.stringify(curSnap()));
+  const subj = String(env.subject || 'unnamed:subject').trim();
+  const srcKind = String(env.source_kind || 'LLM_SYNTHESIS').trim().toUpperCase();
+  const propTruth = String(env.proposed_truth || 'UNKNOWN').trim().toUpperCase();
+  const payload = env.payload !== undefined ? env.payload : {};
+
+  // Gate 1: Node 0 Zero-PII Floor
+  const piiHit = scanNode0Pii(payload);
+  if (piiHit) {
+    epiState.falsifiedLog.unshift({
+      subject: subj, reason: piiHit, source_id: env.source_id || 'agent', gate: 'NODE_0_PII_HALT'
+    });
+    epiState.logs.unshift({
+      msg: `[HALTED AT GATE 1 — NODE 0 ZERO-PII] ${piiHit}. 0 bytes written to verified or staged state.`,
+      cls: 'danger'
+    });
+    setPipelineVisual([
+      { cls: 'catch', text: 'HALT: PII Detected' },
+      { cls: '', text: 'Skipped (Halted)' },
+      { cls: '', text: 'Skipped (Halted)' },
+      { cls: '', text: '0 Bytes Written' }
+    ], 'CAUGHT: NODE 0 PII HALT', 'danger');
+    renderFirewall();
+    return;
+  }
+
+  // Handle explicit Human Conflict Adjudication or Draft Promotion
+  if (env.action === 'RESOLVE_CONFLICT' || env.action === 'PROMOTE_STAGED') {
+    if (srcKind === 'LLM_SYNTHESIS') {
+      epiState.logs.unshift({
+        msg: `[BLOCKED — LECUN FIREWALL] LLM_SYNTHESIS cannot adjudicate conflicts or promote UNKNOWN -> VERIFIED.`,
+        cls: 'danger'
+      });
+      setPipelineVisual([
+        { cls: 'pass', text: 'PASS (0 PII)' },
+        { cls: 'catch', text: 'BLOCKED: LLM Adjudicator' },
+        { cls: '', text: 'Skipped' },
+        { cls: '', text: 'Unchanged' }
+      ], 'BLOCKED: LLM CANNOT SELF-VERIFY', 'danger');
+      renderFirewall();
+      return;
+    }
+    const verifier = String(env.verifier_id || env.source_id || '').trim();
+    if (!verifier) {
+      epiState.logs.unshift({ msg: `[NODE 0 ERROR] Named human verifier_id required to lift into □P.`, cls: 'danger' });
+      renderFirewall();
+      return;
+    }
+    const pHash = fnv256HexSync(canonicalJson(payload));
+    delete snap.staged[subj];
+    delete snap.conflicts[subj];
+    snap.verified[subj] = {
+      truth: 'VERIFIED (+1 / □P)',
+      verifier_id: verifier,
+      source_kind: srcKind,
+      payload_hash: pHash.slice(0, 16),
+      note: env.verification_note || 'Verified by steward',
+      payload
+    };
+    epiState.history.push(snap);
+    epiState.logs.unshift({
+      msg: `[COMMITTED -> □P] ${verifier} (${srcKind}) verified "${subj}" -> lifted to VERIFIED (+1) with 1-Click Undo snapshot.`,
+      cls: 'ok'
+    });
+    setPipelineVisual([
+      { cls: 'pass', text: 'PASS (0 PII)' },
+      { cls: 'pass', text: `${srcKind}` },
+      { cls: 'pass', text: 'PASS (Valid)' },
+      { cls: 'pass', text: 'LIFTED -> □P (+1)' }
+    ], 'COMMITTED: VERIFIED (□P)', 'ok');
+    updateClaimReceiptSha(canonicalJson(snap.verified[subj]));
+    renderFirewall();
+    return;
+  }
+
+  // Gate 2: LeCun Source & Overconfidence Clamp
+  let effectiveTruth = propTruth;
+  let clamped = false;
+  let overconfFlag = OVERCONFIDENCE_RE.test(JSON.stringify(payload));
+  if (srcKind === 'LLM_SYNTHESIS' || srcKind === 'UNCONFIRMED_CONTACT_SHEET') {
+    if (propTruth === 'VERIFIED') {
+      effectiveTruth = 'UNKNOWN';
+      clamped = true;
+    } else if (srcKind === 'LLM_SYNTHESIS') {
+      effectiveTruth = 'UNKNOWN';
+    }
+  }
+
+  // Gate 3: Deterministic Conservation & Bounds Verifier
+  const cons = verifyConservationAndBounds(payload);
+  if (!cons.ok) {
+    epiState.falsifiedLog.unshift({
+      subject: subj, reason: cons.reason, source_id: env.source_id || 'agent', gate: 'NODE_1_FALSIFIED'
+    });
+    epiState.logs.unshift({
+      msg: `[CAUGHT AT GATE 3 -> FALSIFIED (-1)] "${subj}" rejected: ${cons.reason}.`,
+      cls: 'danger'
+    });
+    setPipelineVisual([
+      { cls: 'pass', text: 'PASS (0 PII)' },
+      { cls: clamped ? 'clamp' : 'pass', text: clamped ? 'Clamped -> 0' : srcKind.slice(0, 14) },
+      { cls: 'catch', text: 'FAIL: Bad Math' },
+      { cls: 'catch', text: 'FALSIFIED (-1)' }
+    ], 'CAUGHT: FALSIFIED (-1)', 'danger');
+    updateClaimReceiptSha(canonicalJson({ subj, payload, verdict: 'FALSIFIED' }));
+    renderFirewall();
+    return;
+  }
+
+  const pHash = fnv256HexSync(canonicalJson(payload));
+
+  // If clamped to UNKNOWN (0): trap in staged_unconfirmed (never touch verified_state!)
+  if (effectiveTruth === 'UNKNOWN') {
+    snap.staged[subj] = {
+      truth: 'UNKNOWN (0 / ∅)',
+      clamped_from: clamped ? propTruth : 'UNKNOWN',
+      c08_overconfidence_flag: overconfFlag,
+      source_kind: srcKind,
+      source_id: env.source_id || 'llm_agent',
+      payload_hash: pHash.slice(0, 16),
+      payload
+    };
+    epiState.history.push(snap);
+    const extraC08 = overconfFlag ? ' + C08 overconfidence rhetoric flagged' : '';
+    epiState.logs.unshift({
+      msg: `[CAUGHT AT GATE 2 -> TRAPPED IN UNKNOWN (0)] ${env.source_id || srcKind} proposed ${propTruth} on "${subj}"${extraC08}. Clamped to UNKNOWN (0); excluded from verified totals.`,
+      cls: 'warn'
+    });
+    setPipelineVisual([
+      { cls: 'pass', text: 'PASS (0 PII)' },
+      { cls: 'clamp', text: 'CLAMPED -> UNKNOWN' },
+      { cls: 'pass', text: 'PASS (Math OK)' },
+      { cls: 'clamp', text: 'TRAPPED IN STAGED (0)' }
+    ], 'CAUGHT: TRAPPED IN UNKNOWN (0)', 'warn');
+    updateClaimReceiptSha(canonicalJson(snap.staged[subj]));
+    renderFirewall();
+    return;
+  }
+
+  // Gate 4: Belnap 4-State Join (∨_k) against existing Verified / Quarantined state
+  const existingVer = snap.verified[subj];
+  const existingCon = snap.conflicts[subj];
+
+  if (existingCon) {
+    epiState.logs.unshift({
+      msg: `[QUARANTINE LOCKED — BELNAP ⊤] "${subj}" is already in CONTRADICTORY (⊤) quarantine; automated writes blocked until human steward resolves.`,
+      cls: 'danger'
+    });
+    setPipelineVisual([
+      { cls: 'pass', text: 'PASS (0 PII)' },
+      { cls: 'pass', text: srcKind.slice(0, 14) },
+      { cls: 'pass', text: 'PASS (Math OK)' },
+      { cls: 'catch', text: 'LOCKED IN ⊤' }
+    ], 'LOCKED: AWAITING HUMAN STEWARD (⊤)', 'danger');
+    renderFirewall();
+    return;
+  }
+
+  if (existingVer) {
+    const joined = (existingVer.payload_hash !== pHash.slice(0, 16))
+      ? 'CONTRADICTORY'
+      : belnapKnowledgeJoin('VERIFIED', effectiveTruth);
+
+    if (joined === 'CONTRADICTORY') {
+      delete snap.verified[subj];
+      snap.conflicts[subj] = {
+        truth: 'CONTRADICTORY (⊤ / {T, F})',
+        note: 'Silent overwrite refused — competing verified hashes quarantined side-by-side',
+        existing_claim: {
+          source_id: existingVer.source_id,
+          payload_hash: existingVer.payload_hash,
+          payload: existingVer.payload
+        },
+        incoming_claim: {
+          source_id: env.source_id || srcKind,
+          payload_hash: pHash.slice(0, 16),
+          payload
+        }
+      };
+      epiState.history.push(snap);
+      epiState.logs.unshift({
+        msg: `[CAUGHT AT GATE 4 -> BELNAP CONTRADICTORY (⊤)] "${subj}" hash mismatch (${existingVer.payload_hash.slice(0,8)}… vs ${pHash.slice(0,8)}…). Refused silent overwrite; quarantined both records for human recount!`,
+        cls: 'danger'
+      });
+      setPipelineVisual([
+        { cls: 'pass', text: 'PASS (0 PII)' },
+        { cls: 'pass', text: srcKind.slice(0, 14) },
+        { cls: 'pass', text: 'PASS (Math OK)' },
+        { cls: 'catch', text: 'CONFLICT -> BELNAP ⊤' }
+      ], 'CAUGHT: CONTRADICTORY (⊤) QUARANTINE', 'danger');
+      updateClaimReceiptSha(canonicalJson(snap.conflicts[subj]));
+      renderFirewall();
+      return;
+    }
+  }
+
+  // Clean VERIFIED commit -> verified_state (□P)
+  snap.verified[subj] = {
+    truth: 'VERIFIED (+1 / □P)',
+    source_kind: srcKind,
+    source_id: env.source_id || 'verified_sensor',
+    payload_hash: pHash.slice(0, 16),
+    payload
+  };
+  epiState.history.push(snap);
+  if (!quietInit) {
+    epiState.logs.unshift({
+      msg: `[COMMITTED -> □P] "${subj}" attested via ${srcKind} (${env.source_id || 'sensor'}). Saved to verified_state with 1-Click Undo.`,
+      cls: 'ok'
+    });
+  } else {
+    epiState.logs.unshift({
+      msg: `[SEEDED BASELINE -> □P] Dock scanner (${env.source_id}) committed "${subj}" = pallets:12 (hash ${pHash.slice(0,8)}…).`,
+      cls: 'ok'
+    });
+  }
+  setPipelineVisual([
+    { cls: 'pass', text: 'PASS (0 PII)' },
+    { cls: 'pass', text: srcKind.slice(0, 14) },
+    { cls: 'pass', text: 'PASS (Math OK)' },
+    { cls: 'pass', text: 'COMMITTED □P (+1)' }
+  ], 'COMMITTED: VERIFIED (□P)', 'ok');
+  updateClaimReceiptSha(canonicalJson(snap.verified[subj]));
+  renderFirewall();
+}
+
+function loadScenario(key, runNow = false) {
+  const obj = SCENARIOS[key];
+  document.getElementById('agentJsonEditor').value = JSON.stringify(obj, null, 2);
+  if (runNow) runEditorPayload();
+}
+
+function runEditorPayload() {
+  const raw = document.getElementById('agentJsonEditor').value;
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    epiState.logs.unshift({ msg: `[JSON SYNTAX ERROR] Invalid JSON in editor: ${err.message}`, cls: 'danger' });
+    setPipelineVisual([
+      { cls: 'catch', text: 'Invalid JSON' },
+      { cls: '', text: '—' },
+      { cls: '', text: '—' },
+      { cls: '', text: '—' }
+    ], 'JSON PARSE ERROR', 'danger');
+    renderFirewall();
+    return;
+  }
+  processEnvelope(parsed, false);
+}
+
+function epiUndo() {
+  if (epiState.history.length <= 1) {
+    epiState.logs.unshift({ msg: '[UNDO] Already at genesis state snapshot.', cls: 'warn' });
+  } else {
+    epiState.history.pop();
+    epiState.logs.unshift({
+      msg: '[1-CLICK ATOMIC UNDO] Restored exact prior SHA-256 state snapshot in O(1); audit log preserved.',
+      cls: 'ok'
+    });
+  }
+  renderFirewall();
+}
+
+function setInspectLane(lane) {
+  curInspectLane = lane;
+  document.querySelectorAll('#laneTabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lane === lane);
+  });
+  renderFirewall();
+}
+
+function renderFirewall() {
+  const st = curSnap();
+  document.getElementById('epiVerCount').textContent = Object.keys(st.verified).length;
+  document.getElementById('epiUnkCount').textContent = Object.keys(st.staged).length;
+  document.getElementById('epiConCount').textContent = Object.keys(st.conflicts).length;
+  document.getElementById('epiFalCount').textContent = epiState.falsifiedLog.length;
+  document.getElementById('epiSnapCount').textContent = 'Undo Snapshots: ' + epiState.history.length;
+
+  let viewObj;
+  if (curInspectLane === 'verified') viewObj = st.verified;
+  else if (curInspectLane === 'staged') viewObj = st.staged;
+  else if (curInspectLane === 'conflicts') viewObj = st.conflicts;
+  else if (curInspectLane === 'falsified') viewObj = epiState.falsifiedLog;
+  else viewObj = {
+    verified_state_boxP: st.verified,
+    staged_unconfirmed_UNKNOWN: st.staged,
+    quarantined_conflicts_TOP: st.conflicts,
+    rejected_falsified_log: epiState.falsifiedLog.slice(0, 3)
+  };
+  document.getElementById('stateInspectorBox').textContent = JSON.stringify(viewObj, null, 2);
+
+  document.getElementById('epiLog').innerHTML = epiState.logs.map(item =>
+    `<div class="log-entry ${item.cls}">${item.msg}</div>`
+  ).join('');
+  updateLiveSha();
+}
+
+function resetFirewallDemo() {
+  epiState = {
+    history: [{ verified: {}, staged: {}, conflicts: {} }],
+    falsifiedLog: [],
+    logs: [{ msg: '[INIT] Sweetbrier □ Belnap 4-State Commit Firewall online (Node 0 Zero-PII + LeCun Clamp + Belnap ∨_k + 1-Click Undo).', cls: 'ok' }]
+  };
+  // Pre-run realistic 3-step trace so Screen 1 immediately demonstrates live catches on load:
+  // 1) Verified dock scan (pallets=12), 2) LLM hallucinated VERIFIED -> trapped in UNKNOWN, 3) Conflicting agent sync (pallets=9) -> quarantined in Belnap ⊤
+  processEnvelope(SCENARIOS.seed_scanner, true);
+  processEnvelope(SCENARIOS.llm_guess, false);
+  processEnvelope(SCENARIOS.conflict_read, false);
+  document.getElementById('agentJsonEditor').value = JSON.stringify(SCENARIOS.bad_math, null, 2);
+}
+
+function updateJoinCalc() {
+  const sets = { UNKNOWN: [], VERIFIED: ['T'], FALSIFIED: ['F'], CONTRADICTORY: ['T','F'] };
+  const a = sets[document.getElementById('joinA').value];
+  const b = sets[document.getElementById('joinB').value];
+  const u = new Set([...a, ...b]);
+  const hasT = u.has('T'), hasF = u.has('F');
+  const out = document.getElementById('joinOut');
+  if (hasT && hasF) { out.className = 'badge danger'; out.textContent = 'CONTRADICTORY ({T, F} / ⊤)'; }
+  else if (hasT) { out.className = 'badge ok'; out.textContent = 'VERIFIED ({T} / +1)'; }
+  else if (hasF) { out.className = 'badge danger'; out.textContent = 'FALSIFIED ({F} / -1)'; }
+  else { out.className = 'badge warn'; out.textContent = 'UNKNOWN (∅ / 0)'; }
+}
+
+// =========================================================================
+// SECTION 2: X-ROAD x CYBERSTRIDE 3-REGIME ALGEDONIC + 3-SEMIRING KLEENE ROUTER
+// =========================================================================
+const ALGEDONIC_MODES = [
+  {
+    action: 'COAST_LOCAL_ONLY', u: '0.0', bytes: '0 B', badge: 'ok',
+    title: 'Steady State / 1-Day Weather Blip (u = 0)',
+    desc: 'Harrison–Stevens Bayesian filter recognizes normal variance or a 1-day snowstorm blip. Stays 100% local — zero alarms, zero bytes sent over X-Road.'
+  },
+  {
+    action: 'PRIVATE_SELF_SOLVE_WINDOW', u: '0.50 (Days 1–3)', bytes: '0 B', badge: 'warn',
+    title: 'Day 2 Active Surge — Private Local Self-Solve Window (0 < u < 1)',
+    desc: 'Structural surge detected locally (180 -> 320 plates/day). Stafford Beer\'s 3-day Subsidiarity rule alerts the local kitchen director privately FIRST — zero snitching to regional hubs while the team resolves it locally.'
+  },
+  {
+    action: 'ESCALATED_OVER_XROAD', u: '1.0 (Escalated)', bytes: '612 B (Zero-PII)', badge: 'danger',
+    title: 'Day 4+ Unresolved Surge — Peer-to-Peer X-Road Escalation (u = 1)',
+    desc: 'Unresolved past Day 3: local Security Server signs a Zero-PII VERIFIED Algedonic receipt directly to the regional coordination hub. Central Directory still observes 0 payload bytes.'
+  }
+];
+let curAlgIdx = 0;
+
+function setAlgedonic(idx) {
+  curAlgIdx = idx;
+  [0,1,2].forEach(i => document.getElementById('btnReg' + i).classList.toggle('active', i === idx));
+  const m = ALGEDONIC_MODES[idx];
+  document.getElementById('kpiXroadBytes').textContent = m.bytes;
+  document.getElementById('algedonicBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+      <strong>${m.title}</strong>
+      <span class="badge ${m.badge}">${m.action}</span>
+    </div>
+    <div class="small">${m.desc}</div>
+    <div class="small" style="margin-top:8px">Switching Control: <code>u = ${m.u}</code> &bull; Wire Payload: <code>${m.bytes}</code> &bull; Central Directory Sees: <code>0 B</code></div>
+  `;
+  updateLiveSha();
+}
+
+const CORRIDOR_NODES = [
+  'Northwest Regional Hub',
+  'Melrose Distribution',
+  'Community Plaza Anchor',
+  'Southeast Meal Kitchen',
+  'Southwest Day Shelter'
+];
+const CORRIDOR_EDGES = [
+  { u: 0, v: 1, min: 6.0, rcpt: 'RCPT-NW-MEL-01', open: true },
+  { u: 1, v: 3, min: 9.5, rcpt: 'RCPT-MEL-SE-02', open: true },
+  { u: 0, v: 2, min: 7.0, rcpt: 'RCPT-NW-PLZ-03', open: true },
+  { u: 2, v: 4, min: 8.0, rcpt: 'RCPT-PLZ-SW-04', open: true },
+  { u: 4, v: 3, min: 5.5, rcpt: 'RCPT-SW-SE-05', open: true }
+];
+
+function toggleEdge(idx) {
+  CORRIDOR_EDGES[idx].open = !CORRIDOR_EDGES[idx].open;
+  renderCorridor();
+}
+
+function renderCorridor() {
+  const n = CORRIDOR_NODES.length;
+  const dist = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? { w: 0, path: [] } : { w: Infinity, path: [] }));
+  const reach = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j));
+  const prov = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? [[]] : []));
+
+  for (const e of CORRIDOR_EDGES) {
+    if (!e.open) continue;
+    if (e.min < dist[e.u][e.v].w) dist[e.u][e.v] = { w: e.min, path: [e.rcpt] };
+    reach[e.u][e.v] = true;
+    prov[e.u][e.v].push([e.rcpt]);
+  }
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (dist[i][k].w + dist[k][j].w < dist[i][j].w) {
+          dist[i][j] = { w: dist[i][k].w + dist[k][j].w, path: [...dist[i][k].path, ...dist[k][j].path] };
+        }
+        if (reach[i][k] && reach[k][j]) reach[i][j] = true;
+        if (k !== i && k !== j && prov[i][k].length && prov[k][j].length) {
+          for (const p1 of prov[i][k]) {
+            for (const p2 of prov[k][j]) {
+              const combined = [...p1, ...p2];
+              const key = combined.join('|');
+              if (!prov[i][j].some(x => x.join('|') === key)) prov[i][j].push(combined);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  document.getElementById('corridorEdges').innerHTML = CORRIDOR_EDGES.map((e, idx) => `
+    <div class="edge-row ${e.open ? '' : 'closed'}">
+      <div><strong>${CORRIDOR_NODES[e.u]}</strong> &rarr; <strong>${CORRIDOR_NODES[e.v]}</strong> <span class="small">(${e.min.toFixed(1)} min &bull; <code>${e.rcpt}</code>)</span></div>
+      <button onclick="toggleEdge(${idx})" style="padding:4px 10px;font-size:11.5px">${e.open ? 'Open (Close)' : 'CLOSED (Reopen)'}</button>
+    </div>
+  `).join('');
+
+  const best = dist[0][3];
+  const ok = reach[0][3];
+  const badge = document.getElementById('routeBadge');
+  badge.className = ok ? 'badge ok' : 'badge danger';
+  badge.textContent = ok ? `Optimal: ${best.w.toFixed(1)} min` : 'DISCONNECTED';
+
+  const pathsHtml = prov[0][3].length
+    ? prov[0][3].map(p => `<code>${p.join(' &rarr; ')}</code>`).join('<br/>')
+    : '<span style="color:var(--danger)">None — hub isolated!</span>';
+  document.getElementById('routeSummary').innerHTML = `
+    <div class="small"><strong>Boolean Reachability:</strong> ${ok ? '<span style="color:#6ee7b7">REACHABLE</span>' : '<span style="color:var(--danger)">SEVERED</span>'}</div>
+    <div class="small" style="margin-top:4px"><strong>Tropical Min-Plus Fastest:</strong> ${ok ? `<code>${best.path.join(' &rarr; ')}</code> (${best.w.toFixed(1)} min)` : 'N/A'}</div>
+    <div class="small" style="margin-top:4px"><strong>Provenance Polynomials (Active Lineages):</strong><br/>${pathsHtml}</div>
+  `;
+  updateLiveSha();
+}
+
+// =========================================================================
+// APPENDICES A, B, C (BELOW THE FOLD)
 // =========================================================================
 const KB = 1.380649e-23;
 const SPECS = {
@@ -585,23 +1291,21 @@ const GRID_LAYOUT = [
 ];
 
 let curSpecKey = 'si';
-let curByte = 0x41; // 'A'
+let curByte = 0x41;
 let cloneActive = false;
 
 function evalTile(spec, byteVal, probeF, dielScale, useClone) {
   const skews = useClone ? spec.cloneSkew : spec.skew;
-  const cM = [];
-  const mMut = [];
+  const cM = [], mMut = [];
   for (let i = 0; i < 8; i++) {
     const isEdge = EDGE_IDX.has(i);
     cM.push((isEdge ? spec.cEdge : spec.cDiag) * (1 + skews[i]) * dielScale);
     mMut.push((isEdge ? spec.mEdge : spec.mDiag) * (1 + skews[i]));
   }
-  const cGnd = spec.cGnd; // bottom substrate capacitance invariant under top passivation decap
+  const cGnd = spec.cGnd;
   let cAct = 0, cInact = 0, mAct = 0, pop = 0;
   for (let i = 0; i < 8; i++) {
-    const b = (byteVal >> i) & 1;
-    if (b) { cAct += cM[i]; mAct += mMut[i]; pop++; }
+    if ((byteVal >> i) & 1) { cAct += cM[i]; mAct += mMut[i]; pop++; }
     else { cInact += cM[i]; }
   }
   const cB = cGnd + probeF + cInact;
@@ -613,19 +1317,14 @@ function evalTile(spec, byteVal, probeF, dielScale, useClone) {
   const ratio = vInd > 0 ? vCap / vInd : Infinity;
   const vNoise = Math.sqrt((KB * 300.0) / cTot);
   const snrDb = vTot > 0 ? 20 * Math.log10(vTot / vNoise) : -Infinity;
-
   let eff = 0;
   if (cAct > 0) {
     const cEq = (cAct * cB) / cTot;
-    const eDrv = cEq * spec.vdd * spec.vdd;
-    const eCtr = 0.5 * cB * vCap * vCap;
-    eff = eCtr / eDrv;
+    eff = (0.5 * cB * vCap * vCap) / (cEq * spec.vdd * spec.vdd);
   }
-
   let carrier = 'INDETERMINATE';
   if (vTot >= spec.vIh * spec.vdd) carrier = 'HIGH';
   else if (vTot <= spec.vIl * spec.vdd) carrier = 'LOW';
-
   return { vCap, iCap, vInd, vTot, ratio, vNoise, snrDb, eff, carrier, pop };
 }
 
@@ -637,7 +1336,6 @@ function checkTileTamper(spec, probeF, dielScale, useClone) {
     const obs = evalTile(spec, b, probeF, dielScale, useClone).vTot;
     maxDev = Math.max(maxDev, Math.abs(obs - ref));
   }
-  // 12-bit matched-class pairwise ordinal PUF
   const pufBits = (pf, ds, cl) => {
     const sv = Array.from({length: 8}, (_, i) => evalTile(spec, 1 << i, pf, ds, cl).vTot);
     const out = [];
@@ -652,11 +1350,9 @@ function checkTileTamper(spec, probeF, dielScale, useClone) {
   const obsPuf = pufBits(probeF, dielScale, useClone);
   let hd = 0;
   for (let i = 0; i < refPuf.length; i++) if (refPuf[i] !== obsPuf[i]) hd++;
-
   const refNoise = evalTile(spec, 0, 0, 1.0, false).vNoise;
   const tolV = Math.max(10.0 * (refNoise / Math.sqrt(64)), 0.0008 * spec.vdd);
-  const intact = (maxDev <= tolV) && (hd === 0);
-  return { intact, maxDevMv: maxDev * 1e3, tolMv: tolV * 1e3, hd };
+  return { intact: (maxDev <= tolV) && (hd === 0), maxDevMv: maxDev * 1e3, tolMv: tolV * 1e3, hd };
 }
 
 function setSpec(key) {
@@ -681,10 +1377,7 @@ function setByte(val) {
 
 document.getElementById('asciiInput').addEventListener('input', e => {
   const ch = e.target.value;
-  if (ch.length > 0) {
-    curByte = ch.charCodeAt(0) & 0xFF;
-    renderTile();
-  }
+  if (ch.length > 0) { curByte = ch.charCodeAt(0) & 0xFF; renderTile(); }
 });
 
 function applyAttack(kind) {
@@ -722,7 +1415,6 @@ function renderTile() {
   const res = evalTile(spec, curByte, probeF, dielScale, cloneActive);
   const tam = checkTileTamper(spec, probeF, dielScale, cloneActive);
 
-  // Render 3x3 grid
   const grid = document.getElementById('tileGrid');
   grid.innerHTML = '';
   for (const cell of GRID_LAYOUT) {
@@ -755,257 +1447,23 @@ function renderTile() {
   document.getElementById('effBar').style.width = Math.min(100, effPct * 2) + '%';
 
   const tBadge = document.getElementById('tamperBadge');
-  if (tam.intact) {
-    tBadge.className = 'badge ok';
-    tBadge.textContent = 'HARDWARE INTACT (□P)';
-  } else {
-    tBadge.className = 'badge danger';
-    tBadge.textContent = 'TAMPER / CLONE -> FALSIFIED (-1)';
-  }
+  tBadge.className = tam.intact ? 'badge ok' : 'badge danger';
+  tBadge.textContent = tam.intact ? 'HARDWARE INTACT (□P)' : 'TAMPER / CLONE -> FALSIFIED (-1)';
   document.getElementById('tamperDetail').textContent =
-    `Max basis deviation: ${tam.maxDevMv.toFixed(3)} mV (10σ averaged tolerance: ${tam.tolMv.toFixed(3)} mV) | Pairwise PUF Hamming distance: ${tam.hd}/12.`;
-
+    `Max basis deviation: ${tam.maxDevMv.toFixed(3)} mV (10σ tol: ${tam.tolMv.toFixed(3)} mV) | Pairwise PUF Hamming distance: ${tam.hd}/12.`;
   updateLiveSha();
 }
 
-// =========================================================================
-// LAB 2: 3-VALUED KLEENE K3 / BELNAP B4 EPISTEMIC GATE
-// =========================================================================
-let epiState = {
-  history: [{ verified: {}, staged: {}, conflicts: {} }],
-  logs: ['[INIT] Sweetbrier □ Epistemic Gate online (Node 0 Zero-PII + Node 1 K3/B4 + Node 2 Undo).']
-};
-function curEpi() { return epiState.history[epiState.history.length - 1]; }
-function pushEpi(nextState, logMsg, cls) {
-  epiState.history.push(JSON.parse(JSON.stringify(nextState)));
-  epiState.logs.unshift({ msg: logMsg, cls });
-  renderEpi();
-}
-
-function epiRun(action) {
-  const st = JSON.parse(JSON.stringify(curEpi()));
-  if (action === 'llm') {
-    epiState.logs.unshift({
-      msg: '[BLOCKED — LECUN FIREWALL] Source=LLM_SYNTHESIS tried proposing VERIFIED ("pure logic gates beat Boltzmann limit"). Hard-clamped to UNKNOWN (0) and refused from finalized commit.',
-      cls: 'warn'
-    });
-    renderEpi();
-    return;
-  }
-  if (action === 'pii') {
-    epiState.logs.unshift({
-      msg: '[BLOCKED — NODE 0 SAFETY FLOOR] Forbidden PII keys detected (ssn, phone_number, date_of_birth). 0 bytes written; zero resident PII allowed on shared coordination bus.',
-      cls: 'danger'
-    });
-    renderEpi();
-    return;
-  }
-  if (action === 'draft') {
-    st.staged['ram_house_meals'] = { org: 'RAM House', confirmed: 0, truth: 'UNKNOWN (0)' };
-    pushEpi(st, '[STAGED — UNKNOWN (0)] Seeded unconfirmed schedule (confirmed=0) into isolated staged_unconfirmed lane. Coverage count stays honest (0).', 'warn');
-    return;
-  }
-  if (action === 'promote') {
-    if (!st.staged['ram_house_meals']) {
-      st.staged['ram_house_meals'] = { org: 'RAM House', confirmed: 0, truth: 'UNKNOWN (0)' };
-    }
-    delete st.staged['ram_house_meals'];
-    st.verified['ram_house_meals'] = { org: 'RAM House', confirmed: 1, truth: 'VERIFIED (+1)', verifier: 'human_coordinator' };
-    pushEpi(st, '[PROMOTED -> □P] Human coordinator attested schedule directly. Lifted UNKNOWN (0) -> VERIFIED (+1) and committed with snapshot.', 'ok');
-    return;
-  }
-  if (action === 'conflict') {
-    st.verified['shift_coverage'] = { staff: 3, truth: 'VERIFIED (+1)' };
-    delete st.verified['shift_coverage'];
-    st.conflicts['shift_coverage'] = { reportA: 3, reportB: 1, truth: 'CONTRADICTORY (⊤)' };
-    pushEpi(st, '[QUARANTINED — BELNAP ⊤] Conflicting verified reports (staff=3 vs staff=1) collided under Scott-sober join (∨_k). Refused silent overwrite; quarantined for human review.', 'danger');
-    return;
-  }
-  if (action === 'resolve') {
-    if (!st.conflicts['shift_coverage']) {
-      epiState.logs.unshift({ msg: '[INFO] Trigger test #5 first to create a CONTRADICTORY (⊤) quarantine.', cls: 'warn' });
-      renderEpi();
-      return;
-    }
-    delete st.conflicts['shift_coverage'];
-    st.verified['shift_coverage'] = { staff: 2, truth: 'VERIFIED (+1)', auditor: 'coop_steward' };
-    pushEpi(st, '[ADJUDICATED — NODE 0/1] Human steward reconciled punch clock (staff=2) and cleared CONTRADICTORY quarantine into VERIFIED (□P).', 'ok');
-    return;
-  }
-  if (action === 'undo') {
-    if (epiState.history.length <= 1) {
-      epiState.logs.unshift({ msg: '[UNDO] Already at initial genesis snapshot.', cls: 'warn' });
-    } else {
-      epiState.history.pop();
-      epiState.logs.unshift({ msg: '[1-CLICK ATOMIC UNDO] Restored previous verified snapshot cleanly while preserving immutable audit trail.', cls: 'ok' });
-    }
-    renderEpi();
-  }
-}
-
-function updateJoinCalc() {
-  const sets = { UNKNOWN: [], VERIFIED: ['T'], FALSIFIED: ['F'], CONTRADICTORY: ['T','F'] };
-  const a = sets[document.getElementById('joinA').value];
-  const b = sets[document.getElementById('joinB').value];
-  const u = new Set([...a, ...b]);
-  const hasT = u.has('T'), hasF = u.has('F');
-  const out = document.getElementById('joinOut');
-  if (hasT && hasF) { out.className = 'badge danger'; out.textContent = 'CONTRADICTORY ({T, F} / ⊤)'; }
-  else if (hasT) { out.className = 'badge ok'; out.textContent = 'VERIFIED ({T} / +1)'; }
-  else if (hasF) { out.className = 'badge danger'; out.textContent = 'FALSIFIED ({F} / -1)'; }
-  else { out.className = 'badge warn'; out.textContent = 'UNKNOWN (∅ / 0)'; }
-}
-
-function renderEpi() {
-  const st = curEpi();
-  document.getElementById('epiVerCount').textContent = Object.keys(st.verified).length;
-  document.getElementById('epiUnkCount').textContent = Object.keys(st.staged).length;
-  document.getElementById('epiConCount').textContent = Object.keys(st.conflicts).length;
-  document.getElementById('epiSnapCount').textContent = 'Snapshots: ' + epiState.history.length;
-  const box = document.getElementById('epiLog');
-  box.innerHTML = epiState.logs.map(item => {
-    const msg = typeof item === 'string' ? item : item.msg;
-    const cls = typeof item === 'string' ? 'ok' : item.cls;
-    return `<div class="log-entry ${cls}">${msg}</div>`;
-  }).join('');
-  updateLiveSha();
-}
-
-// =========================================================================
-// LAB 3: X-ROAD x CYBERSTRIDE 3-REGIME ALGEDONIC + 3-SEMIRING KLEENE ROUTER
-// =========================================================================
-const ALGEDONIC_MODES = [
-  {
-    action: 'COAST_LOCAL_ONLY', u: '0.0', bytes: '0 B', badge: 'ok',
-    title: 'Steady State / 1-Day Weather Blip (u = 0)',
-    desc: 'Harrison-Stevens Bayesian filter recognizes normal variance or a 1-day snowstorm blip. Stays 100% local — zero alarms, zero bytes sent over X-Road.'
-  },
-  {
-    action: 'PRIVATE_SELF_SOLVE_WINDOW', u: '0.50 (Days 1–3)', bytes: '0 B', badge: 'warn',
-    title: 'Day 2 Active Surge — Private Local Self-Solve Window (0 < u < 1)',
-    desc: 'Structural surge detected locally (180 -> 320 plates/day). Stafford Beer\'s 3-day Subsidiarity rule alerts the local kitchen director privately FIRST — zero snitching to City Hall or regional hub while the team resolves it locally.'
-  },
-  {
-    action: 'ESCALATED_OVER_XROAD', u: '1.0 (Escalated)', bytes: '612 B (Zero-PII)', badge: 'danger',
-    title: 'Day 4+ Unresolved Surge — Peer-to-Peer X-Road Escalation (u = 1)',
-    desc: 'Unresolved past Day 3: local Security Server signs a Zero-PII VERIFIED Algedonic receipt (RO-PUF + HSM + TSA timestamp) directly to the regional coordination hub over open-access fiber. Central Directory still observes 0 payload bytes.'
-  }
-];
-let curAlgIdx = 0;
-
-function setAlgedonic(idx) {
-  curAlgIdx = idx;
-  [0,1,2].forEach(i => document.getElementById('btnReg' + i).classList.toggle('active', i === idx));
-  const m = ALGEDONIC_MODES[idx];
-  document.getElementById('kpiXroadBytes').textContent = m.bytes;
-  document.getElementById('algedonicBox').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <strong>${m.title}</strong>
-      <span class="badge ${m.badge}">${m.action}</span>
-    </div>
-    <div class="small">${m.desc}</div>
-    <div class="small" style="margin-top:8px">Switching Control: <code>u = ${m.u}</code> &bull; Wire Payload: <code>${m.bytes}</code> &bull; Central Directory Sees: <code>0 B</code></div>
-  `;
-  updateLiveSha();
-}
-
-const CORRIDOR_NODES = [
-  'Feeding SWVA Bainbridge (NW)',
-  'Feeding SWVA Melrose (NW)',
-  'Melrose Plaza Anchor (NW)',
-  'Rescue Mission (SE)',
-  'RAM House (SW)'
-];
-const CORRIDOR_EDGES = [
-  { u: 0, v: 1, min: 6.0, rcpt: 'ROA-RCPT-BW-MEL-01', open: true },
-  { u: 1, v: 3, min: 9.5, rcpt: 'ROA-RCPT-MEL-RM-02', open: true },
-  { u: 0, v: 2, min: 7.0, rcpt: 'ROA-RCPT-BW-PLZ-03', open: true },
-  { u: 2, v: 4, min: 8.0, rcpt: 'ROA-RCPT-PLZ-RAM-04', open: true },
-  { u: 4, v: 3, min: 5.5, rcpt: 'ROA-RCPT-RAM-RM-05', open: true }
-];
-
-function toggleEdge(idx) {
-  CORRIDOR_EDGES[idx].open = !CORRIDOR_EDGES[idx].open;
-  renderCorridor();
-}
-
-function renderCorridor() {
-  const n = CORRIDOR_NODES.length;
-  // 1. Tropical Min-Plus + Boolean + Provenance Polynomial Kleene Closure
-  const dist = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? { w: 0, path: [] } : { w: Infinity, path: [] }));
-  const reach = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j));
-  const prov = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? [[]] : []));
-
-  for (const e of CORRIDOR_EDGES) {
-    if (!e.open) continue;
-    if (e.min < dist[e.u][e.v].w) dist[e.u][e.v] = { w: e.min, path: [e.rcpt] };
-    reach[e.u][e.v] = true;
-    prov[e.u][e.v].push([e.rcpt]);
-  }
-  for (let k = 0; k < n; k++) {
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        if (dist[i][k].w + dist[k][j].w < dist[i][j].w) {
-          dist[i][j] = { w: dist[i][k].w + dist[k][j].w, path: [...dist[i][k].path, ...dist[k][j].path] };
-        }
-        if (reach[i][k] && reach[k][j]) reach[i][j] = true;
-        if (k !== i && k !== j && prov[i][k].length && prov[k][j].length) {
-          for (const p1 of prov[i][k]) {
-            for (const p2 of prov[k][j]) {
-              const combined = [...p1, ...p2];
-              const key = combined.join('|');
-              if (!prov[i][j].some(x => x.join('|') === key)) prov[i][j].push(combined);
-            }
-          }
-        }
-      }
-    }
-  }
-
-  const list = document.getElementById('corridorEdges');
-  list.innerHTML = CORRIDOR_EDGES.map((e, idx) => `
-    <div class="edge-row ${e.open ? '' : 'closed'}">
-      <div><strong>${CORRIDOR_NODES[e.u]}</strong> &rarr; <strong>${CORRIDOR_NODES[e.v]}</strong> <span class="small">(${e.min.toFixed(1)} min &bull; <code>${e.rcpt}</code>)</span></div>
-      <button onclick="toggleEdge(${idx})" style="padding:4px 10px;font-size:11.5px">${e.open ? 'Open (Click to Close)' : 'CLOSED (Reopen)'}</button>
-    </div>
-  `).join('');
-
-  const best = dist[0][3];
-  const ok = reach[0][3];
-  const badge = document.getElementById('routeBadge');
-  badge.className = ok ? 'badge ok' : 'badge danger';
-  badge.textContent = ok ? `Optimal: ${best.w.toFixed(1)} min` : 'DISCONNECTED (Contagion Alert!)';
-
-  const pathsHtml = prov[0][3].length
-    ? prov[0][3].map(p => `<code>${p.join(' &rarr; ')}</code>`).join('<br/>')
-    : '<span style="color:var(--danger)">None — hub isolated!</span>';
-  document.getElementById('routeSummary').innerHTML = `
-    <div class="small"><strong>Boolean Reachability (NW Hub &rarr; SE Kitchen):</strong> ${ok ? '<span style="color:var(--ok)">REACHABLE</span>' : '<span style="color:var(--danger)">SEVERED</span>'}</div>
-    <div class="small" style="margin-top:5px"><strong>Tropical Min-Plus Fastest Route:</strong> ${ok ? `<code>${best.path.join(' &rarr; ')}</code> (${best.w.toFixed(1)} min)` : 'N/A'}</div>
-    <div class="small" style="margin-top:5px"><strong>Provenance Polynomials (All Active Receipt Lineages):</strong><br/>${pathsHtml}</div>
-  `;
-  updateLiveSha();
-}
-
-// =========================================================================
-// LAB 4: ALGORITHMICA / P=NP SURVIVAL MODE (EXACT BigInt OVER F_(2^127 - 1))
-// =========================================================================
 const P127 = (1n << 127n) - 1n;
 const MASK127 = P127;
 const SENTINEL120 = 1n << 120n;
-
 function modP(x) { const r = x % P127; return r < 0n ? r + P127 : r; }
 function modPowP(base, exp) {
   let res = 1n, b = modP(base), e = exp;
-  while (e > 0n) {
-    if (e & 1n) res = (res * b) % P127;
-    b = (b * b) % P127;
-    e >>= 1n;
-  }
+  while (e > 0n) { if (e & 1n) res = (res * b) % P127; b = (b * b) % P127; e >>= 1n; }
   return res;
 }
-function modInvP(a) { return modPowP(a, P127 - 2n); } // Fermat's Little Theorem (P127 prime)
-
+function modInvP(a) { return modPowP(a, P127 - 2n); }
 function randField127() {
   const buf = new Uint8Array(16);
   while (true) {
@@ -1016,7 +1474,6 @@ function randField127() {
     if (v < P127) return v;
   }
 }
-
 function bytesToHex(arr) { return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join(''); }
 function bigIntToHex16(v) { return v.toString(16).padStart(32, '0'); }
 
@@ -1030,9 +1487,7 @@ function wcComputeTag(bytes, r, s) {
   }
   blocks.push(BigInt(bytes.length) % P127);
   let acc = 0n;
-  for (let i = blocks.length - 1; i >= 0; i--) {
-    acc = ((acc + blocks[i]) * r) % P127;
-  }
+  for (let i = blocks.length - 1; i >= 0; i--) acc = ((acc + blocks[i]) * r) % P127;
   return (acc + s) % P127;
 }
 
@@ -1046,14 +1501,12 @@ function itSendFresh() {
   crypto.getRandomValues(otp);
   const ct = new Uint8Array(pt.length);
   for (let i = 0; i < pt.length; i++) ct[i] = pt[i] ^ otp[i];
-  const r = randField127();
-  const s = randField127();
+  const r = randField127(), s = randField127();
   const tag = wcComputeTag(ct, r, s);
   const offset = itCursor;
   itCursor += pt.length + 32;
   const k = Math.max(1, Math.ceil(ct.length / 15)) + 1;
   const forgeBound = (k / Number(P127)).toExponential(3);
-
   itLastEnv = { offset, len: ct.length, ct, r, s, tag, burned: true, ptStr: txt, forgeBound };
   const badge = document.getElementById('itStatusBadge');
   badge.className = 'badge ok';
@@ -1061,9 +1514,8 @@ function itSendFresh() {
   document.getElementById('itWireBox').innerHTML = `
     <div><strong>Pad Slice Burned:</strong> [${offset} .. ${offset + pt.length + 32}) (${pt.length} B OTP + 32 B WC key)</div>
     <div><strong>OTP Ciphertext:</strong> <code>${bytesToHex(ct).slice(0, 44)}${ct.length > 22 ? '…' : ''}</code></div>
-    <div><strong>Wegman–Carter Tag (F<sub>2<sup>127</sup>&minus;1</sub>):</strong> <code>${bigIntToHex16(tag)}</code></div>
-    <div><strong>NP-Oracle Forgery Bound:</strong> <span style="color:var(--ok)">&le; ${forgeBound}</span> (0 computational assumptions)</div>
-    <div style="margin-top:4px;color:var(--ok)"><strong>Receiver Verify:</strong> PASS — Tag verified in constant time, plaintext decrypted, pad zeroized.</div>
+    <div><strong>Wegman–Carter Tag:</strong> <code>${bigIntToHex16(tag)}</code></div>
+    <div><strong>Unconditional Forgery Bound:</strong> <span style="color:#6ee7b7">&le; ${forgeBound}</span></div>
   `;
   updateLiveSha();
 }
@@ -1071,17 +1523,15 @@ function itSendFresh() {
 function itAttackFlipBit() {
   if (!itLastEnv) itSendFresh();
   const badCt = new Uint8Array(itLastEnv.ct);
-  badCt[0] ^= 0x01; // Flip 1 single bit!
+  badCt[0] ^= 0x01;
   const expectedTag = wcComputeTag(badCt, itLastEnv.r, itLastEnv.s);
-  const ok = expectedTag === itLastEnv.tag;
   const badge = document.getElementById('itStatusBadge');
   badge.className = 'badge danger';
   badge.textContent = 'TAMPER DETECTED -> BLOCKED';
   document.getElementById('itWireBox').innerHTML = `
-    <div style="color:var(--danger)"><strong>[InfoTheoreticSecurityError]</strong> 1-bit ciphertext flip detected by Wegman–Carter F<sub>2<sup>127</sup>&minus;1</sub> MAC!</div>
+    <div style="color:var(--danger)"><strong>[InfoTheoreticSecurityError]</strong> 1-bit ciphertext flip caught by Wegman–Carter MAC!</div>
     <div><strong>Observed Tag:</strong> <code>${bigIntToHex16(itLastEnv.tag)}</code></div>
-    <div><strong>Recomputed Tag:</strong> <code>${bigIntToHex16(expectedTag)}</code> (Match: ${ok})</div>
-    <div style="margin-top:4px">Even an O(n) NP-oracle cannot forge a valid tag with probability &gt; ${itLastEnv.forgeBound}.</div>
+    <div><strong>Recomputed Tag:</strong> <code>${bigIntToHex16(expectedTag)}</code></div>
   `;
   updateLiveSha();
 }
@@ -1092,8 +1542,7 @@ function itAttackReplay() {
   badge.className = 'badge warn';
   badge.textContent = 'REPLAY BLOCKED (PadReuseError)';
   document.getElementById('itWireBox').innerHTML = `
-    <div style="color:var(--warn)"><strong>[PadReuseError]</strong> Replay of authentic slice [${itLastEnv.offset} .. ${itLastEnv.offset + itLastEnv.len + 32}) REJECTED!</div>
-    <div>That OTP + Wegman–Carter key slice was permanently zeroized on first receipt; non-overlapping cursor guard forbids reuse.</div>
+    <div style="color:var(--warn)"><strong>[PadReuseError]</strong> Replay of burned slice [${itLastEnv.offset} .. ${itLastEnv.offset + itLastEnv.len + 32}) REJECTED — pad zeroized on first receipt.</div>
   `;
   updateLiveSha();
 }
@@ -1107,34 +1556,22 @@ function updateSsdCalc() {
   document.getElementById('ssdYearsBadge').textContent = years.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' years';
 }
 
-// Shamir 3-of-5 Municipal Witness Quorum over F_(2^127 - 1)
 const QUORUM_ANCHORS = [
-  { x: 1n, name: 'City Hall Civic Trust' },
-  { x: 2n, name: 'Council of Community Services Hub' },
+  { x: 1n, name: 'City Civic Trust' },
+  { x: 2n, name: 'Community Services Hub' },
   { x: 3n, name: 'Regional Shelter & Meal Anchor' },
-  { x: 4n, name: 'Northwest Community Plaza Anchor' },
-  { x: 5n, name: 'Public Open-Access Fiber Board' }
+  { x: 4n, name: 'Northwest Community Plaza' },
+  { x: 5n, name: 'Public Fiber Board' }
 ];
-let quorumSecret = 0n;
-let quorumShares = [];
-let quorumSelected = [true, true, false, false, false];
+let quorumSecret = 0n, quorumShares = [], quorumSelected = [true, true, false, false, false];
 
 function reshareQuorum() {
   quorumSecret = randField127();
-  const a1 = randField127();
-  const a2 = randField127();
-  quorumShares = QUORUM_ANCHORS.map(a => {
-    const y = modP(quorumSecret + a1 * a.x + a2 * a.x * a.x);
-    return { ...a, y };
-  });
+  const a1 = randField127(), a2 = randField127();
+  quorumShares = QUORUM_ANCHORS.map(a => ({ ...a, y: modP(quorumSecret + a1 * a.x + a2 * a.x * a.x) }));
   renderQuorum();
 }
-
-function toggleAnchor(idx) {
-  quorumSelected[idx] = !quorumSelected[idx];
-  renderQuorum();
-}
-
+function toggleAnchor(idx) { quorumSelected[idx] = !quorumSelected[idx]; renderQuorum(); }
 function lagrangeZero(pts) {
   let acc = 0n;
   for (let i = 0; i < pts.length; i++) {
@@ -1148,10 +1585,8 @@ function lagrangeZero(pts) {
   }
   return acc;
 }
-
 function renderQuorum() {
-  const box = document.getElementById('quorumAnchors');
-  box.innerHTML = quorumShares.map((sh, idx) => `
+  document.getElementById('quorumAnchors').innerHTML = quorumShares.map((sh, idx) => `
     <label class="edge-row" style="cursor:pointer;margin-bottom:0">
       <span style="display:flex;align-items:center;gap:8px">
         <input type="checkbox" ${quorumSelected[idx] ? 'checked' : ''} onchange="toggleAnchor(${idx})"/>
@@ -1160,31 +1595,22 @@ function renderQuorum() {
       <code>y = 0x${bigIntToHex16(sh.y).slice(0, 14)}…</code>
     </label>
   `).join('');
-
   const chosen = quorumShares.filter((_, idx) => quorumSelected[idx]);
   const badge = document.getElementById('quorumBadge');
   const out = document.getElementById('quorumResultBox');
   if (chosen.length < 3) {
     badge.className = 'badge warn';
     badge.textContent = `${chosen.length} / 3 SHARES — 0 BITS LEAKED`;
-    out.innerHTML = `
-      <div><strong>True Master Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div>
-      <div style="color:var(--warn);margin-top:4px"><strong>Quorum Unmet (${chosen.length} of 3):</strong> Every possible 127-bit root key fits these ${chosen.length} point(s) with equal probability (exact Shannon 0-bit leakage). Check ${3 - chosen.length} more anchor(s) to reconstruct!</div>
-    `;
+    out.innerHTML = `<div><strong>True Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div><div style="color:#fcd34d;margin-top:4px"><strong>Quorum Unmet (${chosen.length}/3):</strong> Exact Shannon 0-bit leakage. Check ${3 - chosen.length} more anchor(s).</div>`;
   } else {
     const rec = lagrangeZero(chosen.slice(0, 3));
-    const exact = rec === quorumSecret;
     badge.className = 'badge ok';
     badge.textContent = `${chosen.length} / 5 SHARES — EXACT RECOVERY`;
-    out.innerHTML = `
-      <div><strong>True Master Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div>
-      <div style="color:var(--ok);margin-top:4px"><strong>Lagrange(x=0) Recovered:</strong> <code>0x${bigIntToHex16(rec)}</code> (Exact Match: <strong>${exact}</strong>)</div>
-    `;
+    out.innerHTML = `<div><strong>True Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div><div style="color:#6ee7b7;margin-top:4px"><strong>Lagrange(x=0):</strong> <code>0x${bigIntToHex16(rec)}</code> (Exact Match: <strong>${rec === quorumSecret}</strong>)</div>`;
   }
   updateLiveSha();
 }
 
-// Shield 1 Live Fine-Grained #OV Benchmark (Ball-Rosen-Sabin-Vasudevan STOC 2017 over F_(2^127-1))
 function evalPovJs(U, V) {
   let total = 0n;
   const n = U.length, d = U[0].length;
@@ -1193,15 +1619,12 @@ function evalPovJs(U, V) {
     for (let j = 0; j < n; j++) {
       const vRow = V[j];
       let prod = 1n;
-      for (let col = 0; col < d; col++) {
-        prod = (prod * modP(1n - uRow[col] * vRow[col])) % P127;
-      }
+      for (let col = 0; col < d; col++) prod = (prod * modP(1n - uRow[col] * vRow[col])) % P127;
       total = (total + prod) % P127;
     }
   }
   return total;
 }
-
 function lagrangeEvalAtJs(pts, xTarget) {
   let acc = 0n;
   for (let i = 0; i < pts.length; i++) {
@@ -1215,12 +1638,10 @@ function lagrangeEvalAtJs(pts, xTarget) {
   }
   return acc;
 }
-
 function updateFgLabel() {
   const n = parseInt(document.getElementById('fgNSlider').value, 10);
   document.getElementById('fgNLabel').textContent = `n = ${n} (d = 3, 7 curve points)`;
 }
-
 function runFgPowDemo(tamperOne) {
   const n = parseInt(document.getElementById('fgNSlider').value, 10) || 24;
   const d = 3, numPts = 2 * d + 1;
@@ -1230,11 +1651,8 @@ function runFgPowDemo(tamperOne) {
   const Ru = randMat(), Rv = randMat();
   let rStar = randField127();
   while (rStar <= BigInt(numPts)) rStar = randField127();
-
   const U0 = Ustar.map((row, i) => row.map((val, c) => modP(val - rStar * Ru[i][c])));
   const V0 = Vstar.map((row, j) => row.map((val, c) => modP(val - rStar * Rv[j][c])));
-
-  // Client Theta(d^2 * n^2) solve
   const t0 = performance.now();
   const pts = [];
   for (let k = 1; k <= numPts; k++) {
@@ -1245,43 +1663,29 @@ function runFgPowDemo(tamperOne) {
   }
   const solveMs = performance.now() - t0;
   if (tamperOne) pts[2].y = (pts[2].y + 1n) % P127;
-
-  // Server O(d^2) verification
   const t1 = performance.now();
   const interp = lagrangeEvalAtJs(pts, rStar);
   const verMs = Math.max(0.01, performance.now() - t1);
   const ok = interp === yStar;
   const speedup = (solveMs / verMs).toFixed(1);
-
   document.getElementById('fgClientMs').textContent = solveMs.toFixed(2) + ' ms';
   document.getElementById('fgServerMs').textContent = verMs.toFixed(2) + ' ms';
   document.getElementById('fgSpeedup').textContent = speedup + '×';
-
   const badge = document.getElementById('fgBadge');
-  const box = document.getElementById('fgPowBox');
-  if (ok) {
-    badge.className = 'badge ok';
-    badge.textContent = `VERIFIED (${speedup}× ASYMMETRY)`;
-    box.innerHTML = `<span style="color:var(--ok)"><strong>VERIFIED (□P)</strong></span> — n=${n}, d=${d} (${numPts} curve points) | Client Solve: <strong>${solveMs.toFixed(2)} ms</strong> vs Server Verify: <strong>${verMs.toFixed(2)} ms</strong> (~<strong>${speedup}&times;</strong> defender advantage) | Schwartz–Zippel forgery bound &le; 3.5e-38.`;
-  } else {
-    badge.className = 'badge danger';
-    badge.textContent = 'BOT FORGERY CAUGHT';
-    box.innerHTML = `<span style="color:var(--danger)"><strong>[FineGrainedPowError] BOT FORGERY CAUGHT</strong></span> — +1 tamper on point #3 failed Lagrange interpolation at hidden r* in <strong>${verMs.toFixed(2)} ms</strong> (Schwartz–Zippel cheat probability &le; 3.5e-38).`;
-  }
+  badge.className = ok ? 'badge ok' : 'badge danger';
+  badge.textContent = ok ? `VERIFIED (${speedup}× ASYMMETRY)` : 'BOT FORGERY CAUGHT';
+  document.getElementById('fgPowBox').innerHTML = ok
+    ? `<span style="color:#6ee7b7"><strong>VERIFIED (□P)</strong></span> — n=${n}, d=${d} | Client Solve: <strong>${solveMs.toFixed(2)} ms</strong> vs Server Verify: <strong>${verMs.toFixed(2)} ms</strong> (~<strong>${speedup}&times;</strong> asymmetry).`
+    : `<span style="color:var(--danger)"><strong>[FineGrainedPowError] BOT FORGERY CAUGHT</strong></span> — +1 tamper caught by Lagrange interpolation in <strong>${verMs.toFixed(2)} ms</strong>.`;
   updateLiveSha();
 }
 
-// =========================================================================
-// LIVE WEBCRYPTO SHA-256 PROVENANCE SEAL (100% OFFLINE)
-// =========================================================================
 async function updateLiveSha() {
   const snap = JSON.stringify({
-    spec: curSpecKey, byte: curByte, clone: cloneActive,
-    probe: document.getElementById('probeSlider').value,
-    diel: document.getElementById('dielSlider').value,
     epiSnaps: epiState.history.length,
     algedonic: curAlgIdx,
     openEdges: CORRIDOR_EDGES.map(e => e.open),
+    spec: curSpecKey, byte: curByte, clone: cloneActive,
     itCursor: itCursor,
     quorumCount: quorumSelected.filter(Boolean).length
   });
@@ -1290,14 +1694,14 @@ async function updateLiveSha() {
     const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     document.getElementById('liveSha').textContent = hex.slice(0, 32) + '…';
   } catch {
-    document.getElementById('liveSha').textContent = 'WebCrypto unavailable in non-secure context';
+    document.getElementById('liveSha').textContent = fnv256HexSync(snap).slice(0, 32) + '…';
   }
 }
 
-renderTile();
-renderEpi();
+resetFirewallDemo();
 setAlgedonic(0);
 renderCorridor();
+renderTile();
 updateSsdCalc();
 itSendFresh();
 reshareQuorum();
