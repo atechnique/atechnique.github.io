@@ -145,10 +145,11 @@
 
   <div class="toolbar">
     <div class="btns" id="tabBtns">
-      <button class="active" data-tab="lab-tile">1. 3&times;3 Coupled-Tile EM Playground (Layer 0)</button>
-      <button data-tab="lab-epistemic">2. 3-Valued Truth Gate &amp; LeCun Firewall (Layer 3)</button>
-      <button data-tab="lab-xroad">3. Civic X-Road &times; Cyberstride 3-Regime Radar (Layers 1–2)</button>
-      <button data-tab="lab-algorithmica">4. Algorithmica / P=NP Survival Mode (Zero Hardness)</button>
+      <button class="active" data-tab="lab-tile">1. 3&times;3 Coupled-Tile EM (Shield 0)</button>
+      <button data-tab="lab-fgpow">2. Fine-Grained #OV Speed Bumps (Shield 1)</button>
+      <button data-tab="lab-epistemic">3. 3-Valued Truth Gate &amp; LeCun Firewall</button>
+      <button data-tab="lab-xroad">4. Civic X-Road &times; Cyberstride Radar</button>
+      <button data-tab="lab-algorithmica">5. Algorithmica / P=NP Survival (Shield 3)</button>
     </div>
     <span class="badge cyan" id="activeBadge">CSP: connect-src 'none' (0 outbound bytes)</span>
   </div>
@@ -249,6 +250,77 @@
             <button class="btn-ok" onclick="resetTamper()">Restore Intact Chip</button>
           </div>
           <div class="small" id="tamperDetail">Max deviation vs enrolled 8-basis + ASCII signature: 0.000 mV (10&sigma; averaged tolerance).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: SHIELD 1 FINE-GRAINED #OV SPEED BUMPS ===================== -->
+  <section id="lab-fgpow" class="tab-panel">
+    <div class="panel-inner" style="border-left:3px solid var(--accent)">
+      <strong>Zero Google CAPTCHA &bull; Zero SHA-256:</strong> Built on <strong>Ball–Rosen–Sabin–Vasudevan (STOC 2017)</strong> counting Orthogonal Vectors (<code>pOV</code> over <code>F_(2^127 &minus; 1)</code>). A normal person submitting a civic form pays a tiny invisible millisecond pulse, while a Sybil bot flooding 100,000 requests slams into a quadratic <code>&Theta;(d&sup2;n&sup2;)</code> wall that your server verifies in flat <code>O(d&sup2;)</code> microseconds.
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>
+          <span>Live Fine-Grained #OV Speedup Benchmark</span>
+          <span class="badge ok" id="fgBadge">READY (F_(2^127-1))</span>
+        </h2>
+        <p class="small">
+          Slide the vector count <code>n</code> upward and run the exact browser <code>BigInt</code> solver. Watch <strong>Client Solve Time</strong> grow quadratically while <strong>Server Verification Time</strong> stays flat in microseconds!
+        </p>
+
+        <div class="panel-inner" style="display:flex;flex-direction:column;gap:10px;margin:12px 0">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px">
+              <span>Vector Count <code>n</code> (Quadratic Bot Wall &Theta;(n&sup2;))</span>
+              <strong id="fgNLabel">n = 24 (d = 3, 7 curve points)</strong>
+            </div>
+            <input type="range" id="fgNSlider" min="10" max="40" step="2" value="24" oninput="updateFgLabel()"/>
+          </div>
+          <div class="btns">
+            <button class="btn-ok" onclick="runFgPowDemo(false)">1. Run Live #OV Speedup Benchmark</button>
+            <button class="btn-danger" onclick="runFgPowDemo(true)">2. Tamper +1 on 1 Point (Catch Bot)</button>
+          </div>
+        </div>
+
+        <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div class="panel-inner">
+            <div class="small">Client Solve (&Theta;(d&sup2;n&sup2;))</div>
+            <div class="kpi" id="fgClientMs">—</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Server Verify (O(d&sup2;))</div>
+            <div class="kpi" style="color:var(--ok)" id="fgServerMs">—</div>
+          </div>
+          <div class="panel-inner">
+            <div class="small">Defender Speedup</div>
+            <div class="kpi" style="color:var(--cyan)" id="fgSpeedup">—</div>
+          </div>
+        </div>
+
+        <div class="panel-inner" id="fgPowBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55">Click <strong>Run Live #OV Speedup Benchmark</strong> to execute exact 127-bit Mersenne polynomial interpolation right in your browser!</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Plain English: What Would It Take to Break This?</span>
+          <span class="badge warn">Limit: Near-Linear &Omega;(n)</span>
+        </h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="panel-inner">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">1. Why proving "P = NP" alone doesn't kill it</div>
+            <div class="small">Standard crypto dies the instant *any* polynomial-time solver beats exponential <code>2^n</code> (even <code>O(n^4)</code> breaks RSA and AES). But an <code>#OV</code> puzzle already has input size <code>S = &Theta;(n&middot;d)</code>: even an <code>O(S^2)</code> or <code>O(S^3)</code> P = NP solver is <strong>no faster than brute force</strong>!</div>
+          </div>
+          <div class="panel-inner">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">2. Counting (#OV) is harder than yes/no NP</div>
+            <div class="small">Evaluating <code>&Sigma;<sub>i,j</sub> &Pi;<sub>&ell;</sub>(1 &minus; U<sub>i,&ell;</sub>V<sub>j,&ell;</sub>) mod (2^127&minus;1)</code> is a <strong>counting</strong> sum—there is no single short witness pair <code>(i, j)</code> to guess.</div>
+          </div>
+          <div class="panel-inner">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">3. The exact breaking floor</div>
+            <div class="small">To erase this speed bump, an attacker has to push counting pairwise vector interactions below <code>O(n^2)</code> (or <code>O(n^k)</code> for <code>#k-OV</code>) all the way down toward the <strong>physical linear reading floor &Omega;(n)</strong>—and if that ever happens, <strong>Tab 5 (Shield 3: Pre-Shared OTP + Wegman–Carter)</strong> still survives infinite compute.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -446,18 +518,6 @@
         <div class="panel-inner" id="quorumResultBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.55"></div>
         <div class="btns" style="margin-top:10px">
           <button onclick="reshareQuorum()">Mint Fresh Random 127-Bit Root &amp; Re-Split</button>
-        </div>
-
-        <h3 style="margin-top:16px">Shield 1: Fine-Grained #OV Speed Bump (Zero CAPTCHA, Zero SHA-256)</h3>
-        <div class="panel-inner" style="display:flex;flex-direction:column;gap:8px">
-          <div class="small">
-            What if <code>P = NP</code> holds only via a slow or moderate solver? Counting Orthogonal Vectors (<code>pOV</code> over <code>F_(2^127-1)</code>) forces spam bots to pay <code>&Theta;(d&sup2;n&sup2;)</code> while your server verifies in <code>O(d&sup2;)</code> microseconds—holding until an attacker nears the linear input-reading floor <code>&Omega;(n)</code>.
-          </div>
-          <div class="btns">
-            <button class="btn-ok" onclick="runFgPowDemo(false)">Run Live #OV Speedup Benchmark</button>
-            <button class="btn-danger" onclick="runFgPowDemo(true)">Tamper +1 on 1 Point (Catch Bot)</button>
-          </div>
-          <div id="fgPowBox" style="font-family:ui-monospace,monospace;font-size:12px;line-height:1.5">Click above to benchmark a live Ball–Rosen–Sabin–Vasudevan #OV puzzle in your browser!</div>
         </div>
       </div>
     </div>
@@ -1156,8 +1216,14 @@ function lagrangeEvalAtJs(pts, xTarget) {
   return acc;
 }
 
+function updateFgLabel() {
+  const n = parseInt(document.getElementById('fgNSlider').value, 10);
+  document.getElementById('fgNLabel').textContent = `n = ${n} (d = 3, 7 curve points)`;
+}
+
 function runFgPowDemo(tamperOne) {
-  const n = 20, d = 3, numPts = 2 * d + 1;
+  const n = parseInt(document.getElementById('fgNSlider').value, 10) || 24;
+  const d = 3, numPts = 2 * d + 1;
   const randMat = () => Array.from({length: n}, () => Array.from({length: d}, () => randField127()));
   const Ustar = randMat(), Vstar = randMat();
   const yStar = evalPovJs(Ustar, Vstar);
@@ -1186,11 +1252,21 @@ function runFgPowDemo(tamperOne) {
   const verMs = Math.max(0.01, performance.now() - t1);
   const ok = interp === yStar;
   const speedup = (solveMs / verMs).toFixed(1);
+
+  document.getElementById('fgClientMs').textContent = solveMs.toFixed(2) + ' ms';
+  document.getElementById('fgServerMs').textContent = verMs.toFixed(2) + ' ms';
+  document.getElementById('fgSpeedup').textContent = speedup + '×';
+
+  const badge = document.getElementById('fgBadge');
   const box = document.getElementById('fgPowBox');
   if (ok) {
-    box.innerHTML = `<span style="color:var(--ok)"><strong>VERIFIED (□P)</strong></span> — n=${n}, d=${d} (${numPts} curve points) | Client Solve: <strong>${solveMs.toFixed(2)} ms</strong> vs Server Verify: <strong>${verMs.toFixed(2)} ms</strong> (~<strong>${speedup}&times;</strong> asymmetry) | Soundness error &le; 3.5e-38.`;
+    badge.className = 'badge ok';
+    badge.textContent = `VERIFIED (${speedup}× ASYMMETRY)`;
+    box.innerHTML = `<span style="color:var(--ok)"><strong>VERIFIED (□P)</strong></span> — n=${n}, d=${d} (${numPts} curve points) | Client Solve: <strong>${solveMs.toFixed(2)} ms</strong> vs Server Verify: <strong>${verMs.toFixed(2)} ms</strong> (~<strong>${speedup}&times;</strong> defender advantage) | Schwartz–Zippel forgery bound &le; 3.5e-38.`;
   } else {
-    box.innerHTML = `<span style="color:var(--danger)"><strong>[FineGrainedPowError] BOT FORGERY CAUGHT</strong></span> — +1 tamper on point #3 failed Lagrange check at hidden r* in <strong>${verMs.toFixed(2)} ms</strong> (Schwartz–Zippel cheat probability &le; 3.5e-38).`;
+    badge.className = 'badge danger';
+    badge.textContent = 'BOT FORGERY CAUGHT';
+    box.innerHTML = `<span style="color:var(--danger)"><strong>[FineGrainedPowError] BOT FORGERY CAUGHT</strong></span> — +1 tamper on point #3 failed Lagrange interpolation at hidden r* in <strong>${verMs.toFixed(2)} ms</strong> (Schwartz–Zippel cheat probability &le; 3.5e-38).`;
   }
   updateLiveSha();
 }
