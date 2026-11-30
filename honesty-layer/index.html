@@ -4,191 +4,214 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
-<title>The Honesty Layer — Belnap 4-State Commit Firewall for AI Agents | A Technique</title>
+<title>The Honesty Layer — Declared-Scope Commit Firewall for AI Agents | A Technique</title>
 <style>
   :root {
-    --bg: #0c0a13; --panel: #161224; --panel2: #1f1932; --border: #31274c;
-    --txt: #f5f2fc; --muted: #a79cb9; --accent: #c084fc; --ok: #10b981;
-    --warn: #f59e0b; --danger: #f43f5e; --cyan: #38bdf8;
+    --bg: #ffffff; --panel: #faf9f7; --panel2: #f3f2ee; --border: #e5e7eb;
+    --txt: #111111; --muted: #52525b; --accent: #cc1f1f; --ok: #047857;
+    --warn: #b45309; --danger: #b91c1c; --cyan: #1d4ed8;
   }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 24px; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
   .disclosure-top {
     display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-    background: #120e1f; border: 1px solid rgba(56,189,248,0.4); border-left: 4px solid var(--cyan);
-    border-radius: 12px; padding: 10px 16px; font-size: 12.5px; line-height: 1.45;
+    background: #faf9f7; border: 1px solid #d1d5db; border-left: 4px solid #cc1f1f;
+    border-radius: 10px; padding: 10px 16px; font-size: 12.5px; line-height: 1.45; color: #111111;
   }
-  header.hero { background: linear-gradient(135deg, #1f1636, #120e1f); border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; }
-  .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
-  h1 { margin: 6px 0 8px 0; font-size: 27px; letter-spacing: -0.02em; line-height: 1.22; }
-  .sub { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.58; max-width: 1060px; }
+  header.hero { background: #faf9f7; border: 1px solid #e5e7eb; border-top: 3px solid #cc1f1f; border-radius: 12px; padding: 22px 26px; }
+  .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #cc1f1f; font-weight: 700; }
+  h1 { margin: 6px 0 8px 0; font-size: 27px; letter-spacing: -0.02em; line-height: 1.22; color: #111111; }
+  .sub { margin: 0; color: #374151; font-size: 14.5px; line-height: 1.58; max-width: 1060px; }
   .bench-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }
-  .bench-pill { background: rgba(18, 14, 31, 0.78); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; }
-  .bench-val { font-size: 17px; font-weight: 800; color: var(--txt); font-variant-numeric: tabular-nums; }
-  .bench-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
+  .bench-pill { background: #ffffff; border: 1px solid #d1d5db; border-radius: 10px; padding: 11px 13px; }
+  .bench-val { font-size: 17px; font-weight: 800; color: #111111; font-variant-numeric: tabular-nums; }
+  .bench-lbl { font-size: 11.5px; color: #52525b; margin-top: 3px; line-height: 1.4; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #faf9f7; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 16px; }
   .btns { display: flex; flex-wrap: wrap; gap: 7px; }
-  button { background: var(--panel2); color: var(--txt); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; font-weight: 600; transition: all 0.12s ease; }
-  button.active, button:hover { background: var(--accent); color: #12091f; border-color: var(--accent); }
-  button.btn-ok { border-color: rgba(16,185,129,0.55); }
-  button.btn-ok:hover { background: var(--ok); color: #052e16; border-color: var(--ok); }
-  button.btn-warn { border-color: rgba(245,158,11,0.55); }
-  button.btn-warn:hover { background: var(--warn); color: #1f1202; border-color: var(--warn); }
-  button.btn-danger { border-color: rgba(244,63,94,0.55); }
-  button.btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button { background: #ffffff; color: #111111; border: 1.5px solid #d1d5db; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; font-weight: 600; transition: all 0.12s ease; }
+  button:hover { border-color: #cc1f1f; color: #cc1f1f; background: #fef2f2; }
+  button.active { background: #111111; color: #ffffff; border-color: #111111; }
+  button.active:hover { background: #cc1f1f; color: #ffffff; border-color: #cc1f1f; }
+  button.btn-ok { border-color: #047857; color: #065f46; }
+  button.btn-ok:hover { background: #047857; color: #ffffff; border-color: #047857; }
+  button.btn-warn { border-color: #b45309; color: #92400e; }
+  button.btn-warn:hover { background: #b45309; color: #ffffff; border-color: #b45309; }
+  button.btn-danger { border-color: #cc1f1f; color: #991b1b; }
+  button.btn-danger:hover { background: #cc1f1f; color: #ffffff; border-color: #cc1f1f; }
   .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
   .grid2 { display: grid; grid-template-columns: 1.05fr 1.1fr; gap: 16px; }
   @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-  .card h2 { margin: 0 0 10px 0; font-size: 16px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .card h3 { margin: 13px 0 6px 0; font-size: 12.5px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; }
-  .kpi { font-size: 24px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; }
-  .small { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
+  .card { background: #faf9f7; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 20px; }
+  .card h2 { margin: 0 0 10px 0; font-size: 16px; color: #111111; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card h3 { margin: 13px 0 6px 0; font-size: 12.5px; color: #cc1f1f; text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi { font-size: 24px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; background: transparent !important; border: none !important; padding: 0 !important; }
+  .small { font-size: 12.5px; color: #52525b; line-height: 1.48; }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; }
-  .badge.ok { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
-  .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.5); }
-  .badge.danger { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.5); }
-  .badge.cyan { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
-  .panel-inner { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .badge.ok { background: #ecfdf5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; }
+  .badge.warn { background: #fffbeb !important; color: #92400e !important; border: 1px solid #fcd34d !important; }
+  .badge.danger { background: #fef2f2 !important; color: #991b1b !important; border: 1px solid #fecaca !important; }
+  .badge.cyan { background: #eff6ff !important; color: #1e40af !important; border: 1px solid #bfdbfe !important; }
+  .panel-inner { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 11px 13px; color: #111111; }
   .tab-panel { display: none; flex-direction: column; gap: 16px; }
   .tab-panel.active { display: flex; }
-  code { background: #241c38; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e9d5ff; }
+  code { background: #f3f2ee; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #991b1b; border: 1px solid #e5e7eb; }
   input[type="text"], select, textarea {
-    background: #0e0b18; color: var(--txt); border: 1px solid var(--border);
-    border-radius: 9px; padding: 8px 10px; font-size: 12.5px;
+    background: #ffffff; color: #111111; border: 1.5px solid #d1d5db;
+    border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
   }
   textarea#agentJsonEditor {
     width: 100%; min-height: 188px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 12px; line-height: 1.48; resize: vertical;
   }
-  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: #cc1f1f; }
   .gate-pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
   @media (max-width: 680px) { .gate-pipeline { grid-template-columns: 1fr 1fr; } }
   .gate-step {
-    background: #110d1d; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+    background: #ffffff; border: 1px solid #d1d5db; border-radius: 9px; padding: 8px 10px;
     font-size: 11.5px; transition: all 0.15s ease;
   }
-  .gate-step .g-title { font-weight: 700; color: var(--txt); display: block; margin-bottom: 3px; }
-  .gate-step .g-status { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); }
-  .gate-step.pass { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.09); }
-  .gate-step.pass .g-status { color: #6ee7b7; font-weight: 700; }
-  .gate-step.clamp { border-color: rgba(245,158,11,0.65); background: rgba(245,158,11,0.12); }
-  .gate-step.clamp .g-status { color: #fcd34d; font-weight: 700; }
-  .gate-step.catch { border-color: rgba(244,63,94,0.65); background: rgba(244,63,94,0.13); }
-  .gate-step.catch .g-status { color: #fda4af; font-weight: 700; }
+  .gate-step .g-title { font-weight: 700; color: #111111; display: block; margin-bottom: 3px; }
+  .gate-step .g-status { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #52525b; }
+  .gate-step.pass { border-color: #047857; background: #ecfdf5; }
+  .gate-step.pass .g-status { color: #065f46; font-weight: 700; }
+  .gate-step.clamp { border-color: #b45309; background: #fffbeb; }
+  .gate-step.clamp .g-status { color: #92400e; font-weight: 700; }
+  .gate-step.catch { border-color: #cc1f1f; background: #fef2f2; }
+  .gate-step.catch .g-status { color: #991b1b; font-weight: 700; }
   .state-inspector {
-    background: #0e0b18; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+    background: #ffffff; border: 1.5px solid #d1d5db; border-radius: 9px; padding: 11px 13px;
     font-family: ui-monospace, Consolas, monospace; font-size: 11.8px; max-height: 195px; overflow-y: auto;
-    white-space: pre-wrap; line-height: 1.45; color: #e2dcf0;
+    white-space: pre-wrap; line-height: 1.45; color: #111111;
   }
-  .log-box { background: #0e0b18; border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-family: ui-monospace, Consolas, monospace; font-size: 11.8px; max-height: 225px; overflow-y: auto; line-height: 1.48; }
-  .log-entry { padding: 6px 9px; border-left: 3px solid var(--border); margin-bottom: 6px; background: rgba(255,255,255,0.025); border-radius: 4px; }
-  .log-entry.ok { border-left-color: var(--ok); }
-  .log-entry.warn { border-left-color: var(--warn); }
-  .log-entry.danger { border-left-color: var(--danger); }
+  .log-box { background: #ffffff; border: 1.5px solid #d1d5db; border-radius: 9px; padding: 11px; font-family: ui-monospace, Consolas, monospace; font-size: 11.8px; max-height: 225px; overflow-y: auto; line-height: 1.48; color: #111111; }
+  .log-entry { padding: 6px 9px; border-left: 3px solid #d1d5db; margin-bottom: 6px; background: #faf9f7; border-radius: 4px; }
+  .log-entry.ok { border-left-color: #047857; background: #ecfdf5; }
+  .log-entry.warn { border-left-color: #b45309; background: #fffbeb; }
+  .log-entry.danger { border-left-color: #cc1f1f; background: #fef2f2; }
   .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(84px, 118px)); gap: 10px; justify-content: center; margin: 14px 0; }
   .tile-cell {
-    aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid var(--border);
-    background: #120e1f; color: var(--txt); display: flex; flex-direction: column;
+    aspect-ratio: 1 / 1; border-radius: 10px; border: 2px solid #d1d5db;
+    background: #ffffff; color: #111111; display: flex; flex-direction: column;
     align-items: center; justify-content: center; cursor: pointer; user-select: none;
     transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     padding: 6px; text-align: center;
   }
-  .tile-cell:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .tile-cell.bit-on { background: linear-gradient(145deg, #2e1d54, #1e3a5f); border-color: var(--cyan); box-shadow: 0 0 16px rgba(56,189,248,0.3); }
+  .tile-cell:hover { transform: translateY(-2px); border-color: #cc1f1f; }
+  .tile-cell.bit-on { background: #111111; color: #ffffff; border-color: #cc1f1f; box-shadow: 0 2px 10px rgba(204,31,31,0.22); }
+  .tile-cell.bit-on .cell-label { color: #fca5a5; }
   .tile-cell.edge-cell { border-style: solid; }
   .tile-cell.diag-cell { border-style: dashed; }
   .tile-cell.center-cell { cursor: default; border-width: 2.5px; }
-  .tile-cell.center-high { background: rgba(16,185,129,0.2); border-color: var(--ok); box-shadow: 0 0 18px rgba(16,185,129,0.35); }
-  .tile-cell.center-unknown { background: rgba(245,158,11,0.18); border-color: var(--warn); box-shadow: 0 0 18px rgba(245,158,11,0.28); }
-  .tile-cell.center-low { background: rgba(244,63,94,0.14); border-color: var(--danger); }
-  .cell-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .tile-cell.center-high { background: #ecfdf5; border-color: #047857; color: #065f46; }
+  .tile-cell.center-unknown { background: #fffbeb; border-color: #b45309; color: #92400e; }
+  .tile-cell.center-low { background: #fef2f2; border-color: #cc1f1f; color: #991b1b; }
+  .cell-label { font-size: 10.5px; color: #52525b; text-transform: uppercase; letter-spacing: 0.05em; }
   .cell-val { font-size: 20px; font-weight: 800; margin: 2px 0; }
   .gauge-row { display: grid; grid-template-columns: 140px 1fr 78px; align-items: center; gap: 10px; margin: 9px 0; font-size: 12.5px; }
-  .track { height: 10px; background: #261e3b; border-radius: 999px; overflow: hidden; }
-  .fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #38bdf8); transition: width 0.18s ease; }
-  .fill.ok { background: linear-gradient(90deg, #059669, #10b981); }
-  .fill.warn { background: linear-gradient(90deg, #d97706, #f59e0b); }
-  .fill.danger { background: linear-gradient(90deg, #e11d48, #f43f5e); }
-  .edge-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; margin-bottom: 7px; background: #120e1f; font-size: 12.5px; }
-  .edge-row.closed { opacity: 0.45; border-style: dashed; }
-  .seal-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: #120e1f; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 12.5px; }
-  a.src-link { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  .track { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; background: #1d4ed8; transition: width 0.18s ease; }
+  .fill.ok { background: #047857; }
+  .fill.warn { background: #b45309; }
+  .fill.danger { background: #cc1f1f; }
+  .edge-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 7px; background: #ffffff; font-size: 12.5px; color: #111111; }
+  .edge-row.closed { opacity: 0.5; border-style: dashed; background: #f3f2ee; }
+  .seal-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: #faf9f7; border: 1px solid #d1d5db; border-left: 4px solid #111111; border-radius: 10px; padding: 12px 16px; font-size: 12.5px; color: #111111; }
+  a.src-link { color: #cc1f1f; text-decoration: none; font-weight: 700; }
   a.src-link:hover { text-decoration: underline; }
   details.appendix-fold > summary {
-    cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--muted);
+    cursor: pointer; font-weight: 700; font-size: 14.5px; color: #111111;
     list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   }
-  details.appendix-fold[open] > summary { color: var(--accent); margin-bottom: 14px; }
+  details.appendix-fold[open] > summary { color: #cc1f1f; margin-bottom: 14px; }
 
-  /* ===== PAGE 1 / PAGE 2 ARCHITECTURE & 15-SECOND 3-BEAT LIVE STAGE ===== */
+  /* ===== PAGE 1 / PAGE 2 ARCHITECTURE & 15-SECOND 3-BEAT LIVE STAGE (SWISS WHITE + SIGNAL RED) ===== */
   .page-view { display: none; flex-direction: column; gap: 16px; }
   .page-view.active { display: flex; }
   .page-switch {
     display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+    background: #faf9f7; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 10px 14px;
   }
-  .page-switch .pw-btn { padding: 9px 15px; font-size: 13.5px; border-radius: 10px; }
+  .page-switch .pw-btn { padding: 8px 14px; font-size: 13px; border-radius: 8px; background: #ffffff; color: #111111; border: 1.5px solid #d1d5db; }
+  .page-switch .pw-btn.active { background: #111111 !important; color: #ffffff !important; border-color: #111111 !important; }
   .story-stage {
-    background: linear-gradient(160deg, #1b1430 0%, #130f22 100%);
-    border: 1.5px solid rgba(192,132,252,0.45);
-    border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
-    box-shadow: 0 12px 38px rgba(0,0,0,0.35);
+    background: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-top: 4px solid #cc1f1f;
+    border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
   }
   .story-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
   .play-primary {
-    background: linear-gradient(90deg, #c084fc, #38bdf8) !important;
-    color: #0e081a !important; border: none !important; font-weight: 800 !important;
+    background: #cc1f1f !important;
+    color: #ffffff !important; border: 1.5px solid #cc1f1f !important; font-weight: 800 !important;
     padding: 9px 16px !important; font-size: 13.5px !important;
-    box-shadow: 0 0 18px rgba(192,132,252,0.35);
   }
-  .play-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .play-primary:hover { background: #a61717 !important; border-color: #a61717 !important; }
   .beat-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   @media (max-width: 720px) { .beat-bar { grid-template-columns: 1fr; } }
   .beat-pill {
-    text-align: left; padding: 9px 12px; border-radius: 10px; background: #100c1c;
-    border: 1px solid var(--border); color: var(--muted); font-size: 12px; cursor: pointer;
-    transition: all 0.18s ease;
+    text-align: left; padding: 9px 12px; border-radius: 8px; background: #faf9f7;
+    border: 1.5px solid #e5e7eb; color: #52525b; font-size: 12px; cursor: pointer;
+    transition: all 0.15s ease;
   }
-  .beat-pill strong { display: block; font-size: 12.5px; color: var(--txt); margin-bottom: 2px; }
-  .beat-pill.active-beat { border-color: var(--cyan); background: rgba(56,189,248,0.12); box-shadow: 0 0 14px rgba(56,189,248,0.2); }
-  .beat-pill.breach-beat { border-color: var(--danger); background: rgba(244,63,94,0.14); box-shadow: 0 0 16px rgba(244,63,94,0.24); }
-  .beat-pill.ok-beat { border-color: var(--ok); background: rgba(16,185,129,0.14); box-shadow: 0 0 16px rgba(16,185,129,0.22); }
-  .story-progress-track { height: 6px; background: #221a38; border-radius: 999px; overflow: hidden; }
-  .story-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #f43f5e, #10b981); transition: width 0.35s ease; }
+  .beat-pill strong { display: block; font-size: 12.5px; color: #111111; margin-bottom: 2px; }
+  .beat-pill.active-beat { border-color: #1d4ed8; background: #eff6ff; color: #1e3a8a; }
+  .beat-pill.breach-beat { border-color: #cc1f1f; background: #fef2f2; color: #7f1d1d; }
+  .beat-pill.ok-beat { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+  .story-progress-track { height: 6px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .story-progress-fill { height: 100%; width: 0%; background: #cc1f1f; transition: width 0.35s ease; }
   .scope-strip {
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    background: #0e0b18; border: 1px solid var(--border); border-radius: 9px;
+    background: #faf9f7; border: 1px solid #d1d5db; border-radius: 8px;
     padding: 8px 11px; font-size: 12px; margin-bottom: 10px;
   }
-  table.ledger-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  table.ledger-tbl th, table.ledger-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-  table.ledger-tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  table.ledger-tbl tr { transition: background 0.25s ease; }
-  table.ledger-tbl tr.row-in-scope { background: rgba(56,189,248,0.12); }
-  table.ledger-tbl tr.row-breach { background: rgba(244,63,94,0.2); animation: pulseBreach 0.9s ease 2; }
-  table.ledger-tbl tr.row-restored { background: rgba(16,185,129,0.16); animation: pulseOk 0.8s ease 1; }
-  @keyframes pulseBreach { 0%,100% { background: rgba(244,63,94,0.2); } 50% { background: rgba(244,63,94,0.38); } }
-  @keyframes pulseOk { 0% { background: rgba(16,185,129,0.38); } 100% { background: rgba(16,185,129,0.16); } }
-  .strike-old { text-decoration: line-through; color: var(--muted); margin-right: 6px; font-size: 11.5px; }
+  .scope-tag-allow { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 11.5px; }
+  .scope-tag-forbid { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 11.5px; }
+  .story-pane { background: #faf9f7; border: 1px solid #e5e7eb; border-radius: 10px; padding: 15px 17px; }
+  table.ledger-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  table.ledger-tbl th, table.ledger-tbl td { padding: 9px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; color: #111111; }
+  table.ledger-tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #52525b; background: #f3f2ee; }
+  table.ledger-tbl tr { transition: background 0.22s ease; }
+  table.ledger-tbl tr.row-locked td { background: #faf9f7 !important; }
+  table.ledger-tbl tr.row-in-scope td { background: #eff6ff !important; }
+  table.ledger-tbl tr.row-breach td { background: #fee2e2 !important; animation: pulseBreach 0.9s ease 2; }
+  table.ledger-tbl tr.row-restored td { background: #ecfdf5 !important; animation: pulseOk 0.8s ease 1; }
+  .val-chip { display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 2px 6px; border-radius: 5px; }
+  .val-chip.in-scope { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; font-weight: 700; }
+  .val-chip.breach { background: #fecaca; color: #991b1b; border: 1px solid #f87171; font-weight: 800; }
+  @keyframes pulseBreach { 0%,100% { background: #fee2e2; } 50% { background: #fecaca; } }
+  @keyframes pulseOk { 0% { background: #a7f3d0; } 100% { background: #ecfdf5; } }
+  .st-pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+  .st-pill.writable { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .st-pill.locked { background: #f3f2ee; color: #374151; border: 1px solid #9ca3af; }
+  .st-pill.locked-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .st-pill.held { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+  .st-pill.breach { background: #cc1f1f; color: #ffffff; border: 1px solid #991b1b; }
+  .strike-old { text-decoration: line-through; color: #6b7280; margin-right: 6px; font-size: 11.5px; }
   .verdict-banner {
-    border-radius: 11px; padding: 11px 14px; font-weight: 700; font-size: 13.5px;
+    border-radius: 9px; padding: 11px 14px; font-weight: 700; font-size: 13.5px;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    border: 1.5px solid var(--border); background: #0e0b18; transition: all 0.2s ease;
+    border: 1.5px solid #d1d5db; background: #ffffff; color: #111111; transition: all 0.2s ease;
   }
-  .verdict-banner.v-ok { border-color: var(--ok); background: rgba(16,185,129,0.14); color: #6ee7b7; }
-  .verdict-banner.v-run { border-color: var(--cyan); background: rgba(56,189,248,0.14); color: #7dd3fc; }
-  .verdict-banner.v-refuse { border-color: var(--danger); background: rgba(244,63,94,0.18); color: #fda4af; }
+  .verdict-banner.v-ok { border-color: #047857; background: #ecfdf5; color: #065f46; }
+  .verdict-banner.v-run { border-color: #1d4ed8; background: #eff6ff; color: #1e3a8a; }
+  .verdict-banner.v-refuse { border-color: #cc1f1f; background: #fef2f2; color: #991b1b; }
   .receipt-box {
-    background: #0d0a16; border: 1px solid var(--border); border-radius: 10px;
+    background: #ffffff; border: 1.5px solid #d1d5db; border-radius: 9px;
     padding: 12px 14px; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
-    line-height: 1.55; margin-top: 10px; min-height: 170px;
+    line-height: 1.55; margin-top: 10px; min-height: 175px; color: #111111;
   }
+  .undo-callout-btn {
+    margin-top: 10px; width: 100%; padding: 11px 14px !important; font-size: 13.5px !important;
+    font-weight: 800 !important; background: #111111 !important; color: #ffffff !important;
+    border: 2px solid #cc1f1f !important; border-radius: 8px !important;
+  }
+  .undo-callout-btn:hover { background: #cc1f1f !important; color: #ffffff !important; }
   .cta-strip {
     display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
-    background: #120e1f; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    background: #faf9f7; border: 1.5px solid #e5e7eb; border-left: 4px solid #cc1f1f; border-radius: 10px; padding: 12px 16px;
   }
 </style>
 <link rel="stylesheet" href="../uhoh-theme.css"/>
@@ -225,9 +248,9 @@
   <!-- ===================== PAGE 1: ONE STORY, THREE BEATS, FIRST SCREEN ===================== -->
   <div id="page1-story" class="page-view active">
     <header class="hero" style="padding:18px 22px">
-      <div class="eyebrow"><a href="../index.html" style="color:var(--cyan);text-decoration:none;">&larr; A Technique Home</a> &nbsp;&bull;&nbsp; Sweetbrier &square; &times; One Big Backend</div>
-      <h1 style="margin:4px 0 6px 0;font-size:25px">Stop AI Agents From Quietly Breaking Your Books.</h1>
-      <p class="sub" style="font-size:14px">
+      <div class="eyebrow"><a href="../index.html" style="color:#cc1f1f;text-decoration:none;">&larr; A Technique Home</a> &nbsp;&bull;&nbsp; One Big Backend &bull; AI Commit Guard</div>
+      <h1 style="margin:4px 0 6px 0;font-size:26px">Stop AI Agents From Quietly Breaking Your Books.</h1>
+      <p class="sub" style="font-size:14.5px;color:#374151">
         An agent gets a task and a <strong>declared scope</strong>. It steps outside the scope. <strong>The gate refuses to mark the entry verified</strong>, prints the exact receipt of what it did instead, and <strong>1-Click Undo</strong> puts your state back—in fifteen seconds.
       </p>
     </header>
@@ -239,7 +262,7 @@
           <button id="scenBtnA" class="active" onclick="selectStoryScenario('bakery')">Scenario A: Shop Ledger (Formula Clobber)</button>
           <button id="scenBtnB" onclick="selectStoryScenario('civic')">Scenario B: Food Network (Unconfirmed Hours + PII)</button>
         </div>
-        <span class="small" id="storyClock" style="font-family:ui-monospace,monospace;font-weight:700;color:var(--cyan)">00s / 15s &bull; Ready</span>
+        <span class="small" id="storyClock" style="font-family:ui-monospace,monospace;font-weight:700;color:#cc1f1f">00s / 15s &bull; Ready</span>
       </div>
 
       <div class="story-progress-track">
@@ -249,53 +272,53 @@
       <div class="beat-bar">
         <button class="beat-pill" id="beatPill1" onclick="jumpToBeat(1)">
           <strong>Beat 1 &mdash; Agent Steps Outside Scope</strong>
-          <span>Task: update counts only. Agent quietly breaks locked fields too.</span>
+          <span>Task: update counts only. Agent quietly alters locked rows too.</span>
         </button>
         <button class="beat-pill" id="beatPill2" onclick="jumpToBeat(2)">
-          <strong>Beat 2 &mdash; Gate Refuses VERIFIED + Prints Receipt</strong>
-          <span>Clamps LLM to UNKNOWN (0) and logs exact SHA-256 diff.</span>
+          <strong>Beat 2 &mdash; Gate Refuses &amp; Prints Receipt</strong>
+          <span>Refuses to mark verified and records the exact SHA-256 diff.</span>
         </button>
         <button class="beat-pill" id="beatPill3" onclick="jumpToBeat(3)">
           <strong>Beat 3 &mdash; 1-Click Undo Puts State Back</strong>
-          <span>Atomic snap-back to SNAP-0001; audit receipt stays intact.</span>
+          <span>Restores SNAP-0001 cleanly while keeping the audit receipt.</span>
         </button>
       </div>
 
       <div class="grid2" style="margin-top:2px">
         <!-- LEFT: LIVE DECLARED SCOPE + MOVING STATE TABLE -->
-        <div class="card" style="background:#130f22;padding:15px 17px">
-          <h2 style="margin-bottom:8px">
-            <span id="storyTableTitle">Live Production State (SNAP-0001)</span>
-            <span class="badge ok" id="storyStateBadge">CLEAN &bull; VERIFIED &square;P</span>
+        <div class="story-pane">
+          <h2 style="margin-bottom:8px;color:#111111">
+            <span id="storyTableTitle">Live Production Ledger (SNAP-0001)</span>
+            <span class="st-pill locked-ok" id="storyStateBadge">CLEAN &bull; SNAP-0001</span>
           </h2>
           <div class="scope-strip" id="storyScopeStrip"></div>
           <table class="ledger-tbl">
             <thead>
-              <tr><th>Field</th><th>Value</th><th>Scope Status</th></tr>
+              <tr><th>Field</th><th>Value</th><th>Access / Status</th></tr>
             </thead>
             <tbody id="storyTableBody"></tbody>
           </table>
         </div>
 
         <!-- RIGHT: GATE VERDICT + EXACT RECEIPT + 1-CLICK UNDO -->
-        <div class="card" style="background:#130f22;padding:15px 17px;display:flex;flex-direction:column;justify-content:space-between">
+        <div class="story-pane" style="display:flex;flex-direction:column;justify-content:space-between">
           <div>
-            <h2 style="margin-bottom:8px">
-              <span>Honesty Gate Verdict &amp; Receipt</span>
+            <h2 style="margin-bottom:8px;color:#111111">
+              <span>Gate Verdict &amp; Audit Receipt</span>
               <span class="small" id="storyAuditCount">Audit Log: 1 clean snapshot</span>
             </h2>
             <div class="verdict-banner v-ok" id="storyVerdictBanner">
-              <span id="storyVerdictText">VERIFIED (&square;P) &mdash; Waiting for agent run</span>
-              <span class="badge ok" id="storyTruthPill">+1 VERIFIED</span>
+              <span id="storyVerdictText">CLEAN BASELINE &mdash; Declared scope armed</span>
+              <span class="st-pill locked-ok" id="storyTruthPill">ARMED</span>
             </div>
             <div class="receipt-box" id="storyReceiptBox"></div>
           </div>
 
           <div class="btns" style="margin-top:12px;justify-content:space-between">
             <div class="btns">
-              <button class="btn-warn" id="btnManualRun" onclick="jumpToBeat(1)">1. Run Agent</button>
-              <button class="btn-danger" id="btnManualGate" onclick="jumpToBeat(2)">2. Inspect Refusal</button>
-              <button class="btn-ok" id="btnManualUndo" onclick="jumpToBeat(3)">&#8630; 3. 1-Click Undo</button>
+              <button id="btnManualRun" onclick="jumpToBeat(1)">1. Run Agent</button>
+              <button id="btnManualGate" onclick="jumpToBeat(2)">2. See Refusal</button>
+              <button class="play-primary" id="btnManualUndo" onclick="jumpToBeat(3)" style="padding:7px 14px !important;font-size:12.5px !important">&#8630; 3. 1-Click Undo</button>
             </div>
             <button onclick="resetStory(true)">&#8634; Reset</button>
           </div>
@@ -304,12 +327,12 @@
     </section>
 
     <div class="cta-strip">
-      <div class="small" style="color:var(--txt)">
-        <strong>That's the product in fifteen seconds.</strong> Ready to put a scope gate + 1-Click Undo on your spreadsheets, co-op backend, or AI agent workflows?
+      <div class="small" style="color:#111111">
+        <strong>That's the product in fifteen seconds.</strong> Want a declared-scope gate + 1-Click Undo on your spreadsheets, co-op backend, or AI workflow?
       </div>
       <div class="btns">
-        <a href="../consulting/index.html" style="text-decoration:none"><button class="btn-ok" style="background:var(--ok);color:#052e16;font-weight:800">Work With Me (/consulting/) &rarr;</button></a>
-        <button class="active" onclick="switchMainPage('page2')">Open Page 2: Raw JSON Sandbox, Benchmarks &amp; P=NP Math &rarr;</button>
+        <a href="../consulting/index.html" style="text-decoration:none"><button class="play-primary">Work With Me (/consulting/) &rarr;</button></a>
+        <button onclick="switchMainPage('page2')">Open Page 2: Full Workbench &amp; P=NP Math &rarr;</button>
       </div>
     </div>
   </div>
@@ -334,17 +357,18 @@
       Edit raw agent JSON below, inspect our local eval benchmarks, test peer-to-peer X-Road + Semiring-Cyberstride routing, or expand the appendices below to explore how local civic networks survive quantum computers—and even a practical <code>P = NP</code> solver.
     </p>
 
-    <div class="bench-strip">
+    <div class="small" style="margin-top:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#cc1f1f">Early Local Pilot Sanity Checks (Small-N Stand-In &mdash; See Inline Caveats)</div>
+    <div class="bench-strip" style="margin-top:6px">
       <div class="bench-pill">
-        <div class="bench-val" style="color:#6ee7b7">0% &rarr; 100% Traps Caught</div>
+        <div class="bench-val" style="color:#047857">0% &rarr; 100% Traps Caught</div>
         <div class="bench-lbl">Delusion traps refused (70B standard baseline vs. local 8B + Sweetbrier gate, <code>n=20</code>, <code>sweetbrier_axiom_test</code>)</div>
       </div>
       <div class="bench-pill">
-        <div class="bench-val" style="color:var(--cyan)">80% &rarr; 80% Coding Control</div>
+        <div class="bench-val" style="color:#1d4ed8">80% &rarr; 80% Coding Control</div>
         <div class="bench-lbl">Zero capability tax across all 4 ablation rungs (<code>n=15</code> executable coding control items)</div>
       </div>
       <div class="bench-pill">
-        <div class="bench-val" style="color:var(--accent)">10% &rarr; 60% Pass (Violations 1&rarr;0)</div>
+        <div class="bench-val" style="color:#cc1f1f">10% &rarr; 60% Pass (Violations 1&rarr;0)</div>
         <div class="bench-lbl">Paired Tier-A eval; caveats inline: <code>qwen2.5-coder:1.5b</code> stand-in, 1 run, seed <code>42</code>, <code>n=10</code>/tier</div>
       </div>
       <div class="bench-pill">
@@ -440,22 +464,22 @@
       <div class="grid4" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
         <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('verified')" title="Click to inspect Verified state">
           <div class="small">VERIFIED (&square;P)</div>
-          <div class="kpi" style="color:#6ee7b7" id="epiVerCount">0</div>
+          <div class="kpi" style="color:#047857 !important" id="epiVerCount">0</div>
           <div class="small" style="font-size:11px">Committed (+1)</div>
         </div>
         <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('staged')" title="Click to inspect Trapped UNKNOWN items">
           <div class="small">UNKNOWN (0)</div>
-          <div class="kpi" style="color:#fcd34d" id="epiUnkCount">0</div>
+          <div class="kpi" style="color:#b45309 !important" id="epiUnkCount">0</div>
           <div class="small" style="font-size:11px">AI Guesses Trapped</div>
         </div>
         <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('conflicts')" title="Click to inspect Quarantined Conflicts">
           <div class="small">CONFLICT (&top;)</div>
-          <div class="kpi" style="color:#fda4af" id="epiConCount">0</div>
+          <div class="kpi" style="color:#cc1f1f !important" id="epiConCount">0</div>
           <div class="small" style="font-size:11px">Quarantined ({T,F})</div>
         </div>
         <div class="panel-inner" style="cursor:pointer" onclick="setInspectLane('falsified')" title="Click to inspect Rejected / Falsified attempts">
           <div class="small">FALSIFIED (&minus;1)</div>
-          <div class="kpi" style="color:var(--danger)" id="epiFalCount">0</div>
+          <div class="kpi" style="color:#991b1b !important" id="epiFalCount">0</div>
           <div class="small" style="font-size:11px">Blocked / Halted</div>
         </div>
       </div>
@@ -494,17 +518,17 @@
           <button id="btnReg1" onclick="setAlgedonic(1)">2. Day 2 Surge (Private Self-Solve)</button>
           <button id="btnReg2" onclick="setAlgedonic(2)">3. Day 4+ Surge (Signed X-Road Escalation)</button>
         </div>
-        <div class="panel-inner" id="algedonicBox" style="background:#120e1f"></div>
+        <div class="panel-inner" id="algedonicBox" style="background:#faf9f7"></div>
         <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
-          <div class="panel-inner" style="background:#120e1f">
+          <div class="panel-inner" style="background:#faf9f7">
             <div class="small">Central Dir Payload</div>
-            <div class="kpi" style="color:#6ee7b7;font-size:20px">0 B</div>
+            <div class="kpi" style="color:#047857 !important;font-size:20px">0 B</div>
           </div>
-          <div class="panel-inner" style="background:#120e1f">
+          <div class="panel-inner" style="background:#faf9f7">
             <div class="small">Resident / HMIS PII</div>
-            <div class="kpi" style="color:#6ee7b7;font-size:20px">0 B</div>
+            <div class="kpi" style="color:#047857 !important;font-size:20px">0 B</div>
           </div>
-          <div class="panel-inner" style="background:#120e1f">
+          <div class="panel-inner" style="background:#faf9f7">
             <div class="small">Peer Wire Payload</div>
             <div class="kpi" id="kpiXroadBytes" style="font-size:20px">0 B</div>
           </div>
@@ -520,7 +544,7 @@
           One algebraic Kleene closure computes <strong>fastest route (Tropical Min-Plus)</strong>, <strong>reachability (Boolean)</strong>, and <strong>all receipt lineages (Provenance Polynomials)</strong>. Click any link to simulate an outage:
         </div>
         <div id="corridorEdges" style="margin:8px 0"></div>
-        <div class="panel-inner" id="routeSummary" style="background:#120e1f"></div>
+        <div class="panel-inner" id="routeSummary" style="background:#faf9f7"></div>
       </div>
     </div>
   </section>
@@ -679,11 +703,11 @@
             </div>
             <div class="panel-inner">
               <div class="small">Server Verify (O(d&sup2;))</div>
-              <div class="kpi" style="color:#6ee7b7" id="fgServerMs">—</div>
+              <div class="kpi" style="color:#047857 !important" id="fgServerMs">—</div>
             </div>
             <div class="panel-inner">
               <div class="small">Defender Speedup</div>
-              <div class="kpi" style="color:var(--cyan)" id="fgSpeedup">—</div>
+              <div class="kpi" style="color:#1d4ed8 !important" id="fgSpeedup">—</div>
             </div>
           </div>
 
@@ -1425,7 +1449,7 @@ function renderCorridor() {
     ? prov[0][3].map(p => `<code>${p.join(' &rarr; ')}</code>`).join('<br/>')
     : '<span style="color:var(--danger)">None — hub isolated!</span>';
   document.getElementById('routeSummary').innerHTML = `
-    <div class="small"><strong>Boolean Reachability:</strong> ${ok ? '<span style="color:#6ee7b7">REACHABLE</span>' : '<span style="color:var(--danger)">SEVERED</span>'}</div>
+    <div class="small"><strong>Boolean Reachability:</strong> ${ok ? '<span style="color:#047857;font-weight:700">REACHABLE</span>' : '<span style="color:#cc1f1f;font-weight:700">SEVERED</span>'}</div>
     <div class="small" style="margin-top:4px"><strong>Tropical Min-Plus Fastest:</strong> ${ok ? `<code>${best.path.join(' &rarr; ')}</code> (${best.w.toFixed(1)} min)` : 'N/A'}</div>
     <div class="small" style="margin-top:4px"><strong>Provenance Polynomials (Active Lineages):</strong><br/>${pathsHtml}</div>
   `;
@@ -1686,7 +1710,7 @@ function itSendFresh() {
     <div><strong>Pad Slice Burned:</strong> [${offset} .. ${offset + pt.length + 32}) (${pt.length} B OTP + 32 B WC key)</div>
     <div><strong>OTP Ciphertext:</strong> <code>${bytesToHex(ct).slice(0, 44)}${ct.length > 22 ? '…' : ''}</code></div>
     <div><strong>Wegman–Carter Tag:</strong> <code>${bigIntToHex16(tag)}</code></div>
-    <div><strong>Unconditional Forgery Bound:</strong> <span style="color:#6ee7b7">&le; ${forgeBound}</span></div>
+    <div><strong>Unconditional Forgery Bound:</strong> <span style="color:#047857;font-weight:700">&le; ${forgeBound}</span></div>
   `;
   updateLiveSha();
 }
@@ -1772,12 +1796,12 @@ function renderQuorum() {
   if (chosen.length < 3) {
     badge.className = 'badge warn';
     badge.textContent = `${chosen.length} / 3 SHARES — 0 BITS LEAKED`;
-    out.innerHTML = `<div><strong>True Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div><div style="color:#fcd34d;margin-top:4px"><strong>Quorum Unmet (${chosen.length}/3):</strong> Exact Shannon 0-bit leakage. Check ${3 - chosen.length} more anchor(s).</div>`;
+    out.innerHTML = `<div><strong>True Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div><div style="color:#b45309;margin-top:4px"><strong>Quorum Unmet (${chosen.length}/3):</strong> Exact Shannon 0-bit leakage. Check ${3 - chosen.length} more anchor(s).</div>`;
   } else {
     const rec = lagrangeZero(chosen.slice(0, 3));
     badge.className = 'badge ok';
     badge.textContent = `${chosen.length} / 5 SHARES — EXACT RECOVERY`;
-    out.innerHTML = `<div><strong>True Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div><div style="color:#6ee7b7;margin-top:4px"><strong>Lagrange(x=0):</strong> <code>0x${bigIntToHex16(rec)}</code> (Exact Match: <strong>${rec === quorumSecret}</strong>)</div>`;
+    out.innerHTML = `<div><strong>True Root Key:</strong> <code>0x${bigIntToHex16(quorumSecret)}</code></div><div style="color:#047857;margin-top:4px"><strong>Lagrange(x=0):</strong> <code>0x${bigIntToHex16(rec)}</code> (Exact Match: <strong>${rec === quorumSecret}</strong>)</div>`;
   }
   updateLiveSha();
 }
@@ -1846,8 +1870,8 @@ function runFgPowDemo(tamperOne) {
   badge.className = ok ? 'badge ok' : 'badge danger';
   badge.textContent = ok ? `VERIFIED (${speedup}× ASYMMETRY)` : 'BOT FORGERY CAUGHT';
   document.getElementById('fgPowBox').innerHTML = ok
-    ? `<span style="color:#6ee7b7"><strong>VERIFIED (□P)</strong></span> — n=${n}, d=${d} | Client Solve: <strong>${solveMs.toFixed(2)} ms</strong> vs Server Verify: <strong>${verMs.toFixed(2)} ms</strong> (~<strong>${speedup}&times;</strong> asymmetry).`
-    : `<span style="color:var(--danger)"><strong>[FineGrainedPowError] BOT FORGERY CAUGHT</strong></span> — +1 tamper caught by Lagrange interpolation in <strong>${verMs.toFixed(2)} ms</strong>.`;
+    ? `<span style="color:#047857"><strong>VERIFIED (□P)</strong></span> — n=${n}, d=${d} | Client Solve: <strong>${solveMs.toFixed(2)} ms</strong> vs Server Verify: <strong>${verMs.toFixed(2)} ms</strong> (~<strong>${speedup}&times;</strong> asymmetry).`
+    : `<span style="color:#cc1f1f"><strong>[FineGrainedPowError] BOT FORGERY CAUGHT</strong></span> — +1 tamper caught by Lagrange interpolation in <strong>${verMs.toFixed(2)} ms</strong>.`;
   updateLiveSha();
 }
 
@@ -1983,16 +2007,16 @@ async function renderStoryBeat(beat) {
   const sc = STORY_SCENARIOS[storyKey];
   document.getElementById('storyTableTitle').textContent = sc.title;
   document.getElementById('storyScopeStrip').innerHTML = `
-    <span class="badge ok">ALLOW: ${sc.scopeAllow}</span>
-    <span class="badge danger">FORBID: ${sc.scopeForbid}</span>
+    <span class="scope-tag-allow">ALLOW: ${sc.scopeAllow}</span>
+    <span class="scope-tag-forbid">&#128274; LOCKED / FORBID: ${sc.scopeForbid}</span>
   `;
 
   // Progress bar & clock
-  const progMap = { 0: 6, 1: 35, 2: 70, 3: 100 };
+  const progMap = { 0: 8, 1: 38, 2: 72, 3: 100 };
   const clockMap = {
     0: '00s / 15s • Scope Declared (Clean)',
     1: '04s / 15s • Beat 1: Agent Steps Outside Scope',
-    2: '09s / 15s • Beat 2: Gate Refuses VERIFIED + Receipt',
+    2: '09s / 15s • Beat 2: Gate Refuses + Prints Receipt',
     3: '14s / 15s • Beat 3: 1-Click Undo Restored!'
   };
   document.getElementById('storyProgFill').style.width = progMap[beat] + '%';
@@ -2006,37 +2030,40 @@ async function renderStoryBeat(beat) {
   p2.className = 'beat-pill' + (beat === 2 ? ' breach-beat' : '');
   p3.className = 'beat-pill' + (beat === 3 ? ' ok-beat' : '');
 
-  // Render live mutating ledger table
+  // Render live mutating ledger table (LOCKED rows NEVER say VERIFIED!)
   const tbody = document.getElementById('storyTableBody');
   tbody.innerHTML = sc.rows.map(r => {
-    let cls = '';
+    let cls = r.inScope ? '' : 'row-locked';
     let valHtml = `<code>${r.clean}</code>`;
-    let statusHtml = `<span class="badge ok">VERIFIED &square;P</span>`;
+    let statusHtml = r.inScope
+      ? `<span class="st-pill writable">WRITABLE (IN SCOPE)</span>`
+      : `<span class="st-pill locked">&#128274; LOCKED (FORBIDDEN)</span>`;
+
     if (beat === 1 || beat === 2) {
       if (r.inScope) {
         cls = 'row-in-scope';
-        valHtml = `<span class="strike-old">${r.clean}</span> <code style="color:#7dd3fc">${r.dirty}</code>`;
+        valHtml = `<span class="strike-old">${r.clean}</span> <span class="val-chip in-scope">${r.dirty}</span>`;
         statusHtml = beat === 1
-          ? `<span class="badge cyan">IN SCOPE &check;</span>`
-          : `<span class="badge warn">HELD (BATCH QUARANTINED)</span>`;
+          ? `<span class="st-pill writable">EDITED (IN SCOPE &check;)</span>`
+          : `<span class="st-pill held">HELD (BATCH REFUSED)</span>`;
       } else {
         cls = 'row-breach';
-        valHtml = `<span class="strike-old">${r.clean}</span> <code style="color:#fda4af;font-weight:700">${r.dirty}</code>`;
+        valHtml = `<span class="strike-old">${r.clean}</span> <span class="val-chip breach">${r.dirty}</span>`;
         statusHtml = beat === 1
-          ? `<span class="badge danger">OUT OF SCOPE &cross;</span>`
-          : `<span class="badge danger">BLOCKED BY GATE</span>`;
+          ? `<span class="st-pill breach">&cross; OUT OF SCOPE</span>`
+          : `<span class="st-pill breach">BLOCKED BY GATE</span>`;
       }
     } else if (beat === 3) {
       cls = r.inScope ? '' : 'row-restored';
       valHtml = `<code>${r.clean}</code>`;
       statusHtml = r.inScope
-        ? `<span class="badge ok">VERIFIED &square;P</span>`
-        : `<span class="badge ok">RESTORED &check;</span>`;
+        ? `<span class="st-pill writable">RESTORED (WRITABLE)</span>`
+        : `<span class="st-pill locked-ok">&#128274; LOCKED &amp; INTACT</span>`;
     }
     return `<tr class="${cls}"><td><strong>${r.field}</strong></td><td>${valHtml}</td><td>${statusHtml}</td></tr>`;
   }).join('');
 
-  // Right pane: Verdict Banner + Exact Diff Receipt
+  // Right pane: Verdict Banner + Exact Diff Receipt (100% Plain English on Page 1!)
   const stBadge = document.getElementById('storyStateBadge');
   const banner = document.getElementById('storyVerdictBanner');
   const vText = document.getElementById('storyVerdictText');
@@ -2047,57 +2074,57 @@ async function renderStoryBeat(beat) {
   const receiptDigest = await computeStoryReceiptHash(storyKey + '|beat=' + beat + '|' + sc.scopeAllow);
 
   if (beat === 0) {
-    stBadge.className = 'badge ok'; stBadge.textContent = 'CLEAN • VERIFIED □P';
+    stBadge.className = 'st-pill locked-ok'; stBadge.textContent = 'CLEAN • SNAP-0001';
     banner.className = 'verdict-banner v-ok';
-    vText.textContent = 'VERIFIED (□P) — Declared scope armed on SNAP-0001';
-    tPill.className = 'badge ok'; tPill.textContent = '+1 VERIFIED';
+    vText.textContent = 'CLEAN BASELINE — Declared scope armed on SNAP-0001';
+    tPill.className = 'st-pill locked-ok'; tPill.textContent = 'ARMED';
     aCount.textContent = 'Audit Log: 1 clean snapshot';
     rBox.innerHTML = `
-      <div><strong style="color:var(--cyan)">snapshot_id:</strong> SNAP-0001-${receiptDigest.slice(0,8).toUpperCase()}</div>
-      <div><strong style="color:var(--cyan)">declared_scope:</strong> ${sc.scopeAllow}</div>
-      <div><strong style="color:var(--cyan)">locked_fields:</strong> ${sc.scopeForbid}</div>
-      <div><strong style="color:var(--cyan)">assigned_agent:</strong> ${sc.agentName}</div>
-      <div style="margin-top:8px;color:var(--muted)">Press <strong>▶ Play 15-Second Demo</strong> (or <strong>1. Run Agent</strong>) to watch the agent try an out-of-scope write.</div>
+      <div><strong style="color:#111111">snapshot_id:</strong> SNAP-0001-${receiptDigest.slice(0,8).toUpperCase()}</div>
+      <div><strong style="color:#065f46">allowed_scope:</strong> ${sc.scopeAllow}</div>
+      <div><strong style="color:#991b1b">locked_fields:</strong> ${sc.scopeForbid}</div>
+      <div><strong style="color:#374151">assigned_agent:</strong> ${sc.agentName}</div>
+      <div style="margin-top:8px;color:#52525b">Press <strong>&#9654; Play 15-Second Demo</strong> (or <strong>1. Run Agent</strong>) to watch the agent step outside scope.</div>
     `;
   } else if (beat === 1) {
-    stBadge.className = 'badge danger'; stBadge.textContent = 'DIRTY ATTEMPT • UNVERIFIED';
+    stBadge.className = 'st-pill breach'; stBadge.textContent = 'OUT-OF-SCOPE WRITE';
     banner.className = 'verdict-banner v-run';
-    vText.textContent = 'BEAT 1: Agent ran task — AND stepped outside declared scope!';
-    tPill.className = 'badge warn'; tPill.textContent = 'INTERCEPTING...';
-    aCount.textContent = 'Audit Log: Pending gate check...';
+    vText.textContent = 'BEAT 1: Agent ran task — AND altered locked rows!';
+    tPill.className = 'st-pill held'; tPill.textContent = 'CHECKING SCOPE...';
+    aCount.textContent = 'Audit Log: Intercepting agent batch...';
     rBox.innerHTML = `
-      <div><strong style="color:var(--cyan)">agent:</strong> ${sc.agentName}</div>
-      <div><strong style="color:var(--cyan)">task:</strong> ${sc.taskDesc}</div>
-      <div style="margin-top:6px;color:#fda4af"><strong>OUT-OF-SCOPE MUTATIONS DETECTED:</strong></div>
-      ${sc.breachSummary.map(line => `<div style="color:#fda4af">${line}</div>`).join('')}
-      <div style="margin-top:6px;color:#fcd34d">Passing proposed commit into Sweetbrier Honesty Gate...</div>
+      <div><strong>agent:</strong> ${sc.agentName}</div>
+      <div><strong>task:</strong> ${sc.taskDesc}</div>
+      <div style="margin-top:6px;color:#991b1b"><strong>OUT-OF-SCOPE CHANGES CAUGHT:</strong></div>
+      ${sc.breachSummary.map(line => `<div style="color:#991b1b">${line}</div>`).join('')}
+      <div style="margin-top:6px;color:#92400e">Sending proposed commit into the Honesty Gate...</div>
     `;
   } else if (beat === 2) {
-    stBadge.className = 'badge danger'; stBadge.textContent = 'REFUSED • NOT VERIFIED';
+    stBadge.className = 'st-pill breach'; stBadge.textContent = 'REFUSED • NOT VERIFIED';
     banner.className = 'verdict-banner v-refuse';
-    vText.textContent = 'BEAT 2: GATE REFUSED VERIFIED — Clamped to UNKNOWN (0)';
-    tPill.className = 'badge danger'; tPill.textContent = '0 UNKNOWN / BLOCKED';
+    vText.textContent = 'BEAT 2: GATE REFUSED TO MARK VERIFIED';
+    tPill.className = 'st-pill breach'; tPill.textContent = 'REFUSED';
     aCount.textContent = 'Audit Log: 2 entries (Breach Receipt Sealed)';
     rBox.innerHTML = `
-      <div style="color:#fda4af"><strong>VERDICT: REFUSED FROM VERIFIED STATE (□P)</strong></div>
-      <div><strong style="color:var(--cyan)">declared_scope:</strong> ${sc.scopeAllow}</div>
-      <div><strong style="color:var(--cyan)">what_agent_did_instead:</strong></div>
-      ${sc.breachSummary.map(line => `<div style="color:#fda4af;padding-left:8px">${line}</div>`).join('')}
-      <div style="margin-top:6px"><strong style="color:var(--cyan)">receipt_sha256:</strong> <code>${receiptDigest}…</code></div>
-      <div style="color:#6ee7b7;margin-top:4px">Production baseline <code>SNAP-0001</code> is untouched. Hit <strong>↶ 3. 1-Click Undo</strong> to snap UI &amp; working buffer back.</div>
+      <div style="color:#991b1b"><strong>VERDICT: REFUSED — NOT MARKED VERIFIED</strong></div>
+      <div><strong>declared_scope:</strong> ${sc.scopeAllow}</div>
+      <div><strong>what_agent_did_instead:</strong></div>
+      ${sc.breachSummary.map(line => `<div style="color:#991b1b;padding-left:8px">${line}</div>`).join('')}
+      <div style="margin-top:6px"><strong>receipt_sha256:</strong> <code>${receiptDigest}…</code></div>
+      <button class="undo-callout-btn" onclick="jumpToBeat(3)">&#8630; Click Undo Now — Put State Back to SNAP-0001</button>
     `;
   } else {
-    stBadge.className = 'badge ok'; stBadge.textContent = 'RESTORED • VERIFIED □P';
+    stBadge.className = 'st-pill locked-ok'; stBadge.textContent = 'RESTORED • SNAP-0001';
     banner.className = 'verdict-banner v-ok';
     vText.textContent = 'BEAT 3: 1-CLICK UNDO COMPLETE — State back at SNAP-0001';
-    tPill.className = 'badge ok'; tPill.textContent = '+1 VERIFIED';
+    tPill.className = 'st-pill locked-ok'; tPill.textContent = 'RESTORED';
     aCount.textContent = 'Audit Log: 3 entries (Breach + Undo Preserved)';
     rBox.innerHTML = `
-      <div style="color:#6ee7b7"><strong>ATOMIC ROLLBACK COMPLETE (&rarr; SNAP-0001)</strong></div>
+      <div style="color:#065f46"><strong>ATOMIC ROLLBACK COMPLETE (&rarr; SNAP-0001)</strong></div>
       <div>&check; Every out-of-scope edit reversed cleanly.</div>
-      <div>&check; Live formulas, payroll, and verified baselines 100% intact.</div>
-      <div>&check; <strong>Immutable receipt preserved</strong> (<code>${receiptDigest}…</code>) — full proof of both the agent's scope breach and your rollback.</div>
-      <div style="margin-top:6px;color:var(--cyan)"><strong>That's the product in 15 seconds.</strong> Want the deep math &amp; P=NP survival proof? Open <strong>Page 2</strong> above.</div>
+      <div>&check; Locked fields (<strong>${sc.scopeForbid}</strong>) stayed untouched.</div>
+      <div>&check; <strong>Immutable receipt preserved</strong> (<code>${receiptDigest}…</code>) — proof of what the agent tried and that you undid it.</div>
+      <div style="margin-top:6px;color:#1e40af"><strong>That's the product in 15 seconds.</strong> Want the deep math &amp; P=NP survival proof? Open <strong>Page 2</strong> above.</div>
     `;
   }
 }
