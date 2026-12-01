@@ -1,112 +1,220 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
-<title>Econometric Conflict Wargame &amp; Stylometric Audit: Delaware Draft AIC Bill | A Technique</title>
+<title>Econometric Conflict Wargame &amp; Stylometric Audit: Delaware Draft AIC Bill — uh-oh! TECHNIQUE</title>
+<link rel="stylesheet" href="../../uhoh-theme.css"/>
 <style>
   :root {
-    --bg: #0b0d14; --panel: #131724; --panel2: #1a2032; --border: #2c3552;
-    --txt: #f3f5fb; --muted: #9aa5c4; --red: #f43f5e; --amber: #f59e0b;
-    --green: #10b981; --cyan: #38bdf8; --violet: #a78bfa;
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --violet: #5b21b6;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, Segoe UI, sans-serif; line-height: 1.52; }
-  .wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #101420; border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 11px; padding: 10px 16px; font-size: 12.5px; }
-  header.hero { background: linear-gradient(135deg, #1d1528, #101524); border: 1px solid var(--border); border-radius: 15px; padding: 22px 26px; }
-  .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); font-weight: 700; }
-  h1 { margin: 6px 0 8px; font-size: 26px; letter-spacing: -0.02em; }
-  .sub { margin: 0; color: var(--muted); font-size: 14px; max-width: 1080px; }
-  .corridor-bar { display: flex; flex-wrap: wrap; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 12px 15px; align-items: center; justify-content: space-between; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.56;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 22px 20px 72px; display: flex; flex-direction: column; gap: 20px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+  .hero-mast {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--red);
+    border-radius: 14px; padding: 24px 26px;
+  }
+  .eyebrow {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); font-weight: 800;
+  }
+  h1 {
+    margin: 8px 0 10px; font-size: 29px; line-height: 1.18; letter-spacing: -0.02em;
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .sub { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.6; max-width: 1060px; }
+  .corridor-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 11px; padding: 11px 14px; align-items: center; justify-content: space-between;
+  }
   .btns { display: flex; flex-wrap: wrap; gap: 7px; }
+  button {
+    background: #ffffff; color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  button:hover { border-color: var(--red); color: var(--red); }
+  button.active, button.cor-btn.active {
+    background: var(--red) !important; color: #ffffff !important; border-color: var(--red) !important;
+  }
   .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   @media (max-width: 980px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .grid4 { grid-template-columns: 1fr; } }
-  .grid2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
   @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-  .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .card h3 { margin: 14px 0 6px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--amber); }
-  .panel-in { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-  .kpi { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0; }
-  .small { font-size: 12.5px; color: var(--muted); }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-  .badge.red { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.5); }
-  .badge.amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.5); }
-  .badge.green { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
-  .badge.cyan { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
+  }
+  .card h2 {
+    margin: 0 0 10px; font-size: 17px; color: var(--ink); font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .card h3 {
+    margin: 15px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--red); font-weight: 800; font-family: ui-monospace, Consolas, monospace;
+  }
+  .panel-in {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; color: var(--ink); }
+  .kpi.red { color: var(--red); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.violet { color: var(--violet); }
+  .kpi.green { color: var(--green); }
+  .small { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.blue { background: var(--blue-tint); color: var(--blue); border: 1px solid var(--blue-border); }
   input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; }
-  button { background: var(--panel2); color: var(--txt); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.12s; }
-  button.active, button:hover { background: var(--red); color: #fff; border-color: var(--red); }
-  button.cor-btn.active { background: var(--cyan); color: #06131f; border-color: var(--cyan); font-weight: 800; }
-  canvas { width: 100%; height: 245px; background: #0c0f19; border: 1px solid var(--border); border-radius: 10px; display: block; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  th { color: var(--cyan); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
-  code { background: #1f263d; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #e2e8f0; white-space: nowrap; }
-  blockquote.statute { margin: 10px 0; padding: 12px 14px; background: rgba(244,63,94,0.09); border-left: 4px solid var(--red); border-radius: 8px; font-family: Georgia, serif; font-size: 13.5px; color: #f8fafc; }
-  .seal-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; background: #101420; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 12.5px; }
-  a { color: var(--cyan); text-decoration: none; font-weight: 600; }
-  a:hover { text-decoration: underline; }
+  canvas {
+    width: 100%; height: 248px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 10px; display: block;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; background: #ffffff; }
+  th, td { text-align: left; padding: 10px 12px; border: 1px solid var(--border); vertical-align: top; }
+  th {
+    background: var(--surface-2); color: var(--ink); font-size: 11.5px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.04em; font-family: ui-monospace, Consolas, monospace;
+  }
+  td { color: var(--ink-soft); }
+  td strong { color: var(--ink); }
+  .txt-red { color: var(--red-dark); font-weight: 800; }
+  .txt-green { color: var(--green); font-weight: 800; }
+  .txt-amber { color: var(--amber); font-weight: 800; }
+  code {
+    background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px;
+    border-radius: 4px; font-size: 12px; color: var(--red-dark); font-family: ui-monospace, Consolas, monospace;
+    white-space: nowrap;
+  }
+  blockquote.statute {
+    margin: 10px 0; padding: 13px 16px; background: var(--red-tint); border: 1px solid var(--red-border);
+    border-left: 4px solid var(--red); border-radius: 0 9px 9px 0;
+    font-family: Georgia, 'Times New Roman', serif; font-size: 14px; color: var(--ink); line-height: 1.55;
+  }
+  .seal-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--ink);
+    border-radius: 12px; padding: 14px 18px; font-size: 12.5px;
+  }
+  .seal-bar a { color: var(--red); text-decoration: none; font-weight: 700; font-family: ui-monospace, Consolas, monospace; }
+  .seal-bar a:hover { text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="../../uhoh-theme.css"/>
 </head>
 <body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../index.html">Delaware AIC Action Kit</a>
+      <a href="../../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../../mi-stats/index.html">MI = Statistics</a>
+      <a href="../../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
 <div class="wrap">
-  <div class="top-bar">
+  <div class="crumb">
     <div>
-      <strong style="color:#fda4af">Econometric Wargame &amp; Stylometric Audit (<code>probabilistic_structural</code>):</strong>
-      Primary Source: Delaware Draft HB (<code>DLS : MJC : AF #4801530178</code>, June 2, 2026, 36 pp., SHA-256 <code>3fabaf1fb3c3ac4e…</code>).
-      100% browser-local (<code>connect-src 'none'</code>).
+      <a href="../../index.html">&larr; uh-oh! TECHNIQUE</a> /
+      <a href="../index.html">Delaware AIC Action Portal</a> /
+      <span>Econometric Conflict Wargame &amp; Stylometric Audit</span>
     </div>
-    <a href="../index.html">&larr; Back to Delaware AIC Action Portal</a>
+    <span class="badge red">Primary PDF SHA-256: 3fabaf1fb3c3ac4e… (DLS #4801530178, June 2, 2026)</span>
   </div>
 
-  <header class="hero">
-    <div class="eyebrow">Statutory Forensics &times; Dal B&oacute;–Miguel–Martin Econometric Conflict Wargame (2027–2041)</div>
+  <section class="hero-mast">
+    <div class="eyebrow">Statutory Forensics &times; Dal B&oacute;–Miguel–Martin Econometric Conflict Wargame (2027–2041 &bull; 10,000 MC Runs)</div>
     <h1>How Delaware's Draft AI Company Act Lowers the Price of War in Africa — From The Gambia's Remittance Squeeze to the Compute-Mineral Corridor</h1>
     <p class="sub">
-      Chartering software-managed shells (<code>&sect; 81-102(15)</code>) at a flat <code>$1,000/yr</code> tax (<code>&sect; 81-802</code>) with FOIA-sealed records (<code>&sect; 8011</code>) and agency-law immunity—even for acts <em>&ldquo;another person takes&hellip; at the direction of the AIC&rdquo;</em> (<code>&sect; 81-303(c)</code>)—triggers a 4-stage domino chain: global BPO &amp; diaspora remittance wages compress while Machine-to-Machine (M2M) compute output explodes, lowering armed recruitment costs across Africa while bidding up point-source mineral enclaves.
+      Chartering autonomous software-managed shells (<code>&sect; 81-102(15)</code>) at a flat <code>$1,000/yr</code> tax (<code>&sect; 81-802</code>) with FOIA-sealed records (<code>&sect; 8011</code>) and agency-law immunity—even for acts <em>&ldquo;another person takes&hellip; at the direction of the AIC&rdquo;</em> (<code>&sect; 81-303(c)</code>)—triggers a 4-stage domino chain: global BPO &amp; diaspora remittance wages compress while Machine-to-Machine (M2M) compute output explodes without human counterparties, cutting armed recruitment costs across Sub-Saharan Africa while bidding up point-source mineral enclaves.
     </p>
 
     <!-- REGIONAL CORRIDOR SELECTOR -->
     <div class="corridor-bar" style="margin-top:16px">
       <div class="btns" id="corridorBtns">
         <button class="cor-btn active" data-cor="all_ssa_40" onclick="selectCorridor('all_ssa_40')">1. All 40 SSA States</button>
-        <button class="cor-btn" data-cor="the_gambia_spotlight" onclick="selectCorridor('the_gambia_spotlight')">2. Spotlight: The Gambia (Remittances ~24.5% GDP)</button>
+        <button class="cor-btn" data-cor="the_gambia_spotlight" onclick="selectCorridor('the_gambia_spotlight')">2. Spotlight: The Gambia (~24.5% GDP Remittances)</button>
         <button class="cor-btn" data-cor="mineral_corridor_10" onclick="selectCorridor('mineral_corridor_10')">3. Compute-Mineral Corridor (10 States — Worst Fighting)</button>
         <button class="cor-btn" data-cor="remittance_bpo_coast_8" onclick="selectCorridor('remittance_bpo_coast_8')">4. High-Remittance &amp; BPO Coast (8 States)</button>
       </div>
-      <span class="badge cyan" id="corridorBadge">40-Country Continental Panel</span>
+      <span class="badge blue" id="corridorBadge">40-Country Continental Panel</span>
     </div>
 
-    <div class="panel-in" id="corridorNoteBox" style="margin-top:10px;border-left:3px solid var(--cyan);font-size:13px"></div>
+    <div class="panel-in" id="corridorNoteBox" style="margin-top:12px;border-left:4px solid var(--red);font-size:13.5px;color:var(--ink-soft)"></div>
 
-    <div class="grid4" style="margin-top:12px">
+    <div class="grid4" style="margin-top:14px">
       <div class="panel-in">
         <div class="small">1,000-Fighter Force Cost (2041)</div>
-        <div class="kpi" style="color:#fda4af" id="kpiWarCost">$4.01M / yr</div>
+        <div class="kpi red" id="kpiWarCost">$4.01M / yr</div>
         <div class="small" id="kpiWarDelta">&minus;19.2% cheaper vs. Status Quo ($4.96M)</div>
       </div>
       <div class="panel-in">
-        <div class="small" id="kpiConfLabel">2041 Conflict Hazard &amp; 15-Yr Excess</div>
-        <div class="kpi" style="color:var(--amber)" id="kpiExcessCy">+50.5 country-yrs</div>
+        <div class="small">2041 Conflict Hazard &amp; 15-Yr Excess</div>
+        <div class="kpi amber" id="kpiExcessCy">+50.5 country-yrs</div>
         <div class="small" id="kpiProbAll">2041 annual hazard: 36.6% (vs 20.9% SQ)</div>
       </div>
       <div class="panel-in">
         <div class="small">AI-vs-Human Crossover Year (t*)</div>
-        <div class="kpi" style="color:var(--violet)" id="kpiCrossover">2038</div>
+        <div class="kpi violet" id="kpiCrossover">2038</div>
         <div class="small" id="kpiMultiple">AIC Treasury &ge; 20&times; Battalion Cost (&lt;5% budget)</div>
       </div>
       <div class="panel-in">
         <div class="small">Pro-Trade Booked AuI Dividend</div>
-        <div class="kpi" style="color:#6ee7b7" id="kpiSavedCy">74.2 yrs saved</div>
-        <div class="small" id="kpiWageLift">2041 Human Wage Index: 136.3 vs 92.3 (Ch.81)</div>
+        <div class="kpi green" id="kpiSavedCy">74.2 yrs saved</div>
+        <div class="small" id="kpiWageLift">2041 Wage Index: 136.3 vs 92.3 (Ch.81)</div>
       </div>
     </div>
-  </header>
+  </section>
 
   <!-- INTERACTIVE ECONOMETRIC WARGAME -->
   <section class="grid2">
@@ -119,15 +227,15 @@
         Test sensitivity across peer-reviewed conflict-econometrics priors (<em>Miguel, Satyanath &amp; Sergenti 2004 JPE</em> IV vs. <em>Kim &amp; Rousseau 2005</em> conservative simultaneity attenuation):
       </p>
 
-      <div class="btns" style="margin-bottom:12px">
+      <div class="btns" style="margin-bottom:14px">
         <button class="active" id="preMed" onclick="applyPreset(0.53, 0.45, 1.85, 0.37, 'preMed')">10k MC Median</button>
         <button id="preCons" onclick="applyPreset(0.42, 0.34, 1.10, 0.24, 'preCons')">Conservative (Kim–Rousseau)</button>
         <button id="preHigh" onclick="applyPreset(0.65, 0.55, 2.35, 0.48, 'preHigh')">Rapid Copycat Fleet Wave</button>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:11px">
+      <div style="display:flex;flex-direction:column;gap:12px">
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink)">
             <span>Global AIC B2B / Service Fleet Capture Ceiling (s<sub>max</sub>)</span>
             <strong id="lblSmax">53%</strong>
           </div>
@@ -135,7 +243,7 @@
         </div>
 
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink)">
             <span>Global Wage &amp; Remittance Transmission (&epsilon;<sub>w</sub>)</span>
             <strong id="lblEw">0.45</strong>
           </div>
@@ -143,7 +251,7 @@
         </div>
 
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink)">
             <span>Opportunity-Cost Conflict Elasticity (&beta;<sub>opp</sub>, Miguel / Dal B&oacute;)</span>
             <strong id="lblBopp">1.85</strong>
           </div>
@@ -151,7 +259,7 @@
         </div>
 
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink)">
             <span>Compute-Mineral Rapacity + Trade-Peace Dilution (&beta;<sub>rap</sub>)</span>
             <strong id="lblBrap">0.37</strong>
           </div>
@@ -171,18 +279,18 @@
     <div class="card">
       <h2>
         <span>2. Simulated 15-Year Trajectories (2027–2041)</span>
-        <span class="badge red">Red = Ch. 81 AIC &bull; Cyan = Status Quo &bull; Green = Pro-Trade AuI</span>
+        <span class="badge red">Red = Ch. 81 &bull; Blue = Status Quo &bull; Green = Pro-Trade AuI</span>
       </h2>
 
-      <h3 style="margin-top:4px" id="chartATitle">Chart A — Annual Conflict Probability (%) &amp; 1,000-Fighter Sustainment Cost ($M USD/yr)</h3>
-      <canvas id="cvConflict" width="680" height="245"></canvas>
+      <h3 style="margin-top:4px">Chart A — Annual Conflict Hazard (%) &amp; 1,000-Fighter Sustainment Cost ($M USD/yr)</h3>
+      <canvas id="cvConflict" width="680" height="248"></canvas>
 
       <h3>Chart B — The Great Decoupling: M2M Enclave Output vs. Local Human Reservation Wage Index (2027 = 100)</h3>
-      <canvas id="cvDecouple" width="680" height="245"></canvas>
+      <canvas id="cvDecouple" width="680" height="248"></canvas>
     </div>
   </section>
 
-  <!-- REGIONAL CORRIDOR COMPARISON TABLE (10,000 MONTE CARLO RUNS) -->
+  <!-- REGIONAL CORRIDOR COMPARISON TABLE -->
   <section class="card">
     <h2>
       <span>3. Disaggregated 10,000-Run Monte Carlo Results: The Gambia vs. Compute-Mineral Corridor</span>
@@ -202,23 +310,23 @@
       <tbody>
         <tr>
           <td><strong>Spotlight: The Gambia</strong><br/><span class="small">~24.5% GDP remittances; Brikama/Farato youth service economy (1 state)</span></td>
-          <td><strong style="color:#fda4af">82.5</strong> vs 118.2 vs <strong style="color:#6ee7b7">142.7</strong><br/><span class="small">(&minus;30.2% Ch.81 squeeze; +73.0% AuI lift)</span></td>
+          <td><span class="txt-red">82.5</span> vs 118.2 vs <span class="txt-green">142.7</span><br/><span class="small">(&minus;30.2% Ch.81 squeeze; +73.0% AuI lift)</span></td>
           <td><strong>$3.41M</strong> vs $4.50M<br/><span class="small">(&minus;24.2% cheaper)</span></td>
-          <td>6.0% &rarr; <strong style="color:#fcd34d">11.7%</strong> vs <strong style="color:#6ee7b7">3.6%</strong></td>
+          <td>6.0% &rarr; <span class="txt-amber">11.7%</span> vs <span class="txt-green">3.6%</span></td>
           <td><strong>+0.48 yrs</strong> (<code>[+0.26, +0.85]</code>)<br/><span class="small">0.68 yrs prevented by AuI</span></td>
           <td><strong>2039</strong> (<code>52.4&times;</code>)</td>
         </tr>
         <tr>
           <td><strong>Compute-Mineral Corridor (10 States)</strong><br/><span class="small">DRC, Zambia, Guinea, Mali, Burkina, Niger, Zimbabwe, Mozambique…</span></td>
-          <td><strong style="color:#fda4af">91.1</strong> vs 118.2 vs <strong style="color:#6ee7b7">134.3</strong><br/><span class="small">(&minus;23.0% wage squeeze + 2.15&times; mineral boom)</span></td>
+          <td><span class="txt-red">91.1</span> vs 118.2 vs <span class="txt-green">134.3</span><br/><span class="small">(&minus;23.0% wage squeeze + 2.15&times; mineral boom)</span></td>
           <td><strong>$3.68M</strong> vs $4.60M<br/><span class="small">(&minus;19.9% cheaper)</span></td>
-          <td>34.0% &rarr; <strong style="color:#fda4af">56.3%</strong> vs <strong style="color:#6ee7b7">24.5%</strong><br/><span class="small">(~6 of 10 states at war!)</span></td>
-          <td><strong style="color:#fda4af">+19.38 yrs</strong> (<code>[+12.7, +28.1]</code>)<br/><span class="small">27.13 yrs prevented by AuI</span></td>
-          <td><strong style="color:#fda4af">2037</strong> (<code>86.9&times;</code>; 97.9% cross)</td>
+          <td>34.0% &rarr; <span class="txt-red">56.3%</span> vs <span class="txt-green">24.5%</span><br/><span class="small">(~6 of 10 states at war!)</span></td>
+          <td><span class="txt-red">+19.38 yrs</span> (<code>[+12.7, +28.1]</code>)<br/><span class="small">27.13 yrs prevented by AuI</span></td>
+          <td><span class="txt-red">2037</span> (<code>86.9&times;</code>; 97.9% cross)</td>
         </tr>
         <tr>
           <td><strong>High-Remittance &amp; BPO Coast (8 States)</strong><br/><span class="small">The Gambia, Senegal, Nigeria, Ghana, Kenya, Rwanda, C&ocirc;te d'Ivoire, Benin</span></td>
-          <td><strong style="color:#fda4af">85.1</strong> vs 118.2 vs <strong style="color:#6ee7b7">140.8</strong><br/><span class="small">(&minus;28.0% tradable/remittance squeeze)</span></td>
+          <td><span class="txt-red">85.1</span> vs 118.2 vs <span class="txt-green">140.8</span><br/><span class="small">(&minus;28.0% tradable/remittance squeeze)</span></td>
           <td><strong>$3.78M</strong> vs $4.91M<br/><span class="small">(&minus;22.9% cheaper)</span></td>
           <td>18.0% &rarr; <strong>31.4%</strong> vs <strong>11.5%</strong></td>
           <td><strong>+9.14 yrs</strong> (<code>[+5.4, +15.0]</code>)<br/><span class="small">13.55 yrs prevented by AuI</span></td>
@@ -226,7 +334,7 @@
         </tr>
         <tr>
           <td><strong>All 40 SSA Countries (Continental)</strong><br/><span class="small">Full 40-state Sub-Saharan Africa panel</span></td>
-          <td><strong style="color:#fda4af">92.3</strong> vs 118.2 vs <strong style="color:#6ee7b7">136.3</strong><br/><span class="small">(&minus;21.9% vs Status Quo)</span></td>
+          <td><span class="txt-red">92.3</span> vs 118.2 vs <span class="txt-green">136.3</span><br/><span class="small">(&minus;21.9% vs Status Quo)</span></td>
           <td><strong>$4.01M</strong> vs $4.96M<br/><span class="small">(&minus;19.2% cheaper)</span></td>
           <td>22.0% &rarr; <strong>36.6%</strong> vs <strong>14.9%</strong></td>
           <td><strong>+50.47 yrs</strong> (<code>[+31.7, +77.6]</code>)<br/><span class="small">74.19 yrs prevented by AuI</span></td>
@@ -266,7 +374,7 @@
           <td>5,148</td>
           <td>0.5696</td>
           <td>28.4 w</td>
-          <td><strong style="color:#fcd34d">56.4%</strong> (22 <code>shall</code> / 17 <code>must</code>)</td>
+          <td><span class="txt-amber">56.4%</span> (22 <code>shall</code> / 17 <code>must</code>)</td>
           <td><strong>7 : 2</strong> (&sect; 8011 FOIA blackout)</td>
           <td><strong>&Delta; = 0.5890</strong> (<code>p = 0.0001</code>)</td>
         </tr>
@@ -277,7 +385,7 @@
           <td>0.5995</td>
           <td>19.8 w</td>
           <td><strong>0.0%</strong> (0 <code>shall</code> / 10 <code>must</code>)</td>
-          <td><strong style="color:#fda4af">6 : 1</strong> (&sect; 81-303c agency shield)</td>
+          <td><span class="txt-red">6 : 1</span> (&sect; 81-303c agency shield)</td>
           <td><strong>&Delta; = 0.4863</strong> (<code>p = 0.0479</code>)</td>
         </tr>
         <tr>
@@ -296,7 +404,7 @@
 
   <!-- REPRODUCIBLE VERIFIERS & CSV DOWNLOADS -->
   <div class="seal-bar">
-    <div><strong>Zero-Dependency Reproducible Verifiers &amp; Primary Datasets:</strong></div>
+    <div><strong>Zero-Dependency Reproducible Verifiers &amp; Primary Datasets (SHA-256 Verified):</strong></div>
     <div style="display:flex;flex-wrap:wrap;gap:14px">
       <a href="./econometric_wargame_africa_sim.py" download>econometric_wargame_africa_sim.py</a>
       <a href="./stylometric_audit_de_aic.py" download>stylometric_audit_de_aic.py</a>
@@ -316,22 +424,22 @@ const CORRIDORS = {
   all_ssa_40: {
     badge: '40-Country Continental Panel',
     n: 40, p0: 0.22, baseWar: 4.80, wMult: 1.00, mMult: 1.00, auiLift: 0.28, trMult: 1.00,
-    note: '<strong>Continental Sub-Saharan Africa (40 States):</strong> Combines the diaspora-remittance &amp; urban BPO wage squeeze in coastal economies with surging capital-intensive datacenter/grid mineral rents in the interior extraction belt.'
+    note: '<strong style="color:#111111">Continental Sub-Saharan Africa (40 States):</strong> Combines the diaspora-remittance &amp; urban BPO wage squeeze in coastal economies with surging capital-intensive datacenter/grid mineral rents in the interior extraction belt.'
   },
   the_gambia_spotlight: {
     badge: 'The Gambia Spotlight (1 Country)',
     n: 1, p0: 0.06, baseWar: 4.35, wMult: 1.38, mMult: 0.12, auiLift: 0.38, trMult: 0.75,
-    note: '<strong>The Gambia Spotlight (Brikama / Farato / Banjul):</strong> Personal remittances exceed <strong>~24.5% of GDP</strong>. Under Ch. 81, white-collar/service displacement in North America &amp; Europe crushes remittance inflows and youth reservation wages (&minus;30.2% vs Status Quo), doubling fragility risk even without mineral rapacity. Conversely, <strong>pro-trade human-booked AuI</strong> across Gambian cooperatives, schools &amp; clinics lifts real youth income by <strong>+73%</strong> over the Ch. 81 path and cuts instability risk to 3.6%.'
+    note: '<strong style="color:#111111">The Gambia Spotlight (Brikama / Farato / Banjul):</strong> Personal remittances exceed <strong>~24.5% of GDP</strong>. Under Ch. 81, white-collar/service displacement in North America &amp; Europe crushes remittance inflows and youth reservation wages (&minus;30.2% vs Status Quo), doubling fragility risk even without mineral rapacity. Conversely, <strong>pro-trade human-booked AuI</strong> across Gambian cooperatives, schools &amp; clinics lifts real youth income by <strong>+73%</strong> over the Ch. 81 path and cuts instability risk to 3.6%.'
   },
   mineral_corridor_10: {
     badge: 'Compute-Mineral Belt (10 States — Highest Conflict)',
     n: 10, p0: 0.34, baseWar: 4.45, wMult: 1.05, mMult: 2.15, auiLift: 0.25, trMult: 1.35,
-    note: '<strong>Critical Compute-Mineral Corridor (DRC, Zambia, Guinea, Mali, Burkina Faso, Niger, Zimbabwe, Mozambique, Madagascar, Sierra Leone):</strong> Both blades of <em>Dal B&oacute; &amp; Dal B&oacute; (2011)</em> strike at full force—falling youth wages cut fighter recruitment costs (&minus;19.9%) at the exact moment 14.6&times; M2M compute/grid expansion bids up enclave cobalt, copper, coltan, lithium &amp; bauxite rents, pushing conflict probability past <strong>56%</strong> and triggering <code>&sect; 81-303(c)</code> private-force crossover earliest (<strong>2037</strong>).'
+    note: '<strong style="color:#111111">Critical Compute-Mineral Corridor (DRC, Zambia, Guinea, Mali, Burkina Faso, Niger, Zimbabwe, Mozambique, Madagascar, Sierra Leone):</strong> Both blades of <em>Dal B&oacute; &amp; Dal B&oacute; (2011)</em> strike at full force—falling youth wages cut fighter recruitment costs (&minus;19.9%) at the exact moment 14.6&times; M2M compute/grid expansion bids up enclave cobalt, copper, coltan, lithium &amp; bauxite rents, pushing conflict probability past <strong>56%</strong> and triggering <code>&sect; 81-303(c)</code> private-force crossover earliest (<strong>2037</strong>).'
   },
   remittance_bpo_coast_8: {
     badge: 'High-Remittance & BPO Coast (8 States)',
     n: 8, p0: 0.18, baseWar: 4.75, wMult: 1.28, mMult: 0.38, auiLift: 0.35, trMult: 0.90,
-    note: '<strong>High-Remittance &amp; BPO Coastal Corridor (The Gambia, Senegal, Nigeria, Ghana, Kenya, Rwanda, C&ocirc;te d\'Ivoire, Benin):</strong> Suffers the steepest tradable service-export and diaspora remittance compression (&minus;28.0% vs Status Quo), pulling up the urban youth employment ladder.'
+    note: '<strong style="color:#111111">High-Remittance &amp; BPO Coastal Corridor (The Gambia, Senegal, Nigeria, Ghana, Kenya, Rwanda, C&ocirc;te d\'Ivoire, Benin):</strong> Suffers the steepest tradable service-export and diaspora remittance compression (&minus;28.0% vs Status Quo), pulling up the urban youth employment ladder.'
   }
 };
 
@@ -437,57 +545,61 @@ function drawChartConflict(sq, aic, aui, crossYear) {
   const cv = document.getElementById('cvConflict');
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  const pad = { l: 48, r: 48, t: 22, b: 28 };
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  const pad = { l: 48, r: 48, t: 26, b: 28 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
-  const maxProb = Math.max(40, ...aic.probPct) * 1.08;
+  const maxProb = Math.max(40, ...aic.probPct) * 1.1;
   const yProb = v => pad.t + ph * (1 - v / maxProb);
   const yCost = v => pad.t + ph * (1 - (v - 2.8) / 3.0);
   const xPos = i => pad.l + (i / 14) * pw;
 
-  ctx.strokeStyle = '#1f2840'; ctx.lineWidth = 1;
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
   for (let g = 0; g <= 4; g++) {
     const yy = pad.t + (g / 4) * ph;
     ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
-    ctx.fillStyle = '#9aa5c4'; ctx.font = '10.5px monospace';
+    ctx.fillStyle = '#52525b'; ctx.font = '600 10.5px monospace';
     ctx.fillText(Math.round(maxProb * (1 - g / 4)) + '%', 10, yy + 4);
   }
 
   if (crossYear) {
     const cx = xPos(crossYear - 2027);
-    ctx.strokeStyle = 'rgba(167,139,250,0.65)'; ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#5b21b6'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, H - pad.b); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#c4b5fd'; ctx.font = '11px sans-serif';
-    ctx.fillText(`t*=${crossYear} (AI>=20x Force)`, Math.min(cx + 4, W - 165), pad.t + 12);
+    ctx.fillStyle = '#5b21b6'; ctx.font = '700 11px sans-serif';
+    ctx.fillText(`t*=${crossYear} (AI >= 20x Force)`, Math.min(cx + 5, W - 170), pad.t + 14);
   }
 
   const plotLine = (arr, yFn, color, dash = []) => {
-    ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.setLineDash(dash);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.setLineDash(dash);
     ctx.beginPath();
     arr.forEach((v, i) => i === 0 ? ctx.moveTo(xPos(i), yFn(v)) : ctx.lineTo(xPos(i), yFn(v)));
     ctx.stroke(); ctx.setLineDash([]);
   };
 
-  plotLine(aic.probPct, yProb, '#f43f5e');
-  plotLine(sq.probPct, yProb, '#38bdf8');
-  plotLine(aui.probPct, yProb, '#10b981');
-  plotLine(aic.warCost, yCost, '#f59e0b', [5, 4]);
+  plotLine(aic.probPct, yProb, '#cc1f1f');
+  plotLine(sq.probPct, yProb, '#1d4ed8');
+  plotLine(aui.probPct, yProb, '#047857');
+  plotLine(aic.warCost, yCost, '#b45309', [5, 4]);
 
-  ctx.fillStyle = '#9aa5c4'; ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#374151'; ctx.font = '600 11px sans-serif';
   [2027, 2031, 2035, 2039, 2041].forEach(yr => ctx.fillText(String(yr), xPos(yr - 2027) - 12, H - 8));
-  ctx.fillStyle = '#f43f5e'; ctx.fillText('Conflict % (Ch.81)', pad.l + 6, pad.t + 13);
-  ctx.fillStyle = '#10b981'; ctx.fillText('Conflict % (Pro-Trade AuI)', pad.l + 130, pad.t + 13);
-  ctx.fillStyle = '#f59e0b'; ctx.fillText('Dashed: 1k-Fighter Cost ($M)', pad.l + 295, pad.t + 13);
+  ctx.font = '700 11px sans-serif';
+  ctx.fillStyle = '#cc1f1f'; ctx.fillText('■ Conflict % (Ch. 81)', pad.l + 4, 15);
+  ctx.fillStyle = '#1d4ed8'; ctx.fillText('■ Status Quo', pad.l + 135, 15);
+  ctx.fillStyle = '#047857'; ctx.fillText('■ Pro-Trade AuI', pad.l + 225, 15);
+  ctx.fillStyle = '#b45309'; ctx.fillText('--- 1k-Fighter Cost ($M)', pad.l + 335, 15);
 }
 
 function drawChartDecouple(sq, aic, aui) {
   const cv = document.getElementById('cvDecouple');
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  const pad = { l: 48, r: 24, t: 22, b: 28 };
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  const pad = { l: 48, r: 24, t: 26, b: 28 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const xPos = i => pad.l + (i / 14) * pw;
   const yLog = v => {
@@ -495,31 +607,33 @@ function drawChartDecouple(sq, aic, aui) {
     return pad.t + ph * (1 - (Math.log(Math.max(70, v)) - lo) / (hi - lo));
   };
 
-  ctx.strokeStyle = '#1f2840'; ctx.lineWidth = 1;
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
   [80, 150, 400, 1200].forEach(val => {
     const yy = yLog(val);
     ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
-    ctx.fillStyle = '#9aa5c4'; ctx.font = '10.5px monospace';
+    ctx.fillStyle = '#52525b'; ctx.font = '600 10.5px monospace';
     ctx.fillText(String(val), 10, yy + 4);
   });
 
   const plot = (arr, color, dash = []) => {
-    ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.setLineDash(dash);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.setLineDash(dash);
     ctx.beginPath();
     arr.forEach((v, i) => i === 0 ? ctx.moveTo(xPos(i), yLog(v)) : ctx.lineTo(xPos(i), yLog(v)));
     ctx.stroke(); ctx.setLineDash([]);
   };
 
-  plot(aic.m2m, '#a78bfa', [5, 3]);
-  plot(aic.wage, '#f43f5e');
-  plot(sq.wage, '#38bdf8');
-  plot(aui.wage, '#10b981');
+  plot(aic.m2m, '#5b21b6', [5, 3]);
+  plot(aic.wage, '#cc1f1f');
+  plot(sq.wage, '#1d4ed8');
+  plot(aui.wage, '#047857');
 
-  ctx.fillStyle = '#9aa5c4'; ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#374151'; ctx.font = '600 11px sans-serif';
   [2027, 2031, 2035, 2039, 2041].forEach(yr => ctx.fillText(String(yr), xPos(yr - 2027) - 12, H - 8));
-  ctx.fillStyle = '#a78bfa'; ctx.fillText('M2M Enclave Output (Ch.81, log)', pad.l + 6, pad.t + 13);
-  ctx.fillStyle = '#f43f5e'; ctx.fillText('Human Wage (Ch.81)', pad.l + 205, pad.t + 13);
-  ctx.fillStyle = '#10b981'; ctx.fillText('Human Wage (Pro-Trade AuI)', pad.l + 335, pad.t + 13);
+  ctx.font = '700 11px sans-serif';
+  ctx.fillStyle = '#5b21b6'; ctx.fillText('--- M2M Enclave Output (log)', pad.l + 4, 15);
+  ctx.fillStyle = '#cc1f1f'; ctx.fillText('■ Human Wage (Ch. 81)', pad.l + 195, 15);
+  ctx.fillStyle = '#1d4ed8'; ctx.fillText('■ Status Quo', pad.l + 345, 15);
+  ctx.fillStyle = '#047857'; ctx.fillText('■ Pro-Trade AuI', pad.l + 435, 15);
 }
 
 recalcWargame();
