@@ -1,0 +1,12 @@
+{
+  "attestation": "probabilistic_structural",
+  "portal": "atechnique.github.io/deck/",
+  "synced_date": "2026-12-01",
+  "backup_original_sha256": "d258fe4177ffeb505fd04160fb58902c388aa8c5a10493a01a3f67cea64a188d",
+  "files": {
+    "sweetbrier-infrastructure-deck-2026-12-01.pdf": {
+      "bytes": 12905,
+      "sha256": "841bed8620a8a3330737ee7b3298a1a97ed759ed9c2f202b81e6d6fc36e72767"
+    }
+  }
+}
