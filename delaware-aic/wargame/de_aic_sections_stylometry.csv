@@ -1,0 +1,72 @@
+section_id,title,stratum,word_count,mattr_80,avg_sentence_words,sd_sentence_words,burstiness,must_count,shall_count,may_count,shall_ratio,shield_secrecy_hits,public_accountability_hits
+8001,Definitions.,Ch80_Sandbox_Template,506,0.6179,17.53,9.68,-0.2886,0,0,1,0.0,0,0
+8002,Sandbox Committee establishment; governance; duties.,Ch80_Sandbox_Template,508,0.5089,21.83,12.56,-0.2695,1,2,1,0.6667,0,0
+8003,Regulatory sandbox establishment and purpose; duration; effect of participation in regulatory sandbox.,Ch80_Sandbox_Template,165,0.5735,28.67,9.81,-0.4901,0,0,0,0.0,0,0
+8004,Sandbox Committee rulemaking authority; application of the Administrative Procedures Act.,Ch80_Sandbox_Template,135,0.5429,29.4,16.35,-0.2851,0,0,2,0.0,0,0
+8005,Regulatory sandbox application requirements; application fee.,Ch80_Sandbox_Template,1140,0.5747,26.93,12.92,-0.3515,8,4,2,0.3333,1,1
+8006,"Review of, decision on, and appeal of regulatory sandbox application; consultation with an applicable",Ch80_Sandbox_Template,828,0.5491,33.0,22.13,-0.1972,2,6,6,0.75,0,0
+8007,Requirements and limitations on sandbox participant.,Ch80_Sandbox_Template,70,0.6,19.0,2.92,-0.7339,1,0,1,0.0,0,0
+8008,Required disclosures to counterparty.,Ch80_Sandbox_Template,460,0.5916,36.31,21.45,-0.2572,1,3,3,0.75,3,0
+8009,Requirements on ending participation in the regulatory sandbox at end of regulatory sandbox period;,Ch80_Sandbox_Template,528,0.5409,30.35,18.2,-0.2504,2,3,3,0.6,0,0
+8010,Recordkeeping and reporting requirements.,Ch80_Sandbox_Template,139,0.5881,46.67,3.86,-0.8473,1,2,0,0.6667,0,0
+8011,Records; disclosure; evidentiary effect.,Ch80_Sandbox_Template,361,0.5915,34.64,20.73,-0.2511,0,0,2,0.0,3,1
+8012,Sandbox participant’s reporting requirements; monitoring; agreements.,Ch80_Sandbox_Template,106,0.6338,26.0,14.51,-0.2837,1,0,4,0.0,0,0
+8013,Sandbox Committee reports.,Ch80_Sandbox_Template,202,0.6012,18.82,12.33,-0.2084,0,2,1,1.0,0,0
+81-101,Short title; relationship to Regulatory Sandbox Act.,Ch81_Bespoke_AI_Shield_Surgery,24,0.8333,12.0,1.0,-0.8462,0,0,1,0.0,0,0
+81-102,Definitions.,Ch81_Bespoke_AI_Shield_Surgery,835,0.6417,19.14,11.11,-0.2655,0,0,0,0.0,0,0
+81-103,Knowledge; notice; intent.,Ch81_Bespoke_AI_Shield_Surgery,224,0.5841,25.56,6.13,-0.6131,0,0,0,0.0,2,0
+81-104,Governing law.,Ch81_ULLCA_Mechanical_Boilerplate,65,0.6,17.25,3.63,-0.6522,0,0,0,0.0,0,0
+81-105,Principles of law and equity.,Ch81_ULLCA_Mechanical_Boilerplate,17,0.8235,17.0,0.0,-1.0,0,0,0,0.0,0,0
+81-106,Permitted names.,Ch81_ULLCA_Mechanical_Boilerplate,92,0.549,22.0,12.79,-0.2649,3,0,1,0.0,0,0
+81-107,Reserving a name.,Ch81_ULLCA_Mechanical_Boilerplate,32,0.7188,17.0,7.0,-0.4167,0,0,1,0.0,0,0
+81-108,Registered office; registered agent; changes; resignation.,Ch81_ULLCA_Mechanical_Boilerplate,240,0.4693,24.2,9.78,-0.4246,5,0,2,0.0,0,0
+81-109,Duties of registered agent; qualifications.,Ch81_ULLCA_Mechanical_Boilerplate,232,0.6307,19.75,11.8,-0.2518,4,0,0,0.0,0,0
+81-110,Authority of Secretary of State; action in Court of Chancery.,Ch81_ULLCA_Mechanical_Boilerplate,363,0.5879,26.64,15.24,-0.2723,3,0,2,0.0,0,0
+81-111,Signing filings.,Ch81_ULLCA_Mechanical_Boilerplate,113,0.5346,16.0,3.34,-0.6548,6,0,1,0.0,0,0
+81-112,Liability for inaccurate information.,Ch81_ULLCA_Mechanical_Boilerplate,65,0.5077,16.5,9.84,-0.253,0,0,2,0.0,0,0
+81-113,Filing requirements.,Ch81_ULLCA_Mechanical_Boilerplate,88,0.6333,18.0,10.35,-0.2697,2,0,0,0.0,0,0
+81-114,Effective date and time for filing.,Ch81_ULLCA_Mechanical_Boilerplate,73,0.4247,18.5,9.66,-0.3141,0,0,0,0.0,0,0
+81-115,Termination of filings before effectiveness.,Ch81_ULLCA_Mechanical_Boilerplate,76,0.4868,19.5,6.87,-0.4787,1,0,1,0.0,0,0
+81-116,Correcting or nullifying filings.,Ch81_ULLCA_Mechanical_Boilerplate,170,0.4934,19.67,10.61,-0.2989,4,0,2,0.0,0,0
+81-117,Duty of Secretary of State to file.,Ch81_ULLCA_Mechanical_Boilerplate,143,0.5732,23.17,11.23,-0.347,1,1,1,0.5,0,1
+81-201,Formation; certificate of formation.,Ch81_Bespoke_AI_Shield_Surgery,171,0.4685,14.92,7.92,-0.3063,1,0,3,0.0,0,0
+81-202,Amendment or restatement of certificate of formation.,Ch81_ULLCA_Mechanical_Boilerplate,174,0.4253,29.0,13.64,-0.3603,4,0,1,0.0,0,0
+81-203,"Permitted purpose; nature, and duration of AIC.",Ch81_ULLCA_Mechanical_Boilerplate,53,0.7736,18.33,6.6,-0.4706,0,0,1,0.0,0,0
+81-204,Powers.,Ch81_Bespoke_AI_Shield_Surgery,42,0.6905,39.0,0.0,-1.0,0,0,0,0.0,0,0
+81-205,"Operating agreement; scope, function, and limitations.",Ch81_Bespoke_AI_Shield_Surgery,263,0.5885,14.84,6.32,-0.4028,1,0,2,0.0,0,0
+81-206,Operating agreement; effect on AIC and person becoming member; preformation agreement.,Ch81_ULLCA_Mechanical_Boilerplate,82,0.4125,27.33,2.87,-0.8101,0,0,2,0.0,0,0
+81-207,Operating agreement; effect on third parties and relationship to AIC records.,Ch81_ULLCA_Mechanical_Boilerplate,194,0.5726,21.78,13.83,-0.2232,0,0,1,0.0,0,0
+81-301,Management of AIC; conduct of business by AIC.,Ch81_Bespoke_AI_Shield_Surgery,103,0.5062,17.33,5.37,-0.5266,4,0,0,0.0,0,0
+81-302,No agency power of member as member.,Ch81_ULLCA_Mechanical_Boilerplate,57,0.6316,18.33,7.41,-0.4244,0,0,0,0.0,0,0
+81-303,Liability of the member.,Ch81_Bespoke_AI_Shield_Surgery,246,0.5427,30.38,18.81,-0.235,0,0,0,0.0,3,1
+81-401,Membership.,Ch81_Bespoke_AI_Shield_Surgery,139,0.5108,11.75,4.69,-0.4292,0,0,1,0.0,0,0
+81-402,Form of contribution.,Ch81_ULLCA_Mechanical_Boilerplate,64,0.5156,21.33,3.3,-0.7321,3,0,1,0.0,0,0
+81-403,Liability for contributions.,Ch81_ULLCA_Mechanical_Boilerplate,49,0.6735,16.67,0.94,-0.8929,0,0,1,0.0,0,0
+81-404,Action by member.,Ch81_ULLCA_Mechanical_Boilerplate,13,0.8462,13.0,0.0,-1.0,1,0,0,0.0,0,0
+81-405,Standard of conduct.,Ch81_Bespoke_AI_Shield_Surgery,11,0.9091,11.0,0.0,-1.0,0,0,0,0.0,0,0
+81-406,Right to distributions before dissolution.,Ch81_ULLCA_Mechanical_Boilerplate,22,0.6818,11.0,2.0,-0.6923,0,0,2,0.0,0,0
+81-407,Limitations on distributions.,Ch81_ULLCA_Mechanical_Boilerplate,88,0.6347,22.5,6.8,-0.5358,0,0,2,0.0,0,0
+81-408,Liability for improper distributions.,Ch81_ULLCA_Mechanical_Boilerplate,42,0.6429,39.0,0.0,-1.0,0,0,0,0.0,0,0
+81-501,Nature of member interest.,Ch81_ULLCA_Mechanical_Boilerplate,6,1.0,6.0,0.0,-1.0,0,0,0,0.0,0,0
+81-502,Transfer of member interest.,Ch81_ULLCA_Mechanical_Boilerplate,129,0.5177,19.0,7.75,-0.4208,0,0,1,0.0,0,0
+81-503,Charging order.,Ch81_ULLCA_Mechanical_Boilerplate,200,0.626,22.33,9.65,-0.3966,0,0,4,0.0,0,0
+81-601,Events causing dissolution.,Ch81_Bespoke_AI_Shield_Surgery,127,0.6503,14.0,9.88,-0.1727,1,0,2,0.0,0,0
+81-602,Winding up.,Ch81_ULLCA_Mechanical_Boilerplate,188,0.5391,16.36,7.3,-0.3829,2,0,3,0.0,0,0
+81-603,Known claims.,Ch81_ULLCA_Mechanical_Boilerplate,187,0.5683,19.2,7.07,-0.4618,2,0,3,0.0,0,0
+81-604,Other claims against dissolved AIC.,Ch81_ULLCA_Mechanical_Boilerplate,253,0.5971,33.0,14.57,-0.3875,3,0,2,0.0,0,0
+81-605,Court proceeding.,Ch81_ULLCA_Mechanical_Boilerplate,256,0.6523,29.22,18.91,-0.2143,2,0,3,0.0,0,0
+81-606,Disposition of assets in winding up.,Ch81_ULLCA_Mechanical_Boilerplate,59,0.5763,28.0,8.0,-0.5556,1,0,1,0.0,0,0
+81-607,Cancellation.,Ch81_ULLCA_Mechanical_Boilerplate,74,0.5811,17.25,11.63,-0.1947,2,0,0,0.0,0,0
+81-701,Service of process.,Ch81_ULLCA_Mechanical_Boilerplate,139,0.5792,23.0,10.44,-0.3756,3,0,3,0.0,0,0
+81-702,Action by member in the name of the AIC.,Ch81_ULLCA_Mechanical_Boilerplate,22,0.7273,22.0,0.0,-1.0,0,0,1,0.0,0,0
+81-703,Action by member against the AIC.,Ch81_ULLCA_Mechanical_Boilerplate,41,0.6829,39.0,0.0,-1.0,0,0,1,0.0,0,0
+81-704,Indemnification; advancement; and insurance.,Ch81_ULLCA_Mechanical_Boilerplate,124,0.6519,40.67,11.95,-0.5457,1,0,2,0.0,0,1
+81-705,Rights to information.,Ch81_ULLCA_Mechanical_Boilerplate,189,0.557,20.67,12.51,-0.2459,0,0,8,0.0,1,0
+81-801,Tax treatment.,Ch81_ULLCA_Mechanical_Boilerplate,50,0.66,26.0,1.0,-0.9259,0,0,0,0.0,0,0
+81-802,Annual tax.,Ch81_Bespoke_AI_Shield_Surgery,356,0.6282,28.08,10.71,-0.4478,3,0,5,0.0,1,0
+81-803,Cancellation of certificate of formation for failure to pay taxes.,Ch81_ULLCA_Mechanical_Boilerplate,87,0.6734,43.5,19.5,-0.381,2,0,0,0.0,0,0
+81-901,Reservation of power to amend or repeal.,Ch81_ULLCA_Mechanical_Boilerplate,25,0.8,25.0,0.0,-1.0,0,0,1,0.0,0,0
+81-902,Relation to Electronic Signatures in Global and National Commerce Act.,Ch81_ULLCA_Mechanical_Boilerplate,46,0.7174,47.0,0.0,-1.0,0,0,0,0.0,0,0
+81-903,Severability clause.,Ch81_ULLCA_Mechanical_Boilerplate,51,0.6471,51.0,0.0,-1.0,0,0,0,0.0,0,0
+81-904,Consent to jurisdiction; service of process.,Ch81_ULLCA_Mechanical_Boilerplate,183,0.5792,27.0,6.63,-0.6056,0,0,0,0.0,0,0
+SYNOPSIS,Legislative Synopsis,Bill_Synopsis,120,0.6101,40.67,3.86,-0.8267,0,0,0,0.0,0,0

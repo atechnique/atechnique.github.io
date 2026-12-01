@@ -1,0 +1,132 @@
+{
+  "attestation": "probabilistic_structural",
+  "monte_carlo_runs": 10000,
+  "horizon": "2027-2041 (15 years)",
+  "corridors": {
+    "all_ssa_40": {
+      "label": "All 40 SSA Countries (Continental Panel)",
+      "n_countries": 40,
+      "p0_conflict_2027": 0.22,
+      "conflict_prob_2041_sq_median": 0.2093,
+      "conflict_prob_2041_ch81_median": 0.3663,
+      "conflict_prob_2041_aui_median": 0.1485,
+      "wage_index_2041_sq": 118.2,
+      "wage_index_2041_ch81": 92.3,
+      "wage_index_2041_aui": 136.3,
+      "wage_pct_change_ch81_vs_sq": -21.9,
+      "battalion_cost_2027_musd": 4.8,
+      "battalion_cost_2041_sq_musd": 4.96,
+      "battalion_cost_2041_ch81_musd": 4.01,
+      "battalion_cost_pct_drop_vs_sq": 19.2,
+      "excess_15yr_conflict_country_years_median": 50.47,
+      "excess_15yr_conflict_country_years_90ci": [
+        31.69,
+        77.58
+      ],
+      "prevented_15yr_conflict_country_years_aui_vs_ch81": 74.19,
+      "coercive_crossover_year_median": 2038,
+      "coercive_crossover_share_by_2041": 0.9196,
+      "coercive_multiple_2041_median": 59.2
+    },
+    "the_gambia_spotlight": {
+      "label": "Spotlight: The Gambia (Remittances ~24.5% GDP, Brikama/Farato Youth Economy)",
+      "n_countries": 1,
+      "p0_conflict_2027": 0.06,
+      "conflict_prob_2041_sq_median": 0.0565,
+      "conflict_prob_2041_ch81_median": 0.1172,
+      "conflict_prob_2041_aui_median": 0.0358,
+      "wage_index_2041_sq": 118.2,
+      "wage_index_2041_ch81": 82.5,
+      "wage_index_2041_aui": 142.7,
+      "wage_pct_change_ch81_vs_sq": -30.2,
+      "battalion_cost_2027_musd": 4.35,
+      "battalion_cost_2041_sq_musd": 4.5,
+      "battalion_cost_2041_ch81_musd": 3.41,
+      "battalion_cost_pct_drop_vs_sq": 24.2,
+      "excess_15yr_conflict_country_years_median": 0.48,
+      "excess_15yr_conflict_country_years_90ci": [
+        0.26,
+        0.85
+      ],
+      "prevented_15yr_conflict_country_years_aui_vs_ch81": 0.68,
+      "coercive_crossover_year_median": 2039,
+      "coercive_crossover_share_by_2041": 0.8885,
+      "coercive_multiple_2041_median": 52.4
+    },
+    "mineral_corridor_10": {
+      "label": "Compute-Mineral Corridor (10 States: DRC, Zambia, Guinea, Sahel, Mozambique...)",
+      "n_countries": 10,
+      "p0_conflict_2027": 0.34,
+      "conflict_prob_2041_sq_median": 0.3259,
+      "conflict_prob_2041_ch81_median": 0.5629,
+      "conflict_prob_2041_aui_median": 0.2449,
+      "wage_index_2041_sq": 118.2,
+      "wage_index_2041_ch81": 91.1,
+      "wage_index_2041_aui": 134.3,
+      "wage_pct_change_ch81_vs_sq": -23.0,
+      "battalion_cost_2027_musd": 4.45,
+      "battalion_cost_2041_sq_musd": 4.6,
+      "battalion_cost_2041_ch81_musd": 3.68,
+      "battalion_cost_pct_drop_vs_sq": 19.9,
+      "excess_15yr_conflict_country_years_median": 19.38,
+      "excess_15yr_conflict_country_years_90ci": [
+        12.72,
+        28.07
+      ],
+      "prevented_15yr_conflict_country_years_aui_vs_ch81": 27.13,
+      "coercive_crossover_year_median": 2037,
+      "coercive_crossover_share_by_2041": 0.9794,
+      "coercive_multiple_2041_median": 86.9
+    },
+    "remittance_bpo_coast_8": {
+      "label": "High-Remittance & BPO Coast (8 States: The Gambia, Senegal, Nigeria, Ghana, Kenya...)",
+      "n_countries": 8,
+      "p0_conflict_2027": 0.18,
+      "conflict_prob_2041_sq_median": 0.1708,
+      "conflict_prob_2041_ch81_median": 0.3136,
+      "conflict_prob_2041_aui_median": 0.115,
+      "wage_index_2041_sq": 118.2,
+      "wage_index_2041_ch81": 85.1,
+      "wage_index_2041_aui": 140.8,
+      "wage_pct_change_ch81_vs_sq": -28.0,
+      "battalion_cost_2027_musd": 4.75,
+      "battalion_cost_2041_sq_musd": 4.91,
+      "battalion_cost_2041_ch81_musd": 3.78,
+      "battalion_cost_pct_drop_vs_sq": 22.9,
+      "excess_15yr_conflict_country_years_median": 9.14,
+      "excess_15yr_conflict_country_years_90ci": [
+        5.38,
+        14.96
+      ],
+      "prevented_15yr_conflict_country_years_aui_vs_ch81": 13.55,
+      "coercive_crossover_year_median": 2038,
+      "coercive_crossover_share_by_2041": 0.9085,
+      "coercive_multiple_2041_median": 56.5
+    },
+    "diversified_interior_22": {
+      "label": "Diversified / Agrarian Interior & Southern SSA (22 Remaining States)",
+      "n_countries": 22,
+      "p0_conflict_2027": 0.18,
+      "conflict_prob_2041_sq_median": 0.1708,
+      "conflict_prob_2041_ch81_median": 0.2873,
+      "conflict_prob_2041_aui_median": 0.1208,
+      "wage_index_2041_sq": 118.2,
+      "wage_index_2041_ch81": 96.2,
+      "wage_index_2041_aui": 135.0,
+      "wage_pct_change_ch81_vs_sq": -18.6,
+      "battalion_cost_2027_musd": 4.95,
+      "battalion_cost_2041_sq_musd": 5.12,
+      "battalion_cost_2041_ch81_musd": 4.23,
+      "battalion_cost_pct_drop_vs_sq": 17.3,
+      "excess_15yr_conflict_country_years_median": 20.53,
+      "excess_15yr_conflict_country_years_90ci": [
+        12.9,
+        31.84
+      ],
+      "prevented_15yr_conflict_country_years_aui_vs_ch81": 31.28,
+      "coercive_crossover_year_median": 2039,
+      "coercive_crossover_share_by_2041": 0.8796,
+      "coercive_multiple_2041_median": 50.4
+    }
+  }
+}

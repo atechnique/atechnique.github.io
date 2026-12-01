@@ -43,6 +43,34 @@
     "palm-auditor.html": {
       "bytes": 38356,
       "sha256": "b9424b6d4b9794aea78d4b908306e0c676bb981d93662c895aa39dc7e85e49e5"
+    },
+    "wargame/index.html": {
+      "bytes": 32006,
+      "sha256": "a422363385d6983d152f7e39593571e2063cd5212a67e23a6b39a10e92c6bd20"
+    },
+    "wargame/econometric_wargame_africa_sim.py": {
+      "bytes": 12323,
+      "sha256": "a6ae96030efc372ca541f3d6f172573f1f20e0b96f5884f48502fdf2eda702e7"
+    },
+    "wargame/stylometric_audit_de_aic.py": {
+      "bytes": 15634,
+      "sha256": "1a286bd9cc267dc619864315acc2ee1d1d7cceaf1a1318fe77749a3c55465053"
+    },
+    "wargame/wargame_trajectories_2027_2041.csv": {
+      "bytes": 18142,
+      "sha256": "6d9557269bd87067f8388f42e4576cd8a184b52e6ee2d1a41fda9b5671c0cd36"
+    },
+    "wargame/de_aic_sections_stylometry.csv": {
+      "bytes": 8692,
+      "sha256": "1631c9de15b122ce05ad62baa0c49d592d1e253c4fcc85954748a98b5fe0f06e"
+    },
+    "wargame/wargame_summary.json": {
+      "bytes": 5244,
+      "sha256": "50968dd130f5bea6635d1fc32540355ccc27a1b6eb13cd08b59f523c1864df84"
+    },
+    "wargame/stylometric_findings.json": {
+      "bytes": 6267,
+      "sha256": "e90d36ed423b130558df0e7c67a960e09020d269e765b144de3578c967e4fde2"
     }
   }
 }
