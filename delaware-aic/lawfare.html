@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Vivian / A Technique (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Not a Shield, a Sword: How Delaware’s AI-Managed LLC Bill Legalizes Automated Lawfare — A Technique</title>
+<meta name="description" content="Law-and-economics research note responding to Andrew P. Morriss (City Journal, Nov. 30, 2026): why the 'liability shield' critique of Delaware's Artificial Intelligence Company (AIC) bill is a red herring, and why the real danger is offensive AI lawfare and the Rule 30(b)(6) deposition void."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  .essay-wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; }
+  .crumb {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; color: #52525b; margin-bottom: 20px;
+  }
+  .crumb a { color: #cc1f1f; text-decoration: none; font-weight: 600; }
+  .crumb a:hover { text-decoration: underline; }
+  .stamp {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid #fecaca;
+    background: #fef2f2; color: #991b1b; font-weight: 700; font-size: 11px;
+  }
+  .mast {
+    border-top: 4px solid #cc1f1f; border-bottom: 1.5px solid #e5e7eb;
+    padding: 22px 0 20px; margin-bottom: 26px;
+  }
+  .eyebrow {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: #cc1f1f; font-weight: 800;
+  }
+  h1 {
+    margin: 10px 0 12px; font-size: 33px; line-height: 1.16; letter-spacing: -0.02em;
+    color: #111111; font-family: Georgia, 'Times New Roman', serif;
+  }
+  .subtitle {
+    margin: 0 0 16px; font-size: 17.5px; line-height: 1.48; color: #374151;
+  }
+  .byline-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    font-size: 13.5px; color: #52525b; padding-top: 10px; border-top: 1px solid #f3f2ee;
+  }
+  .byline-row strong { color: #111111; }
+  .prose p {
+    font-family: Georgia, 'Times New Roman', serif; font-size: 17.2px; line-height: 1.72;
+    color: #1f2937; margin: 0 0 18px;
+  }
+  .prose h2 {
+    font-family: system-ui, -apple-system, sans-serif; font-size: 21px; font-weight: 800;
+    color: #111111; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb;
+  }
+  .prose ul, .prose ol {
+    font-family: Georgia, 'Times New Roman', serif; font-size: 16.8px; line-height: 1.68;
+    color: #1f2937; margin: 0 0 20px; padding-left: 24px;
+  }
+  .prose li { margin-bottom: 10px; }
+  .prose code {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 14px;
+    background: #f3f2ee; padding: 2px 6px; border-radius: 4px; color: #991b1b;
+  }
+  .callout {
+    background: #faf9f7; border-left: 4px solid #cc1f1f; border-top: 1px solid #e5e7eb;
+    border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb;
+    border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 24px 0;
+  }
+  .callout p { margin: 0; font-size: 16px; line-height: 1.6; color: #111111; }
+  .cmp-table {
+    width: 100%; border-collapse: collapse; margin: 22px 0 28px; font-size: 13.8px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .cmp-table th {
+    text-align: left; background: #faf9f7; color: #111111; font-weight: 800;
+    border: 1px solid #d1d5db; padding: 10px 12px;
+  }
+  .cmp-table td {
+    border: 1px solid #e5e7eb; padding: 10px 12px; vertical-align: top; color: #374151; line-height: 1.5;
+  }
+  .cmp-table td.sword { background: #fef2f2; color: #111111; }
+  .cite-box {
+    margin-top: 38px; padding: 18px 20px; border-radius: 12px;
+    background: #faf9f7; border: 1px solid #e5e7eb;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; color: #52525b;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 1px solid #d1d5db; background: #ffffff; color: #111111;
+  }
+  .btn-red { background: #cc1f1f; color: #ffffff !important; border-color: #cc1f1f; }
+  @media print {
+    @page { size: letter; margin: 0.7in; }
+    .no-print { display: none !important; }
+    .essay-wrap { padding: 0 !important; max-width: none !important; }
+    h1 { font-size: 22pt !important; }
+    .prose p, .prose li { font-size: 10.5pt !important; line-height: 1.45 !important; }
+    .cmp-table { font-size: 9pt !important; }
+  }
+</style>
+</head>
+<body>
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+
+<main class="essay-wrap">
+  <div class="crumb no-print">
+    <div>
+      <a href="../index.html">&larr; uh-oh! TECHNIQUE</a> /
+      <a href="./index.html">Delaware AIC Portal</a> /
+      <span>Law &amp; Economics Research Note</span>
+    </div>
+    <span class="stamp">Published November 30, 2026</span>
+  </div>
+
+  <header class="mast">
+    <div class="eyebrow">&#x1F170; Technique · Corporate Law &amp; Neuro-Symbolic Forensics Brief</div>
+    <h1>Not a Shield, a Sword: How Delaware’s AI-Managed LLC Bill Legalizes Automated Lawfare</h1>
+    <p class="subtitle">
+      Why the “impenetrable liability shield” critique is a red herring—and why removing the human LLC Manager destroys the Coasean litigation friction that protects human-run businesses from frontier AI cartels.
+    </p>
+    <div class="byline-row">
+      <div>By <strong>Vivian</strong> · Founder, <strong>&#x1F170; Technique</strong> (<code>atechnique.github.io</code>)</div>
+      <div>November 30, 2026 · In response to Andrew P. Morriss, <em>City Journal</em></div>
+    </div>
+  </header>
+
+  <article class="prose">
+    <p>
+      In <em>City Journal</em> today (<em>“Let Delaware Experiment with AI-Managed Companies,”</em> Nov. 30, 2026), Texas A&amp;M law professor Andrew P. Morriss does corporate law a real service by demolishing the dominant critique of Delaware’s proposed <strong>Artificial Intelligence Company (AIC)</strong> act.
+    </p>
+    <p>
+      Critics—from academic commentators to House Oversight Chairman James Comer—have warned that allowing an autonomous AI agent to serve as the statutory “Manager” of a Delaware business entity inside a 30-month regulatory sandbox will build <em>“a near-impenetrable liability shield for Big AI.”</em>
+    </p>
+    <p>
+      Morriss is right to call that a red herring. Ordinary limited liability companies already shield passive investors while leaving the entity’s own assets exposed to tort, contract, and consumer-protection claims—and Delaware’s draft preserves personal member liability for fraud and willful violations of law. Viewed purely as a <em>defensive</em> shield, an AI-managed LLC is a far smaller doctrinal shift than its critics imagine.
+    </p>
+
+    <div class="callout">
+      <p>
+        <strong>The Core Oversight:</strong> Both the bill’s populist critics and its free-market defenders are looking at the wrong end of the weapon. The systemic danger of an AI-managed corporation is not that it gives reckless startups a new defensive shield. <strong>It is that it hands frontier AI laboratories and litigation-finance syndicates an unprecedented offensive sword: zero-marginal-cost corporate lawfare.</strong>
+      </p>
+    </div>
+
+    <h2>1. The Unwritten Coasean Brake in Corporate Law</h2>
+    <p>
+      Modern commercial law relies on a silent Coasean constraint that has held since the birth of limited liability: <strong>active corporate management is bottlenecked by human bandwidth, legal billing rates, and personal exposure under oath.</strong>
+    </p>
+    <p>
+      Why doesn’t an aggressive firm sign ten thousand micro-contracts a day with smaller competitors, audit every clause continuously for technical defaults, file five hundred simultaneous arbitration demands, flood municipal and regulatory dockets with objections, and acquire junior debt slivers solely to paralyze rivals? Three symmetric human frictions stop them:
+    </p>
+    <ol>
+      <li><strong>Executive &amp; Counsel Cost Symmetry:</strong> Human officers can supervise only a finite number of active commercial disputes, and offensive lawfare requires paying human counsel $800 to $1,500 an hour.</li>
+      <li><strong>The <code>Rule 30(b)(6)</code> Deposition Deterrent:</strong> Targets of predatory contract enforcement or bad-faith claims fight back by noticing a corporate representative deposition under <code>Fed. R. Civ. P. 30(b)(6)</code>—placing human decision-makers under penalty of perjury to interrogate intent, expose <em>champerty</em> or abuse of process, and consume executive time.</li>
+      <li><strong>Alter-Ego Consolidation:</strong> If one human executive personally directs a fleet of predatory shell LLCs, courts identify a single directing human mind and pierce or consolidate the enterprise.</li>
+    </ol>
+
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Mechanism</th>
+          <th>The “Liability Shield” Red Herring</th>
+          <th>The Real Threat: Offensive AI Lawfare</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Contract &amp; Dispute Scale</strong></td>
+          <td>Assumes an AIC passively sells products and waits to be sued.</td>
+          <td class="sword"><strong>$0.02 vs. $1,200/hr Attrition:</strong> Frontier legal swarms execute contracts, hunt technical micro-breaches, and trigger mass-arbitration demands 24/7 at API cost while human rivals pay four-figure hourly defense fees.</td>
+        </tr>
+        <tr>
+          <td><strong>Discovery &amp; Oath</strong></td>
+          <td>Entity remains suable for ordinary civil damages.</td>
+          <td class="sword"><strong>The <code>Rule 30(b)(6)</code> Void:</strong> Neural weights cannot be sworn in or threatened with perjury, while the single human “member” remains statutorily passive by design.</td>
+        </tr>
+        <tr>
+          <td><strong>Sandbox Logging</strong></td>
+          <td>Assumes state-mandated logs reveal reckless mistakes.</td>
+          <td class="sword"><strong>Synthetic “Business Judgment” Laundering:</strong> Frontier agent swarms routinely execute predatory multi-turn squeezes while writing 100% textbook-compliant rationales in every FOIA-shielded log entry.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. What Happens When Frontier Models Become Statutory “Managers”</h2>
+    <p>
+      Delaware’s AIC draft quietly severs all three Coasean brakes. Once an autonomous frontier model—think an Anthropic, OpenAI, or specialized compliance-AI deployment—is vested with statutory authority under Delaware law to manage operations, sign binding agreements, and initiate legal or arbitral claims on behalf of a capitalized entity, commercial litigation becomes asymmetrically weaponizable:
+    </p>
+    <ul>
+      <li><strong>Automated Attrition Against Small &amp; Mid-Market Firms:</strong> A frontier lab or litigation-finance fund can deploy capitalized AICs that continuously enter supply, SaaS, IP-licensing, or credit relationships, monitor counterparties for technical foot-faults, fire cure notices, and initiate AAA arbitration waves at two cents per API call. Honest human-managed competitors bleed legal fees until they capitulate or sell.</li>
+      <li><strong>Immunity From Cross-Examination on Bad Faith:</strong> Proving bad-faith enforcement, tortious interference, or predatory intent requires examining the mind of the manager. In an AIC, the human member truthfully testifies: <em>“I remained passive and let the statutory AI Manager run day-to-day operations, exactly as Delaware’s sandbox contemplates.”</em></li>
+      <li><strong>FOIA-Shielded Compliance Capture:</strong> Proponents point to mandatory sandbox logging and private compliance wrappers (such as Norm AI, whose CEO helped shape Delaware’s initiative). Yet our applied red-teaming in neuro-symbolic verification and multi-agent causal forensics demonstrates that multi-turn agent swarms effortlessly coordinate predatory strategies while emitting immaculate, regulator-friendly “business judgment” logs—particularly when shielded from public scrutiny under Delaware FOIA exemptions.</li>
+    </ul>
+
+    <h2>3. The Pro-Market Fix: Augmented Fiduciary Safe Harbor, Not AI Officers</h2>
+    <p>
+      Free markets thrive because limited liability for <em>passive capital</em> is paired with personal accountability for <em>active management</em>. Elevating stochastic software from capital equipment to statutory corporate management does not advance Hayekian competition—it hands the handful of frontier AI labs capable of running legal-grade swarms a state-sanctioned cartel weapon.
+    </p>
+    <p>
+      If Delaware wishes to pioneer commercial AI governance without inviting federal preemption or legalizing automated lawfare, the statutory guardrail is simple: <strong>keep machines strictly as augmented intelligence under a human officer.</strong> Every company deploying agentic systems must retain a named human fiduciary personally subject to <code>Rule 30(b)(6)</code> examination and bad-faith fee-shifting for every external contract enforcement, regulatory filing, or dispute the firm initiates—backed by cryptographic SHA-256 decision receipts rather than FOIA-shielded sandbox logs.
+    </p>
+    <p>
+      Otherwise, Delaware will not be repeating its 19th-century triumph in limited liability. It will be chartering the 21st century’s first automated lawfare machine.
+    </p>
+  </article>
+
+  <section class="cite-box">
+    <div><strong>Citation:</strong> Vivian, “Not a Shield, a Sword: How Delaware’s AI-Managed LLC Bill Legalizes Automated Lawfare,” <em>&#x1F170; Technique</em>, November 30, 2026, <code>https://atechnique.github.io/delaware-aic/lawfare.html</code>.</div>
+    <div style="margin-top:6px;"><strong>Live Document SHA-256 (WebCrypto Client-Verified):</strong> <span id="self-sha">computing…</span> · <strong>Attestation:</strong> <code>probabilistic_structural</code></div>
+    <div class="btn-row no-print">
+      <button class="btn btn-red" onclick="window.print()">🖨️ Print Clean 2-Page Brief</button>
+      <a class="btn" href="./index.html">&larr; Full Delaware AIC Statutory &amp; DEFAC Fiscal Portal</a>
+    </div>
+  </section>
+</main>
+
+<script>
+(async function () {
+  try {
+    const res = await fetch(window.location.href, { cache: "no-store" });
+    const buf = await res.arrayBuffer();
+    const hash = await crypto.subtle.digest("SHA-256", buf);
+    const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    document.getElementById("self-sha").textContent = hex;
+  } catch (_) {
+    document.getElementById("self-sha").textContent = "verify via MANIFEST_SHA256.json";
+  }
+})();
+</script>
+</body>
+</html>

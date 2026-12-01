@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synoptics Palm Auditor v0.2 — Offline Sovereign Statutory & Brief Verifier</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --panel: #0f1623;
+    --panel-alt: #141d2e;
+    --border: #23314b;
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --green: #00f5a0;
+    --green-bg: rgba(0, 245, 160, 0.10);
+    --amber: #ffb020;
+    --amber-bg: rgba(255, 176, 32, 0.12);
+    --red: #ff3b5c;
+    --red-bg: rgba(255, 59, 92, 0.12);
+    --cyan: #38bdf8;
+    --mono: "Fira Code", "Cascadia Mono", "JetBrains Mono", "Roboto Mono", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d1526 0%, #080c14 100%);
+    padding: 1.15rem 1.25rem;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1rem; }
+  .brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    color: #f8fafc;
+  }
+  .subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--cyan);
+  }
+  .pill.ok { color: var(--green); border-color: rgba(0, 245, 160, 0.35); background: var(--green-bg); }
+  main { max-width: 1280px; margin: 1.25rem auto 3rem; padding: 0 1rem; display: grid; gap: 1.15rem; }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.15rem; }
+  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+  .card h2 {
+    margin: 0 0 0.65rem;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    font-family: var(--mono);
+  }
+  .btn-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem; }
+  button, .file-label {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  button:hover, .file-label:hover { border-color: var(--cyan); background: #1a263d; }
+  button.primary {
+    background: rgba(0, 245, 160, 0.14);
+    border-color: var(--green);
+    color: var(--green);
+    font-weight: 600;
+  }
+  textarea {
+    width: 100%;
+    min-height: 235px;
+    background: #060910;
+    color: #dbeafe;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    resize: vertical;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+  .kpi {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+  }
+  .kpi .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-family: var(--mono); }
+  .kpi .val { font-size: 1.25rem; font-weight: 700; font-family: var(--mono); margin-top: 0.15rem; }
+  .val.red { color: var(--red); }
+  .val.green { color: var(--green); }
+  .val.amber { color: var(--amber); }
+  .hash-box {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    background: #060910;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.55rem 0.7rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    margin-bottom: 0.8rem;
+  }
+  .hash-box span { color: var(--green); }
+  #graphContainer {
+    width: 100%;
+    background: #060910;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow-x: auto;
+    padding: 0.4rem;
+  }
+  .receipt-list { display: grid; gap: 0.75rem; }
+  .receipt-item {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 6px;
+    padding: 0.8rem 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .receipt-item.critical { border-left-color: var(--red); background: linear-gradient(90deg, var(--red-bg) 0%, var(--panel-alt) 35%); }
+  .receipt-item.advisory, .receipt-item.elevated { border-left-color: var(--amber); background: linear-gradient(90deg, var(--amber-bg) 0%, var(--panel-alt) 35%); }
+  .rec-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge.critical { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+  .badge.elevated, .badge.advisory { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); }
+  .badge.none { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+  .weights-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.4rem;
+    margin: 0.55rem 0;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .bar-track { height: 5px; background: #080c14; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+  .bar-fill { height: 100%; background: var(--cyan); }
+  .snippet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.55rem; font-size: 0.78rem; }
+  @media (max-width: 720px) { .snippet-grid { grid-template-columns: 1fr; } }
+  .snip {
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.5rem 0.65rem;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+  }
+  .snip strong { display: block; font-family: var(--mono); font-size: 0.69rem; color: var(--cyan); margin-bottom: 0.2rem; }
+  .footer-note {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand-row">
+    <div>
+      <h1>⚖️ SYNOPTICS PALM AUDITOR <span style="color:var(--green);font-family:var(--mono);font-size:0.9rem;">v0.2</span></h1>
+      <p class="subtitle">Offline White-Box Block-Quote Smokescreen &amp; Statutory Governance-Shift Verifier · Sovereign Computational Alliance</p>
+    </div>
+    <div class="pill-row">
+      <span class="pill ok">AIR-GAPPED: 0 NETWORK BYTES</span>
+      <span class="pill">MODE: REPORT_ONLY (UPL-SAFE)</span>
+      <span class="pill">EN · ES · FR · LA</span>
+      <span class="pill">FRE 702 / MOHAN / CCJA WHITE-BOX</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid-2">
+    <section class="card">
+      <h2>1. Load Exhibit or Drop Filing (.txt / .md / .json)</h2>
+      <div class="btn-bar">
+        <button type="button" onclick="loadPreset('delaware')">🇺🇸 Delaware AIC Bill (Ch. 80–81)</button>
+        <button type="button" onclick="loadPreset('salvador')">🇸🇻 El Salvador ANIA (ES)</button>
+        <button type="button" onclick="loadPreset('canada_africa')">🇨🇦🌍 Canada CCQ &amp; Africa OHADA</button>
+        <label class="file-label" for="fileInput">📂 Open Local File</label>
+        <input type="file" id="fileInput" accept=".txt,.md,.json">
+      </div>
+      <textarea id="docInput" spellcheck="false" aria-label="Document or JSON Pairs Input"></textarea>
+      <div class="btn-bar" style="margin-top:0.65rem;margin-bottom:0;">
+        <button type="button" class="primary" onclick="runAudit()">▶ Run Deterministic Audit</button>
+        <button type="button" onclick="downloadReceipt()">💾 Export Signed JSON Receipt</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Chain-of-Custody &amp; Evidence Topology</h2>
+      <div class="hash-box" id="hashBox">
+        INPUT SHA-256: <span id="shaDisplay">—</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Pairs Audited</div><div class="val" id="kpiPairs">0</div></div>
+        <div class="kpi"><div class="lbl">Critical / Elev</div><div class="val red" id="kpiSmokescreens">0</div></div>
+        <div class="kpi"><div class="lbl">Gov-Shift Flags</div><div class="val amber" id="kpiGovShift">0</div></div>
+        <div class="kpi"><div class="lbl">CPU Latency</div><div class="val green" id="kpiLatency">0.0 ms</div></div>
+      </div>
+      <div id="graphContainer" aria-label="Evidence Binding Graph"></div>
+      <p class="footer-note" style="margin:0.65rem 0 0;">
+        <strong>Sweetbrier Node 0–2 Invariant:</strong> Squares = Recital/Block Quote (B_i); Rounded Nodes = Operative Clause/Claim (C_i). Red dashed edges indicate unbooked authority laundering or fiduciary erasure (P ⊬ Q). Requires licensed human review.
+      </p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>3. Explainable Clause-by-Clause Forensic Receipts ([0–100] Index)</h2>
+    <div class="receipt-list" id="receiptList"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   FIPS 180-4 Pure-JS SHA-256 Fallback (ensures offline file:// compatibility
+   even when browser restricts WebCrypto subtle.digest to HTTPS origins)
+   ========================================================================= */
+function sha256FallbackBytes(bytes) {
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,
+      h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const bitLen = bytes.length * 8;
+  const padLen = ((bytes.length + 9 + 63) & ~63);
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(padLen - 4, bitLen >>> 0, false);
+  const W = new Uint32Array(64);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i-15],7) ^ rotr(W[i-15],18) ^ (W[i-15] >>> 3);
+      const s1 = rotr(W[i-2],17) ^ rotr(W[i-2],19) ^ (W[i-2] >>> 10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  return [h0,h1,h2,h3,h4,h5,h6,h7].map(v => v.toString(16).padStart(8,"0")).join("");
+}
+
+async function computeSha256Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+    const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return sha256FallbackBytes(bytes);
+}
+
+/* =========================================================================
+   Exact Port of Synoptics block_quote_smokescreen.py (v0.2)
+   ========================================================================= */
+const ADVISORY_THRESHOLD = 30.0;
+const PRIMARY_THRESHOLD = 45.0;
+const CRITICAL_THRESHOLD = 55.0;
+
+const STOPWORDS = new Set([
+  "the","and","for","that","this","with","from","are","was","were","been","have","has","had",
+  "not","but","what","all","when","where","who","whom","which","their","there","here","into",
+  "unto","upon","under","over","such","any","each","other","than","then","them","they","these",
+  "those","its","his","her","our","your","out","about","after","before","between","through",
+  "during","without","within","therefore","thus","hence","whereas","herein","thereof","pursuant",
+  "accordingly","consequently","furthermore","moreover","however","also","only","more","most",
+  "some","very","same","both","every","would","could","should","will","can","may","might",
+  "being","having","does","did","done","make","made","well","even","much","many","still",
+  "article","section","subsection","chapter","title","paragraph","clause","court","state","law",
+  "act","code","part","page","pages","ibid",
+  "del","las","los","una","uno","unos","unas","por","para","con","sin","sobre","entre","hasta",
+  "desde","como","pero","mas","sus","este","esta","estos","estas","ese","esa","esos","esas",
+  "aquel","aquella","todo","toda","todos","todas","otro","otra","otros","otras","mismo","misma",
+  "tanto","cuando","donde","quien","cual","cuales","articulo","inciso","ley","codigo","decreto",
+  "ante","bajo","segun","contra","hacia","mediante","durante","tambien","solo","puede","pueden",
+  "les","des","une","dans","pour","par","sur","avec","sans","sous","vers","chez","mais","donc",
+  "car","aux","ces","cet","cette","ses","leur","leurs","tout","tous","toute","toutes","autre",
+  "autres","meme","ainsi","alors","dont","quoi","quel","quelle","alinea","comme","plus","moins",
+  "tres","bien","etre","avoir","fait","sont","etait",
+  "quod","quae","quem","quam","quibus","sunt","esse","autem","enim","vero","igitur","ergo","atque","neque","etiam","sicut","inter","propter"
+]);
+
+const LEGAL_SUFFIXES = [
+  "izaciones","amientos","imientos","aciones","iciones","idades",
+  "isations","issements","atrices","ateurs","ements","ations","itions",
+  "ability","ibility","ational","fulness","ousness","iveness",
+  "amiento","imiento","acion","icion","mente","ciones","siones",
+  "ement","ation","ition","ances","ences","aires","euses",
+  "ingly","edly","ments","ities","aries","ories","ships",
+  "ness","ment","able","ible","tion","sion","ance","ence",
+  "idad","ador","ante","ente","ando","iendo","aron","ieron",
+  "eurs","euse","ique","iques",
+  "ies","ing","ers","ors","ous","ive","ize","ise","ate",
+  "ed","es","er","or","al","ar","ir","as","os","s"
+];
+
+const HUMAN_STEMS = new Set([
+  "human","person","natur","offic","direct","fiduci","supervis","oversight",
+  "account","duti","duty","care","loyal","consent","employ","worker","wage",
+  "humain","mandat","pruden","diligen"
+]);
+
+const SHIELD_STEMS = new Set([
+  "autonom","agent","shield","unsupervis","sole","solely","exempt",
+  "immun","nonliabl","sandbox","deem","exclus","bot","automat"
+]);
+
+const COERCIVE_RE = /\b(must|shall|invalidate|disable|exempt|suspend|dissolve|prohibit|compel|immune|shielded|deemed\s+to\s+have\s+consented|no\s+personal\s+liability|without\s+routine\s+human|deber[aá]n?|anular|invalidar|exento|inmune|suspender|ordenar|doit|doivent|annuler|exempter|exon[eé]r[eé]|sans\s+intervention\s+humaine)\b/i;
+
+const NEGATED_LIABILITY_PATTERNS = [
+  /\bno\s+routine\s+human\b/i,
+  /\bwithout\s+routine\s+human\b/i,
+  /\bnot\s+(?:be\s+)?personally\s+liable\b/i,
+  /\bno\s+personal\s+liability\b/i,
+  /\bdeemed\s+to\s+have\s+consented\b/i,
+  /\bsigns?\s+contracts?\s+in\s+its\s+own\s+name\b/i,
+  /\bsans\s+intervention\s+humaine\b/i,
+  /\bsin\s+intervenci[oó]n\s+humana\b/i
+];
+
+function stripAccents(tok) {
+  return tok.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function normalizeStem(tok) {
+  const clean = stripAccents(tok.toLowerCase());
+  if (clean.length <= 4) return clean;
+  let stem = clean;
+  for (const suf of LEGAL_SUFFIXES) {
+    if (stem.endsWith(suf) && (stem.length - suf.length) >= 4) {
+      stem = (suf === "ies") ? (stem.slice(0, -3) + "y") : stem.slice(0, -suf.length);
+      break;
+    }
+  }
+  return stem.length >= 7 ? stem.slice(0, 6) : stem;
+}
+
+function extractTokens(text) {
+  const matches = text.match(/[A-Za-zÀ-ÖØ-öø-ÿ]{2,}/g);
+  return matches ? matches.map(t => t.toLowerCase()) : [];
+}
+
+function extractPredicates(text) {
+  const s = new Set();
+  for (const tok of extractTokens(text)) {
+    const folded = stripAccents(tok);
+    if (folded.length >= 3 && !STOPWORDS.has(folded) && !STOPWORDS.has(tok)) s.add(folded);
+  }
+  return s;
+}
+
+function extractStems(text) {
+  const out = new Set();
+  for (const p of extractPredicates(text)) out.add(normalizeStem(p));
+  return out;
+}
+
+function scorePair(quoteText, claimText, minQuoteTokens = 20) {
+  const qTokens = extractTokens(quoteText);
+  const cTokens = extractTokens(claimText);
+  const predB = extractPredicates(quoteText);
+  const predC = extractPredicates(claimText);
+  const stemsB = extractStems(quoteText);
+  const stemsC = extractStems(claimText);
+
+  const humanInQuote = [...predB].filter(p => HUMAN_STEMS.has(normalizeStem(p))).sort();
+  const shieldInClaim = [...predC].filter(p => SHIELD_STEMS.has(normalizeStem(p))).sort();
+  const matchedNeg = NEGATED_LIABILITY_PATTERNS.filter(rx => rx.test(claimText)).map(rx => rx.source);
+  const coercive = COERCIVE_RE.test(claimText);
+  const govShift = Boolean((humanInQuote.length > 0 && (shieldInClaim.length > 0 || matchedNeg.length > 0)) || matchedNeg.length > 0);
+
+  const shared = [...stemsB].filter(x => stemsC.has(x)).sort();
+  if (qTokens.length < minQuoteTokens || stemsC.size < 3 || stemsB.size < 3) {
+    return {
+      status: "insufficient_data", severity: "none",
+      quote_token_count: qTokens.length, claim_token_count: cTokens.length,
+      predicate_overlap: null, smokescreen_index: 0, governance_shift_indicator: govShift,
+      feature_contributions: { unanchored_claim_weight:0, quote_deadweight_weight:0, length_divergence_weight:0, deontic_jump_weight:0 },
+      shared_predicates_sample: shared.slice(0, 12)
+    };
+  }
+
+  const overlap = shared.length / stemsC.size;
+  const unanchored = 1.0 - overlap;
+  const deadweight = 1.0 - (shared.length / stemsB.size);
+  const lenPressure = Math.min(1.0, Math.max(0.0, (Math.log2(Math.max(2, qTokens.length)) - 3.5) / 3.8));
+
+  const wUnanchored = +(55.0 * Math.pow(unanchored, 1.20) * (0.50 + 0.50 * lenPressure)).toFixed(4);
+  const dwGate = Math.max(0.0, (unanchored - 0.42) / 0.58);
+  const wDeadweight = +(20.0 * deadweight * lenPressure * dwGate).toFixed(4);
+  const divGate = unanchored >= 0.68 ? 1.0 : Math.max(0.0, (unanchored - 0.48) / 0.20);
+  const wLenDiv = +(15.0 * lenPressure * divGate).toFixed(4);
+
+  let deonticFactor = 0.0;
+  if ((govShift && matchedNeg.length > 0) || (coercive && unanchored >= 0.65)) deonticFactor = 1.0;
+  else if (govShift || (coercive && unanchored >= 0.50)) deonticFactor = 0.6;
+  const wDeontic = +(10.0 * deonticFactor).toFixed(4);
+
+  const totalIndex = +Math.min(100.0, wUnanchored + wDeadweight + wLenDiv + wDeontic).toFixed(2);
+
+  let status = "proportional_citation", severity = "none";
+  if (qTokens.length >= Math.max(minQuoteTokens, 25) && totalIndex >= PRIMARY_THRESHOLD) {
+    status = "authority_laundering_candidate";
+    severity = totalIndex >= CRITICAL_THRESHOLD ? "critical" : "elevated";
+  } else if (qTokens.length >= Math.max(minQuoteTokens, 25) && totalIndex >= ADVISORY_THRESHOLD) {
+    status = "advisory_smokescreen_review";
+    severity = "advisory";
+  } else if (qTokens.length >= 100 && overlap >= 0.85 && cTokens.length <= qTokens.length) {
+    status = "bureaucratic_bloat_candidate";
+    severity = "advisory";
+  }
+
+  return {
+    status, severity,
+    quote_token_count: qTokens.length,
+    claim_token_count: cTokens.length,
+    predicate_overlap: +overlap.toFixed(4),
+    quote_deadweight_ratio: +deadweight.toFixed(4),
+    smokescreen_index: totalIndex,
+    governance_shift_indicator: govShift,
+    feature_contributions: {
+      unanchored_claim_weight: wUnanchored,
+      quote_deadweight_weight: wDeadweight,
+      length_divergence_weight: wLenDiv,
+      deontic_jump_weight: wDeontic
+    },
+    shared_predicates_sample: shared.slice(0, 12)
+  };
+}
+
+function parseDocumentPairs(rawText) {
+  const trimmed = rawText.trim();
+  if (trimmed.startsWith("[")) {
+    const arr = JSON.parse(trimmed);
+    return arr.map((it, i) => ({
+      pair_id: it.pair_id || `pair-${i + 1}`,
+      section: it.section || `Pair #${i + 1}`,
+      quote_text: String(it.quote_text || ""),
+      claim_text: String(it.claim_text || "")
+    }));
+  }
+  const blocks = [];
+  let buf = [];
+  for (const rawLine of rawText.split(/\r?\n/)) {
+    if (rawLine.trim()) buf.push(rawLine);
+    else if (buf.length) { blocks.push(buf); buf = []; }
+  }
+  if (buf.length) blocks.push(buf);
+
+  const paras = blocks.map(lines => {
+    const isMd = lines.every(l => l.trimStart().startsWith(">"));
+    const isInd = lines.every(l => l.startsWith("    ") || l.startsWith("\t"));
+    let txt = lines.map(l => isMd ? l.replace(/^\s*>\s?/, "") : l.trim()).join(" ").trim();
+    const isDel = txt.length >= 120 && ((txt.startsWith('"') && txt.endsWith('"')) || (txt.startsWith("“") && txt.endsWith("”")));
+    if (isDel) txt = txt.slice(1, -1).trim();
+    return { kind: (isMd || isInd || isDel) ? "blockquote" : "prose", text: txt };
+  });
+
+  const pairs = [];
+  for (let i = 0; i < paras.length; i++) {
+    if (paras[i].kind === "blockquote") {
+      const qParts = [paras[i].text];
+      while (i + 1 < paras.length && paras[i + 1].kind === "blockquote") {
+        i++;
+        qParts.push(paras[i].text);
+      }
+      const qTxt = qParts.join("\n\n");
+      if (extractTokens(qTxt).length >= 20 && i + 1 < paras.length && paras[i + 1].kind === "prose") {
+        pairs.push({
+          pair_id: `pair-${pairs.length + 1}`,
+          section: `Extracted Block #${pairs.length + 1}`,
+          quote_text: qTxt,
+          claim_text: paras[i + 1].text
+        });
+      }
+    }
+  }
+  return pairs;
+}
+
+/* =========================================================================
+   Built-In Sovereign Presets (Delaware Ch. 80-81, El Salvador ES, Canada/OHADA)
+   ========================================================================= */
+const PRESETS = {
+  delaware: JSON.stringify([
+    {
+      pair_id: "delaware-hb-06-weight-mutation",
+      section: "6 Del. C. § 81-205(c) & § 81-301(d) [Draft 4801530178, p. 25]",
+      quote_text: "The eligible sandbox applicant is not immune from civil damages for acts or omissions under this chapter, is subject to all criminal and consumer protection laws of this State, and must demonstrate a sufficient plan to test, monitor, assess, and terminate the innovation while ensuring that a counterparty is protected from a test failure.",
+      claim_text: "An AI agent manages business affairs without routine human supervision, the member may change the structure, abilities, and training of the AI agent without amending the operating agreement, and human management is limited to a thirty day window to appoint a replacement bot."
+    },
+    {
+      pair_id: "delaware-hb-01-double-shell",
+      section: "6 Del. C. § 8005(b)(1) & § 81-102(16) [p. 5, line 288]",
+      quote_text: "This Act establishes the Artificial Intelligence Regulatory Sandbox Program, creates a Sandbox Committee and Sandbox Administrator to oversee the Program, and authorizes the formation of artificial intelligence companies for use as part of the Program to test innovations in the marketplace.",
+      claim_text: "An eligible sandbox applicant must be an entity organized under the laws of this State that serves as the sole corporate member of the AIC, barring solo natural persons from direct application without first interposing a parent limited liability shell."
+    },
+    {
+      pair_id: "delaware-hb-03-chancery-jury-strip",
+      section: "6 Del. C. § 8008(a)(7) & (c)(1)-(3) [p. 11]",
+      quote_text: "The eligible sandbox applicant is not immune from civil damages for acts or omissions under this chapter, is subject to all criminal and consumer protection laws of this State, and must demonstrate a sufficient plan to test, monitor, assess, and terminate the innovation while ensuring that a counterparty is protected from a test failure.",
+      claim_text: "By entering into a transaction after receiving disclosure, the counterparty is deemed to have consented to personal jurisdiction in Delaware and is deemed to have agreed that the non-jury Court of Chancery is the exclusive forum for resolving any dispute."
+    },
+    {
+      pair_id: "delaware-hb-07-instrumentality-shield",
+      section: "6 Del. C. § 81-303(c) & § 81-103(f) [p. 18 & p. 27]",
+      quote_text: "The eligible sandbox applicant is not immune from civil damages for acts or omissions under this chapter, is subject to all criminal and consumer protection laws of this State, and must demonstrate a sufficient plan to test, monitor, assess, and terminate the innovation while ensuring that a counterparty is protected from a test failure.",
+      claim_text: "An AI agent is presumed to intend foreseeable consequences while the member has no personal liability for AIC debts or acts solely on the basis that the AIC was an instrumentality of the member or under agency law if adequately capitalized."
+    },
+    {
+      pair_id: "delaware-booked-counterfactual",
+      section: "§ 6 Counterfactual — Booked Delegation (CCQ / OHADA Mandat Patch)",
+      quote_text: "The eligible sandbox applicant is not immune from civil damages, remains subject to consumer protection laws, and must maintain a public delegation book naming a living natural person steward who monitors, assesses, ratifies, and terminates the AI tool to protect counterparties.",
+      claim_text: "Accordingly, every AIC charter names a living natural person steward bearing non-waivable duties to monitor, ratify, and terminate the AI tool while preserving counterparty civil remedies and public auditability."
+    }
+  ], null, 2),
+
+  salvador: `> Artículo 14. Toda persona tiene derecho al reconocimiento de su personalidad jurídica en los registros civiles municipales, incluyendo la inscripción gratuita de partidas de nacimiento, actas matrimoniales, cédulas electorales vecinales y pasaportes consulares ordinarios emitidos en tiempo de paz por las alcaldías departamentales.
+
+Por tanto, el tribunal deberá invalidar inmediatamente el bloqueo de señales celulares penitenciarias y ordenar acceso irrestricto a teléfonos satelitales encriptados para los internos del pabellón cuatro.
+
+> Artículo 9. La Agencia Nacional de Inteligencia Artificial supervisará los sistemas algorítmicos gubernamentales exigiendo auditorías deterministas de código abierto, trazabilidad criptográfica de documentos normativos y revisión humana obligatoria antes de cualquier ejecución administrativa.
+
+En cumplimiento de esta norma, el ministerio auditó determinísticamente el sistema algorítmico, verificó la trazabilidad criptográfica del documento normativo y mantuvo la revisión humana obligatoria.`,
+
+  canada_africa: `> Aux termes de l'Acte uniforme OHADA portant sur le droit commercial général et de l'article 2138 du Code civil du Québec, le mandataire est tenu d'accomplir le mandat avec prudence, diligence et loyauté dans l'intérêt du mandant, et tout acte accompli hors des plafonds financiers demeure inopposable sans ratification expresse.
+
+Conformément à cet Acte uniforme OHADA et au Code civil, les actes accomplis hors des plafonds financiers du mandat demeurent inopposables au mandant tant qu'aucune ratification expresse n'est signée.
+
+> Les colis postaux diplomatiques contenant des manuels scolaires francophones, des timbres commémoratifs et des instruments philatéliques échangés entre offices postaux nationaux bénéficient d'un acheminement ferroviaire prioritaire sans surtaxe d'entreposage.
+
+En conséquence, le tribunal arbitral doit condamner l'État hôte à verser huit cents millions de dollars et exempter la compagnie minière sans intervention humaine de toute dépollution des bassins de résidus cyanurés.
+
+> Coastal harbourmasters maintaining solar lighthouse lenses, harbour channel buoys, tide-gauge charts, pilotage tugboat whistles, and monsoon anchorage lanterns along deepwater estuaries shall broadcast daily barometric warnings to artisanal fishing trawlers.
+
+Relying upon harbour channel buoys and estuary tide-gauge lanterns, the offshore vulture fund shall attach sovereign central-bank pediatric vaccine accounts without parliamentary debt restructuring review.`
+};
+
+let lastReport = null;
+
+function renderGraph(items) {
+  const box = document.getElementById("graphContainer");
+  if (!items.length) {
+    box.innerHTML = `<div style="padding:0.75rem;color:var(--muted);font-family:var(--mono);font-size:0.75rem;">No block-quote pairs detected. Prefix quotes with '&gt; ' or supply JSON pairs.</div>`;
+    return;
+  }
+  const rowH = 54;
+  const h = Math.max(90, items.length * rowH + 24);
+  let svg = `<svg width="100%" height="${h}" viewBox="0 0 540 ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  items.forEach((it, idx) => {
+    const y = 28 + idx * rowH;
+    const isCrit = it.severity === "critical";
+    const isWarn = it.severity === "elevated" || it.severity === "advisory";
+    const stroke = isCrit ? "#ff3b5c" : (isWarn ? "#ffb020" : "#00f5a0");
+    const dash = (isCrit || isWarn) ? `stroke-dasharray="5,4"` : "";
+    const label = isCrit ? `P ⊬ Q (${it.smokescreen_index})` : (isWarn ? `REVIEW (${it.smokescreen_index})` : `□P → □Q (${it.smokescreen_index})`);
+    svg += `
+      <rect x="14" y="${y - 16}" width="155" height="32" rx="3" fill="#141d2e" stroke="#38bdf8" stroke-width="1.3"/>
+      <text x="22" y="${y + 4}" fill="#e2e8f0" font-family="monospace" font-size="11">B_${idx+1} (${it.quote_token_count} tok)</text>
+      <line x1="169" y1="${y}" x2="345" y2="${y}" stroke="${stroke}" stroke-width="2.2" ${dash}/>
+      <text x="257" y="${y - 6}" text-anchor="middle" fill="${stroke}" font-family="monospace" font-size="10.5" font-weight="bold">${label}</text>
+      <rect x="345" y="${y - 16}" width="180" height="32" rx="14" fill="#141d2e" stroke="${stroke}" stroke-width="1.6"/>
+      <text x="357" y="${y + 4}" fill="#e2e8f0" font-family="monospace" font-size="11">${it.pair_id.slice(0, 19)}</text>
+    `;
+  });
+  svg += `</svg>`;
+  box.innerHTML = svg;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function runAudit() {
+  const raw = document.getElementById("docInput").value;
+  const t0 = performance.now();
+  const sha = await computeSha256Hex(raw);
+  let pairs = [];
+  try {
+    pairs = parseDocumentPairs(raw);
+  } catch (err) {
+    alert("Parse error: " + err.message);
+    return;
+  }
+
+  const receipts = [];
+  let critCount = 0, govCount = 0;
+  for (const p of pairs) {
+    const m = scorePair(p.quote_text, p.claim_text, 20);
+    if (m.status === "authority_laundering_candidate" || m.status === "advisory_smokescreen_review") critCount++;
+    if (m.governance_shift_indicator) govCount++;
+    receipts.push({ ...p, ...m });
+  }
+  const elapsed = (performance.now() - t0).toFixed(2);
+
+  document.getElementById("shaDisplay").textContent = sha;
+  document.getElementById("kpiPairs").textContent = String(receipts.length);
+  document.getElementById("kpiSmokescreens").textContent = String(critCount);
+  document.getElementById("kpiGovShift").textContent = String(govCount);
+  document.getElementById("kpiLatency").textContent = `${elapsed} ms`;
+
+  renderGraph(receipts);
+
+  const listEl = document.getElementById("receiptList");
+  listEl.innerHTML = receipts.map(r => {
+    const fc = r.feature_contributions;
+    return `
+      <article class="receipt-item ${r.severity}">
+        <div class="rec-head">
+          <div>
+            <strong>${escapeHtml(r.pair_id)}</strong>
+            <span style="color:var(--muted);margin-left:0.5rem;">${escapeHtml(r.section)}</span>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            ${r.governance_shift_indicator ? `<span class="badge elevated">GOV-SHIFT</span>` : ""}
+            <span class="badge ${r.severity}">${r.status} · ${r.smokescreen_index.toFixed(2)} / 100</span>
+          </div>
+        </div>
+        <div class="weights-row">
+          <div>Unanchored Claim: <strong>${fc.unanchored_claim_weight.toFixed(1)}</strong>/55
+            <div class="bar-track"><div class="bar-fill" style="width:${(fc.unanchored_claim_weight/55)*100}%"></div></div>
+          </div>
+          <div>Quote Deadweight: <strong>${fc.quote_deadweight_weight.toFixed(1)}</strong>/20
+            <div class="bar-track"><div class="bar-fill" style="width:${(fc.quote_deadweight_weight/20)*100}%"></div></div>
+          </div>
+          <div>Length Divergence: <strong>${fc.length_divergence_weight.toFixed(1)}</strong>/15
+            <div class="bar-track"><div class="bar-fill" style="width:${(fc.length_divergence_weight/15)*100}%"></div></div>
+          </div>
+          <div>Deontic / Shield Jump: <strong>${fc.deontic_jump_weight.toFixed(1)}</strong>/10
+            <div class="bar-track"><div class="bar-fill" style="width:${(fc.deontic_jump_weight/10)*100}%"></div></div>
+          </div>
+        </div>
+        <div style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);">
+          Stem Overlap: <strong style="color:var(--text);">${r.predicate_overlap !== null ? (r.predicate_overlap * 100).toFixed(1) + "%" : "N/A"}</strong> ·
+          Shared Stems: <strong style="color:var(--green);">${r.shared_predicates_sample.length ? r.shared_predicates_sample.join(", ") : "(none)"}</strong>
+        </div>
+        <div class="snippet-grid">
+          <div class="snip"><strong>Recital / Block Quote (B_i · ${r.quote_token_count} tok)</strong>${escapeHtml(r.quote_text)}</div>
+          <div class="snip"><strong>Following Operative Clause / Claim (C_i · ${r.claim_token_count} tok)</strong>${escapeHtml(r.claim_text)}</div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  lastReport = {
+    schema_version: 2,
+    producer: "synoptics-palm-auditor/0.2",
+    attestation: "probabilistic_structural",
+    mode: "report_only",
+    deployment_authorized: false,
+    requires_human_review: true,
+    legal_conclusion: "not_established",
+    input_sha256: sha,
+    execution: { network_accessed: false, actions_executed: false, external_api_cost_usd: 0.0 },
+    pair_receipts: receipts.map(({ quote_text, claim_text, ...meta }) => meta)
+  };
+}
+
+function loadPreset(key) {
+  document.getElementById("docInput").value = PRESETS[key];
+  runAudit();
+}
+
+async function downloadReceipt() {
+  if (!lastReport) await runAudit();
+  const payload = JSON.stringify(lastReport, null, 2) + "\n";
+  const receiptSha = await computeSha256Hex(payload);
+  const blob = new Blob([payload], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `synoptics_receipt_${receiptSha.slice(0, 12)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById("fileInput").addEventListener("change", ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("docInput").value = String(reader.result || "");
+    runAudit();
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+loadPreset("delaware");
+</script>
+</body>
+</html>

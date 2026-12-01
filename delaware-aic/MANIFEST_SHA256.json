@@ -1,7 +1,7 @@
 {
   "attestation": "probabilistic_structural",
   "portal": "atechnique.github.io/delaware-aic/",
-  "synced_date": "2026-11-28",
+  "synced_date": "2026-12-01",
   "scope": "PUBLIC_DOWNLOADABLE_ASSETS_ONLY",
   "files": {
     "data/delaware_154th_legislators.json": {
@@ -27,6 +27,22 @@
     "pdfs/08_Parish_Action_Alert_Flyer.pdf": {
       "bytes": 210724,
       "sha256": "037c2367515be87ae2a593aa04dc00fa719a89d3ddbda6b5aa8437851daf755a"
+    },
+    "pdfs/09_The_First_Domino_Whitepaper.pdf": {
+      "bytes": 138566,
+      "sha256": "eec1cab7683ffc13b82e9839ac63e234f0d034601d2301dd21ad40d16d2e6960"
+    },
+    "pdfs/10_First_Domino_Dover_Briefing_2pp.pdf": {
+      "bytes": 78016,
+      "sha256": "1f170815f63bb25382167f5886c5c0f9d881e1a2bf19d91fd055896f5023fb60"
+    },
+    "lawfare.html": {
+      "bytes": 15839,
+      "sha256": "183f1971d82deea0806fee92596dbf96a7657fc7f23df353160ffdf5fadca0a7"
+    },
+    "palm-auditor.html": {
+      "bytes": 38356,
+      "sha256": "b9424b6d4b9794aea78d4b908306e0c676bb981d93662c895aa39dc7e85e49e5"
     }
   }
 }

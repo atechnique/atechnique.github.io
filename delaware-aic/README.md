@@ -1,6 +1,6 @@
 # Delaware AIC Opposition — Public Form-Letter & Parish Portal (`atechnique.github.io/delaware-aic/`)
 
-**Status:** Scaffolded locally (`NOT PUSHED` — ready for review & `git push` when approved)  
+**Status:** Published live (`https://atechnique.github.io/delaware-aic/` & `https://atechnique.github.io/palm-auditor/`)  
 **Attestation:** `probabilistic_structural` · **License:** GNU AGPL-3.0-or-later
 
 ## Portal Architecture & Sweetbrier Gates (Flowchart Mandate)
@@ -17,6 +17,7 @@ flowchart TD
     PORTAL --> MOD3["3. Local-Only Personalized Letter Builder (62 DE Legislators + @media print)"]
     PORTAL --> MOD4["4. Parish Bulletin & VoterVoice Copy-Paste Kit (Magnifica Humanitas)"]
     PORTAL --> MOD5["5. Live WebCrypto SHA-256 Provenance Auditor (Zero CDNs / Zero Tracking)"]
+    PORTAL --> MOD6["6. Bylined Law & Economics Note: lawfare.html (Nov. 30 City Journal Response)"]
 
     MOD3 --> G2{"Node 2 Subsidiarity & Zero-Server Privacy"}
     G2 -->|"Personal text never leaves browser; prints clean 1-page white paper letter"| MAIL["Citizen Signs & Mails from Own Local ZIP to Dover, DE"]
