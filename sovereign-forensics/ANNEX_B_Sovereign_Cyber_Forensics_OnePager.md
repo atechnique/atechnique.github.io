@@ -2,7 +2,7 @@
 
 *Companion One-Page Annex to "Francotropism: An Economic Alliance for the French-Speaking World" & Standalone Institutional Pilot Brief*  
 *Prepared by Christopher Duguay (Sweetbrier Augmented Intelligence Lab, Winnipeg), December 2026*  
-*Zero-Egress Static Verifier:* `https://atechnique.github.io/sovereign-forensics/` · `https://sweetbrier.si/static/sovereign_forensics.html` · `https://sweetbrier.lol/static/sovereign_forensics.html`  
+*Zero-Egress Static Verifier:* `https://atechnique.github.io/sovereign-forensics/` · `https://sweetbrier.si/atechnique/sovereign-forensics/` · `https://sweetbrier.lol/atechnique/sovereign-forensics/`  
 *Structural Attestation:* `probabilistic_structural` (GNU AGPLv3 / Open Specification + Apache 2.0 Local Model Weights)
 
 ---
