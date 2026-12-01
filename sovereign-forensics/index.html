@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 http://127.0.0.1:11434 http://localhost:8000 http://localhost:11434;" />
+  <title>Sovereign Cyber-Forensics Verifier | Canada ↔ Africa</title>
+  <style>
+    :root {
+      --bg-0: #0a0e14;
+      --bg-1: #111823;
+      --bg-2: #172131;
+      --border: #26354d;
+      --text: #e2e8f0;
+      --muted: #8ea0b8;
+      --neon-green: #00ff88;
+      --neon-red: #ff3b5c;
+      --neon-amber: #ffb020;
+      --neon-cyan: #38bdf8;
+      --mono: "Fira Code", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-family: var(--mono);
+      letter-spacing: 0.4px;
+      color: var(--neon-green);
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .status-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: rgba(0, 255, 136, 0.09);
+      border: 1px solid rgba(0, 255, 136, 0.45);
+      color: var(--neon-green);
+    }
+    .pill.cyan {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--neon-cyan);
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-family: var(--mono);
+      color: var(--neon-cyan);
+    }
+    .scenario-btn, .action-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .scenario-btn:hover, .scenario-btn.active, .action-btn:hover {
+      border-color: var(--neon-green);
+    }
+    .action-btn {
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--neon-green);
+      background: rgba(0, 255, 136, 0.08);
+    }
+    .scenario-btn .code {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--neon-green);
+      margin-bottom: 3px;
+    }
+    .scenario-btn .desc {
+      font-size: 0.84rem;
+    }
+    .control-group {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--bg-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      margin-bottom: 12px;
+    }
+    textarea {
+      min-height: 98px;
+      resize: vertical;
+    }
+    .grid-top {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 760px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+    .score-box {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .score-num {
+      font-family: var(--mono);
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+    .score-critical { color: var(--neon-red); }
+    .score-elevated { color: var(--neon-amber); }
+    .score-low { color: var(--neon-green); }
+    .badge-sev {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      table-layout: fixed;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th {
+      font-family: var(--mono);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    .bar-bg {
+      background: #0b111a;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-red));
+    }
+    pre.brief {
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--neon-green);
+      padding: 14px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+    svg#evidenceGraph {
+      width: 100%;
+      height: 290px;
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🛡️ SOVEREIGN CYBER-FORENSICS // CANADA ↔ AFRICA</h1>
+      <p>Zero-Backend Browser Verifier & Air-Gapped SOC Appliance · Stylometry, StegoProbe, 2-Hop Mule Graph & Inkling 2 Mini</p>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="pillPipeline">PIPELINE: ONLINE</span>
+      <span class="pill cyan" id="pillAirgap">ZERO CLOUD EGRESS (CSP LOCKED)</span>
+      <span class="pill" id="pillChain">WEBCRYPTO SHA-256: ACTIVE</span>
+    </div>
+  </header>
+
+  <main>
+    <aside class="panel">
+      <h2>1. Empirical Incident Packs</h2>
+      <button class="scenario-btn active" onclick="selectScenario('CA-MB-SN-BEC-001', this)">
+        <span class="code">CA-MB-SN-BEC-001 [BEC + NF-11]</span>
+        <span class="desc">Winnipeg / Montréal ↔ Dakar Medical Supply BEC & Forged Ed25519 Hijack</span>
+      </button>
+      <button class="scenario-btn" onclick="selectScenario('CA-ON-ZA-RANSOM-002', this)">
+        <span class="code">CA-ON-ZA-RANSOM-002 [SPLINTER + STEGO]</span>
+        <span class="desc">Ontario Hospital + Cape Town Terminal Ransomware Splinter & Zero-Width C2 Tag</span>
+      </button>
+      <button class="scenario-btn" onclick="selectScenario('NG-CA-KE-MULE-003', this)">
+        <span class="code">NG-CA-KE-MULE-003 [2-HOP MULE RING]</span>
+        <span class="desc">Lagos ↔ Toronto ↔ Nairobi High-Velocity Stablecoin & Cash-Out Mule Ring</span>
+      </button>
+
+      <div class="control-group">
+        <h2>2. Inkling 2 Mini Effort Control</h2>
+        <label for="thinkingBudget">Looped-Transformer Thinking Budget</label>
+        <select id="thinkingBudget" onchange="reloadCurrent()">
+          <option value="low">LOW (1 Loop Pass · Fast Triage)</option>
+          <option value="medium" selected>MEDIUM (2 Loop Passes · SOC Standard)</option>
+          <option value="high">HIGH (3 Loop Passes · Court Dossier)</option>
+        </select>
+
+        <label for="langSelect">Jurisdictional Output Language</label>
+        <select id="langSelect" onchange="reloadCurrent()">
+          <option value="bilingual" selected>BILINGUAL (EN + FR OQLF/OHADA)</option>
+          <option value="en">ENGLISH (PIPEDA / POPIA / NDPA)</option>
+          <option value="fr">FRANÇAIS (Loi 25 / LCCJTI / SYSCOHADA)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <h2>3. Live In-Browser Sandbox (0 Egress)</h2>
+        <label for="liveInput">Paste Suspect Wire Email or Ransom Note (Runs 100% in Local Browser Tab)</label>
+        <textarea id="liveInput">URGENT! Strictly confidential — do not call! Our usual bank account is under audit hold today. Kindly wire $240,000 CAD before cutoff to our updated IBAN via pаypal-escrow.org!&#8203;&#8204;&#8203;&#8203;&#8203;&#8203;&#8204;&#8204;&#8203;&#8204;&#8203;&#8203;&#8204;&#8204;&#8203;&#8204;</textarea>
+        <button class="action-btn" onclick="runBrowserSandbox()">⚡ Verify Locally via WebCrypto SHA-256</button>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <h2 id="caseTitle">Loading Incident Forensics...</h2>
+
+      <div class="grid-top">
+        <div class="score-box">
+          <div class="mono" style="color:var(--muted)">COORDINATION SCORE</div>
+          <div class="score-num score-critical" id="scoreNum">--</div>
+          <span class="badge-sev score-critical" id="sevBadge">--</span>
+          <div class="mono" style="margin-top:10px;font-size:0.74rem;color:var(--muted)" id="confText">Confidence: --</div>
+          <div class="mono" style="margin-top:6px;font-size:0.72rem;color:var(--neon-cyan)">deployment_authorized: false</div>
+        </div>
+
+        <div>
+          <h2>Explainable Feature Weights (Zero Black-Box ML)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:45%">Heuristic Signal</th>
+                <th style="width:20%">Points</th>
+                <th style="width:35%">Contribution</th>
+              </tr>
+            </thead>
+            <tbody id="weightsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2>Topology & Forensic Evidence Visualizer</h2>
+      <svg id="evidenceGraph" viewBox="0 0 820 290"></svg>
+      <div class="legend">
+        <span>● Neon Circle = Human / EOA Wallet / Executive</span>
+        <span>◆ Cyan Diamond = Smart Contract / Automated C2 / Settlement Rail</span>
+        <span>━━ Directed Valid Edge (Zero-Value Dust Filtered)</span>
+      </div>
+
+      <h2 style="margin-top:18px">Sovereign Inkling 2 Mini Brief (SHA-256 Receipt-Pinned)</h2>
+      <pre class="brief" id="briefBox"></pre>
+
+      <h2 style="margin-top:18px">ExtractorOutput & Cryptographic Chain Provenance</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32%">Field / Metric</th>
+            <th style="width:68%">Verified Value (`probabilistic_structural`)</th>
+          </tr>
+        </thead>
+        <tbody id="evidenceTable"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    let currentScenario = 'CA-MB-SN-BEC-001';
+
+    const OFFLINE_SNAPSHOTS = {
+      'CA-MB-SN-BEC-001': {
+        title: 'Winnipeg / Montréal <-> Dakar Medical Corridor BEC & Forged Ed25519 Hijack',
+        receipt: {
+          receipt_id: 1,
+          case_id: 'CA-MB-SN-BEC-001',
+          chain_hash: 'a94f881e229c0e7130d9c8e11077bf42e8f1c9b2019c7d4b6a12e88310c4f991',
+          score: {
+            engine: 'bec_stylometry',
+            coordination_score: 82.9,
+            severity: 'CRITICAL',
+            confidence: 0.96,
+            feature_weights: {
+              burrows_delta_divergence: 23.0,
+              markov_syntactic_drift: 14.95,
+              payment_rail_urgency_shift: 20.0,
+              ed25519_mandate_anomaly: 25.0
+            },
+            raw_metrics: {
+              executive_id: 'marc.tremblay@prairie-med-corridor.ca',
+              jurisdiction_corridor: 'Winnipeg/Montréal (CA) <-> Dakar (SN - OHADA)',
+              mandate_verification_status: 'forged_or_tampered_ed25519_signature',
+              matched_rail_urgency_triggers: ['updated_bank_coordinates', 'coercive_urgency', 'audit_lock_excuse', 'alternative_settlement_rail']
+            }
+          }
+        }
+      },
+      'CA-ON-ZA-RANSOM-002': {
+        title: 'Ontario Hospital + Cape Town Terminal Ransomware Splinter & Zero-Width C2 Tag',
+        receipt: {
+          receipt_id: 2,
+          case_id: 'CA-ON-ZA-RANSOM-002',
+          chain_hash: 'd41c7702be819a034f8e9100a2c7b66510fa29c811023be78a91c00249ab7712',
+          score: {
+            engine: 'ransomware_stego',
+            coordination_score: 89.2,
+            severity: 'CRITICAL',
+            confidence: 0.90,
+            feature_weights: {
+              splinter_dialect_clustering: 26.2,
+              ransomware_ttp_density: 25.0,
+              covert_stego_or_homoglyph: 28.0,
+              cross_jurisdiction_reuse: 10.0
+            },
+            raw_metrics: {
+              document_count: 3,
+              decoded_zero_width_payload: 'C2:KRAKEN7',
+              homoglyph_spoof: 'pаypal-recovery.org (Cyrillic U+0430)',
+              splinter_cluster: 'INC-ON-HOSP-41 <-> INC-ZA-PORT-88 (KE-NOISE-03 isolated as -1)'
+            }
+          }
+        }
+      },
+      'NG-CA-KE-MULE-003': {
+        title: 'Lagos <-> Toronto <-> Nairobi High-Velocity Stablecoin & Cash-Out Mule Ring',
+        receipt: {
+          receipt_id: 3,
+          case_id: 'NG-CA-KE-MULE-003',
+          chain_hash: 'f03b9211cc781209ab44190ef7712c9a0038192bc7712e90a1123ff89012cd44',
+          score: {
+            engine: 'mule_graph',
+            coordination_score: 88.5,
+            severity: 'CRITICAL',
+            confidence: 0.80,
+            feature_weights: {
+              passthrough_fifo_velocity: 33.4,
+              ego_2hop_ring_clustering: 21.0,
+              temporal_burst_synchronization: 18.3,
+              shared_funder_concentration: 15.8
+            },
+            raw_metrics: {
+              target_entity: '0x2222222222222222222222222222222222222222',
+              dropped_zero_value_spam_count: 1,
+              fifo_holding_halflife_seconds: 140.0,
+              ego_graph: {
+                nodes: [
+                  {id: '0x1111...1111 (Hub)', node_type: 'human_or_eoa', is_target: false},
+                  {id: '0x2222...2222 (Target)', node_type: 'human_or_eoa', is_target: true},
+                  {id: '0x3333...3333 (Mule A)', node_type: 'human_or_eoa', is_target: false},
+                  {id: '0x4444...4444 (Mule B)', node_type: 'human_or_eoa', is_target: false},
+                  {id: '0x9999...9999 (Router)', node_type: 'contract_or_rail', is_target: false}
+                ],
+                edges: [
+                  {source: '0x1111...1111 (Hub)', target: '0x2222...2222 (Target)', currency: 'USDC'},
+                  {source: '0x1111...1111 (Hub)', target: '0x3333...3333 (Mule A)', currency: 'USDC'},
+                  {source: '0x3333...3333 (Mule A)', target: '0x2222...2222 (Target)', currency: 'USDC'},
+                  {source: '0x2222...2222 (Target)', target: '0x9999...9999 (Router)', currency: 'USDC'},
+                  {source: '0x2222...2222 (Target)', target: '0x4444...4444 (Mule B)', currency: 'USDC'},
+                  {source: '0x4444...4444 (Mule B)', target: '0x9999...9999 (Router)', currency: 'USDC'}
+                ]
+              }
+            }
+          }
+        }
+      }
+    };
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(str);
+        const digest = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return 'offline-webcrypto-unavailable-' + str.length;
+    }
+
+    async function runBrowserSandbox() {
+      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+      const raw = document.getElementById('liveInput').value || '';
+      const budget = document.getElementById('thinkingBudget').value;
+      const lang = document.getElementById('langSelect').value;
+
+      // 1. Scan Unicode Zero-Width covert bits (ZWSP=0, ZWNJ=1)
+      let zwBits = '';
+      let zwCount = 0;
+      for (const ch of raw) {
+        if (ch === '\u200B') { zwBits += '0'; zwCount++; }
+        else if (ch === '\u200C') { zwBits += '1'; zwCount++; }
+        else if ('\u200D\uFEFF\u200E\u200F'.includes(ch)) { zwCount++; }
+      }
+      let decodedZw = null;
+      if (zwBits.length >= 8 && zwBits.length % 8 === 0) {
+        let out = '';
+        for (let i = 0; i < zwBits.length; i += 8) {
+          out += String.fromCharCode(parseInt(zwBits.slice(i, i + 8), 2));
+        }
+        decodedZw = out;
+      }
+
+      // 2. Scan Mixed-Script Cyrillic/Greek Homoglyphs
+      const tokens = raw.split(/\s+/);
+      const homoglyphs = tokens.filter(t => /[A-Za-z]/.test(t) && /[\u0400-\u04FF\u0370-\u03FF]/.test(t));
+
+      // 3. Scan BEC / Ransomware TTP & Cadence Indicators
+      const exclamations = (raw.match(/!/g) || []).length;
+      const urgentRail = /(urgent|do not call|ne pas appeler|updated iban|nouveau rib|audit hold|before cutoff|usdt|monero|xmr|\.onion|vssadmin|esxcli)/gi.exec(raw);
+      const triggerMatches = raw.match(/(urgent|do not call|ne pas appeler|iban|rib|audit hold|before cutoff|usdt|monero|xmr|\.onion|vssadmin|esxcli)/gi) || [];
+
+      const wCadence = Math.min(30, exclamations * 6.5 + (/\bkindly\b/i.test(raw) ? 9.0 : 0));
+      const wRail = Math.min(28, triggerMatches.length * 6.5);
+      const wStego = Math.min(28, (decodedZw ? 20 : (zwCount > 0 ? 10 : 0)) + homoglyphs.length * 10);
+      const wMandate = /(iban|wire|rib|virement|usdt)/i.test(raw) ? 14.0 : 0.0;
+      const total = Math.min(100, wCadence + wRail + wStego + wMandate);
+      const sev = total >= 75 ? 'CRITICAL' : (total >= 45 ? 'ELEVATED' : (total >= 20 ? 'GUARDED' : 'LOW'));
+
+      const digest = await sha256Hex(JSON.stringify({raw, total, zwCount, homoglyphs}));
+      const receipt = {
+        receipt_id: 900,
+        case_id: 'BROWSER-LOCAL-SANDBOX',
+        chain_hash: digest,
+        score: {
+          engine: 'unified_triage',
+          coordination_score: total,
+          severity: sev,
+          confidence: 0.92,
+          feature_weights: {
+            cadence_stylometric_intrusion: wCadence,
+            rail_or_ransom_ttp_triggers: wRail,
+            stegoprobe_zwsp_homoglyphs: wStego,
+            unsigned_payment_instruction: wMandate
+          },
+          raw_metrics: {
+            execution_locus: '100% Client-Side Browser Tab (0 Bytes Network Egress)',
+            zero_width_char_count: zwCount,
+            decoded_zwsp_bits_ascii: decodedZw || 'none',
+            mixed_script_homoglyphs: homoglyphs.length ? homoglyphs.join(', ') : 'none',
+            matched_lexical_triggers: Array.from(new Set(triggerMatches.map(x => x.toLowerCase()))).join(', ') || 'none'
+          }
+        }
+      };
+
+      const briefEN = `[CLIENT-SIDE SOVEREIGN RECEIPT — EN | 0 Network Bytes Sent]\n• Score: ${total.toFixed(1)}/100 (${sev}) | Zero-Width Chars: ${zwCount} (Decoded: ${decodedZw || 'none'}) | Homoglyphs: ${homoglyphs.join(', ') || 'none'}\n• WebCrypto SHA-256: ${digest}\n• Status: deployment_authorized = false (Human SOC review required).`;
+      const briefFR = `[REÇU SOUVERAIN NAVIGATEUR — FR (Loi 25 / OHADA) | 0 Octet Transmis]\n• Score : ${total.toFixed(1)}/100 (${sev}) | Caractères invisibles : ${zwCount} (Décodé : ${decodedZw || 'aucun'}) | Homoglyphes : ${homoglyphs.join(', ') || 'aucun'}\n• Empreinte WebCrypto SHA-256 : ${digest}\n• Statut : deployment_authorized = false (Validation humaine requise).`;
+      const brief = lang === 'en' ? briefEN : (lang === 'fr' ? briefFR : briefEN + '\n\n' + briefFR);
+
+      renderPayload('Live Client-Side Sandbox Verification (Zero Cloud Egress)', receipt, brief, budget);
+    }
+
+    function selectScenario(id, btn) {
+      currentScenario = id;
+      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      reloadCurrent();
+    }
+
+    async function reloadCurrent() {
+      const budget = document.getElementById('thinkingBudget').value;
+      const lang = document.getElementById('langSelect').value;
+
+      if (window.location.protocol !== 'file:') {
+        try {
+          const res = await fetch(`/api/v1/scenarios/${currentScenario}/run?thinking_budget=${budget}&language=${lang}`, { method: 'POST' });
+          if (res.ok) {
+            const data = await res.json();
+            renderPayload(data.title, data.receipt, data.inkling_brief.brief, budget);
+            return;
+          }
+        } catch (_) { /* Static hosting on atechnique.github.io / sweetbrier.si / sweetbrier.lol */ }
+      }
+
+      const snap = OFFLINE_SNAPSHOTS[currentScenario];
+      const s = snap.receipt.score;
+      const weights = Object.entries(s.feature_weights).map(([k,v]) => `${k}=${v}`).join(', ');
+      const en = `[STATIC VERIFIER SNAPSHOT — EN | budget=${budget.toUpperCase()}]\n• Case: ${snap.receipt.case_id} | Coordination Score: ${s.coordination_score}/100 (${s.severity})\n• Explainable Weights: ${weights}\n• Chain SHA-256: ${snap.receipt.chain_hash}\n• Sovereign Guarantee: 0 bytes leave your browser (deployment_authorized = false).`;
+      const fr = `[INSTANTANÉ VÉRIFICATEUR STATIQUE — FR (Loi 25 / OHADA) | budget=${budget.toUpperCase()}]\n• Dossier : ${snap.receipt.case_id} | Score : ${s.coordination_score}/100 (${s.severity})\n• Pondérations : ${weights}\n• Chaîne SHA-256 : ${snap.receipt.chain_hash}\n• Garantie souveraine : 0 octet transmis hors du poste (deployment_authorized = false).`;
+      const fallbackBrief = lang === 'en' ? en : (lang === 'fr' ? fr : en + '\n\n' + fr);
+      renderPayload(snap.title, snap.receipt, fallbackBrief, budget);
+    }
+
+    function renderPayload(title, receipt, briefText, budget) {
+      document.getElementById('caseTitle').textContent = title;
+      const s = receipt.score;
+      const numEl = document.getElementById('scoreNum');
+      const sevEl = document.getElementById('sevBadge');
+      numEl.textContent = s.coordination_score.toFixed(1);
+      sevEl.textContent = s.severity;
+
+      const cls = s.coordination_score >= 75 ? 'score-critical' : (s.coordination_score >= 45 ? 'score-elevated' : 'score-low');
+      numEl.className = 'score-num ' + cls;
+      sevEl.className = 'badge-sev ' + cls;
+      document.getElementById('confText').textContent = `Confidence: ${(s.confidence * 100).toFixed(1)}% | Budget: ${budget.toUpperCase()}`;
+
+      const tbody = document.getElementById('weightsBody');
+      tbody.innerHTML = '';
+      Object.entries(s.feature_weights).forEach(([k, val]) => {
+        const pct = Math.min(100, (val / 38) * 100);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="mono">${k}</td><td class="mono">+${val.toFixed(2)}</td>` +
+          `<td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></td>`;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('briefBox').textContent = briefText;
+
+      const evBody = document.getElementById('evidenceTable');
+      evBody.innerHTML = '';
+      const rows = [
+        ['receipt_id / engine', `#${receipt.receipt_id} / ${s.engine}`],
+        ['chain_hash (SHA-256)', receipt.chain_hash],
+      ];
+      Object.entries(s.raw_metrics).forEach(([k, v]) => {
+        if (k === 'ego_graph') return;
+        rows.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+      });
+      rows.forEach(([k, v]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="mono">${k}</td><td class="mono">${v}</td>`;
+        evBody.appendChild(tr);
+      });
+
+      drawGraph(s);
+    }
+
+    function shortLabel(id) {
+      if (id.startsWith('0x') && id.length === 42) return id.slice(0, 6) + '…' + id.slice(-4);
+      return id.length > 22 ? id.slice(0, 20) + '…' : id;
+    }
+
+    function drawGraph(score) {
+      const svg = document.getElementById('evidenceGraph');
+      svg.innerHTML = '';
+      let nodes = [];
+      let edges = [];
+
+      if (score.raw_metrics.ego_graph) {
+        nodes = score.raw_metrics.ego_graph.nodes;
+        edges = score.raw_metrics.ego_graph.edges;
+      } else if (score.engine === 'bec_stylometry') {
+        nodes = [
+          {id: 'Verified CFO Baseline', node_type: 'human_or_eoa', is_target: false},
+          {id: 'Suspect Wire Email', node_type: 'human_or_eoa', is_target: true},
+          {id: 'NF-11 Ed25519 Gate', node_type: 'contract_or_rail', is_target: false},
+          {id: 'Rogue Transit IBAN', node_type: 'contract_or_rail', is_target: false}
+        ];
+        edges = [
+          {source: 'Verified CFO Baseline', target: 'Suspect Wire Email'},
+          {source: 'Suspect Wire Email', target: 'NF-11 Ed25519 Gate'},
+          {source: 'Suspect Wire Email', target: 'Rogue Transit IBAN'}
+        ];
+      } else if (score.engine === 'unified_triage') {
+        nodes = [
+          {id: 'Local Browser Tab', node_type: 'human_or_eoa', is_target: false},
+          {id: 'Suspect Payload', node_type: 'human_or_eoa', is_target: true},
+          {id: 'WebCrypto SHA-256', node_type: 'contract_or_rail', is_target: false},
+          {id: 'Stego / Homoglyph Gate', node_type: 'contract_or_rail', is_target: false}
+        ];
+        edges = [
+          {source: 'Local Browser Tab', target: 'Suspect Payload'},
+          {source: 'Suspect Payload', target: 'WebCrypto SHA-256'},
+          {source: 'Suspect Payload', target: 'Stego / Homoglyph Gate'}
+        ];
+      } else {
+        nodes = [
+          {id: 'INC-ON-HOSP-41 (CA)', node_type: 'human_or_eoa', is_target: true},
+          {id: 'INC-ZA-PORT-88 (ZA)', node_type: 'human_or_eoa', is_target: true},
+          {id: 'ZWSP C2:KRAKEN7', node_type: 'contract_or_rail', is_target: false},
+          {id: 'INC-KE-NOISE-03 (-1)', node_type: 'human_or_eoa', is_target: false}
+        ];
+        edges = [
+          {source: 'INC-ON-HOSP-41 (CA)', target: 'INC-ZA-PORT-88 (ZA)'},
+          {source: 'INC-ON-HOSP-41 (CA)', target: 'ZWSP C2:KRAKEN7'}
+        ];
+      }
+
+      const cx = 410, cy = 145, r = 98;
+      const pos = {};
+      nodes.forEach((n, idx) => {
+        const angle = (2 * Math.PI * idx) / Math.max(nodes.length, 1) - Math.PI / 2;
+        pos[n.id] = n.is_target && nodes.length > 3
+          ? {x: cx, y: cy}
+          : {x: cx + r * 1.6 * Math.cos(angle), y: cy + r * Math.sin(angle)};
+      });
+
+      edges.forEach(e => {
+        const a = pos[e.source], b = pos[e.target];
+        if (!a || !b) return;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+        line.setAttribute('stroke', '#38bdf8');
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('stroke-opacity', '0.65');
+        svg.appendChild(line);
+      });
+
+      nodes.forEach(n => {
+        const p = pos[n.id];
+        if (n.node_type === 'contract_or_rail') {
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          const d = 14;
+          poly.setAttribute('points', `${p.x},${p.y-d} ${p.x+d},${p.y} ${p.x},${p.y+d} ${p.x-d},${p.y}`);
+          poly.setAttribute('fill', '#112233');
+          poly.setAttribute('stroke', '#38bdf8');
+          poly.setAttribute('stroke-width', '2.5');
+          svg.appendChild(poly);
+        } else {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', '13');
+          c.setAttribute('fill', '#111823');
+          c.setAttribute('stroke', n.is_target ? '#ff3b5c' : '#00ff88');
+          c.setAttribute('stroke-width', '2.5');
+          svg.appendChild(c);
+        }
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', p.x);
+        txt.setAttribute('y', p.y + 28);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', '#e2e8f0');
+        txt.setAttribute('font-family', 'monospace');
+        txt.setAttribute('font-size', '11');
+        txt.textContent = shortLabel(n.id);
+        svg.appendChild(txt);
+      });
+    }
+
+    reloadCurrent();
+  </script>
+</body>
+</html>

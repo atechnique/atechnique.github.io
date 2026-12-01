@@ -1,0 +1,20 @@
+{
+  "attestation": "probabilistic_structural",
+  "bundle": "sovereign-cyber-forensics-static-v1",
+  "files": {
+    "ANNEX_B_Sovereign_Cyber_Forensics_OnePager.md": {
+      "bytes": 6124,
+      "sha256": "60498f176c614343f6cf9a5d616887652ffa42652be46f66122ee278c19b4ecc"
+    },
+    "index.html": {
+      "bytes": 29075,
+      "sha256": "71338e3111f5ccaa37124d611e32f6a00ec646764747f37050cb62d1355f28a8"
+    }
+  },
+  "generated_at_utc": "2026-12-01T17:07:12.331061+00:00",
+  "target_hosts": [
+    "https://atechnique.github.io/sovereign-forensics/",
+    "https://sweetbrier.si/sovereign-forensics/",
+    "https://sweetbrier.lol/sovereign-forensics/"
+  ]
+}
