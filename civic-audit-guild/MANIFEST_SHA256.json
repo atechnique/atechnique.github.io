@@ -1,0 +1,98 @@
+{
+  "project": "Juffureh-DMV Civic Audit Guild & Gambia Metascience Open Curriculum",
+  "founding_receipt": "JDG-2026-000",
+  "live_url": "https://atechnique.github.io/civic-audit-guild/",
+  "attestation": "probabilistic_structural",
+  "license_code": "GNU AGPLv3",
+  "license_docs": "CC-BY-4.0",
+  "total_public_files": 17,
+  "total_public_bytes": 201826,
+  "kit_zip_bytes": 47702,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 11925,
+      "sha256": "5503f7ed79eef016ec003e0a1e9c7062d4c7aacb584d970121702b1d605b564f"
+    },
+    {
+      "path": "labs_offline_kit/lab01_flowchart_and_clamp.py",
+      "bytes": 8181,
+      "sha256": "182d73dda37853ad3ad7ca49770b65c89b33ccfe3e5af6f75f2383a2d2be8010"
+    },
+    {
+      "path": "labs_offline_kit/lab02_synthetic_null_mc.py",
+      "bytes": 9642,
+      "sha256": "718b514f0d224cf5211557563ed67229dc81262f64d75baf5828a2c2b497df98"
+    },
+    {
+      "path": "labs_offline_kit/lab03_dag_and_bug_bounty.py",
+      "bytes": 9817,
+      "sha256": "f62250b7dab7b3988d5ae833ba4dac7bae933e8a8e81c913313909d1df3ac0b9"
+    },
+    {
+      "path": "labs_offline_kit/lab04_friend_test_template.py",
+      "bytes": 6276,
+      "sha256": "50f050229c89d5428c5cf856058a1e72b4fd0c1e978252a8efc3f2bd67216d06"
+    },
+    {
+      "path": "labs_offline_kit/lab05_dual_bounty_11d_ledger.py",
+      "bytes": 17142,
+      "sha256": "522a6f06e82e679559b99cc9ea9361d81e5dc5c50c6134652cc78e6ac31b9122"
+    },
+    {
+      "path": "labs_offline_kit/r_companions/base_r_synthetic_null_and_dag.R",
+      "bytes": 2416,
+      "sha256": "d18d61677038adce71468a50bcf0b51ef585c63f79369303174c9a41f019cb82"
+    },
+    {
+      "path": "labs_offline_kit/sample_juffureh_dmv_bounty_receipt.html",
+      "bytes": 6340,
+      "sha256": "2a51f9d1efd29def8486d237626f0e06013d0c3a0d8d58d70fa6f2d1bf6f6f04"
+    },
+    {
+      "path": "labs_offline_kit/test_all_labs.py",
+      "bytes": 12699,
+      "sha256": "e7399e7ad0c541238df3203c7841c938ada181765260f12aa9623a14f2cb1623"
+    },
+    {
+      "path": "labs_offline_kit.zip",
+      "bytes": 47702,
+      "sha256": "00bb3786bd87d9714ceb05ad6edfcfb3570b675f51c91ee065f0ebfe9b787b30"
+    },
+    {
+      "path": "MANIFESTO_JUFFUREH_DMV_GUILD.md",
+      "bytes": 8573,
+      "sha256": "f4ab05ed2df5a989d1e97a2b52453533bb3f9f22e72bb97cef9a6b1602f3d3cb"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7010,
+      "sha256": "762175e2bd102149bda4abadb057d31c1ee05194f721f72a9946d639b60c5204"
+    },
+    {
+      "path": "receipts/JDG-2026-000_EdTech_Dosage_Audit.md",
+      "bytes": 7991,
+      "sha256": "a207f3fb012812ccead0acb7c0f976f588c278731fbb43c0e81e50a3f114daae"
+    },
+    {
+      "path": "receipts/JDG-2026-000_Public_Audit_Receipt.html",
+      "bytes": 12265,
+      "sha256": "647649a66a82a8066bc104d6cd089149f3e03518bd80e79d35ff4a78d8cd414e"
+    },
+    {
+      "path": "receipts/receipt_000_edtech_dosage_audit.py",
+      "bytes": 21301,
+      "sha256": "8b8067eeb8ed6d3ddf706d156711db26ce2f005196e9a673f6cc42aca44ebcef"
+    },
+    {
+      "path": "receipts/receipt_000_edtech_dosage_audit.R",
+      "bytes": 2166,
+      "sha256": "453f9d50ef4451798f410caa24740507357055340d63dd554a220310b0fdccbf"
+    },
+    {
+      "path": "SYLLABUS_4_MODULES.md",
+      "bytes": 10380,
+      "sha256": "b296592a23c2d36e3e1a64fb6a0a94c7d12bc1bcf112797c357e50b0f6a885c4"
+    }
+  ]
+}
