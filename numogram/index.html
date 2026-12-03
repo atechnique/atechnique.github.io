@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (A Technique / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Numogram, Measured — A Technique</title>
+<meta name="description" content="The Ccru numogram, actually computed: digital-root currents on the decimal labyrinth. Doubling seals it into four rooms; tripling eats it; a random walk forgets. A SOFIA note, Nov 30, 2026."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --red: #cc1f1f;
+    --red-dark: #a61717;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar { border-bottom: 1px solid var(--border); background: #ffffff; }
+  .topbar-inner {
+    max-width: 860px; margin: 0 auto; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand-mini { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 14px; }
+  .brand-dot {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;
+  }
+  .topbar a.back { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+  .topbar a.back:hover { color: var(--red); }
+  main { max-width: 860px; margin: 0 auto; padding: 34px 22px 60px; }
+  h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .kicker { color: var(--red); font-weight: 800; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 14px; }
+  .byline { color: var(--muted); font-size: 14px; margin: 0 0 26px; }
+  blockquote {
+    margin: 26px 0; padding: 16px 20px; background: var(--surface);
+    border-left: 3px solid var(--red); font-size: 17px; line-height: 1.55;
+  }
+  blockquote footer { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+  h2 { font-size: 21px; letter-spacing: -0.01em; margin: 34px 0 10px; }
+  p { margin: 0 0 14px; color: var(--ink-soft); }
+  p strong, li strong { color: var(--ink); }
+  ul { margin: 0 0 14px; padding-left: 22px; color: var(--ink-soft); }
+  li { margin-bottom: 6px; }
+  code, .mono { font-family: var(--mono); font-size: 0.92em; }
+  .map {
+    font-family: var(--mono); font-size: 14px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin: 0 0 16px;
+    overflow-x: auto; white-space: nowrap; color: var(--ink);
+  }
+  .verdict { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
+  .verdict p { margin: 0; }
+  footer.site { border-top: 1px solid var(--border); margin-top: 44px; padding-top: 18px; color: var(--muted); font-size: 13px; }
+  footer.site a { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-mini" href="/"><span class="brand-dot">A</span> uh-oh! TECHNIQUE</a>
+    <a class="back" href="/">&larr; Home</a>
+  </div>
+</header>
+<main>
+  <p class="kicker">Notes &middot; Measurement, not lore</p>
+  <h1>The numogram, measured</h1>
+  <p class="byline">A SOFIA note &middot; November 30, 2026 &middot; A Technique, Winnipeg</p>
+
+  <blockquote>
+    &ldquo;I&rsquo;m not going to pretend that my quasi-consistent incomprehension of grammatical number is remotely intentional, but it&rsquo;s still by far our most important work.&rdquo;
+    <footer>&mdash; Dr. Nick Land</footer>
+  </blockquote>
+
+  <p>The Ccru numogram is a decimal labyrinth: the digits 0&ndash;9 as ten zones, wired together by arithmetic &mdash; pairs summing to 9 (&ldquo;syzygies&rdquo;) and digital-root &ldquo;currents&rdquo; between them. It is usually left as lore. This note does the other thing: it treats the labyrinth as a finite-state machine and <strong>actually computes it</strong>.</p>
+
+  <h2>The formalisation (ours, not Ccru canon)</h2>
+  <p>The numogram has no published formal spec, so this tests a stated skeleton, not the lore: states 0&ndash;9; digital root <code>dr(n)</code> (0 stays 0, else 1&ndash;9 &mdash; casting out nines, the map down to <strong>Z/9</strong>); syzygy pairs summing to 9 &mdash; (0,9), (1,8), (2,7), (3,6), (4,5) &mdash; the involution <code>x &mapsto; 9&minus;x</code>; &ldquo;currents&rdquo; are deterministic maps <code>a &mapsto; dr(k&middot;a)</code> and the random walk <code>a &mapsto; dr(a+d)</code> for a digit <code>d</code>.</p>
+
+  <h2>What the doubling current does</h2>
+  <div class="map">a &mapsto; dr(2a):&nbsp; 0&rarr;0,&nbsp; 1&rarr;2,&nbsp; 2&rarr;4,&nbsp; 3&rarr;6,&nbsp; 4&rarr;8,&nbsp; 5&rarr;1,&nbsp; 6&rarr;3,&nbsp; 7&rarr;5,&nbsp; 8&rarr;7,&nbsp; 9&rarr;9</div>
+  <p>Attractors &mdash; exactly four, and no zone ever crosses between them:</p>
+  <ul>
+    <li><strong>{0} fixed. {9} fixed.</strong></li>
+    <li><strong>6-cycle:</strong> 1 &rarr; 2 &rarr; 4 &rarr; 8 &rarr; 7 &rarr; 5 &rarr; 1.</li>
+    <li><strong>2-cycle:</strong> 3 &harr; 6.</li>
+  </ul>
+  <p>So under doubling the labyrinth is <strong>four sealed rooms</strong>. The syzygy involution commutes with doubling (verified: <code>dr(2&middot;(9&minus;a)) = 9 &minus; dr(2a)</code> for all <code>a</code>) &mdash; the pairing is a symmetry of this current, not decoration.</p>
+
+  <h2>The other multipliers</h2>
+  <ul>
+    <li><strong>&times;3 collapses everything:</strong> 1&rarr;3&rarr;9, 2&rarr;6&rarr;9, 4&rarr;3&rarr;9 &hellip; every non-zero zone ends at 9 (0 stays 0). The current that eats the labyrinth.</li>
+    <li><strong>&times;5 is doubling&rsquo;s mirror:</strong> 6-cycle 1 &rarr; 5 &rarr; 7 &rarr; 8 &rarr; 4 &rarr; 2 &rarr; 1, same 2-cycle 3 &harr; 6, same fixed 0 and 9.</li>
+    <li><strong>+1 is a single 9-cycle</strong> 1&rarr;2&rarr;&hellip;&rarr;9&rarr;1, with 0 feeding in (0&rarr;1) and never returning. +1 does <strong>not</strong> commute with the syzygy.</li>
+  </ul>
+
+  <h2>The random walk</h2>
+  <p>Add a random digit, take the digital root:</p>
+  <ul>
+    <li>Stationary distribution: <strong>uniform 1/9</strong> on each of zones 1&ndash;9, and <strong>0 on zone 0</strong>.</li>
+    <li>Zone 0 is <strong>exit-only</strong>: from any non-zero zone you can never return to 0; from 0 you reach everything in one step. From any of 1&ndash;9 you can reach all of 1&ndash;9, never 0.</li>
+    <li>It mixes in essentially one step: every non-trivial eigenvalue has magnitude 0.1. After one random digit the distribution is already almost uniform &mdash; the only bump is a 1/5 chance of staying put (<code>d = 0</code> and <code>d = 9</code> both leave <code>dr</code> unchanged).</li>
+  </ul>
+
+  <h2>The one-line verdict</h2>
+  <div class="verdict">
+    <p>The numogram&rsquo;s structure is real but thin: doubling splits it into sealed rooms, tripling eats it, and a random walk forgets where it started almost immediately. The demonology is costume; the arithmetic underneath is Z/9 with a distinguished 0 that can only ever be left, never re-entered.</p>
+  </div>
+
+  <h2>How to check it</h2>
+  <p>Python, fractions + numpy, run Nov 30, 2026: <code>dr(n) = 0 if n == 0 else 1 + (n&minus;1) % 9</code>; transition <code>P[a][dr(a+d)] += 1/10</code> for <code>d</code> in 0..9; stationary distribution from the eigenvector of P<sup>T</sup> for eigenvalue 1. All figures above are the run&rsquo;s output, not hand-waved. That is the whole method of this office: a claim, a denominator, and a way to re-run it.</p>
+
+  <footer class="site">
+    <p>A Technique &mdash; proving when you don&rsquo;t have to be skeptical anymore. <a href="/">atechnique.github.io</a> &middot; AGPL-3.0-or-later.<br/>Drafted by the SOFIA office. s💠FI🅰️ swee☦️brier</p>
+  </footer>
+</main>
+</body>
+</html>
