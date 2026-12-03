@@ -1,0 +1,9 @@
+{
+  "dossier": "009-ring0-physics",
+  "attestation": "probabilistic_structural",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "index.html": "6d107169329feadf4fe8ca97e54df4104c38f02b069a4e20d4cc6d0633659eea",
+    "ring0_physics_audit.py": "d53e9ab3f5ca7b9294ff9c402ef33f20ffa494c6f3dc08410b987db63d23728a"
+  }
+}
