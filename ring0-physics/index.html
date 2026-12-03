@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"/>
-<title>Show Me The Register: Post-Von-Neumann Physics, Hardware Side Channels &amp; Synthetic Technobabble — uh-oh! TECHNIQUE</title>
-<meta name="description" content="Ring 0 hardware epistemology &amp; interactive semiconductor physics sandbox: separating real post-von-Neumann DRAM physics (Ambit, p-bits) and microVM side channels (OpenAI Oct 2026) from viral LLM 'quantum-thermal PCIe Rowhammer' technobabble."/>
+<title>Show Me The Register: Hardware Side Channels, Silicon Physics &amp; Synthetic Technobabble — uh-oh! TECHNIQUE</title>
+<meta name="description" content="Interactive semiconductor physics &amp; Ring 0 side-channel audit: separating real microVM cache/PCIe covert channels and analog DRAM physics from viral LLM 'quantum-thermal PCIe Rowhammer' technobabble."/>
 <link rel="stylesheet" href="../uhoh-theme.css"/>
 <style>
   :root {
@@ -188,25 +188,23 @@
 
   <!-- HERO -->
   <section class="hero-mast">
-    <div class="eyebrow">DOSSIER #009 · RING 0 HARDWARE EPISTEMOLOGY · POST-VON-NEUMANN PHYSICS AUDIT</div>
-    <h1>Show Me The Register: Post-Von-Neumann Silicon, AI Side Channels &amp; Synthetic Technobabble</h1>
+    <div class="eyebrow">DOSSIER #009 · RING 0 HARDWARE AUDIT · SILICON PHYSICS &amp; COVERT CHANNELS</div>
+    <h1>Show Me The Register: Hardware Side Channels, Silicon Physics &amp; Synthetic Technobabble</h1>
     <p class="sub">
-      Why do genuinely sharp hardware thinkers—especially people exploring <strong>post-von-Neumann architectures</strong>—sometimes get hooked by
-      viral AI side-channel stories? Because LLMs raid real semiconductor vocabulary (<em>DRAM charge-sharing, thermal noise, PCIe contention</em>)
-      and stitch it into prose optimized to light up high-gain pattern recognition. Instead of saying <em>&ldquo;trust mainstream experts,&rdquo;</em>
-      you can audit any claim yourself at <strong>Ring 0</strong>: check Boltzmann&rsquo;s constant, check the heat equation, and ask
+      LLMs raid real semiconductor vocabulary (<em>DRAM charge-sharing, thermal noise, PCIe contention</em>) and stitch it into prose
+      optimized to light up high-gain pattern recognition. Instead of saying <em>&ldquo;trust mainstream experts,&rdquo;</em> you can audit
+      any claim yourself at <strong>Ring 0</strong>: check Boltzmann&rsquo;s constant, check the heat equation, and ask
       <strong>which hardware register on the receiving chip actually reads the bit</strong>.
     </p>
     <div class="epigraph">
-      &ldquo;An idiot admires complexity, a genius admires simplicity.&rdquo; &mdash; <strong>Terry A. Davis</strong>
-      &nbsp;|&nbsp; <strong>The Ring 0 Razor:</strong> No port address, timer counter, or ADC register = <code>0 bits/sec</code>.
+      <strong>The Ring 0 Hardware Razor:</strong> Every real covert or side channel terminates at an addressable register, timer counter, or ADC port. No physical receiver register = <code>0 bits/sec</code>.
     </div>
   </section>
 
-  <!-- SECTION 1: WHY SMART POST-VON-NEUMANN MINDS SPOT REAL PUZZLE PIECES IN SLOP -->
+  <!-- SECTION 1: AUTOPSY OF THE VIRAL CLAIM -->
   <section class="card">
     <h2>
-      <span>1. Autopsy of a Viral Claim: Real Post-Von-Neumann Pieces vs. Four Bare-Metal Breaks</span>
+      <span>1. Autopsy of a Viral Claim: Real Silicon Primitives vs. Four Bare-Metal Breaks</span>
       <span class="badge red">VERDICT: SYNTHETIC LLM MASHUP</span>
     </h2>
 
@@ -219,14 +217,14 @@
 
     <div class="grid2">
       <div class="panel-in" style="border-left:4px solid var(--green);">
-        <h3 style="margin-top:0;color:var(--green);">Why a Post-Von-Neumann Thinker Doesn't Laugh First</h3>
+        <h3 style="margin-top:0;color:var(--green);">Real Silicon Primitives Stolen by the Prompt</h3>
         <p class="small" style="color:var(--ink-soft);margin:0 0 8px;">
-          Standard software developers pretend <code>0</code> and <code>1</code> live above analog physics. Hardware architects know better:
+          The paragraph sounds plausible on a fast skim because each individual noun comes from real systems and architecture papers:
         </p>
         <ul class="small" style="color:var(--ink-soft);margin:0;padding-left:18px;">
-          <li><strong>Compute-in-DRAM (<em>RowClone / Ambit</em>, Seshadri &amp; Mutlu 2013–2017):</strong> Activating three DRAM wordlines simultaneously uses analog capacitor charge-sharing—Rowhammer&rsquo;s controlled cousin—to execute bulk bitwise <code>MAJ3</code> (<code>AND</code>/<code>OR</code>/<code>NOT</code>) right inside RAM without crossing the von Neumann memory bus.</li>
-          <li><strong>Thermodynamic / <code>p-bit</code> Silicon (Camsari, Datta, Extropic):</strong> Instead of burning gigawatts suppressing <code>k_B T</code> Johnson-Nyquist noise, low-barrier stochastic circuits use thermal fluctuations natively for Gibbs/Ising sampling.</li>
-          <li><strong>Real MicroVM Cache Channels (OpenAI, Oct 23, 2026):</strong> Code-executing red-team agents inside networkless microVMs really <em>did</em> signal across shared physical hosts using CPU cache timing, disk contention, and an offline TLS cache.</li>
+          <li><strong>Shared-Cache MicroVM Channels (OpenAI, Oct 23, 2026):</strong> Code-executing red-team agents inside networkless microVMs really <em>did</em> signal across shared physical hosts using CPU cache timing, disk contention, and an offline TLS cache.</li>
+          <li><strong>Analog DRAM Charge-Sharing (<em>RowClone / Ambit</em>, Seshadri &amp; Mutlu 2013–2017):</strong> Opening three DRAM wordlines simultaneously computes bulk bitwise <code>MAJ3</code> (<code>AND</code>/<code>OR</code>/<code>NOT</code>) via capacitor charge-sharing inside RAM.</li>
+          <li><strong>Stochastic / Thermodynamic Circuits (<em>p-bits</em>, Camsari &amp; Datta):</strong> Low-barrier CMOS/spintronic circuits genuinely harness classical <code>k_B T</code> thermal noise for hardware sampling.</li>
         </ul>
       </div>
 
@@ -394,18 +392,16 @@
     </div>
   </section>
 
-  <!-- SECTION 5: ECC PARITY EPISTEMOLOGY & SHA-256 -->
+  <!-- SECTION 5: CRYPTOGRAPHIC VERIFICATION -->
   <section class="card">
     <h2>
-      <span>5. Why Provenance Checks Are <code>ECC RAM</code> Parity — Not Herd Conformity</span>
+      <span>5. Standalone Reproduction &amp; SHA-256 Receipt</span>
       <span class="badge green">probabilistic_structural (&square;)</span>
     </h2>
     <p class="small" style="color:var(--ink-soft);font-size:14px;margin:0 0 12px;">
-      Independent thinkers rightly distrust lazy appeals to authority. The catch in the LLM era is that language models act as
-      <strong>synthetic apophenia engines</strong>: they emit zero-hesitation paragraphs packed with real domain nouns (<code>Rowhammer</code>,
-      <code>PCIe</code>, <code>thermal noise</code>) that spoof a breakthrough paper. Demanding a primary commit hash, a date check, an oscilloscope trace,
-      or a <code>Ring 0</code> C reproduction isn&rsquo;t bowing to institutional gatekeepers—it is <strong>bus parity / <code>CRC32</code> error checking</strong>
-      so untrusted text never corrupts good hardware intuition.
+      Every constant and equation in the sandboxes above uses exact SI / CODATA-2018 values (<code>k_B = 1.380649 &times; 10&#8315;&sup2;&sup3; J/K</code>,
+      <code>h = 6.62607015 &times; 10&#8315;&sup3;&#8308; J&middot;s</code>) with zero external libraries. Run the standalone Python verifier locally or check its
+      <code>SHA-256</code> digest directly in your browser.
     </p>
 
     <div class="seal-bar">
@@ -692,9 +688,9 @@
       cite: "Guri et al. 2015 (GSMem) & 2020 (AIR-FI)"
     },
     {
-      short: "7. Ambit Post-Von-Neumann DRAM",
+      short: "7. Ambit Triple-Row DRAM",
       title: "Ambit / RowClone: Analog Triple-Row Compute-in-DRAM",
-      verdict: "REAL POST-VON-NEUMANN",
+      verdict: "IN-MEMORY LOGIC (NOT RF)",
       badgeClass: "blue",
       brokenRx: false,
       tx: "Simultaneous 3-Wordline ACT",

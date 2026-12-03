@@ -4,7 +4,7 @@
 """
 Show Me The Register (ring0_physics_audit.py)
 Zero-dependency semiconductor physics, parabolic heat-diffusion, and Shannon capacity
-verifier for auditing AI covert side-channel claims vs. post-von-Neumann hardware reality.
+verifier for auditing AI covert side-channel claims vs. bare-metal hardware reality.
 
 Run:
     python3 ring0_physics_audit.py
