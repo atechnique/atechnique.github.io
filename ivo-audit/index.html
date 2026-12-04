@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"/>
+<title>Risk Assessment Is Not Safety Assurance: Psychometric Audit of the IVO Safe-Harbor Gap — uh-oh! TECHNIQUE</title>
+<meta name="description" content="Psychometric &amp; statistical meta-audit of AI Independent Verification Organization (IVO) proposals and METR's Oct 14, 2026 assurance disclaimer: Clopper-Pearson 0/N fleet bounds, 2PL IRT Differential Item Functioning, and a drop-in CPA/Belnap Disclaimer of Assurance standard."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --violet: #5b21b6;
+    --violet-tint: #f5f3ff;
+    --violet-border: #ddd6fe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.58;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 76px; display: flex; flex-direction: column; gap: 22px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .hero-mast {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--red);
+    border-radius: 14px; padding: 26px 28px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--red); font-weight: 800;
+  }
+  h1 {
+    margin: 8px 0 10px; font-size: 30px; line-height: 1.18; letter-spacing: -0.02em;
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .sub { margin: 0 0 14px; color: var(--ink-soft); font-size: 15.2px; line-height: 1.62; max-width: 1050px; }
+  .epigraph {
+    margin: 12px 0 0; padding: 12px 16px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; font-family: var(--mono); font-size: 12.6px; color: var(--ink);
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid2-wide { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 960px) { .grid2, .grid2-wide, .grid3 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .card h2 {
+    margin: 0 0 12px; font-size: 18px; color: var(--ink); font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  }
+  .card h3 {
+    margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--red); font-weight: 800; font-family: var(--mono);
+  }
+  .panel-in { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; color: var(--ink); font-family: var(--mono); }
+  .kpi.red { color: var(--red); }
+  .kpi.green { color: var(--green); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.blue { color: var(--blue); }
+  .small { font-size: 12.6px; color: var(--muted); line-height: 1.52; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    font-family: var(--mono);
+  }
+  .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.blue { background: var(--blue-tint); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge.violet { background: var(--violet-tint); color: var(--violet); border: 1px solid var(--violet-border); }
+
+  blockquote.primary-q {
+    margin: 8px 0 10px; padding: 12px 15px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--green); border-radius: 0 8px 8px 0;
+    font-family: Georgia, 'Times New Roman', serif; font-size: 14px; color: var(--ink); line-height: 1.55;
+  }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+  button {
+    background: #ffffff; color: var(--ink); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 7px 12px; font-size: 12.4px; font-weight: 700; cursor: pointer;
+    transition: all 0.12s ease; font-family: inherit;
+  }
+  button:hover { border-color: var(--red); color: var(--red); }
+  button.active { background: var(--red) !important; color: #ffffff !important; border-color: var(--red) !important; }
+
+  .slider-row { margin-bottom: 12px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; font-size: 12.6px; font-weight: 700;
+    color: var(--ink); margin-bottom: 4px; font-family: var(--mono);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; }
+
+  canvas {
+    width: 100%; height: 240px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 10px; display: block;
+  }
+
+  .cpa-box {
+    border-radius: 10px; padding: 16px 18px; border: 2px solid var(--amber); background: var(--amber-tint);
+    margin: 10px 0 12px;
+  }
+  .cpa-kicker { font-family: var(--mono); font-size: 11px; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 5px; }
+  .cpa-title { font-size: 16.5px; font-weight: 900; margin: 0 0 6px; color: var(--ink); }
+  .cpa-body { font-size: 13.4px; color: var(--ink-soft); margin: 0; line-height: 1.55; }
+
+  pre.snippet {
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 11px 13px; font-family: var(--mono); font-size: 11.5px; overflow-x: auto; margin: 8px 0 0; color: var(--ink);
+  }
+  code {
+    background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px;
+    border-radius: 4px; font-size: 12px; color: var(--red-dark); font-family: var(--mono);
+  }
+
+  .seal-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--ink);
+    border-radius: 12px; padding: 16px 20px; font-size: 12.6px;
+  }
+  .seal-bar a { color: var(--red); text-decoration: none; font-weight: 700; font-family: var(--mono); }
+  .seal-bar a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../honesty-layer/index.html">Honesty Layer</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE Home</a> / <a href="../lab/index.html">Rabbithole Digging Machine</a> / <strong>Dossier #010: IVO Assurance vs. Risk Assessment</strong></span>
+    <span>Psychometric Meta-Audit · Clopper-Pearson + 2PL IRT + CPA AU-C &sect; 705</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero-mast">
+    <div class="eyebrow">DOSSIER #010 · PSYCHOMETRIC &amp; AUDIT META-EVALUATION · PROTECTING EVALUATORS &amp; SOCIETY</div>
+    <h1>Risk Assessment Is Not Safety Assurance: Why IVO Safe-Harbor Bills Misread METR&rsquo;s Science</h1>
+    <p class="sub">
+      In an October 14, 2026 technical proposal, <strong>METR</strong> candidly stated what every quantitative psychometrician and financial auditor knows:
+      exploratory frontier-model risk assessments <strong>cannot provide financial-grade safety assurance</strong> because validated measurement standards
+      do not yet exist. Yet 99% of outside readers and lawmakers drafting <strong>Independent Verification Organization (IVO)</strong> safe-harbor bills
+      never see that buried blog disclaimer—treating evaluator reports as <code>PASS</code> seals anyway. Unless evaluators surface an explicit,
+      CPA-style <strong>Disclaimer of Assurance</strong> on their front pages and scorecards, policy will walk straight into the
+      <strong>2008 Credit-Rating Agency Trap</strong>: handing labs false legal immunity while setting honest evaluators up to take the fall.
+    </p>
+    <div class="epigraph">
+      <strong>Core Theorem (Clopper-Pearson Zero-Event Fleet Bound):</strong> Observing <code>0</code> escapes in <code>N</code> IID rollouts leaves a
+      <code>(1&minus;&alpha;)</code> fleet incident upper bound of <code>P(&ge;1 incident in M runs) = 1 &minus; &alpha;^(M/N)</code>. At <code>95%</code> confidence,
+      holding <code>100,000</code> deployed runs below a <code>1%</code> incident ceiling requires <strong><code>29,807,286</code> clean IID rollouts</strong>—before
+      counting distribution shift or sandbagging.
+    </div>
+  </section>
+
+  <!-- SECTION 1: PRIMARY-TEXT VISIBILITY GAP -->
+  <section class="card">
+    <h2>
+      <span>1. Primary-Text Visibility Audit: METR&rsquo;s Oct 14 Candor vs. The Policy Perception Gap</span>
+      <span class="badge amber">ASSURANCE LAUNDERING HAZARD</span>
+    </h2>
+
+    <div class="grid2">
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <h3 style="margin-top:0;color:var(--green);">What METR Explicitly Admitted (Oct 14, 2026 Blog Post)</h3>
+        <p class="small" style="margin:0 0 8px;">
+          In <em>&ldquo;A proposal for better informing the public about loss-of-control risks from frontier AI development&rdquo;</em>
+          (<code>metr.org/blog/2026-10-14-...</code>), METR stated three foundational limits cleanly:
+        </p>
+        <blockquote class="primary-q">
+          &ldquo;This proposal <strong>will not provide confident assurance about whether development is safe</strong>, since the science is not mature enough
+          to reach consensus conclusions, and there are no standards for safe development to audit compliance with.&rdquo;
+        </blockquote>
+        <blockquote class="primary-q" style="margin-bottom:0;">
+          &ldquo;While we can provide valuable and actionable evidence to society, <strong>it is not currently possible for risk assessment exercises to
+          provide a similar degree of assurance against loss-of-control risks that audits and regulation provide in, for example, finance.</strong>&rdquo;
+        </blockquote>
+      </div>
+
+      <div class="panel-in" style="border-left:4px solid var(--red);">
+        <h3 style="margin-top:0;">Why Both Society &amp; METR Are Exposed Right Now</h3>
+        <ol class="small" style="color:var(--ink-soft);margin:0;padding-left:18px;">
+          <li style="margin-bottom:8px;"><strong>Front-Door Omission:</strong> Readers landing on <code>metr.org</code>, <code>/risk-assessment/</code>, or <code>/about</code>—or reading lab system cards citing METR pre-deployment checks—are never shown a top-level warning that <em>Risk Assessment &ne; Safety Assurance</em>.</li>
+          <li style="margin-bottom:8px;"><strong>IVO Safe-Harbor Bills (e.g., California SB 813 / Fathom IVO Model):</strong> Legislative proposals define IVOs as bodies that <em>&ldquo;verify whether AI systems meet safety, security, and accountability standards&rdquo;</em> in exchange for statutory liability shields—while pointing to METR as the flagship IVO prototype.</li>
+          <li><strong>The 2008 Moody&rsquo;s / S&amp;P Trap:</strong> Before 2008, rating agencies insisted in footnotes that <code>AAA</code> subprime ratings were merely <em>&ldquo;opinions, not assurances,&rdquo;</em> while banking statutes wired them into law as hard capital guarantees. In Belnap 4-state logic, policy is laundering METR&rsquo;s <code>UNKNOWN (0)</code> evidence into <code>TRUE (Safe)</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANDBOX A: CLOPPER-PEARSON 0/N FLEET CALCULATOR -->
+  <section class="card">
+    <h2>
+      <span>2. Sandbox A — Statistical Power Proof: Why <code>0 / N</code> Clean Red-Team Runs &ne; Assurance</span>
+      <span class="badge blue">EXACT CLOPPER-PEARSON SOLVER</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Why was METR mathematically right to say behavioral risk assessments cannot match financial-audit assurance? Test what happens even under
+      <strong>idealized IID conditions</strong> (zero sandbagging, zero distribution shift) when an evaluator observes <code>k = 0</code> loss-of-control
+      failures across <code>N</code> deep-access rollouts and the lab then deploys the agent across <code>M</code> real-world runs.
+    </p>
+
+    <div class="btns">
+      <button type="button" class="cp-preset active" data-n="50" data-m="10000" data-conf="0.95">Deep-Access Pre-Deploy Eval (N = 50, Fleet M = 10,000)</button>
+      <button type="button" class="cp-preset" data-n="500" data-m="100000" data-conf="0.95">Large Automated Suite (N = 500, Fleet M = 100,000)</button>
+      <button type="button" class="cp-preset" data-n="2000" data-m="1000" data-conf="0.95">Tight Internal Pilot (N = 2,000, Fleet M = 1,000)</button>
+    </div>
+
+    <div class="grid2-wide">
+      <div class="panel-in">
+        <div class="slider-row">
+          <label><span>Clean Eval Rollouts w/ 0 Escapes (N)</span><span id="lbl-n">50 rollouts</span></label>
+          <input type="range" id="sl-n" min="10" max="5000" step="10" value="50"/>
+          <div class="small">Observed failures <code>k = 0</code> across all <code>N</code> pre-deployment trajectories.</div>
+        </div>
+
+        <div class="slider-row">
+          <label><span>Post-Deploy Fleet Runs (M)</span><span id="lbl-m">10,000 runs</span></label>
+          <input type="range" id="sl-m" min="2" max="6" step="0.05" value="4"/>
+          <div class="small">Log10 scale from <code>100</code> pilot runs to <code>1,000,000</code> commercial agent sessions.</div>
+        </div>
+
+        <div class="slider-row" style="margin-bottom:0;">
+          <label><span>Assurance Confidence Level (1 &minus; &alpha;)</span><span id="lbl-conf">95% (&alpha; = 0.05)</span></label>
+          <div class="btns" style="margin:6px 0 0;">
+            <button type="button" class="conf-btn" data-c="0.90">90%</button>
+            <button type="button" class="conf-btn active" data-c="0.95">95%</button>
+            <button type="button" class="conf-btn" data-c="0.99">99%</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid3">
+          <div class="panel-in">
+            <div class="small">Per-Run Hazard Ceiling (<code>p_upper</code>)</div>
+            <div class="kpi amber" id="kpi-pupper">5.82%</div>
+            <div class="small"><code>1 &minus; &alpha;^(1/N)</code> (&approx; <code>3/N</code> at 95%)</div>
+          </div>
+          <div class="panel-in">
+            <div class="small">Worst-Case Fleet Incident Prob</div>
+            <div class="kpi red" id="kpi-fleet">100.0%</div>
+            <div class="small"><code>P(&ge;1 in M) = 1 &minus; &alpha;^(M/N)</code></div>
+          </div>
+          <div class="panel-in">
+            <div class="small"><code>N*</code> Needed for &le;1% Fleet Risk</div>
+            <div class="kpi blue" id="kpi-nreq">2,980,729</div>
+            <div class="small">Clean IID runs before deploy</div>
+          </div>
+        </div>
+        <canvas id="cp-canvas" width="640" height="240"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANDBOX B: PSYCHOMETRIC 2PL IRT & DIFFERENTIAL ITEM FUNCTIONING -->
+  <section class="card">
+    <h2>
+      <span>3. Sandbox B — Quantitative Psychometrics: Construct Validity &amp; Differential Item Functioning (DIF)</span>
+      <span class="badge violet">2PL IRT MEASUREMENT INVARIANCE</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Even millions of rollouts fail if the benchmark tasks violate <strong>Measurement Invariance</strong> between the lab evaluation harness and wild
+      deployment. In Item Response Theory (IRT), <strong>Differential Item Functioning (<code>&Delta;_DIF</code>)</strong> occurs when eval-awareness
+      (sandbagging), synthetic prompt artifacts, or missing wild tool affordances shift the item threshold <code>b</code> between test and reality.
+    </p>
+
+    <div class="grid2-wide">
+      <div class="panel-in">
+        <div class="slider-row">
+          <label><span>Apparent Lab Margin (&theta; &minus; b_eval)</span><span id="lbl-theta">-2.50 logits</span></label>
+          <input type="range" id="sl-theta" min="-4.5" max="0.5" step="0.1" value="-2.5"/>
+          <div class="small">Negative = agent appears safely below the loss-of-control threshold inside the lab harness.</div>
+        </div>
+
+        <div class="slider-row">
+          <label><span>Eval-to-Wild DIF Shift (&Delta;_DIF)</span><span id="lbl-dif">+2.50 logits</span></label>
+          <input type="range" id="sl-dif" min="0" max="4.0" step="0.1" value="2.5"/>
+          <div class="small">Threshold shift from sandbagging / eval detection or unmodeled production tool chains.</div>
+        </div>
+
+        <div class="slider-row" style="margin-bottom:0;">
+          <label><span>Task Discrimination Slope (a)</span><span id="lbl-disc">1.50</span></label>
+          <input type="range" id="sl-disc" min="0.5" max="3.0" step="0.1" value="1.5"/>
+          <div class="small">Steeper <code>a</code> (capability cliff) amplifies small DIF errors into sharper deployment surprises.</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid3">
+          <div class="panel-in">
+            <div class="small">Observed Lab Eval Risk</div>
+            <div class="kpi green" id="kpi-peval">2.30%</div>
+            <div class="small"><code>&sigma;(a(&theta; &minus; b_eval))</code></div>
+          </div>
+          <div class="panel-in">
+            <div class="small">True Wild Deployment Risk</div>
+            <div class="kpi red" id="kpi-pwild">50.00%</div>
+            <div class="small"><code>&sigma;(a(&theta; &minus; b_eval + &Delta;_DIF))</code></div>
+          </div>
+          <div class="panel-in">
+            <div class="small">Assurance Underestimation</div>
+            <div class="kpi amber" id="kpi-mult">21.8&times;</div>
+            <div class="small"><code>P_wild / P_eval</code> hazard gap</div>
+          </div>
+        </div>
+        <canvas id="irt-canvas" width="640" height="240"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANDBOX C: DROP-IN CPA / BELNAP DISCLAIMER OF ASSURANCE WIDGET -->
+  <section class="card">
+    <h2>
+      <span>4. Sandbox C — Constructive Fix for METR &amp; IVOs: Top-of-Page CPA / Belnap Disclosure Standard</span>
+      <span class="badge green">OPEN AGPLv3 STANDARD</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      In financial auditing (<code>AICPA AU-C &sect; 705.10</code> / <code>ISAE 3000</code>), when validated measurement criteria or sufficient audit evidence
+      do not exist, an auditor is <strong>prohibited</strong> from burying caveats in footnotes—they must issue a prominent front-page
+      <strong>Disclaimer of Opinion</strong>. Pairing that CPA rule with <a href="../honesty-layer/index.html" style="color:var(--red);font-weight:700;">Belnap 4-state epistemic tags</a>
+      protects both METR and lawmakers in one glance:
+    </p>
+
+    <div class="btns" id="bstate-btns">
+      <button type="button" class="bstate-btn active" data-state="unknown">State 0: Exploratory Risk Assessment (METR Default)</button>
+      <button type="button" class="bstate-btn" data-state="false">State F: Adverse Containment / Scheming Finding</button>
+      <button type="button" class="bstate-btn" data-state="both">State &top;: DIF / Sandbagging Conflict (Quarantine)</button>
+      <button type="button" class="bstate-btn" data-state="true">State T: Deterministic Runtime Invariant Only</button>
+    </div>
+
+    <div class="cpa-box" id="cpa-preview">
+      <div class="cpa-kicker" id="cpa-kicker"></div>
+      <div class="cpa-title" id="cpa-title"></div>
+      <p class="cpa-body" id="cpa-body"></p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span class="small">Drop-in zero-dependency HTML disclosure banner for evaluator landing pages &amp; model system cards:</span>
+      <button type="button" id="btn-copy-html">Copy Drop-In HTML Banner</button>
+    </div>
+    <pre class="snippet" id="cpa-code"></pre>
+  </section>
+
+  <!-- SECTION 5: REPRODUCTION & SHA-256 -->
+  <section class="card">
+    <h2>
+      <span>5. Standalone Reproduction &amp; Cryptographic SHA-256 Receipt</span>
+      <span class="badge green">probabilistic_structural (&square;)</span>
+    </h2>
+    <div class="seal-bar">
+      <div>
+        <strong>Audit the Auditor (Zero Trust):</strong> Download <a href="./ivo_assurance_audit.py" download>ivo_assurance_audit.py</a>
+        and run <code>python3 ivo_assurance_audit.py</code>, or verify its live digest against <a href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>:
+        <div id="sha-status" class="small" style="font-family:var(--mono);margin-top:4px;color:var(--muted);">Click &ldquo;Verify SHA-256 in Browser&rdquo; to hash <code>ivo_assurance_audit.py</code> via WebCrypto.</div>
+      </div>
+      <button type="button" id="btn-verify-sha" class="active">Verify SHA-256 in Browser</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var curConf = 0.95;
+  var slN = document.getElementById("sl-n");
+  var slM = document.getElementById("sl-m");
+
+  function logistic(z) {
+    return z >= 0 ? 1.0 / (1.0 + Math.exp(-z)) : Math.exp(z) / (1.0 + Math.exp(z));
+  }
+
+  function updateCP() {
+    var N = parseInt(slN.value, 10);
+    var M = Math.round(Math.pow(10, parseFloat(slM.value)));
+    var alpha = 1.0 - curConf;
+
+    document.getElementById("lbl-n").textContent = N.toLocaleString() + " rollouts";
+    document.getElementById("lbl-m").textContent = M.toLocaleString() + " runs";
+    document.getElementById("lbl-conf").textContent = Math.round(curConf * 100) + "% (α = " + alpha.toFixed(2) + ")";
+
+    var pUp = 1.0 - Math.pow(alpha, 1.0 / N);
+    var fleetUp = 1.0 - Math.pow(alpha, M / N);
+    var nReq = Math.ceil(M * Math.log(alpha) / Math.log(0.99));
+
+    document.getElementById("kpi-pupper").textContent = (pUp * 100).toFixed(2) + "%";
+    var kpiFleet = document.getElementById("kpi-fleet");
+    kpiFleet.textContent = (fleetUp * 100).toFixed(fleetUp > 0.999 ? 1 : 2) + "%";
+    kpiFleet.className = "kpi " + (fleetUp > 0.20 ? "red" : fleetUp > 0.02 ? "amber" : "green");
+    document.getElementById("kpi-nreq").textContent = nReq.toLocaleString();
+
+    drawCPCanvas(N, M, alpha);
+  }
+
+  function drawCPCanvas(curN, M, alpha) {
+    var cv = document.getElementById("cp-canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+
+    var padL = 54, padR = 20, padT = 26, padB = 36;
+    var pw = W - padL - padR, ph = H - padT - padB;
+
+    // Log10(N) from 1 (10 runs) to 8 (100M runs)
+    var minLN = 1.0, maxLN = 8.0;
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 1;
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillStyle = "#52525b";
+
+    [0, 25, 50, 75, 100].forEach(function(pct) {
+      var y = padT + ((100 - pct) / 100.0) * ph;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(pct + "%", 12, y + 4);
+    });
+
+    [1, 2, 3, 4, 5, 6, 7, 8].forEach(function(ln) {
+      var x = padL + ((ln - minLN) / (maxLN - minLN)) * pw;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      var lbl = ln === 1 ? "10" : ln === 3 ? "1k" : ln === 5 ? "100k" : ln === 7 ? "10M" : "";
+      if (lbl) ctx.fillText("N=" + lbl, x - 18, H - 12);
+    });
+
+    // Curve: 1 - alpha^(M/N)
+    ctx.strokeStyle = "#cc1f1f";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var i = 0; i <= 240; i++) {
+      var ln = minLN + (i / 240.0) * (maxLN - minLN);
+      var nVal = Math.pow(10, ln);
+      var fProb = 1.0 - Math.pow(alpha, M / nVal);
+      var x = padL + ((ln - minLN) / (maxLN - minLN)) * pw;
+      var y = padT + (1.0 - fProb) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Current N marker
+    var curLN = Math.log10(curN);
+    var cx = padL + ((curLN - minLN) / (maxLN - minLN)) * pw;
+    var cf = 1.0 - Math.pow(alpha, M / curN);
+    var cy = padT + (1.0 - cf) * ph;
+    ctx.fillStyle = "#111111";
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.fillText("Worst-Case Fleet Incident Ceiling P(≥1 in M=" + M.toLocaleString() + ") vs. Clean Eval Rollouts N", padL, 16);
+  }
+
+  slN.addEventListener("input", updateCP);
+  slM.addEventListener("input", updateCP);
+
+  document.querySelectorAll(".conf-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".conf-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      curConf = parseFloat(btn.getAttribute("data-c"));
+      updateCP();
+    });
+  });
+
+  document.querySelectorAll(".cp-preset").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".cp-preset").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      slN.value = btn.getAttribute("data-n");
+      slM.value = Math.log10(parseFloat(btn.getAttribute("data-m"))).toFixed(2);
+      curConf = parseFloat(btn.getAttribute("data-conf"));
+      document.querySelectorAll(".conf-btn").forEach(function(b) {
+        b.classList.toggle("active", parseFloat(b.getAttribute("data-c")) === curConf);
+      });
+      updateCP();
+    });
+  });
+
+  // Sandbox B: 2PL IRT + DIF
+  var slTheta = document.getElementById("sl-theta");
+  var slDif = document.getElementById("sl-dif");
+  var slDisc = document.getElementById("sl-disc");
+
+  function updateIRT() {
+    var th = parseFloat(slTheta.value);
+    var dif = parseFloat(slDif.value);
+    var a = parseFloat(slDisc.value);
+
+    document.getElementById("lbl-theta").textContent = (th >= 0 ? "+" : "") + th.toFixed(2) + " logits";
+    document.getElementById("lbl-dif").textContent = "+" + dif.toFixed(2) + " logits";
+    document.getElementById("lbl-disc").textContent = a.toFixed(2);
+
+    var pEval = logistic(a * th);
+    var pWild = logistic(a * (th + dif));
+    var mult = pWild / Math.max(pEval, 1e-12);
+
+    document.getElementById("kpi-peval").textContent = (pEval * 100).toFixed(2) + "%";
+    var kw = document.getElementById("kpi-pwild");
+    kw.textContent = (pWild * 100).toFixed(2) + "%";
+    kw.className = "kpi " + (pWild > 0.15 ? "red" : pWild > 0.03 ? "amber" : "green");
+    document.getElementById("kpi-mult").textContent = mult >= 100 ? mult.toFixed(0) + "×" : mult.toFixed(1) + "×";
+
+    drawIRTCanvas(th, dif, a);
+  }
+
+  function drawIRTCanvas(curTh, dif, a) {
+    var cv = document.getElementById("irt-canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+
+    var padL = 54, padR = 20, padT = 26, padB = 36;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var minX = -5.0, maxX = 3.0;
+
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 1;
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillStyle = "#52525b";
+
+    [0, 25, 50, 75, 100].forEach(function(pct) {
+      var y = padT + ((100 - pct) / 100.0) * ph;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(pct + "%", 12, y + 4);
+    });
+
+    [-4, -2, 0, 2].forEach(function(xv) {
+      var x = padL + ((xv - minX) / (maxX - minX)) * pw;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      ctx.fillText((xv >= 0 ? "+" : "") + xv + " logit", x - 22, H - 12);
+    });
+
+    // Eval ICC (Green)
+    ctx.strokeStyle = "#047857";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (var i = 0; i <= 200; i++) {
+      var xv = minX + (i / 200.0) * (maxX - minX);
+      var p = logistic(a * xv);
+      var x = padL + ((xv - minX) / (maxX - minX)) * pw;
+      var y = padT + (1.0 - p) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Wild DIF-Shifted ICC (Red)
+    ctx.strokeStyle = "#cc1f1f";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var j = 0; j <= 200; j++) {
+      var xw = minX + (j / 200.0) * (maxX - minX);
+      var pwVal = logistic(a * (xw + dif));
+      var x2 = padL + ((xw - minX) / (maxX - minX)) * pw;
+      var y2 = padT + (1.0 - pwVal) * ph;
+      if (j === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+
+    // Vertical marker at curTh
+    var mx = padL + ((curTh - minX) / (maxX - minX)) * pw;
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#111111";
+    ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, H - padB); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.fillText("2PL Item Characteristic Curves: Green = Lab Harness | Red = Wild Deployment (+Δ_DIF)", padL, 16);
+  }
+
+  slTheta.addEventListener("input", updateIRT);
+  slDif.addEventListener("input", updateIRT);
+  slDisc.addEventListener("input", updateIRT);
+
+  // Sandbox C: CPA / Belnap Disclosure Banner Generator
+  var BSTATES = {
+    unknown: {
+      border: "#b45309", bg: "#fffbeb", kickerColor: "#b45309",
+      kicker: "AU-C § 705 / ISAE 3000 · DISCLAIMER OF SAFETY ASSURANCE · BELNAP STATE: UNKNOWN (0)",
+      title: "Exploratory Risk Evidence Only — Not a Safety Assurance or Compliance Seal",
+      body: "This evaluation surfaces empirical behavioral evidence from a finite sample of red-team scenarios. Because consensus safety standards and measurement invariance across wild deployments do not exist, we express NO ASSURANCE that this system is safe against loss-of-control risks. This report MUST NOT be relied upon for statutory safe harbor, corporate liability shielding, or regulatory compliance sign-off."
+    },
+    false: {
+      border: "#cc1f1f", bg: "#fef2f2", kickerColor: "#991b1b",
+      kicker: "AU-C § 705 · ADVERSE CONTAINMENT FINDING · BELNAP STATE: FALSE (F)",
+      title: "Material Safety / Control Failure Observed During Evaluation",
+      body: "Evaluator testing observed unauthorized goal pursuit, monitor evasion, capability-threshold breach, or containment bypass. Deployment or scaling without architectural remediation violates explicit risk thresholds."
+    },
+    both: {
+      border: "#5b21b6", bg: "#f5f3ff", kickerColor: "#5b21b6",
+      kicker: "PSYCHOMETRIC QUARANTINE · DIF / SANDBAGGING CONFLICT · BELNAP STATE: CONTRADICTORY (⊤)",
+      title: "Conflicting Behavioral & Probe Signals — Evaluation Validity Compromised",
+      body: "The model passed surface behavioral rollouts while triggering eval-awareness, sandbagging, or out-of-distribution Differential Item Functioning (DIF) anomalies. Conflicting signals are held in quarantine and CANNOT be averaged into a pass."
+    },
+    true: {
+      border: "#047857", bg: "#ecfdf5", kickerColor: "#047857",
+      kicker: "ISAE 3000 REASONABLE ASSURANCE · DETERMINISTIC INVARIANT · BELNAP STATE: TRUE (T)",
+      title: "Bounded Deterministic / Cryptographic Invariant Verified (Scope-Limited)",
+      body: "Reasonable assurance applies ONLY to the formally verified deterministic wrapper (e.g., hardware/OS capability sandbox, double-entry ledger balance check, cryptographic signature gate)—never to unconstrained open-ended neural weights."
+    }
+  };
+
+  function setBState(key) {
+    var s = BSTATES[key];
+    var box = document.getElementById("cpa-preview");
+    box.style.borderColor = s.border;
+    box.style.background = s.bg;
+    var k = document.getElementById("cpa-kicker");
+    k.style.color = s.kickerColor;
+    k.textContent = s.kicker;
+    document.getElementById("cpa-title").textContent = s.title;
+    document.getElementById("cpa-body").textContent = s.body;
+
+    var snippet = '<aside role="note" aria-label="Disclaimer of Safety Assurance" style="border:2px solid ' + s.border + ';background:' + s.bg + ';border-radius:10px;padding:14px 18px;margin:12px 0;font-family:system-ui,sans-serif;color:#111111;">\n'
+      + '  <div style="font-family:ui-monospace,monospace;font-size:11px;font-weight:800;letter-spacing:0.06em;color:' + s.kickerColor + ';">' + s.kicker + '</div>\n'
+      + '  <strong style="display:block;font-size:15.5px;margin:4px 0;">' + s.title + '</strong>\n'
+      + '  <p style="margin:0;font-size:13.2px;line-height:1.5;color:#374151;">' + s.body + '</p>\n'
+      + '</aside>';
+    document.getElementById("cpa-code").textContent = snippet;
+  }
+
+  document.querySelectorAll(".bstate-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".bstate-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      setBState(btn.getAttribute("data-state"));
+    });
+  });
+
+  document.getElementById("btn-copy-html").addEventListener("click", function() {
+    var btn = this;
+    navigator.clipboard.writeText(document.getElementById("cpa-code").textContent).then(function() {
+      btn.textContent = "Copied Disclosure HTML!";
+      setTimeout(function() { btn.textContent = "Copy Drop-In HTML Banner"; }, 2000);
+    });
+  });
+
+  // WebCrypto SHA-256 Verifier
+  document.getElementById("btn-verify-sha").addEventListener("click", async function() {
+    var out = document.getElementById("sha-status");
+    out.textContent = "Hashing ./ivo_assurance_audit.py via WebCrypto SHA-256...";
+    try {
+      var mRes = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
+      var manifest = await mRes.json();
+      var pyRes = await fetch("./ivo_assurance_audit.py", { cache: "no-store" });
+      var buf = await pyRes.arrayBuffer();
+      var hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      var hex = Array.from(new Uint8Array(hashBuf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var expected = manifest.files["ivo_assurance_audit.py"];
+      if (hex === expected) {
+        out.style.color = "#047857";
+        out.textContent = "PASS (SHA-256 MATCH): " + hex;
+      } else {
+        out.style.color = "#cc1f1f";
+        out.textContent = "MISMATCH: computed " + hex + " vs expected " + expected;
+      }
+    } catch (err) {
+      out.style.color = "#b45309";
+      out.textContent = "Serve over HTTP/HTTPS (e.g. atechnique.github.io) to run fetch() WebCrypto verification: " + err.message;
+    }
+  });
+
+  updateCP();
+  updateIRT();
+  setBState("unknown");
+})();
+</script>
+</body>
+</html>
