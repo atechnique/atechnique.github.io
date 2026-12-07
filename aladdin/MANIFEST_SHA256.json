@@ -1,0 +1,9 @@
+{
+  "dossier": "011-aladdin-alm",
+  "attestation": "probabilistic_structural",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "index.html": "c794241527d8926f5a69a9b4333c234cf373e59d7bed3c6f188a6ba43068fd9e",
+    "aladdin_alm_engine.py": "06ab2ff22d4a41b7f6719f006dec3160dbf3d9c0a369fca899c7bb54de516c98"
+  }
+}
