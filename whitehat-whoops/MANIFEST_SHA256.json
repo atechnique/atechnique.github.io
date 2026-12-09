@@ -1,0 +1,14 @@
+{
+  "attestation": "probabilistic_structural",
+  "dossier_number": "016",
+  "slug": "whitehat-whoops",
+  "primary_vault_count": 72,
+  "files": {
+    "data/disclosure_benchmark_matrix.csv": "042a680af7b4e6aa8fce67013ba9a61f77e77399683f457db9ce255720af15d9",
+    "data/primary_vault_72_sha256.csv": "a8598cb4a87a010747251ddbcfef18b42d7e1bfd28f35e143c9e0ce5fc1118a8",
+    "data/symmetric_claims_audit.csv": "6e69a966fe0296b56d83c241648b55fed00409ac026a9e9448e9f44aeeb106ec",
+    "index.html": "2fbd138ad31bb80c68e59f638017fa3b8ca97f45f1bc5fc1be47b89c55f070cf",
+    "scripts/reproduce_analysis.py": "1311eccbc2cdc4bcb65bc0931a93c3727dba132515fdeec75314e9fa1070a84f",
+    "whitehat-whoops_preprint.pdf": "daaa59d0b04297e81c15dc81f6cfd56cae18dbdeec37e3e3a7c66a89ac9d20d7"
+  }
+}

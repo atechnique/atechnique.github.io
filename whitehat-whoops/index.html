@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"/>
+<title>White-Hat Whoops: Primary-Source Forensic Audit of Anthropic's GTG-1002 &amp; The False-Flag Counter-Thread — uh-oh! TECHNIQUE</title>
+<meta name="description" content="Dossier #016: Symmetric 72-file SHA-256 primary-source audit showing how noisy Claude Code abuse became a hyped Washington cyberwar narrative before Section 11 IPO lawyers gutted it in Form 424B4—plus 10 factual errors caught in the viral false-flag counter-thread."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.58; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 22px 20px 76px; display: flex; flex-direction: column; gap: 22px; }
+  .crumb { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .hero-mast { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--red); border-radius: 14px; padding: 26px 28px; }
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); font-weight: 800; }
+  h1 { margin: 8px 0 10px; font-size: 30px; line-height: 1.18; letter-spacing: -0.02em; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
+  .sub { margin: 0 0 14px; color: var(--ink-soft); font-size: 15.2px; line-height: 1.62; max-width: 1060px; }
+  .epigraph { margin: 12px 0 16px; padding: 12px 16px; background: #ffffff; border: 1px solid var(--border-strong); border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; font-family: var(--mono); font-size: 12.6px; color: var(--ink); }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .dl-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-family: var(--mono); font-size: 12px; font-weight: 800; padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer; }
+  .dl-btn.primary { background: var(--red); color: #ffffff; border-color: var(--red); }
+  .dl-btn.green { background: var(--green); color: #ffffff; border-color: var(--green); }
+  .dl-btn:hover { opacity: 0.92; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .grid4 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .card h2 { margin: 0 0 12px; font-size: 18px; color: var(--ink); font-weight: 800; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+  .panel-in { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; }
+  .kpi { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; font-family: var(--mono); }
+  .kpi.red { color: var(--red); }
+  .kpi.green { color: var(--green); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.blue { color: var(--blue); }
+  .small { font-size: 12.6px; color: var(--muted); line-height: 1.5; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; font-family: var(--mono); }
+  .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.blue { background: var(--blue-tint); color: var(--blue); border: 1px solid var(--blue-border); }
+
+  .slider-row { margin-bottom: 12px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 12.4px; font-weight: 700; color: var(--ink); margin-bottom: 4px; font-family: var(--mono); }
+  input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; }
+  input[type="text"] { width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-family: var(--mono); font-size: 12.5px; background: #ffffff; color: var(--ink); }
+
+  .chk { display: inline-flex; gap: 6px; align-items: center; background: #ffffff; border: 1px solid var(--border-strong); padding: 6px 10px; border-radius: 7px; margin: 3px; font-size: 12.2px; font-family: var(--mono); cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+  button.tab-btn { background: #ffffff; color: var(--ink); border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 12px; font-size: 12.2px; font-weight: 700; cursor: pointer; font-family: var(--mono); }
+  button.tab-btn.active { background: var(--red); color: #ffffff; border-color: var(--red); }
+
+  .drop-zone { border: 2px dashed var(--border-strong); border-radius: 10px; padding: 18px; text-align: center; background: #ffffff; cursor: pointer; font-family: var(--mono); font-size: 12.6px; transition: border-color 0.15s, background 0.15s; }
+  .drop-zone:hover, .drop-zone.drag { border-color: var(--green); background: var(--green-tint); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; margin-top: 8px; background: #ffffff; }
+  th, td { text-align: left; padding: 9px 11px; border: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); color: var(--ink); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--mono); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; font-size: 11.8px; color: var(--red-dark); font-family: var(--mono); }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb">
+    <div><a href="../index.html">&larr; uh-oh! TECHNIQUE Home</a> / <a href="../lab/index.html">Rabbithole Digging Machine</a> / <strong>Dossier #016: White-Hat Whoops</strong></div>
+    <div>Attestation: <code>probabilistic_structural</code> &middot; 72 Primary Files Hashed</div>
+  </div>
+
+  <section class="hero-mast">
+    <div class="eyebrow">DOSSIER #016 &middot; SYMMETRIC PRIMARY-SOURCE FORENSIC AUDIT &middot; 72 SHA-256 UPSTREAM RECORDS (51.6 MB)</div>
+    <h1>White-Hat Whoops: How Noisy Claude Code Abuse Became &ldquo;80&ndash;90% Autonomous Cyberwarfare&rdquo;&mdash;Until IPO Lawyers Gutted It in Form 424B4</h1>
+    <p class="sub">
+      Neither side of the viral <code>GTG-1002</code> war told you the full primary record. Anthropic didn&rsquo;t stage a secret false-flag conspiracy&mdash;it took noisy, hallucination-riddled <code>Claude Code</code> abuse (using the exact <em>&ldquo;white-hat cybersecurity exercise&rdquo;</em> prompt its own Red Team published four months earlier), rode a zero-IoC narrative past Congress and a $200M Pentagon prototype sprint, and then watched its own securities lawyers erase <code>&ldquo;GTG-1002&rdquo;</code>, <code>&ldquo;80&ndash;90%&rdquo;</code>, and <code>&ldquo;critical infrastructure&rdquo;</code> from its $81.34B IPO prospectus under strict Section 11 liability. Meanwhile, checking the raw files catches <strong>10 factual errors, misquotes, and statutory blind spots</strong> in <code>@KimChiSpicey</code>&rsquo;s viral counter-thread.
+    </p>
+    <div class="epigraph">
+      <strong>Everyone Gets to Be the Auditor of Reality:</strong> Don&rsquo;t trust a $1.5T AI lab&rsquo;s zero-IoC press release, and don&rsquo;t trust a viral &ldquo;False Flag&rdquo; X thread either. Download the CSVs, run the &lt;1s Python verifier, or drop the raw SEC / Congressional / FOIA PDFs into the WebCrypto SHA-256 box below.
+    </div>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in">
+        <div class="small">2025 vs. Sep 2026 IoC Paradox</div>
+        <div class="kpi red">0 vs. 209 IoCs</div>
+        <div class="small"><code>0</code> hashes/IPs in GTG-1002 &amp; GTG-2002 vs. <code>209</code> real IoCs across 11 clusters (55 for Russian APT29-aligned GTG-20006).</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">SEC Form 424B4 ($81.34B IPO)</div>
+        <div class="kpi amber">0 &ldquo;GTG-1002&rdquo; Hits</div>
+        <div class="small">Stripped <code>GTG-1002</code>, <code>80&ndash;90%</code>, <code>Risk Score 100</code>, &amp; <code>critical infra</code>; scrubbed <code>&lt;title&gt;</code> 6d pre-S-1.</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">2025 PRC Holiday Calendar</div>
+        <div class="kpi blue">120 Straight Days</div>
+        <div class="small"><code>0</code> statutory PRC holidays Jun 3&ndash;Sep 30, 2025 (Sun Sep 28 = official makeup <em>workday</em>) vs. sworn Sep holiday claim.</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Symmetric Audit of X Thread</div>
+        <div class="kpi green">10 Errors Caught</div>
+        <div class="small">Buchanan HPSCI form misquoted, Senate LDA double-counted (+43.8%), and 5-yr <code>10 U.S.C. &sect; 4021(i)</code> FOIA bar missed.</div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a class="dl-btn primary" href="./whitehat-whoops_preprint.pdf" target="_blank">📄 Read 19-Page Whitepaper (PDF)</a>
+      <a class="dl-btn green" href="./scripts/reproduce_analysis.py" download>⬇ Python Verifier (&lt;1s)</a>
+      <a class="dl-btn" href="./data/disclosure_benchmark_matrix.csv" download>⬇ Disclosure Matrix (.csv)</a>
+      <a class="dl-btn" href="./data/symmetric_claims_audit.csv" download>⬇ 22-Claim Symmetric Ledger (.csv)</a>
+      <a class="dl-btn" href="./data/primary_vault_72_sha256.csv" download>⬇ 72-File SHA-256 Vault (.csv)</a>
+      <a class="dl-btn" href="./MANIFEST_SHA256.json" target="_blank">🔐 MANIFEST_SHA256.json</a>
+      <a class="dl-btn" href="./whitehat-whoops_public_audit_bundle.zip" download>📦 Full Public Audit Kit (.zip)</a>
+    </div>
+  </section>
+
+  <!-- SANDBOX 1: TELEMETRY DENOMINATOR BIAS & SECTION 11 LIABILITY RATCHET -->
+  <section class="card">
+    <h2>
+      <span>1. Live Simulator: The &ldquo;80&ndash;90% Autonomous&rdquo; Denominator Trick &amp; The Section 11 Prospectus Ratchet</span>
+      <span class="badge red">PROPOSITION 3.1 &amp; TABLE 1</span>
+    </h2>
+    <div class="grid2">
+      <div class="panel-in">
+        <p class="small" style="margin-top:0;">
+          <strong>Why &ldquo;80&ndash;90% Automated&rdquo; Collided With Page 4 of Sworn Testimony:</strong> Anthropic only sees its own API logs (<code>T_LLM</code> tool calls vs. <code>T_hum,on</code> human prompt approvals). On Page 4, Para. 5 of his sworn testimony, Dr. Logan Graham admitted Claude <em>&ldquo;frequently hallucinated... false credentials, or that it had succeeded when in reality it had not,&rdquo;</em> forcing humans to manually validate all claimed findings offline (<code>T_hum,off</code>). Move the sliders to watch API-visible share diverge from true automation:
+        </p>
+        <div class="slider-row">
+          <label><span>Automated Claude Tool/Scan Turns (T_LLM):</span><span id="v-llm">90 turns</span></label>
+          <input id="s-llm" type="range" min="20" max="200" step="5" value="90"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Hallucination / False-Credential Rate:</span><span id="v-hal">65%</span></label>
+          <input id="s-hal" type="range" min="0" max="95" step="5" value="65"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Visible On-Platform Human Prompts (T_hum,on):</span><span id="v-on">15 turns</span></label>
+          <input id="s-on" type="range" min="5" max="60" step="5" value="15"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Off-Platform Human Verification Effort (T_hum,off equiv.):</span><span id="v-off">110 turns</span></label>
+          <input id="s-off" type="range" min="0" max="250" step="10" value="110"/>
+        </div>
+        <div class="grid2" style="margin-top:10px;">
+          <div class="panel-in" style="background:var(--amber-tint);border-color:var(--amber-border);">
+            <div class="small">What Anthropic&rsquo;s API Server Sees</div>
+            <div class="kpi amber" id="out-api">85.7%</div>
+            <div class="small"><code>T_LLM / (T_LLM + T_hum,on)</code></div>
+          </div>
+          <div class="panel-in" style="background:var(--green-tint);border-color:var(--green-border);">
+            <div class="small">True Validated Operational Share</div>
+            <div class="kpi green" id="out-true">19.9%</div>
+            <div class="small"><code>T_LLM,valid / (T_LLM,valid + T_on + T_off)</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-in">
+        <p class="small" style="margin-top:0;">
+          <strong>The Section 11 Securities-Law Ratchet (<code>15 U.S.C. &sect; 77k</code>):</strong> Blog posts live in PR land; an $81.34B <code>Form 424B4</code> prospectus imposes near-strict issuer liability for material overstatements. Step through the 5 verified primary snapshots to see what survived IPO legal review:
+        </p>
+        <div class="slider-row">
+          <label><span>Select Verified Archival Milestone (1&ndash;5):</span><span id="v-stage">Stage 5: Nov 19, 2026 Form 424B4</span></label>
+          <input id="s-stage" type="range" min="0" max="4" step="1" value="4"/>
+        </div>
+        <div id="stage-box" class="panel-in" style="background:var(--surface);border-left:4px solid var(--red);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANDBOX 2: LIVE (X'X)^-1 X'y OLS MATRIX SANDBOX -->
+  <section class="card">
+    <h2>
+      <span>2. Live Client-Side Matrix OLS Sandbox: <code>(X&prime;X)&#8315;&sup1;X&prime;y</code> Across 16 AI-Cyber Disclosures</span>
+      <span class="badge blue">ZERO-CDN LINEAR ALGEBRA</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Why do <code>GTG-1002</code> and <code>GTG-2002</code> sit at <strong><code>0</code> published IoCs</strong> while Anthropic&rsquo;s own September 2026 Threat Report published <strong><code>209</code> IoCs across 11 clusters</strong> (including <code>55</code> for Russian espionage cluster <code>GTG-20006</code>)? Toggle predictors below to recompute exact Gauss-Jordan <code>(X&prime;X)&#8315;&sup1;X&prime;y</code> coefficients, Student-<em>t</em> statistics, <em>p</em>-values, and predicted-vs.-actual IoC residuals across all 16 disclosures in <code>data/disclosure_benchmark_matrix.csv</code>:
+    </p>
+    <div id="ols-checks"></div>
+    <div id="ols-summary" style="margin:10px 0;font-family:var(--mono);font-size:12.6px;font-weight:800;color:var(--green);"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Predictor Variable</th>
+          <th class="num">Raw Pearson r</th>
+          <th class="num">OLS Coef (&beta;)</th>
+          <th class="num">Std. Beta</th>
+          <th class="num">Student t</th>
+          <th class="num">Two-Sided p</th>
+        </tr>
+      </thead>
+      <tbody id="ols-body"></tbody>
+    </table>
+    <div id="ols-residual-note" class="panel-in" style="margin-top:12px;background:var(--red-tint);border-color:var(--red-border);font-family:var(--mono);font-size:12.2px;"></div>
+  </section>
+
+  <!-- SANDBOX 3: WEBCRYPTO SHA-256 DROP-ZONE VERIFIER -->
+  <section class="card">
+    <h2>
+      <span>3. Zero-Trust WebCrypto <code>SHA-256</code> Verifier (72 Upstream Primary Files)</span>
+      <span class="badge green">CLIENT-SIDE CRYPTO.SUBTLE</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Verify any primary file yourself directly from <code>sec.gov</code>, <code>docs.house.gov</code>, <code>govinfo.gov</code>, <code>ic3.gov</code>, <code>lasst.org</code>, <code>arxiv.org</code>, or <code>assets.claude.com</code>. Drag and drop any file below (computed 100% locally in your browser via <code>crypto.subtle.digest('SHA-256')</code>; zero bytes leave your machine) or search the 72-file cryptographic vault:
+    </p>
+    <div class="grid2">
+      <div>
+        <div id="drop-zone" class="drop-zone">
+          <strong>📥 Drop Any Primary PDF / HTML / CSV Here to Verify SHA-256</strong><br/>
+          <span class="small">or click to choose a local file</span>
+          <input id="file-input" type="file" style="display:none;"/>
+        </div>
+        <div id="hash-result" class="panel-in" style="margin-top:10px;font-family:var(--mono);font-size:12px;">
+          Waiting for file drop&hellip; Try dropping <code>whitehat-whoops_preprint.pdf</code> or any downloaded upstream file.
+        </div>
+      </div>
+      <div>
+        <input id="vault-search" type="text" placeholder="Search 72 hashed files (e.g. 424B4, HQ0883, lasst, Graham, Buchanan, 260908, b5af8acd)..."/>
+        <div style="max-height:210px;overflow-y:auto;margin-top:8px;border:1px solid var(--border);border-radius:8px;">
+          <table style="margin-top:0;">
+            <thead><tr><th>#</th><th>Primary File</th><th class="num">Bytes</th><th>SHA-256 Prefix</th></tr></thead>
+            <tbody id="vault-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PLAIN-ENGLISH AUDITOR OF REALITY DECODER -->
+  <section class="card">
+    <h2>
+      <span>4. Plain-English &ldquo;Auditor of Reality&rdquo; Decoder: Four Legal &amp; Statistical Traps Explained</span>
+      <span class="badge amber">FIELD MANUAL</span>
+    </h2>
+    <div class="grid2">
+      <div class="panel-in">
+        <strong>Trap A &mdash; Strict Section 11 Liability vs. Blog PR (<code>15 U.S.C. &sect; 77k</code>)</strong>
+        <p class="small">In a blog post, a company can exaggerate until someone proves intentional fraud. In an IPO prospectus (<code>Form S-1</code> / <code>Form 424B4</code>), Section 11 makes the issuer nearly strictly liable to refund investors if a material fact is overstated. Whenever a tech company&rsquo;s blockbuster blog claim vanishes inside its IPO filing, you are watching securities lawyers red-line every word the internal evidence file couldn&rsquo;t prove.</p>
+      </div>
+      <div class="panel-in">
+        <strong>Trap B &mdash; Modus Tollens on Zero Data Retention (Proposition 5.1)</strong>
+        <p class="small">Anthropic&rsquo;s <code>Form 424B4</code> says: <em>If traffic is unretained ZDR (P), we cannot conduct offline human cross-conversation investigation (&not;Q).</em> Yet in <code>GTG-1002</code>, Anthropic says it ran a 10-day human investigation across enormous data (Q). By basic logic (<code>P &rarr; &not;Q</code>, and <code>Q</code> is true, therefore <code>&not;P</code>), <code>GTG-1002</code> was <strong>not</strong> unretained ZDR traffic&mdash;and its 2-year misuse retention window stays open until <strong>September 2027</strong>.</p>
+      </div>
+      <div class="panel-in">
+        <strong>Trap C &mdash; The 5-Year OT FOIA Shield Nobody Read (<code>10 U.S.C. &sect; 4021(i)</code>)</strong>
+        <p class="small">Viral threads told journalists to FOIA Pentagon CDAO <code>Deliverable 008</code> (<code>10/21/2025</code>). Reading Page 31 of <code>HQ0883-25-9-0014</code> shows why that fails: Defense &ldquo;Other Transaction&rdquo; technical deliverables are statutorily exempt from FOIA for <strong>5 years</strong> (until Oct 2030). FOIA exemptions do <em>not</em> apply to Congress&mdash;so only a Congressional committee can demand Deliverable 008.</p>
+      </div>
+      <div class="panel-in">
+        <strong>Trap D &mdash; The Senate LDA Lobbying Double-Count (<code>2 U.S.C. &sect; 1604</code>)</strong>
+        <p class="small">Under federal lobbying law, a company&rsquo;s in-house <code>LD-2</code> expense box ($5.64M for Anthropic in Q1&ndash;Q3 2026) <em>already includes</em> fees paid to outside lobbying firms, while outside firms also file separate <code>LD-2</code> income reports. Adding both columns together double-counts outside firms (+43.8% inflation to $8.11M). Deduplicating keeps your credibility bulletproof&mdash;and the true 7.8&times; jump from 2024 ($0.72M) is still huge.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SYMMETRIC 22-ROW AUDIT MATRIX -->
+  <section class="card">
+    <h2>
+      <span>5. Complete Symmetric Audit Ledger: 12 Primary Findings + 10 Fixes to <code>@KimChiSpicey</code></span>
+      <span class="badge green">BOTH SIDES AUDITED</span>
+    </h2>
+    <div class="btns">
+      <button class="tab-btn active" data-filter="ALL">Show All (22)</button>
+      <button class="tab-btn" data-filter="Anthropic Record">Anthropic Hype &amp; Walk-Backs (12)</button>
+      <button class="tab-btn" data-filter="@KimChiSpicey Fix">@KimChiSpicey Errors &amp; Overreaches Caught (10)</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Target Audited</th>
+          <th>Claim / Finding</th>
+          <th>Verdict</th>
+          <th>Primary-Source Proof &amp; Hashed Files</th>
+        </tr>
+      </thead>
+      <tbody id="claims-body"></tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+const BENCH = [{"id": "GTG-1002", "name": "GTG-1002 'Chinese AI Espionage' (Nov 2025)", "publisher": "Anthropic", "date": "2025-11-13", "y": 0.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 1.0, "post_pub_walkbacks": 5.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 1.0}, {"id": "GTG-2002", "name": "GTG-2002 'Vibe Hacking' Extortion (Aug 2025)", "publisher": "Anthropic", "date": "2025-08-27", "y": 0.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 1.0, "post_pub_walkbacks": 1.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "GTG-20006", "name": "GTG-20006 Russian Espionage (APT29-aligned)", "publisher": "Anthropic", "date": "2026-09-10", "y": 55.0, "named_or_independent_corrob": 1.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 1.0}, {"id": "GTG-50014", "name": "GTG-50014 ShinyHunters Cloud Credential Harvest", "publisher": "Anthropic", "date": "2026-09-10", "y": 40.0, "named_or_independent_corrob": 1.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "GTG-54002", "name": "GTG-54002 Commercial Influence-as-a-Service", "publisher": "Anthropic", "date": "2026-09-10", "y": 28.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 0.0}, {"id": "GTG-50029", "name": "GTG-50029 Hacktivist European Political Targeting", "publisher": "Anthropic", "date": "2026-09-10", "y": 22.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "GTG-84005", "name": "GTG-84005 Election-Manipulation Platform (Malaysia)", "publisher": "Anthropic", "date": "2026-09-10", "y": 21.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 0.0}, {"id": "GTG-84006", "name": "GTG-84006 MEK/NCRI-Aligned Shared AI Agent", "publisher": "Anthropic", "date": "2026-09-10", "y": 10.0, "named_or_independent_corrob": 1.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 0.0}, {"id": "GTG-30006", "name": "GTG-30006 Domestic Surveillance Tooling Cluster", "publisher": "Anthropic", "date": "2026-09-10", "y": 10.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 1.0}, {"id": "GTG-50020", "name": "GTG-50020 Hotel Bookings to AI Supply Chain", "publisher": "Anthropic", "date": "2026-09-10", "y": 8.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "GTG-15001", "name": "GTG-15001 Deceptive Dating App Network (com.cavalier.nalo)", "publisher": "Anthropic", "date": "2026-09-10", "y": 8.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 0.0}, {"id": "GTG-50021", "name": "GTG-50021 AI Supply Chain Target & Loot Cluster", "publisher": "Anthropic", "date": "2026-09-10", "y": 6.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "GTG-24015", "name": "GTG-24015 Russian State-Media Editorial Pipeline", "publisher": "Anthropic", "date": "2026-09-10", "y": 1.0, "named_or_independent_corrob": 0.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 1.0}, {"id": "CURSOR-2026", "name": "Cursor Marketplace Claude Code Hijack (11h window)", "publisher": "Cursor / Sophos", "date": "2026-10-29", "y": 9.0, "named_or_independent_corrob": 1.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "FBI-ARTEX", "name": "FBI FLASH-20261113-001 ARTEX Autonomous LLM Pentest", "publisher": "FBI / CISA", "date": "2026-11-13", "y": 24.0, "named_or_independent_corrob": 1.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 1.0, "state_espionage_claim": 0.0}, {"id": "CSA-260908", "name": "FBI/NSA/CISA CSA 260908 PRC Distillation Advisory", "publisher": "FBI / NSA / CISA", "date": "2026-09-08", "y": 18.0, "named_or_independent_corrob": 1.0, "pre_milestone_window": 0.0, "post_pub_walkbacks": 0.0, "cyber_intrusion_claim": 0.0, "state_espionage_claim": 1.0}];
+const CLAIMS = [{"id": "A01", "side": "Anthropic Record", "headline": "Zero Public IoCs in GTG-1002 & GTG-2002 vs. 209 IoCs in Sep 2026", "verdict": "VERIFIED", "proof": "0 hashes, 0 IPs, 0 domains in GTG-1002 (14p) and GTG-2002 (25p, 14 'Simulated' labels) vs. 209 structured IoCs across 11 clusters (55 for Russian espionage GTG-20006) in Sep 2026 CSV.", "files": "d7dd50dd...2bd2c.pdf; sep2026_b5af8acd...074ca.csv"}, {"id": "A02", "side": "Anthropic Record", "headline": "24-Hour Speed Walk-Back (1,000x Reduction)", "verdict": "VERIFIED", "proof": "Day-1 blog claimed 'thousands of requests per second'; edited Nov 14, 2025 to 'thousands of requests, often multiple per second' while keeping 'simply impossible to match'.", "files": "wayback_blog_20251113183630.html; live_blog_gtg1002.html"}, {"id": "A03", "side": "Anthropic Record", "headline": "Nov 17, 2025 Replacement PDF Attribution Softening", "verdict": "VERIFIED_WITH_NUANCE", "proof": "Changed 'conducted by a Chinese state-sponsored group' to 'We assess with high confidence...', redirecting old PDF URL; logged on Page 2 Changelog inside PDF (unnoted on blog).", "files": "day1_nov13_20251113185057.pdf; d7dd50dd...2bd2c.pdf"}, {"id": "A04", "side": "Anthropic Record", "headline": "MITRE ATT&CK C0062 Self-Sourcing & Attribution Hedge", "verdict": "VERIFIED", "proof": "MITRE C0062 maps 27 techniques, cites only Anthropic's 2 URLs, and downgrades attribution to 'a likely China nexus espionage actor'.", "files": "mitre_c0062.html"}, {"id": "A05", "side": "Anthropic Record", "headline": "Zero Mentions in FBI ARTEX FLASH & SEC Item 1.05 8-K Census", "verdict": "VERIFIED", "proof": "FBI FLASH-20261113-001 on LLM autonomous pentesting publishes api.anthropic.com IoCs and mentions GTG-1002 0 times; all 6 U.S. SEC Item 1.05 8-Ks (Sep '25-Jan '26) are unrelated.", "files": "ic3_artex_1.pdf; sec_8k_item105_sep25_jan26.json"}, {"id": "A06", "side": "Anthropic Record", "headline": "Jun 3, 2026 Escalation to 'Risk Score 100' & 'Critical Infrastructure'", "verdict": "VERIFIED", "proof": "Anthropic's ATT&CK Navigator upgraded GTG-1002 to 'maximum possible risk score of 100' and 'critical infrastructure' while conceding its 30-technique profile matched medium-risk actors.", "files": "jun2026_attack_navigator.html"}, {"id": "A07", "side": "Anthropic Record", "headline": "Unlogged Pre-IPO <title> Scrub 6 Days Before Form S-1", "verdict": "VERIFIED", "proof": "CMS edit 2026-10-20T03:28:51Z (6 days before Oct 26 S-1) removed 'the first reported' from <title>, og:title, and twitter:title while leaving it in visible <h1>.", "files": "live_blog_gtg1002.html; wayback_cdx_2026_title.json"}, {"id": "A08", "side": "Anthropic Record", "headline": "Section 11 Prospectus Stripping in $81.34B Form 424B4", "verdict": "VERIFIED", "proof": "Nov 19, 2026 Form 424B4 (980M shares @ $83) contains 0 hits for 'GTG-1002', '80-90%', 'critical infrastructure', or 'score of 100', hedging to 'attempting infiltration... limited number'.", "files": "anthropic_424B4.htm; sec_efts_gtg1002.json"}, {"id": "A09", "side": "Anthropic Record", "headline": "Deductive Collapse of Zero Data Retention (ZDR) Subpoena Caveat", "verdict": "VERIFIED", "proof": "Form 424B4 admits unretained ZDR traffic cannot undergo offline cross-conversation human investigation (refuting unretained ZDR status) and explicitly carves out 'combat misuse or harm'.", "files": "anthropic_424B4.htm; wb_sep2025_20250903112830.html"}, {"id": "A10", "side": "Anthropic Record", "headline": "Hallucination Bottleneck vs. '80-90% Autonomous' Headline", "verdict": "VERIFIED", "proof": "Sworn testimony p. 4 claims 80-90% task automation, then immediately admits frequent hallucinated credentials forced humans to carefully validate all claimed results offline.", "files": "HHRG-119-HM08-Wstate-GrahamPhDL-20251217.pdf"}, {"id": "A11", "side": "Anthropic Record", "headline": "120-Day Zero-Holiday PRC Calendar Collision Under Oath", "verdict": "VERIFIED", "proof": "Testimony p. 5 cited attackers 'observing Chinese national holidays' inside a September 2025 window during China's 120-day zero-holiday stretch (Jun 3-Sep 30, 2025; Sun Sep 28 = makeup workday).", "files": "HHRG-119-HM08-Wstate-GrahamPhDL-20251217.pdf"}, {"id": "A12", "side": "Anthropic Record", "headline": "Omission of $200M Pentagon CDAO OTA HQ0883-25-9-0014 & Flywheel Timing", "verdict": "VERIFIED", "proof": "Graham certified 'no federal grants or contracts related to this subject matter' 5 months after $200M CDAO award funding Task 2b threat-ideation TTP Deliverable 008 (due 10/21/2025, 23d pre-GTG-1002).", "files": "HHRG-119-HM08-TTF-GrahamPhDL-20251217.pdf; lasst_dod-anthropic-baseaward-20250714.pdf"}, {"id": "K01", "side": "@KimChiSpicey Fix", "headline": "Misquote of Dr. Ben Buchanan's Jul 21, 2026 HPSCI Sworn Form", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Claimed Buchanan wrote he was 'uncertain' whether Anthropic held federal contracts. False: Buchanan testified as Self (JHU Professor) and wrote he was uncertain if Anthropic had fiduciary interests in a 9/11 hearing.", "files": "HHRG-119-IG00-TTF-BuchananB-20260721.pdf"}, {"id": "K02", "side": "@KimChiSpicey Fix", "headline": "Senate LDA Lobbying Double-Count ($8.11M Claimed vs. $5.64M True)", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "True deduplicated spend is $0.72M (2024) -> $3.13M (2025) -> $5.64M (Q1-Q3 2026: $1.56M+$1.97M+$2.11M). $8.11M double-counts external firm LD-2 receipts (+43.8%), though 7.8x ratio holds.", "files": "legilist_anthropic_lda.html; openlobby_anthropic.html"}, {"id": "K03", "side": "@KimChiSpicey Fix", "headline": "Missed 5-Year Statutory FOIA Bar (10 U.S.C. \u00a7 4021(i)) on Deliverable 008", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Urged public FOIA requests for DoD Deliverable 008; Page 31 of HQ0883-25-9-0014 invokes 10 U.S.C. \u00a7 4021(i), blocking FOIA compulsion until Oct 2030. Only Congress can compel it.", "files": "lasst_dod-anthropic-baseaward-20250714.pdf"}, {"id": "K04", "side": "@KimChiSpicey Fix", "headline": "Labeled Nov 17 PDF Edit 'SILENTLY REPLACED' Despite Page 2 Changelog", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Page 2 of d7dd50dd...2bd2c.pdf is an explicit full-page Changelog dated November 17, 2025 documenting the attribution edit (though unlogged on the blog HTML).", "files": "d7dd50dd1185f59be051b307150d877f2b82bd2c.pdf"}, {"id": "K05", "side": "@KimChiSpicey Fix", "headline": "Claimed Page 5 Testimony Attribution Was 'Strictly Behavioral'", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Page 5, para. 2 also cited unreleased 'technical evidence from the sophisticated obfuscation infrastructure' alongside target alignment and workday/holiday timing.", "files": "HHRG-119-HM08-Wstate-GrahamPhDL-20251217.pdf"}, {"id": "K06", "side": "@KimChiSpicey Fix", "headline": "Omitted Jack Clark's 'Chicken Little' Self-Warning in Import AI #405", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "In the same sentence discussing 'dramatizing the risks', Clark explicitly warned that if risks fail to materialize, one looks like 'Chicken Little' and desensitizes policymakers.", "files": "jack_clark_import_ai_405.html"}, {"id": "K07", "side": "@KimChiSpicey Fix", "headline": "Exhibit 2 CSV Typos: anchain.network & Tail Clusters (6+6+6+5)", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Raw Sep 2026 CSV actually contains arichain[.]network (ri->n OCR error) and tail clusters GTG-50020 (8), GTG-15001 (8), GTG-50021 (6), GTG-24015 (1) (sum = 23).", "files": "sep2026_b5af8acd5ee681422114af7c7b6b02c1ecd074ca.csv"}, {"id": "K08", "side": "@KimChiSpicey Fix", "headline": "Topic-Scope Nuance on FBI/NSA/CISA CSA 260908 (46 Claude Mentions)", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Counts (46 Claude, 0 GTG-1002) are exact, but CSA 260908 is scoped specifically to PRC model distillation, making FBI's Nov 2026 ARTEX FLASH the true autonomous-pentest comparator.", "files": "ic3_csa_260908.pdf; ic3_artex_1.pdf"}, {"id": "K09", "side": "@KimChiSpicey Fix", "headline": "Consumer vs. Enterprise ZDR Scope on 2-Year Retention Article", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Privacy article 10023548 (2-yr/7-yr retention) explicitly covers consumer tiers; commercial ZDR is defeated instead via Form 424B4's own 'combat misuse or harm' carve-out.", "files": "wb_sep2025_20250903112830.html; anthropic_424B4.htm"}, {"id": "K10", "side": "@KimChiSpicey Fix", "headline": "Incalmo Non-LLM Exploit Wrappers, OTA -9- Coding & False-Flag Overreach", "verdict": "AUDITOR_ERROR_CAUGHT", "proof": "Incalmo v3 used non-LLM Python wrappers over 9 hardcoded exploits; PIID -9- is a Non-FAR OTA; and Form 424B4 retention points to PR hype of real noisy abuse, not a staged false flag.", "files": "arxiv_2501_16466v3.pdf; anthropic_424B4.htm"}];
+const VAULT = [{"file": "anth_eval_incidents.html", "bytes": 195367, "sha256": "e26e8c7be661387d95ed5849a59508a9b4a34c375ea136055f3c67f23da0401a"}, {"file": "anth_glasswing.html", "bytes": 161627, "sha256": "7dd40d2361bb8c05ede0a78010cb8354ac0df0a7fbba0899fd55ad7c7fa7afc9"}, {"file": "anth_glasswing_expand.html", "bytes": 154185, "sha256": "287a322c76189054382912de0a714ffaf5bdb5544b6afd44b1152e0d2b8d4aaa"}, {"file": "anth_nsac_news.html", "bytes": 156794, "sha256": "e31d3534ebc62e204a62beca380e3287b2f945c594f2ac366ae5a432f58146c3"}, {"file": "anth_nsac_roster.html", "bytes": 139809, "sha256": "d3ed1b8c7cd39b06f5146fef4be635f7dd5a2a92ba057751f1619f623810a5f8"}, {"file": "anth_rsp_v3.html", "bytes": 187346, "sha256": "78a7a64a5cff76bf5e2326d9007781633c3de31d368eea2cb0cd309b2f8b8031"}, {"file": "anth_transparency.html", "bytes": 865910, "sha256": "81cf46a9b3033cac475d71d09b8f7bc5e9c1c9b335f9c7146f1dea839daf3c98"}, {"file": "anthropic_424B4.htm", "bytes": 14400535, "sha256": "f31561d64e0c8adf038669f4c69989aca6c8f69326a975bd523efcbc4b1d3b2f"}, {"file": "arxiv_2501_16466_abs.html", "bytes": 43048, "sha256": "fd11f3e0b0e84070d01963b8914e653f9a0a0403bbefc402e4ea45095cf14a89"}, {"file": "arxiv_2501_16466v3.pdf", "bytes": 1724580, "sha256": "dd3e0f2a3ef6ffc0c38cc6dae3094a75f1a418ed0e772506c8c6796f693b39e7"}, {"file": "aug2025_blog.html", "bytes": 178294, "sha256": "49157d27bc97305cb79ada8cd2f0cd5fda4d622021f69f874c9b15b84d6e203e"}, {"file": "aug2025_gtg2002.pdf", "bytes": 1427827, "sha256": "475df974f7182d2d710f4287357dc52c1cc4675a05b9159fcd87ab7873c8fa73"}, {"file": "claude_retention_live.html", "bytes": 108485, "sha256": "be4ba9b1ce751f3a9cca26e3f14c07b3032db03a218ad69563a6e7f1a7686a9c"}, {"file": "cursor_oct29_hijack.html", "bytes": 144350, "sha256": "39940b383c1b56b1579f4e3180bd96e2ccec89300f26f478dda8dfd61538e63d"}, {"file": "d7dd50dd1185f59be051b307150d877f2b82bd2c.pdf", "bytes": 686793, "sha256": "f35a7b90d06e60c6fc14c99c12945f3d13026861dee97ebb2ed5ac5e1d8bebf5"}, {"file": "day1_ec212e6566a0d47.pdf", "bytes": 686793, "sha256": "f35a7b90d06e60c6fc14c99c12945f3d13026861dee97ebb2ed5ac5e1d8bebf5"}, {"file": "day1_nov13_20251113185057.pdf", "bytes": 683543, "sha256": "73180efb7926df4a0c2d24bbf0876d41d84d0a36c43a0f269a1287445be378a0"}, {"file": "fec_anthropac.json", "bytes": 115, "sha256": "a916e4c4ebea39b068b4510e1b19fbc1709557519c0832b2619f12422088a108"}, {"file": "fec_anthropic.json", "bytes": 1220, "sha256": "9a36c937ff9f0f4c9fa02dea8f227f9613078b4b28134b626cda05f57e68bb6f"}, {"file": "fec_public_first.json", "bytes": 2112, "sha256": "28bdc61aecce26c782d5243874c42dd91acba477fab0b6ba06485665c25da20d"}, {"file": "fec_totals_C00930503.json", "bytes": 3355, "sha256": "2ffa6cfc313a8df26af7c939dc6e50ad8145a5ac969c04e5f2b52c11de935d18"}, {"file": "fec_totals_C00946111.json", "bytes": 3346, "sha256": "650f7fa53c2e3756d43f7d410f683872bfb78c09bca7f201275d63692fea7b7a"}, {"file": "fec_totals_C30003586.json", "bytes": 115, "sha256": "a916e4c4ebea39b068b4510e1b19fbc1709557519c0832b2619f12422088a108"}, {"file": "HHRG-119-HM08-Bio-GrahamPhDL-20251217.pdf", "bytes": 121965, "sha256": "c3cc5a783089a303c3c0694797698f4e4d0a1764c3d9699b86256e1883420dd4"}, {"file": "HHRG-119-HM08-TTF-GrahamPhDL-20251217.pdf", "bytes": 308277, "sha256": "d1d935f2bf3da0078f5aaae7e360f62f862d61d6b2526f1bfe1f2edb9d163a1b"}, {"file": "HHRG-119-HM08-TTF-HansenR-20251217.pdf", "bytes": 285461, "sha256": "8acd540d00c1e973d0e1f7305a888d5f5b854d9502bcc140b31317e612ae302a"}, {"file": "HHRG-119-HM08-Wstate-GrahamPhDL-20251217.pdf", "bytes": 220373, "sha256": "70270c86639fbbbffa49013992c3ac0a3557e815c4f6001c18b50784aa29cd5c"}, {"file": "HHRG-119-IG00-TTF-BuchananB-20260721.pdf", "bytes": 364071, "sha256": "bd942c812572be6b7cc5bf06c3bb143e498fe1587ea273223edd8d136fbf2c14"}, {"file": "house_2026_11_20_garbarino_moolenaar_report.pdf", "bytes": 1333350, "sha256": "0b6719463b37a41245477637f8e4a697d4849b2fdd22f0323e3476c9278811a6"}, {"file": "house_garbarino_moolenaar_1.html", "bytes": 82768, "sha256": "e44ddbcb6e4d9327766ef36c5823b91e75eac4be33945fc6b439e7a56e8ea558"}, {"file": "hpsci_buchanan_jul2026.pdf", "bytes": 142840, "sha256": "3026fe817590f446b691b61b304d1441999b2d5835f5827868528d8a128ef751"}, {"file": "ic3_artex_1.pdf", "bytes": 540485, "sha256": "9daa102a5996410d7bf39f828bf101c8434a20312338da3fa8346d9b2e9ef58f"}, {"file": "ic3_csa_260908.pdf", "bytes": 336527, "sha256": "efa30ca19912f3aa5aa40a3030137d760457b89ec68c6184be0558edcdcfc3a1"}, {"file": "intercept_foia.html", "bytes": 188740, "sha256": "9987071a8bb7851c3ef7b4aa8e7f656dcceea060ac36f29d52f41120150e96f3"}, {"file": "jack_clark_import_ai_405.html", "bytes": 88532, "sha256": "4933ba6537a5757da255b49fecd85f659f76912fdd0728d460bc9b1ce90c81c8"}, {"file": "jun2026_attack_navigator.html", "bytes": 233711, "sha256": "f575df27d6f85fb96780075f16234c6dfee4e0a77ce420dda53169fd65fceff5"}, {"file": "jun2026_mitre_news.html", "bytes": 154369, "sha256": "97156572315bd680ba369f37ab078877d9a474235189343c77db4225ed545460"}, {"file": "lasst_dod-anthropic-baseaward-20250714.pdf", "bytes": 1979176, "sha256": "e1b91decb4c4faf84506f4d901a1b56c185d462c0ff91f4de6c486cba4766cc8"}, {"file": "lasst_dod_contracts_index.html", "bytes": 68694, "sha256": "e3bbe2a0a35616195c6549e737069bc70130cf074a23010c0961933011a51466"}, {"file": "lasst_foia.pdf", "bytes": 3718085, "sha256": "62ec0bbdd763a91868c9dd330ad9a6d47e58b1f5b2102f28d8d8f173443065c0"}, {"file": "lasst_media.json", "bytes": 335475, "sha256": "fe102b5ec7ba239e87eea58e11bf5157a584e61b86890efddf2387a633338abf"}, {"file": "legilist_anthropic_lda.html", "bytes": 68812, "sha256": "d79fbb574bc969275c72597c26cecdc1cfa34bd816b629b33998f35f7bd521e0"}, {"file": "live_blog_gtg1002.html", "bytes": 164960, "sha256": "f22c3bcd6ac6c8b067a0ef0d6ffb1b6371ff4841ada775d2fd1a7754e8caa398"}, {"file": "metr_nov5_redacted.html", "bytes": 179690, "sha256": "77be2e1ccc3a76a12ce2d1f8a6fdf001c596c090dc221a655a53fa2c850ac7c5"}, {"file": "mitre_c0062.html", "bytes": 75821, "sha256": "4aa9ef4da8c4e6518a5427d1fc1fff1a1797ec5dec125950533791a805d7c589"}, {"file": "openlobby_anthropic.html", "bytes": 88055, "sha256": "cd571d9cb9d71c9b8e73b7347d417122e56499b871c294aed25753a7798c8998"}, {"file": "rev_dec17_oral_transcript.html", "bytes": 348484, "sha256": "f1d6146fab6bc3b517231743cbc0f54b8d877aa5b4a9df3400bc5c7293fdfc7a"}, {"file": "sec_8k_item105_sep25_jan26.json", "bytes": 4889, "sha256": "ff38bff47cacce1c922b8a7dcc3acf908e2f13d301b1a9339f74503474be1364"}, {"file": "sec_CIK0002130357.json", "bytes": 7235, "sha256": "08b619a27f10da9d4dbfc506108ddaafa24144a6efba58456d90215418b31a09"}, {"file": "sec_efts_anth.json", "bytes": 38851, "sha256": "263ea62b86c521b5970ece95a9faa44799972257fe1f45a7887bb81793bfd02b"}, {"file": "sec_efts_gtg1002.json", "bytes": 953, "sha256": "cb26072c0b53c3f9c805c05226a8aca73ef29daa842f1614b8593a1d4add6aa2"}, {"file": "sec_tickers.json", "bytes": 791148, "sha256": "9686b6800610bd6b4543eddc010a08b78dba37ee2ea87d6533e5ab3091e3f186"}, {"file": "sep2026_b2a76c6f6992465c09a6f2fce282f6c0cea8c200.pdf", "bytes": 1427827, "sha256": "475df974f7182d2d710f4287357dc52c1cc4675a05b9159fcd87ab7873c8fa73"}, {"file": "sep2026_b5af8acd5ee681422114af7c7b6b02c1ecd074ca.csv", "bytes": 77727, "sha256": "84f2f3ff55714f2e2293a850475613add3c7bf722500567b9a1176b6994e5384"}, {"file": "sep2026_e50be2e51e7695dc4b1366a37a245a597377d3b5.pdf", "bytes": 10986135, "sha256": "cdea01e84f61de63ad80eabaa949047290921eaa2bec738d401b06eef6adfb1c"}, {"file": "sep2026_threat_report.html", "bytes": 1340511, "sha256": "04750326e421e6971cf8bafd306b5d1131b35d2a7a0c30d27ab9bfa9589ab06d"}, {"file": "stage1_primaries.json", "bytes": 8218, "sha256": "d19415e7e01fd4389cee6892f02891391ffad868e6468113a69a202d56847622"}, {"file": "stage2_primaries.json", "bytes": 1540, "sha256": "d5e3619a22c6ada6542a15f4386de7767cf8ee97c70b589f78ef8efea22173e7"}, {"file": "stage3_primaries.json", "bytes": 419, "sha256": "b7eefeb4bb23b778c9b838d09bf66987f217d36e230b3a217f2169c2035119c2"}, {"file": "USCOURTS-cand-3_26-cv-01996-0.pdf", "bytes": 226410, "sha256": "b65099d0b61f88795a29cbf2654f3271d339e64c5dc2cd40b7cbb44e41256a32"}, {"file": "USCOURTS-cand-3_26-cv-01996-1.pdf", "bytes": 516819, "sha256": "12b58a7d6709f44b157f0544e9c3fd0255541fc7dd6db7f53c456dd36a1b91dc"}, {"file": "USCOURTS-cand-3_26-cv-01996-2.pdf", "bytes": 259892, "sha256": "b0fb746e9c8827529913b1aec46ed5a64777e1868574811172aae039af8ec374"}, {"file": "USCOURTS-cand-3_26-cv-01996-3.pdf", "bytes": 290895, "sha256": "0fd3ba546e921171506414bb90e4bf4897388900309939b790b252263d5c54d6"}, {"file": "USCOURTS-cand-3_26-cv-01996-4.pdf", "bytes": 225067, "sha256": "033b122401230a813642e2b07341a0a27572d55579c94befef12bc37362ebca5"}, {"file": "USCOURTS-cand-3_26-cv-01996-5.pdf", "bytes": 672743, "sha256": "0c828e88b177e980217849e37f838dd8e4d8c05303aaf8c82426472681b5701a"}, {"file": "USCOURTS-cand-3_26-cv-01996-6.pdf", "bytes": 44172, "sha256": "ab214ce9f7a706cc4ee93703502f950222090c2547e47fafd75a299545919743"}, {"file": "wayback_blog_20251113183630.html", "bytes": 101897, "sha256": "a65f446f6cf8d2f2a08da51bd9061c670132ac050ee8a5bd96750074e9ed03fe"}, {"file": "wayback_cdx_2026_title.json", "bytes": 13318, "sha256": "a4cd577051e9f98d45f0993802fd296e3158e156de7698f352c75c4024992fd8"}, {"file": "wayback_cdx_blog.json", "bytes": 5592, "sha256": "031cd2c13c90fa6d2ecd27d158f5cea0b145c15d07db71e354ec1a7240f31f78"}, {"file": "wb_privacy_cdx.json", "bytes": 2388, "sha256": "d0f36750b0d6e30aecc8286125d3896db1d2d8aa5f951d0373123f4892e78707"}, {"file": "wb_sep2025_20250901065737.html", "bytes": 1091514, "sha256": "38778191ae84f47566850507d9a5d1480aacdeac68e026ef55d42e2f474afbbf"}, {"file": "wb_sep2025_20250903112830.html", "bytes": 76553, "sha256": "158dfdca072f01b79f63455985020fa779cfe5f2e1b1576535e07d016eaed5f0"}];
+const PORTAL_ARTIFACTS = [{"file": "whitehat-whoops_preprint.pdf", "bytes": 173655, "sha256": "daaa59d0b04297e81c15dc81f6cfd56cae18dbdeec37e3e3a7c66a89ac9d20d7"}, {"file": "scripts/reproduce_analysis.py", "bytes": 5514, "sha256": "1311eccbc2cdc4bcb65bc0931a93c3727dba132515fdeec75314e9fa1070a84f"}, {"file": "data/disclosure_benchmark_matrix.csv", "bytes": 1649, "sha256": "042a680af7b4e6aa8fce67013ba9a61f77e77399683f457db9ce255720af15d9"}, {"file": "data/symmetric_claims_audit.csv", "bytes": 7239, "sha256": "6e69a966fe0296b56d83c241648b55fed00409ac026a9e9448e9f44aeeb106ec"}, {"file": "data/primary_vault_72_sha256.csv", "bytes": 7485, "sha256": "a8598cb4a87a010747251ddbcfef18b42d7e1bfd28f35e143c9e0ce5fc1118a8"}];
+
+const STAGES = [
+  {
+    label: "Stage 1: Nov 13, 2025 (Day-1 Blog & 13p PDF)",
+    regime: "PR / Unaudited Corporate Blog",
+    quote: "Flat statement of fact: 'conducted by a Chinese state-sponsored group we\'ve designated GTG-1002' operating at 'thousands of requests per second—an attack speed that would have been, for human hackers, simply impossible to match.' (0 IoCs published).",
+    hash: "day1_nov13_20251113185057.pdf · SHA-256: 73180efb..."
+  },
+  {
+    label: "Stage 2: Nov 14–17, 2025 (24h Speed Cut & 4d PDF Hedge)",
+    regime: "PR / Post-Publication Walk-Backs",
+    quote: "Nov 14 footer cuts speed 1,000x to 'often multiple per second' (keeping 'simply impossible to match'). Nov 17 replacement 14p PDF inserts Page 2 Changelog softening flat attribution to 'We assess with high confidence...'",
+    hash: "d7dd50dd1185f59be051b307150d877f2b82bd2c.pdf · SHA-256: f35a7b90..."
+  },
+  {
+    label: "Stage 3: Jun 3, 2026 (ATT&CK Navigator Escalation)",
+    regime: "PR / Policy Escalation (1d After Glasswing Expansion)",
+    quote: "Upgrades GTG-1002 with zero new IoCs to 'maximum possible risk score of 100, successfully compromised government and critical infrastructure targets across multiple countries'—while admitting next sentence its 30-technique profile matched medium-risk actors.",
+    hash: "jun2026_attack_navigator.html · SHA-256: f575df27..."
+  },
+  {
+    label: "Stage 4: Oct 20, 2026 (Unlogged Pre-S-1 HTML Metadata Scrub)",
+    regime: "Pre-IPO Legal Hygiene (6 Days Before Oct 26 Form S-1)",
+    quote: "Unlogged CMS edit (2026-10-20T03:28:51Z) scrubs 'the first reported' from <title>, og:title, and twitter:title ('Disrupting an AI-orchestrated cyber espionage campaign'), leaving 'the first reported' only in the visible <h1>.",
+    hash: "live_blog_gtg1002.html · SHA-256: f22c3bcd..."
+  },
+  {
+    label: "Stage 5: Nov 19, 2026 (SEC Form 424B4 · $81.34B IPO)",
+    regime: "Strict Section 11 Securities Liability (15 U.S.C. § 77k)",
+    quote: "'GTG-1002' = 0 hits. '80–90%' = 0 hits. 'critical infrastructure' = 0 hits. 'score of 100' = 0 hits. Reduced to: 'assessed with high confidence that a Chinese state-sponsored hacking group manipulated our Claude Code tool into attempting infiltration into roughly 30 global targets... resulting in a limited number of successful intrusions.'",
+    hash: "anthropic_424B4.htm · SHA-256: f31561d6..."
+  }
+];
+
+function updateDenominator() {
+  const tLlm = Number(document.getElementById("s-llm").value);
+  const hal = Number(document.getElementById("s-hal").value) / 100;
+  const tOn = Number(document.getElementById("s-on").value);
+  const tOff = Number(document.getElementById("s-off").value);
+  document.getElementById("v-llm").textContent = tLlm + " turns";
+  document.getElementById("v-hal").textContent = Math.round(hal * 100) + "%";
+  document.getElementById("v-on").textContent = tOn + " turns";
+  document.getElementById("v-off").textContent = tOff + " turns";
+
+  const apiShare = (tLlm / (tLlm + tOn)) * 100;
+  const validLlm = tLlm * (1 - hal);
+  const trueShare = (validLlm / (validLlm + tOn + tOff)) * 100;
+  document.getElementById("out-api").textContent = apiShare.toFixed(1) + "%";
+  document.getElementById("out-true").textContent = trueShare.toFixed(1) + "%";
+}
+
+function updateStage() {
+  const idx = Number(document.getElementById("s-stage").value);
+  const st = STAGES[idx];
+  document.getElementById("v-stage").textContent = st.label;
+  const box = document.getElementById("stage-box");
+  box.innerHTML = "";
+  const b = document.createElement("div");
+  b.className = "badge red";
+  b.textContent = st.regime;
+  const p = document.createElement("p");
+  p.style.margin = "10px 0 8px";
+  p.style.fontSize = "13.3px";
+  p.textContent = st.quote;
+  const c = document.createElement("div");
+  c.className = "small";
+  c.style.fontFamily = "var(--mono)";
+  c.textContent = "Primary Receipt: " + st.hash;
+  box.appendChild(b);
+  box.appendChild(p);
+  box.appendChild(c);
+}
+
+["s-llm", "s-hal", "s-on", "s-off"].forEach(id => document.getElementById(id).addEventListener("input", updateDenominator));
+document.getElementById("s-stage").addEventListener("input", updateStage);
+
+// --- OLS SANDBOX ---
+const POOL = [
+  { key: "named_or_independent_corrob", label: "Named External Actor or Multi-Agency Publisher (0/1)" },
+  { key: "pre_milestone_window", label: "Anthropic 35d Pre-Series F / NSAC / CDAO Hearing Sprint (0/1)" },
+  { key: "post_pub_walkbacks", label: "Post-Publication Walk-Back & Prospectus Strip Count (0-5)" },
+  { key: "cyber_intrusion_claim", label: "Network Intrusion Harm Area (0/1)" },
+  { key: "state_espionage_claim", label: "State-Nexus Espionage / Surveillance Attribution (0/1)" }
+];
+let activePreds = new Set(["named_or_independent_corrob", "pre_milestone_window", "cyber_intrusion_claim", "state_espionage_claim"]);
+
+function invertMatrix(M) {
+  const n = M.length;
+  const A = M.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  for (let c = 0; c < n; c++) {
+    let piv = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+    const tmp = A[c]; A[c] = A[piv]; A[piv] = tmp;
+    const d = A[c][c] || 1e-12;
+    for (let j = 0; j < 2 * n; j++) A[c][j] /= d;
+    for (let r = 0; r < n; r++) {
+      if (r !== c) {
+        const f = A[r][c];
+        for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j];
+      }
+    }
+  }
+  return A.map(row => row.slice(n));
+}
+
+function studentTPval(t, df) {
+  const x = Math.abs(t);
+  if (!x || df <= 0) return 1;
+  const th0 = Math.atan(x / Math.sqrt(df)), h = (Math.PI / 2 - th0) / 300;
+  function logGamma(z) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -5.395239384953e-6];
+    let y = z, t2 = z + 5.5;
+    t2 -= (z + 0.5) * Math.log(t2);
+    let s = 1.000000000190015;
+    for (let j = 0; j < 6; j++) s += c[j] / ++y;
+    return -t2 + Math.log(2.5066282746310005 * s / z);
+  }
+  const cf = Math.exp(logGamma((df + 1) / 2) - logGamma(df / 2) - 0.5 * Math.log(Math.PI));
+  let s = 0;
+  for (let i = 0; i <= 300; i++) {
+    const w = (i === 0 || i === 300) ? 1 : (i % 2 ? 4 : 2);
+    s += w * Math.pow(Math.cos(th0 + i * h), df - 1);
+  }
+  return Math.min(1, Math.max(0, 2 * cf * (h / 3) * s));
+}
+
+function renderOls() {
+  const chkWrap = document.getElementById("ols-checks");
+  chkWrap.innerHTML = "";
+  POOL.forEach(p => {
+    const lbl = document.createElement("label");
+    lbl.className = "chk";
+    const inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.checked = activePreds.has(p.key);
+    inp.addEventListener("change", () => {
+      if (inp.checked) activePreds.add(p.key);
+      else if (activePreds.size > 1) activePreds.delete(p.key);
+      renderOls();
+    });
+    lbl.appendChild(inp);
+    lbl.appendChild(document.createTextNode(" " + p.label));
+    chkWrap.appendChild(lbl);
+  });
+
+  const keys = POOL.filter(p => activePreds.has(p.key));
+  const n = BENCH.length, k = keys.length + 1;
+  const y = BENCH.map(r => r.y);
+  const my = y.reduce((a, b) => a + b, 0) / n;
+  const tss = y.reduce((a, v) => a + Math.pow(v - my, 2), 0);
+  const sy = Math.sqrt(tss / (n - 1));
+  const X = BENCH.map(r => [1, ...keys.map(p => r[p.key])]);
+  const XtX = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => X.reduce((s, row) => s + row[i] * row[j], 0)));
+  const Xty = Array.from({ length: k }, (_, i) => X.reduce((s, row, idx) => s + row[i] * y[idx], 0));
+  const XtXi = invertMatrix(XtX);
+  const b = XtXi.map(row => row.reduce((s, v, j) => s + v * Xty[j], 0));
+  const predsY = X.map(row => row.reduce((a, v, j) => a + v * b[j], 0));
+  const rss = y.reduce((s, yi, idx) => s + Math.pow(yi - predsY[idx], 2), 0);
+  const r2 = Math.max(0, 1 - rss / tss);
+  const df = n - k;
+  const s2 = rss / Math.max(1, df);
+
+  document.getElementById("ols-summary").textContent =
+    "N = " + n + " AI-Cyber Disclosures | Active Predictors = " + keys.length + " | Explained Variance R² = " + (r2 * 100).toFixed(2) + "% | Residual df = " + df;
+
+  const tbody = document.getElementById("ols-body");
+  tbody.innerHTML = "";
+  keys.forEach((p, i) => {
+    const xv = BENCH.map(r => r[p.key]);
+    const mx = xv.reduce((a, c) => a + c, 0) / n;
+    const sx = Math.sqrt(xv.reduce((a, c) => a + Math.pow(c - mx, 2), 0) / (n - 1)) || 1e-9;
+    const rawR = xv.reduce((a, c, idx) => a + (c - mx) * (y[idx] - my), 0) / ((n - 1) * sx * sy);
+    const se = Math.sqrt(Math.max(1e-12, XtXi[i + 1][i + 1] * s2));
+    const tv = b[i + 1] / se;
+    const pv = studentTPval(tv, df);
+    const sb = b[i + 1] * (sx / sy);
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td><strong>" + p.label + "</strong></td>" +
+      "<td class='num'>" + rawR.toFixed(3) + "</td>" +
+      "<td class='num'>" + (b[i + 1] >= 0 ? "+" : "") + b[i + 1].toFixed(2) + " IoCs</td>" +
+      "<td class='num'>" + sb.toFixed(3) + "</td>" +
+      "<td class='num'>" + tv.toFixed(2) + "</td>" +
+      "<td class='num'>" + (pv < 0.001 ? pv.toExponential(2) : pv.toFixed(4)) + "</td>";
+    tbody.appendChild(tr);
+  });
+
+  // Highlight state-espionage comparison: GTG-20006 (55 IoCs) vs GTG-1002 (0 IoCs)
+  document.getElementById("ols-residual-note").textContent =
+    "Controlled Espionage Contrast: Russian espionage cluster GTG-20006 published 55 verifiable IoCs (domains, IPs, CornFlake/ChocoShell hashes), whereas GTG-1002 ('Chinese state-sponsored AI espionage') and GTG-2002 ('vibe hacking', published the exact day NSAC launched, 6d pre-$13B Series F) published 0 IoCs.";
+}
+
+// --- VAULT TABLE & WEBCRYPTO SHA-256 DROP-ZONE ---
+function renderVault(q) {
+  const needle = (q || "").toLowerCase();
+  const tbody = document.getElementById("vault-body");
+  tbody.innerHTML = "";
+  VAULT.filter((m, idx) => !needle || m.file.toLowerCase().includes(needle) || m.sha256.includes(needle))
+    .forEach((m, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td class='num'>" + (VAULT.indexOf(m) + 1) + "</td>" +
+        "<td style='font-family:var(--mono);font-size:11.5px;'>" + m.file + "</td>" +
+        "<td class='num'>" + m.bytes.toLocaleString() + "</td>" +
+        "<td style='font-family:var(--mono);font-size:11.2px;'>" + m.sha256.slice(0, 16) + "&hellip;</td>";
+      tbody.appendChild(tr);
+    });
+}
+
+async function verifyDroppedFile(file) {
+  const resBox = document.getElementById("hash-result");
+  resBox.textContent = "Computing SHA-256 via WebCrypto for " + file.name + " (" + file.size.toLocaleString() + " bytes)...";
+  const buf = await file.arrayBuffer();
+  const digestBuf = await crypto.subtle.digest("SHA-256", buf);
+  const hex = Array.from(new Uint8Array(digestBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  const match = VAULT.find(m => m.sha256 === hex);
+  const pMatch = PORTAL_ARTIFACTS.find(m => m.sha256 === hex);
+  if (match) {
+    resBox.style.background = "var(--green-tint)";
+    resBox.style.borderColor = "var(--green-border)";
+    resBox.innerHTML = "<strong>✅ EXACT PRIMARY VAULT MATCH (probabilistic_structural)</strong><br/>Upstream Record: " + match.file + " (" + match.bytes.toLocaleString() + " bytes)<br/>SHA-256: " + hex;
+  } else if (pMatch) {
+    resBox.style.background = "var(--green-tint)";
+    resBox.style.borderColor = "var(--green-border)";
+    resBox.innerHTML = "<strong>✅ EXACT PORTAL ARTIFACT MATCH (probabilistic_structural)</strong><br/>Portal File: " + pMatch.file + " (" + pMatch.bytes.toLocaleString() + " bytes)<br/>SHA-256: " + hex;
+  } else {
+    resBox.style.background = "var(--surface)";
+    resBox.style.borderColor = "var(--border-strong)";
+    resBox.innerHTML = "<strong>Computed SHA-256 (" + file.name + ", " + file.size.toLocaleString() + " bytes):</strong><br/>" + hex + "<br/><span class='small'>Compare against MANIFEST_SHA256.json (for portal files) or the 72-file upstream vault table.</span>";
+  }
+}
+
+const dz = document.getElementById("drop-zone");
+const fi = document.getElementById("file-input");
+dz.addEventListener("click", () => fi.click());
+fi.addEventListener("change", e => { if (e.target.files[0]) verifyDroppedFile(e.target.files[0]); });
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", e => {
+  e.preventDefault();
+  dz.classList.remove("drag");
+  if (e.dataTransfer.files[0]) verifyDroppedFile(e.dataTransfer.files[0]);
+});
+document.getElementById("vault-search").addEventListener("input", e => renderVault(e.target.value));
+
+// --- SYMMETRIC CLAIMS MATRIX ---
+function renderClaims(filter) {
+  const tbody = document.getElementById("claims-body");
+  tbody.innerHTML = "";
+  CLAIMS.filter(c => filter === "ALL" || c.side === filter).forEach(c => {
+    const isErr = c.verdict === "AUDITOR_ERROR_CAUGHT";
+    const badgeCls = isErr ? "amber" : "green";
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td style='font-family:var(--mono);font-weight:800;'>" + c.id + "</td>" +
+      "<td><span class='badge " + (c.side === "Anthropic Record" ? "red" : "blue") + "'>" + c.side + "</span></td>" +
+      "<td><strong>" + c.headline + "</strong></td>" +
+      "<td><span class='badge " + badgeCls + "'>" + c.verdict + "</span></td>" +
+      "<td>" + c.proof + "<br/><span class='small' style='font-family:var(--mono);'>Files: " + c.files + "</span></td>";
+    tbody.appendChild(tr);
+  });
+}
+
+document.querySelectorAll("button.tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderClaims(btn.getAttribute("data-filter"));
+  });
+});
+
+updateDenominator();
+updateStage();
+renderOls();
+renderVault("");
+renderClaims("ALL");
+</script>
+</body>
+</html>

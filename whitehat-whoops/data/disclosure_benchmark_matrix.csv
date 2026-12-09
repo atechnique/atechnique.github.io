@@ -1,0 +1,17 @@
+id,name,publisher,date,published_iocs,named_or_independent_corrob,pre_milestone_window,post_pub_walkbacks,cyber_intrusion_claim,state_espionage_claim
+GTG-1002,GTG-1002 'Chinese AI Espionage' (Nov 2025),Anthropic,2025-11-13,0,0,1,5,1,1
+GTG-2002,GTG-2002 'Vibe Hacking' Extortion (Aug 2025),Anthropic,2025-08-27,0,0,1,1,1,0
+GTG-20006,GTG-20006 Russian Espionage (APT29-aligned),Anthropic,2026-09-10,55,1,0,0,1,1
+GTG-50014,GTG-50014 ShinyHunters Cloud Credential Harvest,Anthropic,2026-09-10,40,1,0,0,1,0
+GTG-54002,GTG-54002 Commercial Influence-as-a-Service,Anthropic,2026-09-10,28,0,0,0,0,0
+GTG-50029,GTG-50029 Hacktivist European Political Targeting,Anthropic,2026-09-10,22,0,0,0,1,0
+GTG-84005,GTG-84005 Election-Manipulation Platform (Malaysia),Anthropic,2026-09-10,21,0,0,0,0,0
+GTG-84006,GTG-84006 MEK/NCRI-Aligned Shared AI Agent,Anthropic,2026-09-10,10,1,0,0,0,0
+GTG-30006,GTG-30006 Domestic Surveillance Tooling Cluster,Anthropic,2026-09-10,10,0,0,0,0,1
+GTG-50020,GTG-50020 Hotel Bookings to AI Supply Chain,Anthropic,2026-09-10,8,0,0,0,1,0
+GTG-15001,GTG-15001 Deceptive Dating App Network (com.cavalier.nalo),Anthropic,2026-09-10,8,0,0,0,0,0
+GTG-50021,GTG-50021 AI Supply Chain Target & Loot Cluster,Anthropic,2026-09-10,6,0,0,0,1,0
+GTG-24015,GTG-24015 Russian State-Media Editorial Pipeline,Anthropic,2026-09-10,1,0,0,0,0,1
+CURSOR-2026,Cursor Marketplace Claude Code Hijack (11h window),Cursor / Sophos,2026-10-29,9,1,0,0,1,0
+FBI-ARTEX,FBI FLASH-20261113-001 ARTEX Autonomous LLM Pentest,FBI / CISA,2026-11-13,24,1,0,0,1,0
+CSA-260908,FBI/NSA/CISA CSA 260908 PRC Distillation Advisory,FBI / NSA / CISA,2026-09-08,18,1,0,0,0,1
