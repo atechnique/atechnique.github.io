@@ -179,20 +179,47 @@
     <div class="eyebrow">DOSSIER #012 · SOCIAL-ENTERPRISE PUBLIC GOOD · UGANDA COFFEE &amp; ORPHANAGE STEWARDSHIP</div>
     <h1>Uganda Coffee Mill &amp; Orphanage Sanctuary Workbench</h1>
     <p class="sub">
-      Built for Ugandan smallholder coffee mills and orphanage social enterprises operating under the <strong>December 30, 2026 EU Deforestation
-      Regulation (<code>EUDR</code>)</strong> and <strong>UCDA</strong> quality rules. Works <strong>100% offline</strong> on an Android phone or laptop at
-      the weighing scale: (1) quarantines sacks missing GPS pins or failing moisture limits in Belnap <code>UNKNOWN (0)</code> / <code>FALSE</code> so
-      unmapped bags never contaminate an EU-grade export lot, (2) catches wet-cherry water overpayment and huller screen wear via sequential
-      <strong>CUSUM</strong>, and (3) ring-fences the <strong>Orphanage Food &amp; School-Term Reserve <code>B*</code></strong> before committing cash to
-      cherry buying.
+      A free, <strong>100% offline</strong> phone &amp; laptop tool for Ugandan smallholder coffee mills supporting an orphanage:
+      (1) sorts incoming sacks into <strong>4 clear floor piles</strong> so unmapped or damp bags never ruin a European export batch,
+      (2) catches <strong>water overpayment &amp; worn huller screens</strong> shift by shift, and
+      (3) separates the <strong>Children&rsquo;s Untouchable Food &amp; School-Fee Envelope (<code>B*</code>)</strong> from safe coffee-buying cash.
     </p>
+    <div class="btns" style="margin-top:12px;margin-bottom:0;">
+      <button type="button" class="btn-green" id="btn-toggle-guide">📖 New Here? Hide / Show the 90-Second Plain-English Guide</button>
+      <a href="./guide.html" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:8px;border:1.5px solid var(--border-strong);background:#ffffff;color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:none;">🖨️ Open Full Printable Layperson&rsquo;s Guide &amp; Dictionary &rarr;</a>
+    </div>
+  </section>
+
+  <!-- BUILT-IN OFFLINE LAYPERSON GUIDE -->
+  <section class="card" id="layperson-guide" style="border-left:4px solid var(--green);">
+    <h2>
+      <span>📖 Plain-English Starter Guide (Zero Coffee or Math Background Needed!)</span>
+      <span class="badge green">WORKS 100% OFFLINE</span>
+    </h2>
+    <div class="grid2" style="grid-template-columns:1fr 1fr;">
+      <div class="panel-in">
+        <strong style="font-size:13.8px;display:block;margin-bottom:5px;">How Ugandan Coffee Milling Works in 30 Seconds</strong>
+        <div class="small" style="color:var(--ink-soft);">
+          Coffee grows as a red berry (&ldquo;cherry&rdquo;). Lowland <strong>Robusta</strong> farmers dry the whole berry in the sun into a hard dark pod called <strong><code>Kiboko</code></strong>; a hulling machine cracks off the husk, leaving ~<strong>53%</strong> clean green beans (<strong><code>FAQ</code></strong>). Mountain <strong>Arabica</strong> farmers wash the fruit off first, drying beans in a thin papery skin called <strong><code>Parchment</code></strong> (~<strong>79%</strong> clean beans after hulling).<br/><br/>
+          Over <strong>70% of Uganda&rsquo;s coffee goes to Europe</strong>. Starting <strong>Dec 30, 2026 (<code>EUDR</code>)</strong>, every farm plot in a European shipment needs a <strong>GPS pin</strong> (plus a full boundary map if over <code>4 hectares</code> / ~10 acres), and Uganda (<code>UCDA</code>) requires dry beans (<code>&le;13.0%</code> moisture) so bags don&rsquo;t mold at sea. <strong>Dumping just 1 unmapped sack into a clean pile ruins the whole batch for Europe!</strong>
+        </div>
+      </div>
+      <div class="panel-in">
+        <strong style="font-size:13.8px;display:block;margin-bottom:5px;">What Each of the 3 Tabs Below Does in Plain Words</strong>
+        <div class="small" style="color:var(--ink-soft);">
+          <strong>1. Tab 1 (4 Physical Floor Piles at the Scale):</strong> Weigh each farmer&rsquo;s sack and put it in the matching pile: <strong>🟢 Green Pile</strong> = mapped &amp; dry, safe to hull together for Europe; <strong>🟡 Yellow Pile</strong> = good coffee, just missing its GPS pin or moisture check (keep aside until checked!); <strong>🔴 Red Pile</strong> = too wet, put back on sun-drying tarps; <strong>🟣 Purple Pile</strong> = duplicate tag or bad GPS/paperwork.<br/><br/>
+          <strong>2. Tab 2 (Water &amp; Huller Leak Alarm):</strong> Tells you if you just paid coffee prices for 20+ kg of extra water, or if worn metal screens inside the huller are crushing good beans into dust.<br/><br/>
+          <strong>3. Tab 3 (Two Cash Envelopes):</strong> Splits your cash into <strong>🛡️ Envelope 1: Untouchable Children&rsquo;s Food &amp; School Fees (<code>B*</code>)</strong> and <strong>☕ Envelope 2: Safe Coffee-Buying Cash</strong>—so late Kampala buyers or machine repairs never threaten the kids.
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- TAB BAR -->
   <div class="tab-bar">
-    <button type="button" class="tab-btn active" id="tbtn-1">1. EUDR Lot &amp; Moisture Quarantine (Scale Intake)</button>
-    <button type="button" class="tab-btn" id="tbtn-2">2. Hulling Outturn &amp; Water-Bleed Radar (CUSUM)</button>
-    <button type="button" class="tab-btn" id="tbtn-3">3. Orphanage Food &amp; School-Fee Sanctuary (B*)</button>
+    <button type="button" class="tab-btn active" id="tbtn-1">1. Sort Sacks Into 4 Piles (EU GPS &amp; Dryness)</button>
+    <button type="button" class="tab-btn" id="tbtn-2">2. Water Overpay &amp; Huller Yield Check</button>
+    <button type="button" class="tab-btn" id="tbtn-3">3. Two Cash Envelopes: Kids&rsquo; Reserve vs. Coffee Cash</button>
   </div>
 
   <!-- ==================== TAB 1: BELNAP EUDR LOT GATE ==================== -->
@@ -215,24 +242,24 @@
 
     <div class="grid4" style="margin-bottom:14px;">
       <div class="panel-in" style="border-left:4px solid var(--green);">
-        <div class="small">EUDR-Clean Export Batch (<code>TRUE</code>)</div>
+        <div class="small"><strong>🟢 GREEN PILE</strong> · Safe for EU (<code>TRUE</code>)</div>
         <div class="kpi green" id="kpi-clean-kg">152.0 kg</div>
         <div class="small" id="kpi-clean-bags">2.53 &times; 60 kg bags ready</div>
       </div>
       <div class="panel-in" style="border-left:4px solid var(--amber);">
-        <div class="small">Quarantine Hold (<code>UNKNOWN 0</code>)</div>
+        <div class="small"><strong>🟡 YELLOW PILE</strong> · Wait &amp; Check (<code>UNKNOWN</code>)</div>
         <div class="kpi amber" id="kpi-hold-kg">75.0 kg</div>
-        <div class="small">Missing GPS or moisture test</div>
+        <div class="small">Set aside until GPS / moisture checked</div>
       </div>
       <div class="panel-in" style="border-left:4px solid var(--red);">
-        <div class="small">Drying Beds (<code>FALSE</code> Wet)</div>
+        <div class="small"><strong>🔴 RED PILE</strong> · Sun-Dry Again (<code>FALSE</code>)</div>
         <div class="kpi red" id="kpi-redry-kg">92.0 kg</div>
-        <div class="small">Exceeds UCDA moisture cap</div>
+        <div class="small">Too wet — spread on drying tarps</div>
       </div>
       <div class="panel-in" style="border-left:4px solid var(--violet);">
-        <div class="small">Conflict Audit (<code>CONTRADICTORY &top;</code>)</div>
+        <div class="small"><strong>🟣 PURPLE PILE</strong> · Fix Paperwork (<code>&top;</code>)</div>
         <div class="kpi violet" id="kpi-conf-kg">120.0 kg</div>
-        <div class="small">&gt;4 ha w/o polygon or bad GPS</div>
+        <div class="small">&gt;4 ha w/o boundary map or bad GPS</div>
       </div>
     </div>
 
@@ -332,12 +359,12 @@
 
     <div class="grid4" style="margin-bottom:14px;">
       <div class="panel-in" style="border-left:4px solid var(--green);">
-        <div class="small">Ring-Fenced Orphanage Floor (<code>B*</code>)</div>
+        <div class="small"><strong>🛡️ ENVELOPE 1:</strong> Kids&rsquo; Untouchable Floor (<code>B*</code>)</div>
         <div class="kpi green" id="orp-bstar-ugx">12,750,000 UGX</div>
         <div class="small" id="orp-bstar-usd">$3,446 USD (Ring-fence for children)</div>
       </div>
       <div class="panel-in" style="border-left:4px solid var(--blue);">
-        <div class="small">Max Safe Cherry-Buying Float</div>
+        <div class="small"><strong>☕ ENVELOPE 2:</strong> Safe Coffee-Buying Cash</div>
         <div class="kpi" id="orp-float-ugx" style="color:var(--blue);">15,250,000 UGX</div>
         <div class="small" id="orp-float-usd">$4,122 USD safe for cherry buying</div>
       </div>
@@ -785,6 +812,11 @@
 
   ["sl-ocash", "sl-owk", "sl-oterm", "sl-omill", "sl-odelay"].forEach(function(id) {
     document.getElementById(id).addEventListener("input", runOrphanageSim);
+  });
+
+  // Built-in offline Layperson Guide toggle
+  document.getElementById("btn-toggle-guide").addEventListener("click", function() {
+    document.getElementById("layperson-guide").classList.toggle("hidden");
   });
 
   // Tabs

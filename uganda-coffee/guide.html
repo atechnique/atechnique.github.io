@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:"/>
+<title>Plain-English Guide: How Ugandan Coffee Processing &amp; The Orphanage Workbench Actually Work — uh-oh! TECHNIQUE</title>
+<meta name="description" content="Zero-jargon layperson's guide to Ugandan coffee processing (Kiboko, Parchment, FAQ, UCDA, Dec 30 2026 EUDR) and how the 3 tabs of the offline Orphanage Sanctuary Workbench protect smallholders and children."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --violet: #5b21b6;
+    --violet-tint: #f5f3ff;
+    --violet-border: #ddd6fe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.62;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 72px; display: flex; flex-direction: column; gap: 22px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--green);
+    border-radius: 14px;
+    padding: 24px 26px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--green); font-weight: 800;
+  }
+  h1 {
+    margin: 6px 0 10px; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .lead { margin: 0 0 16px; font-size: 15.5px; color: var(--ink-soft); }
+  .cta-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px;
+    border-radius: 8px; font-weight: 800; font-size: 13.2px; text-decoration: none;
+    border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-green { background: var(--green); color: #ffffff; border-color: var(--green); }
+  .btn-green:hover { background: #065f46; }
+  .btn:hover { border-color: var(--ink); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+  }
+  .card h2 {
+    margin: 0 0 10px; font-size: 20px; line-height: 1.28;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .card p { margin: 0 0 12px; font-size: 14.6px; color: var(--ink-soft); }
+
+  .flow-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0;
+  }
+  @media (max-width: 820px) { .flow-steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 500px) { .flow-steps { grid-template-columns: 1fr; } }
+  .step-box {
+    background: #ffffff; border: 1px solid var(--border-strong); border-radius: 10px; padding: 13px 14px;
+  }
+  .step-num {
+    font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--green);
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .step-box strong { display: block; font-size: 14.2px; margin-bottom: 5px; color: var(--ink); }
+  .step-box span { font-size: 12.8px; color: var(--muted); display: block; line-height: 1.48; }
+
+  .piles-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0;
+  }
+  @media (max-width: 720px) { .piles-grid { grid-template-columns: 1fr; } }
+  .pile {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+  }
+  .pile.green { border-left: 5px solid var(--green); background: var(--green-tint); }
+  .pile.amber { border-left: 5px solid var(--amber); background: var(--amber-tint); }
+  .pile.red { border-left: 5px solid var(--red); background: var(--red-tint); }
+  .pile.violet { border-left: 5px solid var(--violet); background: var(--violet-tint); }
+  .pile h3 { margin: 0 0 5px; font-size: 15px; }
+  .pile p { margin: 0; font-size: 13.4px; color: var(--ink-soft); }
+
+  .two-env { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  @media (max-width: 720px) { .two-env { grid-template-columns: 1fr; } }
+  .env-box { background: #ffffff; border: 1.5px solid var(--border-strong); border-radius: 10px; padding: 15px 17px; }
+  .env-box h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .env-box p { margin: 0; font-size: 13.6px; }
+
+  table { width: 100%; border-collapse: collapse; background: #ffffff; font-size: 13.4px; margin-top: 10px; }
+  th, td { text-align: left; padding: 10px 12px; border: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-family: var(--mono); font-size: 11.2px; text-transform: uppercase; font-weight: 800; }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 12px; }
+
+  @media print {
+    .no-print, .uhoh-global-bar { display: none !important; }
+    body { font-size: 11.5pt; }
+    .wrap { max-width: 100%; padding: 0; gap: 14px; }
+    .card, .hero { break-inside: avoid; border-color: #999; background: #fff; padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a href="./index.html" style="color:#047857;font-weight:800;">&larr; Open Coffee Workbench</a>
+      <a href="../aladdin/index.html">Open-Source Aladdin</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a href="../honesty-layer/index.html">Honesty Layer</a>
+      <a href="../lab/index.html">Rabbithole Lab</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb no-print">
+    <span><a href="../index.html">uh-oh! TECHNIQUE</a> / <a href="./index.html">Uganda Coffee Workbench</a> / <strong>Plain-English Layperson&rsquo;s Guide</strong></span>
+    <span>Zero Jargon · Printable 2-Page Handout</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">ZERO-JARGON FIELD GUIDE · FOR HUMANS, NOT ECONOMISTS</div>
+    <h1>How Ugandan Coffee Processing &amp; This Tool Actually Work (In Plain English)</h1>
+    <p class="lead">
+      You do <strong>not</strong> need to know coffee trade lingo or statistics to understand or run this tool.
+      If an orphanage or community group in Uganda processes local smallholder coffee to fund children&rsquo;s meals and school fees,
+      they face <strong>three real-world traps</strong> that silently wipe out small mills. Here is the whole story in 3 minutes.
+    </p>
+    <div class="cta-bar no-print">
+      <a class="btn btn-green" href="./index.html">☕ Open the Interactive Coffee Workbench &rarr;</a>
+      <button type="button" class="btn" id="btn-print-guide">🖨️ Print / Save Guide as PDF</button>
+    </div>
+  </section>
+
+  <!-- PART 1: 60-SECOND COFFEE PRIMER -->
+  <section class="card">
+    <h2>1. First: How Does a Coffee Bush Turn Into Export Coffee in Uganda?</h2>
+    <p>
+      A &ldquo;coffee bean&rdquo; is actually the seed inside a small red fruit called a <strong>coffee cherry</strong>. Before anyone can roast coffee,
+      a local <strong>coffee mill</strong> has to get that fruit skin off and dry the green seed inside so it doesn&rsquo;t rot on a ship.
+      Uganda grows two types of coffee, and farmers prepare them in two ways:
+    </p>
+    <div class="flow-steps">
+      <div class="step-box">
+        <div class="step-num">Step 1 · On the Farm</div>
+        <strong>Red Coffee Cherries</strong>
+        <span>Small family farms (usually 1 to 5 acres) pick ripe red berries by hand.</span>
+      </div>
+      <div class="step-box">
+        <div class="step-num">Step 2A · Lowland Robusta (~80%)</div>
+        <strong>&ldquo;Kiboko&rdquo; (Sun-Dried Pods)</strong>
+        <span>Farmers dry the whole cherry in the sun until the outer fruit turns into a hard dark shell called <strong>Kiboko</strong>.</span>
+      </div>
+      <div class="step-box">
+        <div class="step-num">Step 2B · Mountain Arabica (~20%)</div>
+        <strong>&ldquo;Parchment&rdquo; (Washed)</strong>
+        <span>Mountain farmers wash the fruit pulp off in water first, drying the bean in a thin papery skin called <strong>Parchment</strong>.</span>
+      </div>
+      <div class="step-box">
+        <div class="step-num">Step 3 · At the Mill</div>
+        <strong>Hulling &rarr; Clean Green Beans</strong>
+        <span>A <strong>huller machine</strong> cracks off the dry shell. <code>100 kg</code> of Kiboko yields <code>~53 kg</code> of clean beans (<code>FAQ</code>); <code>100 kg</code> of Parchment yields <code>~79 kg</code>.</span>
+      </div>
+    </div>
+    <p style="margin-bottom:0;">
+      <strong>Where the money comes from:</strong> Raw unhulled sacks fetch lower roadside prices. A local mill that weighs fairly, checks dryness,
+      hulls cleanly into <code>60 kg</code> export bags, and keeps clean farm records earns the higher <strong>Kampala exporter / European specialty price</strong>—creating
+      steady local jobs and surplus to feed and school children at the orphanage.
+    </p>
+  </section>
+
+  <!-- PART 2: TAB 1 EXPLAINED -->
+  <section class="card">
+    <h2>2. Trap #1 (Tab 1): The &ldquo;One Unmapped Sack Ruins the Whole Pile&rdquo; Problem</h2>
+    <p>
+      Over <strong>70% of Uganda&rsquo;s coffee is sold to Europe</strong>. Under Europe&rsquo;s <strong>December 30, 2026 Deforestation Rule (<code>EUDR</code>)</strong>,
+      European buyers require proof—via a <strong>phone GPS pin</strong>—that every farm plot in a shipping container wasn&rsquo;t chopped out of forest after 2020.
+      Meanwhile, Uganda&rsquo;s coffee regulator (<strong><code>UCDA</code></strong>) requires coffee to be dry (<strong><code>13.0%</code> moisture or less</strong> for Robusta; <strong><code>12.5%</code></strong> for Arabica) so it won&rsquo;t grow toxic mold at sea.
+    </p>
+    <p>
+      <strong>Why small mills get burned:</strong> If 30 farmers bring mapped, dry sacks, and <em>one</em> cousin drops off a sack with no GPS pin (or a damp sack) and a worker dumps them all into the huller together, <strong>the entire mixed batch becomes illegal for Europe</strong>. Roadside middlemen then buy that &ldquo;contaminated&rdquo; batch for pennies on the dollar.
+    </p>
+    <p><strong>How Tab 1 solves it — Four Real Physical Piles on the Mill Floor:</strong></p>
+    <div class="piles-grid">
+      <div class="pile green">
+        <h3>🟢 1. GREEN PILE (<code>TRUE</code> — Ready for Europe)</h3>
+        <p>Has a valid Uganda GPS pin, passes the moisture meter test, and has farm size recorded. Safe to hull together and export at full price!</p>
+      </div>
+      <div class="pile amber">
+        <h3>🟡 2. YELLOW PILE (<code>UNKNOWN</code> — Wait &amp; Check)</h3>
+        <p>Nothing is &ldquo;wrong&rdquo; with the coffee yet—we just haven&rsquo;t finished checking it (e.g., no GPS pin yet, or moisture meter wasn&rsquo;t used). <strong>Set it aside until checked so it doesn&rsquo;t spoil the Green Pile!</strong></p>
+      </div>
+      <div class="pile red">
+        <h3>🔴 3. RED PILE (<code>FALSE</code> — Put Back in the Sun)</h3>
+        <p>Too wet (over <code>13.0%</code> moisture)—if bagged now, it will mold. Spread it on raised drying tarps in the sun for another day or two, then re-test.</p>
+      </div>
+      <div class="pile violet">
+        <h3>🟣 4. PURPLE PILE (<code>CONTRADICTORY</code> — Check Paperwork)</h3>
+        <p>The numbers conflict: e.g., the same receipt tag was entered twice, a GPS typo put the farm in the ocean outside Uganda, or a large estate (over <code>4 hectares</code> / ~10 acres) is missing its full corner-by-corner boundary map.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 3: TAB 2 EXPLAINED -->
+  <section class="card">
+    <h2>3. Trap #2 (Tab 2): Paying Coffee Prices for Water &amp; Worn-Out Huller Screens</h2>
+    <p>
+      Suppose you pay a trader per kilogram for <code>500 kg</code> of sun-dried Kiboko. If that sack is secretly <strong>16% water</strong> instead of <strong>12% water</strong>,
+      over <strong>22 kilograms of what you just paid coffee prices for is plain water</strong> that vanishes into thin air when dried! Worse, damp husks gum up the machine.
+    </p>
+    <p style="margin-bottom:0;">
+      Even with dry coffee, if the metal screen or blades inside the hulling machine wear down, the machine starts smashing whole high-grade beans into cheap broken dust—dropping your yield (&ldquo;outturn&rdquo;) from <code>53%</code> down to <code>46%</code>.
+      <strong>Tab 2</strong> tracks how many clean kilograms come out of every 500 kg shift. One slightly low bag won&rsquo;t set off a false alarm,
+      but if missing kilograms quietly pile up across shifts (that running tally is all <strong><code>CUSUM</code></strong> means!), a red banner tells the manager immediately: <em>&ldquo;Check the Thursday truck&rsquo;s moisture and inspect the huller screen today.&rdquo;</em>
+    </p>
+  </section>
+
+  <!-- PART 4: TAB 3 EXPLAINED -->
+  <section class="card">
+    <h2>4. Trap #3 (Tab 3): Never Gambling the Children&rsquo;s Food &amp; School Fees on Coffee</h2>
+    <p>
+      Here is the scariest danger when a charity or orphanage runs a business on the side:
+      <strong>Coffee buying swallows cash upfront</strong> (farmers must be paid when they hand over their sacks), while big exporters in Kampala might pay the mill <strong>3 weeks late</strong>—or a generator/huller motor suddenly breaks down—right on the week Uganda&rsquo;s <strong>school-term tuition fees</strong> and food bills are due!
+    </p>
+    <p>
+      <strong>Tab 3</strong> tests your real cash numbers against <strong>1,000 simulated 6-month seasons</strong> (including late exporter payments, diesel price jumps, and surprise machine repairs) and divides your money into <strong>Two Separate Envelopes</strong>:
+    </p>
+    <div class="two-env">
+      <div class="env-box" style="border-color:var(--green);background:var(--green-tint);">
+        <h3 style="color:var(--green);">🛡️ Envelope 1: The Children&rsquo;s Untouchable Floor (<code>B*</code>)</h3>
+        <p>Keep this exact amount locked in a separate orphanage food, medical &amp; school-fee account. Even if coffee buyers pay late and a machine breaks, the children eat and stay in school across 95%+ of bad seasons.</p>
+      </div>
+      <div class="env-box" style="border-color:var(--blue);background:var(--blue-tint);">
+        <h3 style="color:var(--blue);">☕ Envelope 2: Safe Coffee-Buying Cash</h3>
+        <p>Only the money <strong>above</strong> Envelope 1 is safe to take to the weighing scale to buy raw coffee from farmers today. If this hits zero, wait for the next exporter payout before buying more inventory.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 5: JARGON TRANSLATOR TABLE -->
+  <section class="card">
+    <h2>5. Cheat-Sheet Dictionary: Every Term Translated Into Normal Words</h2>
+    <table>
+      <thead>
+        <tr><th>Term on Screen</th><th>What It Actually Means in Plain English</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Kiboko</strong></td><td>Whole red Robusta coffee berries dried in the sun until the skin turns into a hard dark pod (ready for hulling).</td></tr>
+        <tr><td><strong>FAQ</strong></td><td><em>&ldquo;Fair Average Quality&rdquo;</em> — clean hulled green Robusta coffee beans ready to grade and pack into 60 kg export bags.</td></tr>
+        <tr><td><strong>Parchment</strong></td><td>Washed Arabica coffee beans dried inside their thin, papery inner skin before final hulling.</td></tr>
+        <tr><td><strong>UCDA</strong></td><td><em>Uganda Coffee Development Authority</em> — sets Uganda&rsquo;s official dryness rules (<code>&le;13.0%</code> moisture for Kiboko; <code>&le;12.5%</code> for Parchment) so export coffee never molds.</td></tr>
+        <tr><td><strong>EUDR (Dec 30, 2026)</strong></td><td>Europe&rsquo;s anti-deforestation import law requiring a farm GPS pin for plots up to <code>4 hectares</code> (~10 acres), or a multi-corner boundary map (&ldquo;polygon&rdquo;) for farms over <code>4 hectares</code>.</td></tr>
+        <tr><td><strong>EU DDS CSV / GeoJSON</strong></td><td>Two standard spreadsheet/map files downloaded with 1 click from Tab 1 that a Kampala exporter attaches to prove to European customs that every bag in the lot is mapped.</td></tr>
+        <tr><td><strong>Belnap 4-State Gate</strong></td><td>A computer safety rule that refuses to guess &ldquo;Yes&rdquo; when information is missing—sorting sacks into 4 honest buckets (<strong>Green</strong> = Ready, <strong>Yellow</strong> = Unchecked/Hold, <strong>Red</strong> = Too Wet, <strong>Purple</strong> = Conflicting Paperwork).</td></tr>
+        <tr><td><strong>Outturn % &amp; CUSUM</strong></td><td><strong>Outturn %</strong> is clean beans out &divide; raw sacks in (normally ~53% for Kiboko). <strong>CUSUM</strong> is a running tally of missing kilograms across shifts that catches slow leaks early.</td></tr>
+        <tr><td><strong>Sanctuary Floor <code>B*</code></strong></td><td>The untouchable cash cushion (shown in both Ugandan Shillings <code>UGX</code> and <code>USD</code>) that keeps orphanage meals and school fees safe even during a rough coffee season.</td></tr>
+        <tr><td><strong>100% Offline / Save Page As</strong></td><td>Unlike expensive foreign apps that charge monthly fees and fail when rural cell signal drops, saving the workbench once onto an Android phone or laptop lets it run forever with zero internet and zero data uploads.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- FOOTER CTA -->
+  <section class="card no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+    <div>
+      <strong>Ready to try it?</strong> Everything comes pre-loaded with 5 realistic Ugandan example sacks so you can click around safely, then hit <em>&ldquo;Clear Demo &amp; Start Blank Sheet&rdquo;</em> at the real scale.
+    </div>
+    <a class="btn btn-green" href="./index.html">☕ Open the Offline Workbench &rarr;</a>
+  </section>
+</div>
+<script>
+  document.getElementById("btn-print-guide").addEventListener("click", function() { window.print(); });
+</script>
+</body>
+</html>

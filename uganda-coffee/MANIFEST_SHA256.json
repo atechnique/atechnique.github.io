@@ -3,7 +3,8 @@
   "attestation": "probabilistic_structural",
   "license": "AGPL-3.0-or-later",
   "files": {
-    "index.html": "3982d2bfad0840f3a07c82e9c92e823f350d440d50e1859ce3396df9d6aaf087",
+    "index.html": "49ebf6c934dffb66d1dcaae07045c7f1631ecd048e4178e2a30055e4f1212ba9",
+    "guide.html": "f7fbd4a514e37e42512e3f1e76af1351c3fc46f4a7fac3536d9a34a35f0edb4f",
     "uganda_coffee_mill_engine.py": "df7b9fa960d3cc2167e8878fd085193cc2b231e686f27dbd7cd68bd83d1bd9ed"
   }
 }
