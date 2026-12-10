@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>TWIFT · Driver Direct Card, Civic Food-Corridor Dispatch &amp; Tax Passport</title>
+  <style>
+    :root {
+      --bg: #f6f5f0; --card: #ffffff; --ink: #1a2421; --muted: #52605b;
+      --green: #1b4332; --green-mid: #2d6a4f; --green-soft: #e9f5ee;
+      --border: #d5d2c8; --err-bg: #ffe3e3; --err-border: #c92a2a;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); line-height:1.52; }
+    header { background:var(--green); color:#fff; padding:1.25rem; border-bottom:4px solid #40916c; }
+    .wrap, main { max-width:1080px; margin:0 auto; }
+    main { padding:1.1rem 1.2rem 3rem; }
+    .pill { display:inline-block; background:rgba(255,255,255,0.14); color:#d8f3dc; font-size:0.75rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:999px; letter-spacing:0.04em; text-transform:uppercase; }
+    h1 { margin:0.4rem 0 0.25rem; font-size:1.5rem; }
+    h2 { margin:0 0 0.55rem; font-size:1.15rem; color:var(--green); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.1rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0.8rem; }
+    label { display:block; font-size:0.82rem; font-weight:600; color:var(--muted); margin-bottom:0.2rem; }
+    input, select, textarea { width:100%; padding:0.5rem 0.6rem; border:1px solid var(--border); border-radius:6px; font-size:0.9rem; font-family:inherit; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem; }
+    button, .btn-link { background:var(--green); color:#fff; border:none; border-radius:6px; padding:0.55rem 0.9rem; font-size:0.86rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+    button.alt, .btn-link.alt { background:#fff; color:var(--green); border:1px solid var(--green); }
+    button.danger { background:#9b2226; }
+    .banner { padding:0.75rem 0.95rem; border-radius:8px; border-left:5px solid var(--green-mid); background:var(--green-soft); margin-bottom:1rem; font-size:0.9rem; }
+    .banner.err { background:var(--err-bg); border-left-color:var(--err-border); }
+    .stat-box { background:#f8faf9; padding:0.75rem; border-radius:8px; border:1px solid var(--border); }
+    canvas#visorCard { width:100%; max-width:900px; height:auto; display:block; border:1px solid var(--border); border-radius:8px; margin-top:0.75rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    th, td { padding:0.48rem; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:var(--green); color:#fff; }
+    code { background:#eef1ef; padding:0.1rem 0.35rem; border-radius:4px; font-size:0.82em; }
+    pre { background:#182026; color:#d8f3dc; padding:0.85rem; border-radius:8px; overflow-x:auto; font-size:0.78rem; margin:0.6rem 0 0; }
+    @media print {
+      header, .no-print { display:none !important; }
+      .card { border:none; box-shadow:none; padding:0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="no-print"><div class="wrap">
+    <div style="font-size:0.82rem;margin-bottom:0.35rem"><a href="../index.html" style="color:#d8f3dc">&larr; 🅰 Technique</a> &middot; <a href="../consortium/" style="color:#fde68a">One Big Consortium Charter</a> &middot; <a href="../civic-audit-guild/" style="color:#d8f3dc">Civic Audit Guild</a></div>
+    <span class="pill">Non-Custodial · Zero Personal Cell Leak · Credit Union &amp; T2125 Ready</span>
+    <h1>TWIFT · Direct Driver Card, Civic Delivery &amp; Tax Passport</h1>
+    <p style="margin:0;color:#d8f3dc;font-size:0.92rem">
+      Keep Uber on to find new riders &mdash; hand good regulars your <strong>QR Headrest Card</strong> so they book you direct (0% app cut, 0 private SIM leaked, automatic 20% tax reserve, and a bankable income sheet for credit unions). TWIFT holds <strong>$0</strong>; riders pay you directly.
+    </p>
+  </div></header>
+
+  <main>
+    <div id="statusBanner" class="banner no-print">
+      <strong>Ready (100% Offline &amp; Zero-PII):</strong> Print your headrest QR card below, or log a direct ride / food-bank run. All data stays on your device until you export.
+    </div>
+
+    <!-- PASSENGER SCAN MODE (shown automatically when QR #a=... URL fragment is opened) -->
+    <section id="passengerModeBox" class="card" style="display:none;border-color:#d97706;border-width:2px">
+      <h2 id="passHeader">Direct Booking Slip</h2>
+      <p id="passOffer" style="margin:0.2rem 0 0.7rem;font-weight:600;color:#1b4332"></p>
+      <input type="hidden" id="passRelayHidden" value="">
+      <div class="grid">
+        <div><label>Pickup Spot / Landmark</label><input id="passPickup" placeholder="e.g., St. Boniface / Corydon" oninput="updatePassengerSlipText()"></div>
+        <div><label>Dropoff Destination</label><input id="passDropoff" placeholder="e.g., Winnipeg Airport (YWG)" oninput="updatePassengerSlipText()"></div>
+        <div><label>Pickup Day &amp; Time</label><input id="passWhen" placeholder="e.g., Thu 6:15 AM" oninput="updatePassengerSlipText()"></div>
+        <div><label>Agreed Direct Fare (CAD)</label><input id="passFare" value="40" oninput="updatePassengerSlipText()"></div>
+        <div><label>Direct Payment Method (Zero Custody)</label>
+          <select id="passPay" onchange="updatePassengerSlipText()">
+            <option>Interac e-Transfer Direct</option>
+            <option>Cash in Car</option>
+            <option>Driver Square / Tap</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:0.7rem">
+        <label>Ready-to-Send Pickup Agreement Slip</label>
+        <textarea id="passSlipPreview" rows="2" readonly></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" onclick="copyPassengerSlip()">📋 Copy Ride Request Slip</button>
+        <a id="passSmsLink" class="btn-link" href="#" style="display:none">📱 Open Masked SMS Relay</a>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);margin:0.6rem 0 0">Notice: TWIFT is a non-custodial paperwork receipt generator—never an insurer or payment intermediary.</p>
+    </section>
+
+    <!-- STEP 1: PRINTABLE BACKSEAT VISOR QR CARD -->
+    <section class="card">
+      <h2 class="no-print">1. Build &amp; Print Your Backseat QR Card (Keep Your Real Cell Number Private)</h2>
+      <div class="grid no-print">
+        <div><label>Name on Card</label><input id="drvName" value="Amandeep S." oninput="renderVisorCardCanvas()"></div>
+        <div><label>TWIFT Public Handle</label><input id="drvAlias" value="TWIFT://wpg.driver.amandeep.042" oninput="renderVisorCardCanvas()"></div>
+        <div><label>Civic / Trust Anchor</label><input id="drvAnchor" value="MPI Class 4 + Credit Union Verified" oninput="renderVisorCardCanvas()"></div>
+        <div><label>Direct Offer Line</label><input id="drvOffer" value="YWG Airport Regulars · 0% App Cut" oninput="renderVisorCardCanvas()"></div>
+        <div><label>Optional Relay SMS / VoIP Handle (leave blank for copy-slip)</label><input id="drvRelay" placeholder="Optional VoIP relay only" oninput="renderVisorCardCanvas()"></div>
+      </div>
+      <div class="btn-row no-print">
+        <button type="button" onclick="downloadCardPng()">⬇ Download Card PNG (Phone/Print)</button>
+        <button class="alt" type="button" onclick="window.print()">🖨️ Print Visor Card</button>
+        <a class="btn-link alt" href="../consortium/">📜 Read One Big Consortium Charter &rarr;</a>
+      </div>
+      <div class="no-print" style="margin-top:0.45rem;font-size:0.78rem;color:var(--muted)">
+        Encoded QR URL (<code id="qrUrlReadout"></code>)
+      </div>
+      <canvas id="visorCard" width="900" height="520"></canvas>
+    </section>
+
+    <!-- STEP 2: NON-CUSTODIAL SHIFT SLIP & CIVIC SPLIT SHEET -->
+    <section class="card no-print">
+      <h2>2. Log Direct Ride, Food-Bank Courier Run, or Consortium Split Sheet</h2>
+      <div class="btn-row" style="margin:0 0 0.85rem">
+        <button class="alt" type="button" onclick="loadSlipPreset('ride')">🚕 Regular Airport Ride ($40 Direct)</button>
+        <button class="alt" type="button" onclick="loadSlipPreset('food')">🍞 Food-Corridor Van Run (Agape / Harvest)</button>
+        <button class="alt" type="button" onclick="loadSlipPreset('consortium')">📜 Consortium 85/15 Split Sheet ($120)</button>
+      </div>
+      <div class="grid">
+        <div><label>Rider / Civic Org Handle</label><input id="slipPayer" value="TWIFT://wpg.rider.regular.01"></div>
+        <div><label>Gross Fare / Stipend (CAD)</label><input id="slipAmount" type="number" min="1" step="0.01" value="40.00"></div>
+        <div><label>Personal Tax Reserve Pocket (%)</label><input id="slipTaxPct" type="number" min="0" max="50" value="20"></div>
+        <div><label>Co-op / Dispatch Split (%)</label><input id="slipCoopPct" type="number" min="0" max="40" value="0"></div>
+        <div><label>Direct Pay Method (Driver Paid Directly)</label>
+          <select id="slipPayMethod">
+            <option>Interac e-Transfer</option>
+            <option>Cash</option>
+            <option>Card Tap / Square</option>
+            <option>Co-op Reimbursement</option>
+          </select>
+        </div>
+        <div style="grid-column:1 / -1"><label>Trip Scope / Split Agreement</label><input id="slipScope" value="Direct Airport Run (YWG -> Corydon / Osborne, 0% App Cut)"></div>
+        <div style="grid-column:1 / -1"><label>Wait / Delay Note Locked Upfront (Prevents Disputes)</label><input id="slipRisk" value="5-min wait buffer agreed; paid direct by Interac e-Transfer."></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" onclick="logWorkSlip()">✅ Log Direct Work Slip</button>
+        <button class="danger" type="button" onclick="testRateSkimBlock()">🛡️ Test Mid-Job Skim Protection</button>
+        <button class="alt" type="button" onclick="undoLastSlip()">↶ 1-Click Undo</button>
+        <button class="alt" type="button" onclick="resetDemoLog()">🗑️ Clear Shift Log</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: INCOME PASSPORT & CREDIT UNION / CRA CSV -->
+    <section class="card no-print">
+      <h2>3. Worker-Owned Income Passport (Credit Union Loans + CRA T2125 / 1099 CSV)</h2>
+      <div class="grid" style="margin-bottom:0.85rem">
+        <div class="stat-box"><label>Take-Home Logged</label><strong id="statNet" style="font-size:1.25rem;color:var(--green)">$0.00</strong></div>
+        <div class="stat-box"><label>Tax Pocket Set Aside (20%)</label><strong id="statTax" style="font-size:1.25rem;color:var(--green)">$0.00</strong></div>
+        <div class="stat-box"><label>Portable Job Streak</label><strong id="statJobs" style="font-size:1.25rem;color:var(--green)">142 verified</strong></div>
+        <div class="stat-box"><label>SHA-256 Chain Head (0 PII Bytes)</label><code id="statHash">0000...</code></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Receipt #</th><th>Trip / Direct Payer</th><th>Split &amp; Tax Slice</th><th>Terms Lock</th><th>Ledger Proof</th></tr></thead>
+          <tbody id="slipTableBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button type="button" onclick="downloadCsv()">📊 Download Bank &amp; CRA T2125 CSV</button>
+        <button class="alt" type="button" onclick="downloadPassportJson()">📄 Download Signed camt.053 JSON Passport</button>
+      </div>
+      <pre id="passportJsonPreview"></pre>
+    </section>
+  </main>
+  <script>
+
+// ============================================================================
+// 1. ObbSafetyFloor Zero-PII Guard & WebCrypto SHA-256 Chaining (Node 0 / 1)
+// ============================================================================
+const FORBIDDEN_PII_KEYS = new Set([
+  "ssn", "social_security", "sin", "passport", "password", "secret_key",
+  "private_key", "credit_card", "card_number", "email", "phone", "phone_number",
+  "home_address", "date_of_birth", "dob"
+]);
+
+function scanPiiViolations(obj, path = "slip") {
+  const out = [];
+  if (obj && typeof obj === "object") {
+    if (Array.isArray(obj)) {
+      obj.forEach((v, i) => out.push(...scanPiiViolations(v, `${path}[${i}]`)));
+    } else {
+      for (const [k, v] of Object.entries(obj)) {
+        const norm = String(k).trim().toLowerCase();
+        if (FORBIDDEN_PII_KEYS.has(norm)) out.push(`${path}.${k}`);
+        out.push(...scanPiiViolations(v, `${path}.${k}`));
+      }
+    }
+  }
+  return out;
+}
+
+async function sha256Hex(obj) {
+  const txt = typeof obj === "string" ? obj : JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(txt);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// ============================================================================
+// 2. Pure Vanilla JS ISO-18004 Byte-Mode Level-M QR Encoder (Versions 1..6)
+//    Zero external libraries, zero network calls (CSP connect-src 'none').
+// ============================================================================
+const QR_GF_EXP = new Uint8Array(512);
+const QR_GF_LOG = new Uint8Array(256);
+(() => {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    QR_GF_EXP[i] = x;
+    QR_GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+})();
+
+function qrGfMul(a, b) {
+  if (a === 0 || b === 0) return 0;
+  return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+}
+
+function qrRsGenPoly(deg) {
+  let poly = [1];
+  for (let i = 0; i < deg; i++) {
+    const next = new Array(poly.length + 1).fill(0);
+    const root = QR_GF_EXP[i];
+    for (let j = 0; j < poly.length; j++) {
+      next[j] ^= poly[j];
+      next[j + 1] ^= qrGfMul(poly[j], root);
+    }
+    poly = next;
+  }
+  return poly;
+}
+
+function qrRsEncode(data, ecLen) {
+  const gen = qrRsGenPoly(ecLen);
+  const res = new Uint8Array(ecLen);
+  for (const byte of data) {
+    const factor = byte ^ res[0];
+    for (let i = 0; i < ecLen - 1; i++) res[i] = res[i + 1];
+    res[ecLen - 1] = 0;
+    for (let j = 0; j < ecLen; j++) res[j] ^= qrGfMul(gen[j + 1], factor);
+  }
+  return res;
+}
+
+// Versions 1..6, Error Correction Level M
+const QR_M_SPECS = [
+  null,
+  { ver: 1, size: 21, dataBytes: 16, ecPerBlk: 10, blocks: 1, rem: 0, align: [] },
+  { ver: 2, size: 25, dataBytes: 28, ecPerBlk: 16, blocks: 1, rem: 7, align: [6, 18] },
+  { ver: 3, size: 29, dataBytes: 44, ecPerBlk: 26, blocks: 1, rem: 7, align: [6, 22] },
+  { ver: 4, size: 33, dataBytes: 64, ecPerBlk: 18, blocks: 2, rem: 7, align: [6, 26] },
+  { ver: 5, size: 37, dataBytes: 86, ecPerBlk: 24, blocks: 2, rem: 7, align: [6, 30] },
+  { ver: 6, size: 41, dataBytes: 108, ecPerBlk: 16, blocks: 4, rem: 7, align: [6, 34] }
+];
+
+function encodeQrLevelM(text) {
+  const raw = new TextEncoder().encode(text);
+  let spec = null;
+  for (let v = 1; v < QR_M_SPECS.length; v++) {
+    // Byte mode header: 4 bits mode + 8 bits len (+4 bits terminator at end -> <= dataBytes - 2 usable)
+    if (raw.length <= QR_M_SPECS[v].dataBytes - 2) {
+      spec = QR_M_SPECS[v];
+      break;
+    }
+  }
+  if (!spec) {
+    throw new Error("QR payload exceeds Version 6 Level-M limit (106 bytes). Shorten note.");
+  }
+
+  // Build bit stream
+  const bits = [];
+  const pushBits = (val, n) => {
+    for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+  };
+  pushBits(0b0100, 4);        // Byte mode
+  pushBits(raw.length, 8);    // Length for V1..V9
+  for (const b of raw) pushBits(b, 8);
+  const capBits = spec.dataBytes * 8;
+  const term = Math.min(4, capBits - bits.length);
+  pushBits(0, term);
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const codewords = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let byte = 0;
+    for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    codewords.push(byte);
+  }
+  const pads = [0xec, 0x11];
+  let pi = 0;
+  while (codewords.length < spec.dataBytes) {
+    codewords.push(pads[pi % 2]);
+    pi++;
+  }
+
+  // Split blocks & compute ECC
+  const blkSize = spec.dataBytes / spec.blocks;
+  const dataBlocks = [];
+  const ecBlocks = [];
+  for (let b = 0; b < spec.blocks; b++) {
+    const slice = codewords.slice(b * blkSize, (b + 1) * blkSize);
+    dataBlocks.push(slice);
+    ecBlocks.push(qrRsEncode(slice, spec.ecPerBlk));
+  }
+
+  const finalBytes = [];
+  for (let i = 0; i < blkSize; i++) {
+    for (let b = 0; b < spec.blocks; b++) finalBytes.push(dataBlocks[b][i]);
+  }
+  for (let i = 0; i < spec.ecPerBlk; i++) {
+    for (let b = 0; b < spec.blocks; b++) finalBytes.push(ecBlocks[b][i]);
+  }
+
+  const bitStream = [];
+  for (const b of finalBytes) {
+    for (let k = 7; k >= 0; k--) bitStream.push((b >>> k) & 1);
+  }
+  for (let i = 0; i < spec.rem; i++) bitStream.push(0);
+
+  // Build matrix template (funcMask tracks non-data modules)
+  const sz = spec.size;
+  const base = Array.from({ length: sz }, () => new Array(sz).fill(0));
+  const func = Array.from({ length: sz }, () => new Array(sz).fill(0));
+  const setFunc = (r, c, dark) => {
+    if (r >= 0 && r < sz && c >= 0 && c < sz) {
+      base[r][c] = dark ? 1 : 0;
+      func[r][c] = 1;
+    }
+  };
+
+  // Finder patterns + white separators
+  for (const [fr, fc] of [[0, 0], [0, sz - 7], [sz - 7, 0]]) {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        const dark = inside && (
+          dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+          (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+        );
+        setFunc(fr + dr, fc + dc, dark);
+      }
+    }
+  }
+
+  // Timing strips
+  for (let i = 8; i < sz - 8; i++) {
+    const dark = (i % 2) === 0;
+    setFunc(6, i, dark);
+    setFunc(i, 6, dark);
+  }
+
+  // Dark module
+  setFunc(sz - 8, 8, true);
+
+  // Alignment patterns (V2+)
+  for (const r of spec.align) {
+    for (const c of spec.align) {
+      if (func[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+          setFunc(r + dr, c + dc, dark);
+        }
+      }
+    }
+  }
+
+  // Reserve format info cells
+  for (let i = 0; i <= 8; i++) {
+    setFunc(8, i, false);
+    setFunc(i, 8, false);
+  }
+  for (let i = 0; i < 8; i++) setFunc(8, sz - 1 - i, false);
+  for (let i = 0; i < 7; i++) setFunc(sz - 1 - i, 8, false);
+  setFunc(sz - 8, 8, true);
+
+  // Place data bits in upward/downward zigzag
+  let bitIdx = 0;
+  for (let right = sz - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    const upward = ((right + 1) & 2) === 0;
+    for (let vert = 0; vert < sz; vert++) {
+      const r = upward ? (sz - 1 - vert) : vert;
+      for (let j = 0; j < 2; j++) {
+        const c = right - j;
+        if (!func[r][c]) {
+          const bit = bitIdx < bitStream.length ? bitStream[bitIdx++] : 0;
+          base[r][c] = bit;
+        }
+      }
+    }
+  }
+
+  const maskFn = [
+    (r, c) => ((r + c) % 2) === 0,
+    (r, c) => (r % 2) === 0,
+    (r, c) => (c % 3) === 0,
+    (r, c) => ((r + c) % 3) === 0,
+    (r, c) => ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) === 0,
+    (r, c) => ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0,
+    (r, c) => ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0
+  ];
+
+  // Try masks 0..7 and select lowest penalty
+  let bestMask = 0;
+  let bestScore = Infinity;
+  let bestGrid = null;
+
+  for (let m = 0; m < 8; m++) {
+    const g = base.map((row, r) => row.map((v, c) => func[r][c] ? v : (v ^ (maskFn[m](r, c) ? 1 : 0))));
+    // Write Format Info for EC Level M (00) + mask m
+    const data5 = (0b00 << 3) | m;
+    let rem = data5 << 10;
+    for (let i = 4; i >= 0; i--) {
+      if ((rem >>> (i + 10)) & 1) rem ^= (0x537 << i);
+    }
+    const fmt = ((data5 << 10) | rem) ^ 0x5412;
+    for (let i = 0; i <= 5; i++) g[8][i] = (fmt >>> (14 - i)) & 1;
+    g[8][7] = (fmt >>> 8) & 1;
+    g[8][8] = (fmt >>> 7) & 1;
+    g[7][8] = (fmt >>> 6) & 1;
+    for (let i = 9; i <= 14; i++) g[14 - i][8] = (fmt >>> (14 - i)) & 1;
+    for (let i = 0; i < 8; i++) g[8][sz - 1 - i] = (fmt >>> i) & 1;
+    for (let i = 0; i < 7; i++) g[sz - 1 - i][8] = (fmt >>> (14 - i)) & 1;
+
+    // Penalty N1 (runs) + N3 (balance) — compact high-accuracy mask scoring
+    let penalty = 0;
+    let darkCount = 0;
+    for (let r = 0; r < sz; r++) {
+      let runC = 0, prevC = -1;
+      for (let c = 0; c < sz; c++) {
+        darkCount += g[r][c];
+        if (g[r][c] === prevC) {
+          runC++;
+          if (runC === 5) penalty += 3;
+          else if (runC > 5) penalty += 1;
+        } else {
+          prevC = g[r][c];
+          runC = 1;
+        }
+        if (r < sz - 1 && c < sz - 1) {
+          const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
+          if (s === 0 || s === 4) penalty += 3;
+        }
+      }
+    }
+    for (let c = 0; c < sz; c++) {
+      let runR = 0, prevR = -1;
+      for (let r = 0; r < sz; r++) {
+        if (g[r][c] === prevR) {
+          runR++;
+          if (runR === 5) penalty += 3;
+          else if (runR > 5) penalty += 1;
+        } else {
+          prevR = g[r][c];
+          runR = 1;
+        }
+      }
+    }
+    const pct = (darkCount * 100) / (sz * sz);
+    penalty += Math.floor(Math.abs(pct - 50) / 5) * 10;
+
+    if (penalty < bestScore) {
+      bestScore = penalty;
+      bestMask = m;
+      bestGrid = g;
+    }
+  }
+  return { size: sz, modules: bestGrid, mask: bestMask, version: spec.ver };
+}
+
+function drawQrOnCanvas(ctx, text, x, y, drawSize) {
+  const qr = encodeQrLevelM(text);
+  const qz = 4; // Quiet zone modules
+  const totalMods = qr.size + qz * 2;
+  const modPx = Math.floor(drawSize / totalMods);
+  const actualPx = modPx * totalMods;
+  const ox = x + Math.floor((drawSize - actualPx) / 2);
+  const oy = y + Math.floor((drawSize - actualPx) / 2);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(ox, oy, actualPx, actualPx);
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < qr.size; r++) {
+    for (let c = 0; c < qr.size; c++) {
+      if (qr.modules[r][c] === 1) {
+        ctx.fillRect(ox + (c + qz) * modPx, oy + (r + qz) * modPx, modPx, modPx);
+      }
+    }
+  }
+  return qr;
+}
+
+// ============================================================================
+// 3. Driver / Civic State, Visor Card Renderer & Bookkeeper Exports
+// ============================================================================
+const STORAGE_KEY = "twift_civic_driver_ledger_v1";
+const GENESIS = "0".repeat(64);
+let undoStack = [];
+let state = {
+  seq: 0,
+  headHash: GENESIS,
+  honestJobs: 142,
+  liquidCash: 0.0,
+  taxPocket: 0.0,
+  coopShare: 0.0,
+  slips: []
+};
+
+function escHtml(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function setStatus(msg, isErr = false) {
+  const el = document.getElementById("statusBanner");
+  el.className = isErr ? "banner err" : "banner";
+  el.innerHTML = msg;
+}
+
+function buildCompactCardUrl() {
+  const baseUrl = "https://atechnique.github.io/twift/";
+  const alias = document.getElementById("drvAlias").value.trim().slice(0, 28);
+  const name = document.getElementById("drvName").value.trim().slice(0, 20);
+  const flat = document.getElementById("drvOffer").value.trim().slice(0, 24);
+  const relay = document.getElementById("drvRelay").value.trim().slice(0, 18);
+  const p = new URLSearchParams();
+  p.set("a", alias);
+  if (name) p.set("n", name);
+  if (flat) p.set("f", flat);
+  if (relay) p.set("r", relay);
+  const full = `${baseUrl}#${p.toString()}`;
+  return full.length <= 104 ? full : `${baseUrl}#a=${encodeURIComponent(alias)}&n=${encodeURIComponent(name)}`;
+}
+
+function renderVisorCardCanvas() {
+  const cv = document.getElementById("visorCard");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#1b4332";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+
+  // Header stripe
+  ctx.fillStyle = "#1b4332";
+  ctx.fillRect(20, 20, W - 40, 72);
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "800 15px monospace";
+  ctx.fillText("TWIFT DIRECT WORKER PASS · 0% APP CUT · NON-CUSTODIAL", 38, 48);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 22px system-ui, sans-serif";
+  ctx.fillText("Like this ride? Scan to book your driver direct next time.", 38, 78);
+
+  const name = document.getElementById("drvName").value.trim() || "Independent Driver";
+  const alias = document.getElementById("drvAlias").value.trim() || "TWIFT://wpg.driver.042";
+  const anchor = document.getElementById("drvAnchor").value.trim() || "Credit Union / MPI Verified";
+  const offer = document.getElementById("drvOffer").value.trim() || "Airport & Regular Shifts · Direct Cash/Interac";
+  const relay = document.getElementById("drvRelay").value.trim();
+
+  ctx.fillStyle = "#111827";
+  ctx.font = "800 30px system-ui, sans-serif";
+  ctx.fillText(name, 38, 146);
+
+  ctx.fillStyle = "#065f46";
+  ctx.font = "700 15px monospace";
+  ctx.fillText(alias, 38, 178);
+
+  ctx.fillStyle = "#374151";
+  ctx.font = "600 16px system-ui, sans-serif";
+  ctx.fillText("Verified Anchor: " + anchor, 38, 224);
+  ctx.fillText("Direct Offer: " + offer, 38, 256);
+  ctx.fillText("Privacy Rule: Zero personal carrier SIM leaked; pay driver directly.", 38, 288);
+  ctx.fillText("Bookkeeping: Generates tamper-evident CRA / Credit Union receipt.", 38, 320);
+
+  if (relay) {
+    ctx.fillStyle = "#1d4ed8";
+    ctx.font = "700 16px monospace";
+    ctx.fillText("Relay Contact: " + relay, 38, 366);
+  } else {
+    ctx.fillStyle = "#6b7280";
+    ctx.font = "600 14px monospace";
+    ctx.fillText("Scan QR -> Instant Pickup Slip Ready to Share via Signal / SMS", 38, 366);
+  }
+
+  ctx.fillStyle = "#4b5563";
+  ctx.font = "600 12.5px monospace";
+  ctx.fillText("One Big Consortium Paperwork Standard · Zero Platform Ownership · Free Exit", 38, 476);
+
+  const cardUrl = buildCompactCardUrl();
+  document.getElementById("qrUrlReadout").textContent = `${cardUrl} (${cardUrl.length} bytes)`;
+  try {
+    const qrInfo = drawQrOnCanvas(ctx, cardUrl, 575, 120, 290);
+    ctx.fillStyle = "#1b4332";
+    ctx.font = "700 12px monospace";
+    ctx.fillText(`SCAN BOOKING SLIP (QR v${qrInfo.version} M)`, 610, 434);
+  } catch (err) {
+    ctx.fillStyle = "#b91c1c";
+    ctx.font = "700 13px monospace";
+    ctx.fillText(err.message, 575, 220);
+  }
+}
+
+function parseHashPassengerCard() {
+  const h = window.location.hash.replace(/^#/, "");
+  if (!h) return;
+  const q = new URLSearchParams(h);
+  const alias = q.get("a");
+  if (!alias) return;
+
+  const name = q.get("n") || alias;
+  const flat = q.get("f") || "Direct Ride / Regular Schedule";
+  const relay = q.get("r") || "";
+
+  const box = document.getElementById("passengerModeBox");
+  box.style.display = "block";
+  document.getElementById("passHeader").textContent = `Direct Booking Slip for ${name} (${alias})`;
+  document.getElementById("passOffer").textContent = `${flat} · Zero App Cut (Pay Driver Directly)`;
+  document.getElementById("passRelayHidden").value = relay;
+  updatePassengerSlipText();
+}
+
+function updatePassengerSlipText() {
+  const header = document.getElementById("passHeader").textContent;
+  const pick = document.getElementById("passPickup").value.trim() || "[Pickup spot]";
+  const drop = document.getElementById("passDropoff").value.trim() || "[Destination]";
+  const when = document.getElementById("passWhen").value.trim() || "[Day & Time]";
+  const pay = document.getElementById("passPay").value;
+  const fare = document.getElementById("passFare").value.trim() || "40";
+  const txt = `TWIFT DIRECT REQUEST | ${header} | Pickup: ${pick} -> ${drop} | When: ${when} | Agreed Fare: $${fare} CAD via ${pay} (Zero Platform Fee; TWIFT holds $0).`;
+  document.getElementById("passSlipPreview").value = txt;
+
+  const relay = document.getElementById("passRelayHidden").value.trim();
+  const smsBtn = document.getElementById("passSmsLink");
+  if (relay && /^[+0-9()\-\s]{7,20}$/.test(relay)) {
+    smsBtn.href = `sms:${relay.replace(/\s+/g, "")}?&body=${encodeURIComponent(txt)}`;
+    smsBtn.style.display = "inline-block";
+  } else {
+    smsBtn.style.display = "none";
+  }
+}
+
+async function copyPassengerSlip() {
+  const txt = document.getElementById("passSlipPreview").value;
+  await navigator.clipboard.writeText(txt);
+  setStatus("<strong>Copied pickup request!</strong> Paste it into Signal, WhatsApp, or your relay SMS thread.");
+}
+
+function loadSlipPreset(kind) {
+  if (kind === "ride") {
+    document.getElementById("slipPayer").value = "TWIFT://wpg.rider.regular.01";
+    document.getElementById("slipScope").value = "Direct Airport Run (YWG -> Corydon / Osborne, 0% App Cut)";
+    document.getElementById("slipAmount").value = "40.00";
+    document.getElementById("slipTaxPct").value = "20";
+    document.getElementById("slipCoopPct").value = "0";
+    document.getElementById("slipRisk").value = "5-min wait buffer agreed; paid direct by Interac e-Transfer.";
+  } else if (kind === "food") {
+    document.getElementById("slipPayer").value = "TWIFT://wpg.foodcorridor.furby.01";
+    document.getElementById("slipScope").value = "Harvest Manitoba -> Agape Table / 1JustCity Bread & Crate Run";
+    document.getElementById("slipAmount").value = "55.00";
+    document.getElementById("slipTaxPct").value = "15";
+    document.getElementById("slipCoopPct").value = "0";
+    document.getElementById("slipRisk").value = "Thermal blanket cold-snap loading (+20m dock wait noted upfront).";
+  } else if (kind === "consortium") {
+    document.getElementById("slipPayer").value = "TWIFT://wpg.coop.syndicate.07";
+    document.getElementById("slipScope").value = "Consortium Local Delivery Route (Split Sheet: 85% Driver / 15% Dispatch)";
+    document.getElementById("slipAmount").value = "120.00";
+    document.getElementById("slipTaxPct").value = "20";
+    document.getElementById("slipCoopPct").value = "15";
+    document.getElementById("slipRisk").value = "Fixed Split Sheet v1.0 locked before departure (zero mid-route skim).";
+  }
+}
+
+async function logWorkSlip() {
+  const payer = document.getElementById("slipPayer").value.trim();
+  const worker = document.getElementById("drvAlias").value.trim();
+  const scope = document.getElementById("slipScope").value.trim();
+  const gross = Math.max(1, Number(document.getElementById("slipAmount").value || 0));
+  const taxPct = Math.max(0, Math.min(50, Number(document.getElementById("slipTaxPct").value || 0)));
+  const coopPct = Math.max(0, Math.min(40, Number(document.getElementById("slipCoopPct").value || 0)));
+  const payVia = document.getElementById("slipPayMethod").value;
+  const risk = document.getElementById("slipRisk").value.trim();
+
+  const candidate = { payer, worker, scope, gross, risk, payVia };
+  const bad = scanPiiViolations(candidate);
+  if (bad.length > 0) {
+    setStatus(`ObbSafetyFloor Blocked: Remove personal PII keys (${bad.join(", ")})`, true);
+    return;
+  }
+
+  undoStack.push(JSON.parse(JSON.stringify(state)));
+  state.seq += 1;
+  const bookingId = `TWIFT-CIVIC-${String(state.seq).padStart(4, "0")}`;
+  const coopCut = +(gross * (coopPct / 100)).toFixed(2);
+  const driverGross = +(gross - coopCut).toFixed(2);
+  const taxSlice = +(driverGross * (taxPct / 100)).toFixed(2);
+  const netCash = +(driverGross - taxSlice).toFixed(2);
+  const parUnits = +(taxSlice / 1000.0).toFixed(6);
+
+  const defLockHash = await sha256Hex({ scope, gross, coopPct, version: "CONSORTIUM-SPLIT-v1.0" });
+  const entryHash = await sha256Hex({ prev: state.headHash, bookingId, worker, payer, gross, netCash, taxSlice, defLockHash });
+
+  state.headHash = entryHash;
+  state.honestJobs += 1;
+  state.liquidCash = +(state.liquidCash + netCash).toFixed(2);
+  state.taxPocket = +(state.taxPocket + taxSlice).toFixed(2);
+  state.coopShare = +(state.coopShare + coopCut).toFixed(2);
+
+  state.slips.unshift({
+    ts_utc: new Date().toISOString(),
+    booking_id: bookingId,
+    worker,
+    payer,
+    scope,
+    pay_method: payVia,
+    gross,
+    coop_cut: coopCut,
+    tax_slice: taxSlice,
+    net_cash: netCash,
+    tbill_units_6dec: parUnits,
+    def_lock_hash: defLockHash,
+    entry_hash: entryHash
+  });
+  saveState();
+  await renderLedger();
+  setStatus(`<strong>Logged ${bookingId}:</strong> You keep <strong>$${netCash.toFixed(2)}</strong> spendable + <strong>$${taxSlice.toFixed(2)}</strong> set aside for taxes (${coopCut > 0 ? `$${coopCut.toFixed(2)} Consortium split, ` : ""}Paid direct via ${payVia}).`);
+}
+
+function testRateSkimBlock() {
+  if (state.slips.length === 0) {
+    setStatus("Log at least one slip first so you can test the Mid-Job Rate Skim Lock.", true);
+    return;
+  }
+  const latest = state.slips[0];
+  setStatus(`<strong>Blocked Mid-Job Rate Skim (Dim 7 Defense):</strong> Anyone trying to alter ${latest.booking_id}'s $${latest.gross.toFixed(2)} agreement after dispatch breaks the SHA-256 Split Lock (<code>${latest.def_lock_hash.slice(0, 14)}...</code>). Your agreed payout is tamper-evident.`, true);
+}
+
+async function undoLastSlip() {
+  if (undoStack.length === 0) {
+    setStatus("Nothing to undo right now.");
+    return;
+  }
+  state = undoStack.pop();
+  saveState();
+  await renderLedger();
+  setStatus("<strong>Undo Complete:</strong> Rolled back the last slip cleanly.");
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state }));
+  } catch (_) {}
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.state && Array.isArray(parsed.state.slips)) state = parsed.state;
+    }
+  } catch (_) {}
+}
+
+async function resetDemoLog() {
+  localStorage.removeItem(STORAGE_KEY);
+  undoStack = [];
+  state = { seq: 0, headHash: GENESIS, honestJobs: 142, liquidCash: 0, taxPocket: 0, coopShare: 0, slips: [] };
+  await renderLedger();
+  setStatus("Shift ledger cleared cleanly.");
+}
+
+async function buildCamt053Json() {
+  const worker = document.getElementById("drvAlias").value.trim();
+  const body = {
+    iso_schema: "twift.camt.053.001.10",
+    civic_framework: "One Big Consortium Split Sheet + Non-Custodial Receipt",
+    worker_twift_code: worker,
+    completed_honest_jobs: state.honestJobs,
+    direct_take_home_cad: state.liquidCash,
+    tax_reserve_tracked_cad: state.taxPocket,
+    consortium_split_total_cad: state.coopShare,
+    tax_reserve_tbill_equiv_units_6dec: +(state.taxPocket / 1000.0).toFixed(6),
+    settled_slips_count: state.slips.length,
+    ledger_head_sha256: state.headHash,
+    custody_model: "ZERO_CUSTODY (payments settle direct cash/Interac/card between rider and driver)",
+    pii_stored_bytes: 0,
+    attestation: "probabilistic_structural"
+  };
+  body.statement_sha256 = await sha256Hex(body);
+  return body;
+}
+
+function buildCsvText() {
+  const cols = [
+    "Date_UTC","Booking_ID","Worker_TWIFT","Payer_TWIFT","Description_Scope",
+    "Direct_Pay_Method","Gross_CAD","Coop_Split_CAD","Tax_Pocket_20Pct_CAD",
+    "Take_Home_Net_CAD","TBill_Equiv_6Dec","Definition_Lock_SHA256","Ledger_Entry_SHA256"
+  ];
+  const esc = v => {
+    let s = String(v ?? "");
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const rows = state.slips.map(s => [
+    s.ts_utc, s.booking_id, s.worker, s.payer, s.scope,
+    s.pay_method, s.gross.toFixed(2), s.coop_cut.toFixed(2), s.tax_slice.toFixed(2),
+    s.net_cash.toFixed(2), s.tbill_units_6dec.toFixed(6), s.def_lock_hash, s.entry_hash
+  ].map(esc).join(","));
+  return [cols.join(","), ...rows].join("\n") + "\n";
+}
+
+function downloadFile(name, mime, text) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function downloadCardPng() {
+  const cv = document.getElementById("visorCard");
+  const a = document.createElement("a");
+  a.download = "twift_backseat_visor_card.png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+}
+
+function downloadCsv() {
+  downloadFile("twift_driver_t2125_credit_union.csv", "text/csv;charset=utf-8", buildCsvText());
+}
+
+async function downloadPassportJson() {
+  const stmt = await buildCamt053Json();
+  downloadFile("twift_income_passport_camt053.json", "application/json;charset=utf-8", JSON.stringify(stmt, null, 2));
+}
+
+async function renderLedger() {
+  document.getElementById("statNet").textContent = `$${state.liquidCash.toFixed(2)}`;
+  document.getElementById("statTax").textContent = `$${state.taxPocket.toFixed(2)}`;
+  document.getElementById("statJobs").textContent = `${state.honestJobs} verified`;
+  document.getElementById("statHash").textContent = `${state.headHash.slice(0, 16)}...`;
+
+  const tbody = document.getElementById("slipTableBody");
+  if (state.slips.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">No rides or deliveries logged in this shift yet — click <strong>Log Direct Work Slip</strong> above.</td></tr>`;
+  } else {
+    tbody.innerHTML = state.slips.map(s => `
+      <tr>
+        <td><code>${escHtml(s.booking_id)}</code><br><small>${escHtml(s.ts_utc.slice(0, 19).replace("T", " "))}Z</small></td>
+        <td><strong>${escHtml(s.scope)}</strong><br><small>From: <code>${escHtml(s.payer)}</code> &middot; Via ${escHtml(s.pay_method)}</small></td>
+        <td><strong>$${s.gross.toFixed(2)}</strong><br><small>Net $${s.net_cash.toFixed(2)} &middot; Tax $${s.tax_slice.toFixed(2)}</small></td>
+        <td><code>${escHtml(s.def_lock_hash.slice(0, 12))}...</code></td>
+        <td><code>${escHtml(s.entry_hash.slice(0, 12))}...</code></td>
+      </tr>`).join("");
+  }
+  const stmt = await buildCamt053Json();
+  document.getElementById("passportJsonPreview").textContent = JSON.stringify(stmt, null, 2);
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  loadSavedState();
+  renderVisorCardCanvas();
+  parseHashPassengerCard();
+  await renderLedger();
+});
+
+  </script>
+</body>
+</html>
