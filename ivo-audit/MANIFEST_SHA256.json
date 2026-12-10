@@ -3,7 +3,7 @@
   "attestation": "probabilistic_structural",
   "license": "AGPL-3.0-or-later",
   "files": {
-    "index.html": "6969c633b20d9f213886bc4204f969e269e9532874ce9f8967aeb7e16734ae21",
+    "index.html": "96bf8ace57d25656d64932d4e1b853e4f72ccbaea5d3dd8b82032804c5d6b0e7",
     "ivo_assurance_audit.py": "6ab7ef85a8a780808c65a4135088bf298103d08d7072bbb1678bacb947fcc80f"
   }
 }
