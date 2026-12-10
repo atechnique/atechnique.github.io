@@ -1,0 +1,9 @@
+{
+  "dossier": "012-uganda-coffee",
+  "attestation": "probabilistic_structural",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "index.html": "3982d2bfad0840f3a07c82e9c92e823f350d440d50e1859ce3396df9d6aaf087",
+    "uganda_coffee_mill_engine.py": "df7b9fa960d3cc2167e8878fd085193cc2b231e686f27dbd7cd68bd83d1bd9ed"
+  }
+}

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
+<title>Uganda Coffee Mill &amp; Orphanage Sanctuary Workbench (Offline EUDR, Outturn &amp; Buffer B*) — uh-oh! TECHNIQUE</title>
+<meta name="description" content="100% offline-capable, zero-SaaS mobile &amp; laptop workbench for Ugandan coffee processing social enterprises: Belnap 4-state EUDR GPS &amp; UCDA moisture lot quarantine, Page's CUSUM Kiboko/Parchment outturn radar, and UGX/USD Orphanage Sanctuary Reserve B* solver."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --violet: #5b21b6;
+    --violet-tint: #f5f3ff;
+    --violet-border: #ddd6fe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 76px; display: flex; flex-direction: column; gap: 18px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.8px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .hero-mast {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--green);
+    border-radius: 14px; padding: 22px 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.2px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--green); font-weight: 800;
+  }
+  h1 {
+    margin: 6px 0 10px; font-size: 27px; line-height: 1.2; letter-spacing: -0.02em;
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .sub { margin: 0; color: var(--ink-soft); font-size: 14.6px; line-height: 1.58; max-width: 1050px; }
+
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: 12px; padding: 10px;
+  }
+  .tab-btn {
+    flex: 1 1 240px; min-height: 44px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+    border-radius: 8px; border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink) !important; color: #ffffff !important; border-color: var(--ink) !important; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  button {
+    min-height: 40px; background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-strong);
+    border-radius: 8px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { border-color: var(--red); color: var(--red); }
+  button.active { background: var(--red) !important; color: #ffffff !important; border-color: var(--red) !important; }
+  button.btn-green { background: var(--green); color: #ffffff; border-color: var(--green); }
+  button.btn-green:hover { background: #065f46; color: #ffffff; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .grid4 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .card h2 {
+    margin: 0 0 10px; font-size: 17px; color: var(--ink); font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .panel-in { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; color: var(--ink); font-family: var(--mono); }
+  .kpi.red { color: var(--red); }
+  .kpi.green { color: var(--green); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.violet { color: var(--violet); }
+  .small { font-size: 12.3px; color: var(--muted); line-height: 1.48; }
+
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    font-family: var(--mono);
+  }
+  .badge.TRUE, .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.UNKNOWN, .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.FALSE, .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .badge.CONTRADICTORY, .badge.violet { background: var(--violet-tint); color: var(--violet); border: 1px solid var(--violet-border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+  .field label { display: block; font-size: 11.5px; font-weight: 800; font-family: var(--mono); margin-bottom: 3px; color: var(--ink); }
+  .field input[type="text"], .field input[type="number"] {
+    width: 100%; min-height: 40px; padding: 7px 10px; border: 1.5px solid var(--border-strong);
+    border-radius: 7px; font-size: 13.5px; font-family: inherit; background: #ffffff; color: var(--ink);
+  }
+
+  .slider-row { margin-bottom: 11px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; font-size: 12.2px; font-weight: 700;
+    color: var(--ink); margin-bottom: 3px; font-family: var(--mono);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.3px; background: #ffffff; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-family: var(--mono); font-size: 10.8px; text-transform: uppercase; font-weight: 800; }
+
+  canvas {
+    width: 100%; height: 225px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 10px; display: block;
+  }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-size: 11.8px; font-family: var(--mono); }
+  .hidden { display: none !important; }
+
+  .seal-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--ink);
+    border-radius: 12px; padding: 14px 18px; font-size: 12.4px;
+  }
+  .seal-bar a { color: var(--red); text-decoration: none; font-weight: 700; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a href="../aladdin/index.html">Open-Source Aladdin</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a href="../honesty-layer/index.html">Honesty Layer</a>
+      <a href="../lab/index.html">Rabbithole Lab</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE Home</a> / <strong>Dossier #012: Uganda Coffee Mill &amp; Orphanage Sanctuary</strong></span>
+    <span>100% Offline-Ready (`File &rarr; Save Page As`) · Zero Cloud Fees · Zero Uploaded Data</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero-mast">
+    <div class="eyebrow">DOSSIER #012 · SOCIAL-ENTERPRISE PUBLIC GOOD · UGANDA COFFEE &amp; ORPHANAGE STEWARDSHIP</div>
+    <h1>Uganda Coffee Mill &amp; Orphanage Sanctuary Workbench</h1>
+    <p class="sub">
+      Built for Ugandan smallholder coffee mills and orphanage social enterprises operating under the <strong>December 30, 2026 EU Deforestation
+      Regulation (<code>EUDR</code>)</strong> and <strong>UCDA</strong> quality rules. Works <strong>100% offline</strong> on an Android phone or laptop at
+      the weighing scale: (1) quarantines sacks missing GPS pins or failing moisture limits in Belnap <code>UNKNOWN (0)</code> / <code>FALSE</code> so
+      unmapped bags never contaminate an EU-grade export lot, (2) catches wet-cherry water overpayment and huller screen wear via sequential
+      <strong>CUSUM</strong>, and (3) ring-fences the <strong>Orphanage Food &amp; School-Term Reserve <code>B*</code></strong> before committing cash to
+      cherry buying.
+    </p>
+  </section>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" id="tbtn-1">1. EUDR Lot &amp; Moisture Quarantine (Scale Intake)</button>
+    <button type="button" class="tab-btn" id="tbtn-2">2. Hulling Outturn &amp; Water-Bleed Radar (CUSUM)</button>
+    <button type="button" class="tab-btn" id="tbtn-3">3. Orphanage Food &amp; School-Fee Sanctuary (B*)</button>
+  </div>
+
+  <!-- ==================== TAB 1: BELNAP EUDR LOT GATE ==================== -->
+  <section class="card" id="tab-1">
+    <h2>
+      <span>Tab 1 — Belnap 4-State <code>EUDR</code> GPS &amp; UCDA Moisture Intake Gate</span>
+      <span class="badge green" id="lot-mode-badge">ROBUSTA (Kiboko &le; 13.0%)</span>
+    </h2>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <div class="btns" style="margin:0;">
+        <button type="button" class="mode-btn active" data-mode="robusta_kiboko">Robusta (Kiboko &rarr; FAQ, &le;13.0% moist)</button>
+        <button type="button" class="mode-btn" data-mode="arabica_parchment">Arabica (Parchment &rarr; Green, &le;12.5% moist)</button>
+      </div>
+      <div class="btns" style="margin:0;">
+        <button type="button" id="btn-undo-sack">↩ Undo Last Entry</button>
+        <button type="button" id="btn-clear-demo">Clear Demo &amp; Start Blank Sheet</button>
+      </div>
+    </div>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small">EUDR-Clean Export Batch (<code>TRUE</code>)</div>
+        <div class="kpi green" id="kpi-clean-kg">152.0 kg</div>
+        <div class="small" id="kpi-clean-bags">2.53 &times; 60 kg bags ready</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--amber);">
+        <div class="small">Quarantine Hold (<code>UNKNOWN 0</code>)</div>
+        <div class="kpi amber" id="kpi-hold-kg">75.0 kg</div>
+        <div class="small">Missing GPS or moisture test</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--red);">
+        <div class="small">Drying Beds (<code>FALSE</code> Wet)</div>
+        <div class="kpi red" id="kpi-redry-kg">92.0 kg</div>
+        <div class="small">Exceeds UCDA moisture cap</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--violet);">
+        <div class="small">Conflict Audit (<code>CONTRADICTORY &top;</code>)</div>
+        <div class="kpi violet" id="kpi-conf-kg">120.0 kg</div>
+        <div class="small">&gt;4 ha w/o polygon or bad GPS</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <strong style="display:block;margin-bottom:8px;font-size:14px;">Weigh &amp; Log Incoming Smallholder Sack</strong>
+        <div class="form-grid">
+          <div class="field"><label>Receipt / Sack Tag</label><input type="text" id="in-rid" value="UG-MAS-106"/></div>
+          <div class="field"><label>Farmer Code (No PII Needed)</label><input type="text" id="in-farmer" value="F-MUKASA-22"/></div>
+          <div class="field"><label>Sack Weight (kg)</label><input type="number" id="in-wkg" step="0.5" value="72"/></div>
+          <div class="field"><label>Moisture % (Blank = Unchecked)</label><input type="number" id="in-moist" step="0.1" value="12.2" placeholder="Leave blank if untested"/></div>
+          <div class="field"><label>Farm Plot Size (Hectares)</label><input type="number" id="in-ha" step="0.1" value="1.6"/></div>
+          <div class="field">
+            <label>Phone GPS Capture (Local Only)</label>
+            <button type="button" id="btn-gps" style="width:100%;">📍 Read Phone GPS Pin</button>
+          </div>
+          <div class="field"><label>Plot Latitude (Uganda: -1.5 to +4.2)</label><input type="number" id="in-lat" step="0.000001" value="-0.3365"/></div>
+          <div class="field"><label>Plot Longitude (Uganda: 29.5 to 35.0)</label><input type="number" id="in-lon" step="0.000001" value="31.7382"/></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;font-size:12.5px;">
+          <label><input type="checkbox" id="in-poly"/> Full Polygon Mapped (Required if &gt; 4.0 ha)</label>
+          <label><input type="checkbox" id="in-defor" checked/> Pre-Dec 31, 2020 Forest-Free Plot</label>
+        </div>
+        <button type="button" class="btn-green" id="btn-add-sack" style="width:100%;font-size:13.5px;">+ Gate &amp; Record Sack Into Mill Ledger</button>
+        <div id="gps-msg" class="small" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="panel-in" style="overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:14px;">Segregated Mill Intake Ledger</strong>
+          <div class="btns" style="margin:0;">
+            <button type="button" id="btn-dl-eudr-csv">⬇ Export Clean EU DDS CSV</button>
+            <button type="button" id="btn-dl-geojson">⬇ Export Clean GeoJSON</button>
+          </div>
+        </div>
+        <div class="small" style="font-family:var(--mono);margin:4px 0;" id="lot-sha-line">Clean Export Lot SHA-256: computing...</div>
+        <table>
+          <thead>
+            <tr><th>Tag / Farmer</th><th>kg / Moist</th><th>Plot / GPS</th><th>Gate State &amp; Action</th></tr>
+          </thead>
+          <tbody id="sack-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: HULLING OUTTURN & CUSUM RADAR ==================== -->
+  <section class="card hidden" id="tab-2">
+    <h2>
+      <span>Tab 2 — Hulling Outturn &amp; Wet-Cherry Water Overpayment Radar (Page&rsquo;s CUSUM)</span>
+      <span class="badge red" id="cusum-badge">CHECKING SHIFTS</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Buying <code>16%</code>-moisture Kiboko at dry prices means paying coffee prices for extra water—and worn huller screens crush Screen 15/18 beans
+      into low-value broken dust. Log each hulling batch to track exact water shrinkage and sequential <strong>CUSUM</strong> yield drift.
+    </p>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <strong style="display:block;margin-bottom:8px;font-size:14px;">Append Hulling Shift / Batch</strong>
+        <div class="form-grid">
+          <div class="field"><label>Shift / Batch Label</label><input type="text" id="hul-id" value="Fri-Shift1"/></div>
+          <div class="field"><label>Input Kiboko / Parchment (kg)</label><input type="number" id="hul-in" value="500"/></div>
+          <div class="field"><label>Measured Input Moisture (%)</label><input type="number" id="hul-moist" step="0.1" value="12.1"/></div>
+          <div class="field"><label>Clean Hulled Output (kg)</label><input type="number" id="hul-out" value="267"/></div>
+        </div>
+        <div class="btns" style="margin-top:10px;">
+          <button type="button" class="btn-green" id="btn-add-hull">+ Add Hulling Batch</button>
+          <button type="button" id="btn-reset-hull">Reset Demo Shifts</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Batch</th><th>Outturn %</th><th>Excess Water</th><th>CUSUM</th></tr>
+          </thead>
+          <tbody id="hull-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <canvas id="hull-canvas" width="640" height="235"></canvas>
+        <div class="panel-in" id="hull-explain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ORPHANAGE SANCTUARY BUFFER B* ==================== -->
+  <section class="card hidden" id="tab-3">
+    <h2>
+      <span>Tab 3 — Orphanage Food &amp; School-Term Sanctuary Floor (<code>B*</code> in <code>UGX</code> &amp; <code>USD</code>)</span>
+      <span class="badge green" id="orp-badge">SANCTUARY SOLVER</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Children&rsquo;s daily meals and Uganda&rsquo;s three school-term fee deadlines (Feb, May, Sept) can <strong>never</strong> wait on a late Kampala
+      exporter payment or a burnt-out huller motor. Across <code>1,000</code> 26-week heavy-tailed worlds, this solver separates your
+      <strong>Untouchable Orphanage Reserve <code>B*</code></strong> from your <strong>Safe Cherry-Buying Float</strong>.
+    </p>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small">Ring-Fenced Orphanage Floor (<code>B*</code>)</div>
+        <div class="kpi green" id="orp-bstar-ugx">12,750,000 UGX</div>
+        <div class="small" id="orp-bstar-usd">$3,446 USD (Ring-fence for children)</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--blue);">
+        <div class="small">Max Safe Cherry-Buying Float</div>
+        <div class="kpi" id="orp-float-ugx" style="color:var(--blue);">15,250,000 UGX</div>
+        <div class="small" id="orp-float-usd">$4,122 USD safe for cherry buying</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">6-Month Orphanage Shortfall Risk</div>
+        <div class="kpi green" id="orp-prisk">0.2%</div>
+        <div class="small">Target ceiling: <code>&le; 5.0%</code></div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Tony Elumelu Seed Window</div>
+        <div class="kpi amber" style="font-size:17px;">Jan 1, 2027</div>
+        <div class="small">$5,000 USD (~18.5M UGX) seed</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <div class="slider-row">
+          <label><span>Total Cash on Hand (Orphanage + Mill)</span><span id="lbl-ocash">28.0M UGX</span></label>
+          <input type="range" id="sl-ocash" min="2000000" max="80000000" step="500000" value="28000000"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Weekly Orphanage Food, Medical &amp; Staff</span><span id="lbl-owk">1.45M UGX / wk</span></label>
+          <input type="range" id="sl-owk" min="300000" max="6000000" step="50000" value="1450000"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Next School-Term Fee Lump Sum (Wk 6)</span><span id="lbl-oterm">4.80M UGX</span></label>
+          <input type="range" id="sl-oterm" min="0" max="20000000" step="200000" value="4800000"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Expected Weekly Mill Net Margin</span><span id="lbl-omill">1.85M UGX / wk</span></label>
+          <input type="range" id="sl-omill" min="300000" max="8000000" step="50000" value="1850000"/>
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <label><span>Exporter 3-Week Payment Delay Risk</span><span id="lbl-odelay">12% / wk</span></label>
+          <input type="range" id="sl-odelay" min="0" max="40" step="1" value="12"/>
+        </div>
+      </div>
+
+      <div class="panel-in" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <strong style="font-size:15px;">Actionable Stewardship Rule</strong>
+          <p class="small" id="orp-guidance" style="color:var(--ink-soft);font-size:13.6px;margin:8px 0 0;"></p>
+        </div>
+        <div class="panel-in" style="background:var(--surface);">
+          <div class="small"><strong>FX Reference:</strong> <code>3,700 UGX = $1.00 USD</code>. All calculations run locally on your device in <code>&lt;10 ms</code> (`Mulberry32(42)` exact parity with <code>uganda_coffee_mill_engine.py</code>).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHA-256 SEAL -->
+  <section class="card">
+    <h2>
+      <span>Offline Python Verifier &amp; WebCrypto SHA-256 Receipt</span>
+      <span class="badge green">probabilistic_structural (&square;)</span>
+    </h2>
+    <div class="seal-bar">
+      <div>
+        <strong>Save Once, Run Anywhere Offline:</strong> Tap <em>Save Page As</em> on Android/Windows to use at rural mills with zero signal, or verify
+        <a href="./uganda_coffee_mill_engine.py" download>uganda_coffee_mill_engine.py</a> against <a href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>:
+        <div id="sha-status" class="small" style="font-family:var(--mono);margin-top:4px;color:var(--muted);">Click &ldquo;Verify SHA-256 in Browser&rdquo; when online to check cryptographic integrity.</div>
+      </div>
+      <button type="button" id="btn-verify-sha" class="active">Verify SHA-256 in Browser</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var SPECS = {
+    robusta_kiboko: { label: "ROBUSTA (Kiboko <= 13.0%)", maxM: 13.0, stdM: 12.0, mu0: 53.0, sig: 2.0 },
+    arabica_parchment: { label: "ARABICA (Parchment <= 12.5%)", maxM: 12.5, stdM: 11.5, mu0: 79.0, sig: 1.8 }
+  };
+  var curMode = "robusta_kiboko";
+
+  var DEMO_SACKS = [
+    { rid: "UG-MAS-101", farmer: "F-NAMUSISI-04", wkg: 84.0, moist: 12.1, ha: 1.4, lat: -0.3338, lon: 31.7341, poly: false, defor: true },
+    { rid: "UG-MAS-102", farmer: "F-KATO-11", wkg: 68.0, moist: 11.9, ha: 2.1, lat: -0.3412, lon: 31.7405, poly: false, defor: true },
+    { rid: "UG-MAS-103", farmer: "F-OKELLO-08", wkg: 75.0, moist: null, ha: 1.1, lat: null, lon: null, poly: false, defor: true },
+    { rid: "UG-MAS-104", farmer: "F-SSALI-19", wkg: 92.0, moist: 15.6, ha: 1.8, lat: -0.3290, lon: 31.7299, poly: false, defor: true },
+    { rid: "UG-MAS-105", farmer: "F-ESTATE-02", wkg: 120.0, moist: 12.2, ha: 5.6, lat: -0.3350, lon: 31.7310, poly: false, defor: true }
+  ];
+
+  var sacks = DEMO_SACKS.map(function(x) { return Object.assign({}, x); });
+  var undoStack = [];
+
+  function classifySack(s, seen) {
+    var sp = SPECS[curMode];
+    if (seen.has(s.rid)) {
+      return { belnap: "CONTRADICTORY", reason: "Duplicate tag '" + s.rid + "' — blocked against double-counting.", ok: false };
+    }
+    if ((s.lat !== null && !Number.isFinite(s.lat)) || (s.lon !== null && !Number.isFinite(s.lon))) {
+      return { belnap: "CONTRADICTORY", reason: "Invalid/corrupted GPS coordinate — re-enter pin.", ok: false };
+    }
+    if (s.lat !== null && s.lon !== null) {
+      if (s.lat < -1.55 || s.lat > 4.30 || s.lon < 29.50 || s.lon > 35.10) {
+        return { belnap: "CONTRADICTORY", reason: "GPS (" + s.lat.toFixed(4) + ", " + s.lon.toFixed(4) + ") outside Uganda bounds!", ok: false };
+      }
+    }
+    if (s.ha !== null && (!Number.isFinite(s.ha) || s.ha < 0)) {
+      return { belnap: "CONTRADICTORY", reason: "Invalid or negative plot size (ha).", ok: false };
+    }
+    if (s.ha !== null && s.ha > 4.0 && !s.poly) {
+      return { belnap: "CONTRADICTORY", reason: "Plot " + s.ha.toFixed(1) + " ha (>4 ha EUDR rule) requires polygon boundary.", ok: false };
+    }
+    if (s.moist !== null && (!Number.isFinite(s.moist) || s.moist <= 0 || s.moist >= 80)) {
+      return { belnap: "CONTRADICTORY", reason: "Impossible moisture meter reading — re-test sack.", ok: false };
+    }
+    if (s.defor === false) {
+      return { belnap: "FALSE", reason: "Post-2020 land conversion — ineligible for EU EUDR.", ok: false };
+    }
+    if (s.moist !== null && s.moist > sp.maxM) {
+      return { belnap: "FALSE", reason: "Wet (" + s.moist.toFixed(1) + "% > " + sp.maxM.toFixed(1) + "%) — send to raised drying beds.", ok: false };
+    }
+    var miss = [];
+    if (!s.farmer) miss.push("farmer ID");
+    if (s.lat === null || s.lon === null) miss.push("GPS pin");
+    if (s.moist === null) miss.push("moisture %");
+    if (s.ha === null || s.ha <= 0) miss.push("plot ha");
+    if (miss.length > 0) {
+      return { belnap: "UNKNOWN", reason: "Hold queue — missing: " + miss.join(", "), ok: false };
+    }
+    seen.add(s.rid);
+    return { belnap: "TRUE", reason: "EUDR-clean & dry (" + s.moist.toFixed(1) + "%, " + s.ha.toFixed(1) + " ha).", ok: true };
+  }
+
+  async function renderSacks() {
+    var seen = new Set();
+    var cleanKg = 0, holdKg = 0, redryKg = 0, confKg = 0;
+    var cleanRows = [];
+    var tbody = document.getElementById("sack-tbody");
+    tbody.innerHTML = "";
+
+    sacks.forEach(function(s) {
+      var v = classifySack(s, seen);
+      if (v.belnap === "TRUE") { cleanKg += s.wkg; cleanRows.push(s); }
+      else if (v.belnap === "UNKNOWN") holdKg += s.wkg;
+      else if (v.belnap === "FALSE") redryKg += s.wkg;
+      else confKg += s.wkg;
+
+      var tr = document.createElement("tr");
+      var mTxt = s.moist === null ? "<em>untested</em>" : (Number.isFinite(s.moist) ? s.moist.toFixed(1) + "%" : "<em>invalid</em>");
+      var gTxt = (s.lat === null || s.lon === null) ? "<em>no GPS</em>" : ((Number.isFinite(s.lat) && Number.isFinite(s.lon)) ? s.lat.toFixed(4) + ", " + s.lon.toFixed(4) : "<em>invalid GPS</em>");
+      var hTxt = (s.ha !== null && Number.isFinite(s.ha)) ? s.ha.toFixed(1) : "0.0";
+      tr.innerHTML = "<td><strong>" + esc(s.rid) + "</strong><br/><span class='small'>" + esc(s.farmer) + "</span></td>"
+        + "<td><strong>" + s.wkg.toFixed(1) + " kg</strong><br/><span class='small'>" + mTxt + "</span></td>"
+        + "<td>" + hTxt + " ha" + (s.poly ? " (Poly)" : "") + "<br/><span class='small'>" + gTxt + "</span></td>"
+        + "<td><span class='badge " + v.belnap + "'>" + v.belnap + "</span><div class='small' style='margin-top:3px;'>" + esc(v.reason) + "</div></td>";
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("kpi-clean-kg").textContent = cleanKg.toFixed(1) + " kg";
+    document.getElementById("kpi-clean-bags").textContent = (cleanKg / 60.0).toFixed(2) + " × 60 kg export bags";
+    document.getElementById("kpi-hold-kg").textContent = holdKg.toFixed(1) + " kg";
+    document.getElementById("kpi-redry-kg").textContent = redryKg.toFixed(1) + " kg";
+    document.getElementById("kpi-conf-kg").textContent = confKg.toFixed(1) + " kg";
+
+    if (window.crypto && crypto.subtle) {
+      var payload = JSON.stringify(cleanRows);
+      var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+      var hex = Array.from(new Uint8Array(digest)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      document.getElementById("lot-sha-line").textContent = "Clean Lot SHA-256 (" + cleanRows.length + " sacks): " + hex.slice(0, 28) + "...";
+    }
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  document.querySelectorAll(".mode-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".mode-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      curMode = btn.getAttribute("data-mode");
+      document.getElementById("lot-mode-badge").textContent = SPECS[curMode].label;
+      renderSacks();
+      renderHulling();
+    });
+  });
+
+  document.getElementById("btn-gps").addEventListener("click", function() {
+    var msg = document.getElementById("gps-msg");
+    if (!navigator.geolocation) {
+      msg.textContent = "Geolocation API unavailable—type GPS coordinates manually.";
+      return;
+    }
+    msg.textContent = "Reading device GPS locally (never uploaded)...";
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      document.getElementById("in-lat").value = pos.coords.latitude.toFixed(6);
+      document.getElementById("in-lon").value = pos.coords.longitude.toFixed(6);
+      msg.style.color = "#047857";
+      msg.textContent = "Captured GPS pin (±" + Math.round(pos.coords.accuracy) + " m) in local browser RAM.";
+    }, function(err) {
+      msg.style.color = "#b45309";
+      msg.textContent = "GPS permission/signal unavailable (" + err.message + ") — enter coordinates manually.";
+    }, { enableHighAccuracy: true, timeout: 8000 });
+  });
+
+  document.getElementById("btn-add-sack").addEventListener("click", function() {
+    var w = parseFloat(document.getElementById("in-wkg").value);
+    if (!(w > 0)) return;
+    undoStack.push(JSON.parse(JSON.stringify(sacks)));
+    var mRaw = document.getElementById("in-moist").value.trim();
+    var latRaw = document.getElementById("in-lat").value.trim();
+    var lonRaw = document.getElementById("in-lon").value.trim();
+    var haRaw = document.getElementById("in-ha").value.trim();
+
+    sacks.unshift({
+      rid: document.getElementById("in-rid").value.trim() || ("UG-" + (100 + sacks.length + 1)),
+      farmer: document.getElementById("in-farmer").value.trim(),
+      wkg: w,
+      moist: mRaw === "" ? null : parseFloat(mRaw),
+      ha: haRaw === "" ? null : parseFloat(haRaw),
+      lat: latRaw === "" ? null : parseFloat(latRaw),
+      lon: lonRaw === "" ? null : parseFloat(lonRaw),
+      poly: document.getElementById("in-poly").checked,
+      defor: document.getElementById("in-defor").checked
+    });
+    document.getElementById("in-rid").value = "UG-MAS-" + (101 + sacks.length + 1);
+    renderSacks();
+  });
+
+  document.getElementById("btn-undo-sack").addEventListener("click", function() {
+    if (undoStack.length > 0) { sacks = undoStack.pop(); renderSacks(); }
+  });
+  document.getElementById("btn-clear-demo").addEventListener("click", function() {
+    undoStack.push(JSON.parse(JSON.stringify(sacks)));
+    sacks = [];
+    renderSacks();
+  });
+
+  function getCleanSacks() {
+    var seen = new Set();
+    return sacks.filter(function(s) { return classifySack(s, seen).belnap === "TRUE"; });
+  }
+
+  function csvCell(val) {
+    var s = String(val == null ? "" : val).replace(/"/g, '""');
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s + '"';
+  }
+
+  document.getElementById("btn-dl-eudr-csv").addEventListener("click", function() {
+    var clean = getCleanSacks();
+    var lines = ["Receipt_ID,Farmer_Code,Coffee_Mode,Weight_kg,Moisture_Pct,Plot_Hectares,Latitude,Longitude,Polygon_Mapped,Pre2020_Deforestation_Free"];
+    clean.forEach(function(s) {
+      lines.push([csvCell(s.rid), csvCell(s.farmer), curMode, s.wkg.toFixed(2), s.moist.toFixed(2), s.ha.toFixed(3), s.lat.toFixed(6), s.lon.toFixed(6), s.poly, s.defor].join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "uganda_eudr_clean_lot.csv"; a.click();
+  });
+
+  document.getElementById("btn-dl-geojson").addEventListener("click", function() {
+    var clean = getCleanSacks();
+    var fc = {
+      type: "FeatureCollection",
+      features: clean.map(function(s) {
+        return {
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [s.lon, s.lat] },
+          properties: { receipt_id: s.rid, farmer_code: s.farmer, weight_kg: s.wkg, moisture_pct: s.moist, plot_ha: s.ha, polygon_mapped: Boolean(s.poly), eudr_pre2020: true }
+        };
+      })
+    };
+    var blob = new Blob([JSON.stringify(fc, null, 2)], { type: "application/geo+json;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "uganda_eudr_clean_plots.geojson"; a.click();
+  });
+
+  // --- TAB 2: HULLING CUSUM RADAR ---
+  var DEMO_HULLS = [
+    { id: "Mon-Shift1", ink: 500, m: 12.0, outk: 266 },
+    { id: "Tue-Shift1", ink: 500, m: 12.2, outk: 263 },
+    { id: "Wed-WetRoute", ink: 500, m: 15.8, outk: 231 },
+    { id: "Thu-WetRoute", ink: 500, m: 16.1, outk: 227 }
+  ];
+  var hulls = DEMO_HULLS.map(function(x) { return Object.assign({}, x); });
+
+  function renderHulling() {
+    var sp = SPECS[curMode];
+    var mu0 = sp.mu0, sig = sp.sig, wStd = sp.stdM / 100.0;
+    var kSlack = 0.5 * sig, hThresh = 4.0 * sig;
+    var cNeg = 0.0, firstAlarm = null;
+    var tb = document.getElementById("hull-tbody");
+    tb.innerHTML = "";
+    var outturns = [], cusums = [];
+
+    hulls.forEach(function(h) {
+      var outPct = (h.outk / h.ink) * 100.0;
+      var wIn = h.m / 100.0;
+      var waterKg = h.ink * Math.max(0.0, 1.0 - (1.0 - wIn) / (1.0 - wStd));
+      cNeg = Math.max(0.0, cNeg + (mu0 - kSlack) - outPct);
+      var alarm = cNeg > hThresh;
+      if (alarm && !firstAlarm) firstAlarm = h.id;
+      outturns.push(outPct); cusums.push(cNeg);
+
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td><strong>" + esc(h.id) + "</strong><br/><span class='small'>" + h.ink + " &rarr; " + h.outk + " kg</span></td>"
+        + "<td><strong>" + outPct.toFixed(1) + "%</strong></td>"
+        + "<td>" + (waterKg > 0.5 ? "<span style='color:#cc1f1f;font-weight:800;'>" + waterKg.toFixed(1) + " kg water</span>" : "0.0 kg") + "</td>"
+        + "<td><span class='badge " + (alarm ? "red" : "green") + "'>" + cNeg.toFixed(1) + (alarm ? " ALARM" : " OK") + "</span></td>";
+      tb.appendChild(tr);
+    });
+
+    var cb = document.getElementById("cusum-badge");
+    var ex = document.getElementById("hull-explain");
+    if (firstAlarm) {
+      cb.className = "badge red"; cb.textContent = "YIELD BLEED ALARM (" + firstAlarm + ")";
+      ex.innerHTML = "<strong style='color:#991b1b;'>Outturn Bleed Caught on <code>" + esc(firstAlarm) + "</code>:</strong> Sequential CUSUM crossed threshold <code>H = " + hThresh.toFixed(1) + "</code>. Check moisture meter calibration on incoming route sacks and inspect huller screen/blade clearance.";
+    } else {
+      cb.className = "badge green"; cb.textContent = "OUTTURN IN CONTROL";
+      ex.innerHTML = "<strong style='color:#047857;'>Hulling Yield Stable:</strong> Outturn tracking near target <code>" + mu0.toFixed(1) + "%</code> with CUSUM below <code>H = " + hThresh.toFixed(1) + "</code>.";
+    }
+    drawHullCanvas(outturns, mu0);
+  }
+
+  function drawHullCanvas(vals, mu0) {
+    var cv = document.getElementById("hull-canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 52, padR = 20, padT = 28, padB = 34;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var minY = Math.min(mu0 - 15, Math.min.apply(null, vals) - 3);
+    var maxY = Math.max(mu0 + 6, Math.max.apply(null, vals) + 3);
+    var yOf = function(v) { return padT + ((maxY - v) / (maxY - minY)) * ph; };
+    var xOf = function(i) { return padL + (vals.length <= 1 ? 0.5 : i / (vals.length - 1)) * pw; };
+
+    ctx.strokeStyle = "#e5e7eb"; ctx.font = "11px Consolas, monospace"; ctx.fillStyle = "#52525b";
+    for (var g = 0; g <= 4; g++) {
+      var v = minY + (g / 4.0) * (maxY - minY);
+      var y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(v.toFixed(0) + "%", 10, y + 4);
+    }
+
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#047857";
+    ctx.beginPath(); ctx.moveTo(padL, yOf(mu0)); ctx.lineTo(W - padR, yOf(mu0)); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#cc1f1f"; ctx.lineWidth = 2.6; ctx.beginPath();
+    vals.forEach(function(v, i) { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
+    ctx.stroke();
+    vals.forEach(function(v, i) {
+      ctx.fillStyle = "#111111"; ctx.beginPath(); ctx.arc(xOf(i), yOf(v), 4.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.fillStyle = "#111111"; ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.fillText("Hulling Clean Outturn % Across Shifts (Dashed Green = UCDA Baseline " + mu0.toFixed(1) + "%)", padL, 16);
+  }
+
+  document.getElementById("btn-add-hull").addEventListener("click", function() {
+    var ink = parseFloat(document.getElementById("hul-in").value);
+    var outk = parseFloat(document.getElementById("hul-out").value);
+    var m = parseFloat(document.getElementById("hul-moist").value);
+    if (!(ink > 0 && outk >= 0 && outk <= ink && m > 0)) return;
+    hulls.push({ id: document.getElementById("hul-id").value || ("Shift-" + (hulls.length + 1)), ink: ink, m: m, outk: outk });
+    renderHulling();
+  });
+  document.getElementById("btn-reset-hull").addEventListener("click", function() {
+    hulls = DEMO_HULLS.map(function(x) { return Object.assign({}, x); });
+    renderHulling();
+  });
+
+  // --- TAB 3: ORPHANAGE SANCTUARY RESERVE B* (Mulberry32(42)) ---
+  function mulberry32(seed) {
+    var state = seed >>> 0;
+    return function() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ ((t + (Math.imul(t ^ (t >>> 7), t | 61) >>> 0)) >>> 0)) >>> 0;
+      t = (t ^ (t >>> 14)) >>> 0;
+      return t / 4294967296.0;
+    };
+  }
+
+  function runOrphanageSim() {
+    var cash0 = parseFloat(document.getElementById("sl-ocash").value);
+    var wkCare = parseFloat(document.getElementById("sl-owk").value);
+    var termFee = parseFloat(document.getElementById("sl-oterm").value);
+    var millM = parseFloat(document.getElementById("sl-omill").value);
+    var pDelay = parseFloat(document.getElementById("sl-odelay").value) / 100.0;
+    var fx = 3700.0;
+
+    document.getElementById("lbl-ocash").textContent = (cash0 / 1e6).toFixed(2) + "M UGX";
+    document.getElementById("lbl-owk").textContent = (wkCare / 1e6).toFixed(2) + "M UGX / wk";
+    document.getElementById("lbl-oterm").textContent = (termFee / 1e6).toFixed(2) + "M UGX";
+    document.getElementById("lbl-omill").textContent = (millM / 1e6).toFixed(2) + "M UGX / wk";
+    document.getElementById("lbl-odelay").textContent = Math.round(pDelay * 100) + "% / wk";
+
+    var rand = mulberry32(42);
+    var nSims = 1000, H = 26, repScale = 1600000.0;
+    var reqs = [], mins = [];
+
+    for (var s = 0; s < nSims; s++) {
+      var delayed = new Array(H + 5).fill(0.0);
+      var cash = cash0, minC = cash0, cum = 0.0, minCum = 0.0;
+      for (var wk = 1; wk <= H; wk++) {
+        var need = wkCare + (wk === 6 ? termFee : 0.0);
+        var diesel = millM * 0.25 * 0.20 * (0.8 + 0.4 * rand());
+        var gross = millM * (0.75 + 0.50 * rand());
+        var inflow = 0.0;
+        if (rand() < pDelay) { delayed[wk + 3] += 0.85 * gross; inflow = delayed[wk]; }
+        else { inflow = gross + delayed[wk]; }
+        var repair = 0.0;
+        if (rand() < 0.06) {
+          var u = Math.min(0.9999, Math.max(1e-6, rand()));
+          repair = Math.min(repScale * 9.0, repScale * Math.pow(-Math.log(1.0 - u), 1.0 / 0.75));
+        }
+        var d = inflow - need - diesel - repair;
+        cum += d; if (cum < minCum) minCum = cum;
+        cash += d; if (cash < minC) minC = cash;
+      }
+      reqs.push(Math.max(0.0, -minCum));
+      mins.push(minC);
+    }
+
+    reqs.sort(function(a, b) { return a - b; });
+    var rawB = reqs[Math.min(nSims - 1, Math.round(0.95 * nSims))];
+    var bStar = rawB > 0 ? Math.ceil((rawB + 1000.0) / 50000.0) * 50000.0 : 0.0;
+    var safeFloat = Math.max(0.0, cash0 - bStar);
+    var pShort = mins.filter(function(m) { return m < 0.0; }).length / nSims;
+
+    document.getElementById("orp-bstar-ugx").textContent = Math.round(bStar).toLocaleString() + " UGX";
+    document.getElementById("orp-bstar-usd").textContent = "$" + (bStar / fx).toFixed(0) + " USD (Ring-fence for children)";
+    document.getElementById("orp-float-ugx").textContent = Math.round(safeFloat).toLocaleString() + " UGX";
+    document.getElementById("orp-float-usd").textContent = "$" + (safeFloat / fx).toFixed(0) + " USD safe for cherry buying";
+    var prEl = document.getElementById("orp-prisk");
+    prEl.textContent = (pShort * 100).toFixed(1) + "%";
+    prEl.className = "kpi " + (pShort <= 0.05 ? "green" : "red");
+
+    var gEl = document.getElementById("orp-guidance");
+    if (cash0 >= bStar) {
+      gEl.innerHTML = "<strong>Orphanage Protected (&le;5% 6-month risk):</strong> Lock <strong>" + Math.round(bStar).toLocaleString() + " UGX</strong> ($" + (bStar / fx).toFixed(0) + " USD) in a separate orphanage food &amp; school-fee account. You can safely deploy up to <strong>" + Math.round(safeFloat).toLocaleString() + " UGX</strong> ($" + (safeFloat / fx).toFixed(0) + " USD) into farmgate Kiboko/parchment buying today without risking term tuition.";
+    } else {
+      var gap = bStar - cash0;
+      gEl.innerHTML = "<strong style='color:#991b1b;'>Warning — Sanctuary Reserve Short by " + Math.round(gap).toLocaleString() + " UGX ($" + (gap / fx).toFixed(0) + " USD):</strong> Do not lock up existing cash in slow-turning cherry inventory until the orphanage food &amp; Week-6 school-fee reserve reaches <code>B*</code> (or pre-sell lots against immediate exporter advances).";
+    }
+  }
+
+  ["sl-ocash", "sl-owk", "sl-oterm", "sl-omill", "sl-odelay"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", runOrphanageSim);
+  });
+
+  // Tabs
+  [1, 2, 3].forEach(function(n) {
+    document.getElementById("tbtn-" + n).addEventListener("click", function() {
+      [1, 2, 3].forEach(function(k) {
+        document.getElementById("tbtn-" + k).classList.toggle("active", k === n);
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== n);
+      });
+      if (n === 2) renderHulling();
+      if (n === 3) runOrphanageSim();
+    });
+  });
+
+  // WebCrypto SHA-256
+  document.getElementById("btn-verify-sha").addEventListener("click", async function() {
+    var out = document.getElementById("sha-status");
+    out.textContent = "Hashing ./uganda_coffee_mill_engine.py via WebCrypto SHA-256...";
+    try {
+      var mRes = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
+      if (!mRes.ok) throw new Error("MANIFEST_SHA256.json HTTP " + mRes.status);
+      var manifest = await mRes.json();
+      var pyRes = await fetch("./uganda_coffee_mill_engine.py", { cache: "no-store" });
+      if (!pyRes.ok) throw new Error("uganda_coffee_mill_engine.py HTTP " + pyRes.status);
+      var buf = await pyRes.arrayBuffer();
+      var hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      var hex = Array.from(new Uint8Array(hashBuf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var expected = manifest.files["uganda_coffee_mill_engine.py"];
+      if (hex === expected) { out.style.color = "#047857"; out.textContent = "PASS (SHA-256 MATCH): " + hex; }
+      else { out.style.color = "#cc1f1f"; out.textContent = "MISMATCH: " + hex + " vs " + expected; }
+    } catch (err) {
+      out.style.color = "#b45309";
+      out.textContent = "Online fetch required for manifest check (offline mill tools above work without internet): " + err.message;
+    }
+  });
+
+  renderSacks();
+  renderHulling();
+  runOrphanageSim();
+})();
+</script>
+</body>
+</html>
