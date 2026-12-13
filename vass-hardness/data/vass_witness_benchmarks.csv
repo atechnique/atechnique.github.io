@@ -1,0 +1,15 @@
+benchmark_id,suite,regime,places_d,transitions_m,decision_problem,ground_truth,shortest_witness_len,honest_verify_ops,unassisted_states_or_nodes,max_counter_value,certification_mechanism
+A1-ESCROW-REACH-YES,Suite_A_Ledger_Audit,Regime_I_Recorded_Trace_Replay,4,6,reachability,YES,8,36,146,12,append_only_trace_replay
+A2-ESCROW-OVERDRAW-NO,Suite_A_Ledger_Audit,Regime_II_Horizon_Free_Safety_Audit,4,6,coverability,NO,-1,32,452,12,"linear_conservation_invariant_w=(1,1,1,1)"
+A3-UNBOUNDED-OMEGA-YES,Suite_A_Ledger_Audit,Regime_II_Karp_Miller_Coverability,4,3,coverability,YES,500,2004,19,1000,karp_miller_omega_acceleration
+A4-UNBOUNDED-VAULTCAP-NO,Suite_A_Ledger_Audit,Regime_II_Horizon_Free_Safety_Audit,4,3,coverability,NO,-1,20,19,2,"subspace_invariant_w=(1,1,0,0)+karp_miller"
+B1-DOUBLING-D2,Suite_B_Exponential_Doubling,Regime_IIIa_Succinct_Exponential_Witness,3,2,reachability,YES,3,12,4,4,unique_parikh_firing_sequence_2^k-1
+B2-DOUBLING-D4,Suite_B_Exponential_Doubling,Regime_IIIa_Succinct_Exponential_Witness,5,4,reachability,YES,15,80,36,16,unique_parikh_firing_sequence_2^k-1
+B3-DOUBLING-D6,Suite_B_Exponential_Doubling,Regime_IIIa_Succinct_Exponential_Witness,7,6,reachability,YES,63,448,1828,64,unique_parikh_firing_sequence_2^k-1
+B4-DOUBLING-D8,Suite_B_Exponential_Doubling,Regime_IIIa_Succinct_Exponential_Witness,9,8,reachability,YES,255,2304,30000,256,unique_parikh_firing_sequence_2^k-1
+C1-LIPTON-SQUARE-L0,Suite_C_Lipton_Doubly_Exponential,Regime_IIIb_Doubly_Exponential_Gadget,9,5,coverability_and_reachability,YES,6,63,9,2,lipton_complemented_zero_test_deadlock_pruned
+C2-LIPTON-SQUARE-L1,Suite_C_Lipton_Doubly_Exponential,Regime_IIIb_Doubly_Exponential_Gadget,47,47,coverability_and_reachability,YES,100,4747,249,4,lipton_complemented_zero_test_deadlock_pruned
+C3-LIPTON-SQUARE-L2,Suite_C_Lipton_Doubly_Exponential,Regime_IIIb_Doubly_Exponential_Gadget,147,177,coverability_and_reachability,YES,2124,312375,24613,16,lipton_complemented_zero_test_deadlock_pruned
+C4-LIPTON-SQUARE-L3,Suite_C_Lipton_Doubly_Exponential,Regime_IIIb_Doubly_Exponential_Gadget,247,307,coverability_and_reachability,YES,142446,35184409,-1,256,lipton_complemented_zero_test_deadlock_pruned
+D1-3SAT-UNARY-HORIZON-SAT,Suite_D_Unary_Horizon_NP_Reduction,Regime_I_Unary_Bounded_Horizon_in_NP,13,8,bounded_coverability_T=4,YES,4,65,71,3,"np_witness_assignment_(T,F,T,F)"
+D2-3SAT-UNARY-HORIZON-UNSAT,Suite_D_Unary_Horizon_NP_Reduction,Regime_I_Unary_Bounded_Horizon_in_NP,11,6,bounded_coverability_T=3,NO,-1,0,27,3,exhaustive_finite_choice_dag_unsat

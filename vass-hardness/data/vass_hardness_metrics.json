@@ -1,0 +1,60 @@
+{
+  "benchmark_rows_total": 14,
+  "verified_primary_dois_count": 15,
+  "primary_references_total": 17,
+  "escrow_km_tree_truncated_at": 10000,
+  "escrow_km_tree_truncated": true,
+  "escrow_simplex_states": 452,
+  "escrow_yes_replay_ops": 36,
+  "escrow_no_invariant_ops": 32,
+  "vault_km_tree_nodes": 19,
+  "vault_km_omega_nodes": 14,
+  "lipton_levels": {
+    "L0": {
+      "places": 9,
+      "transitions": 5,
+      "capacity": 2,
+      "shortest_steps": 6,
+      "canonical_spine_states": 7,
+      "bfs_globally_verified": true,
+      "bfs_explored_states": 9
+    },
+    "L1": {
+      "places": 47,
+      "transitions": 47,
+      "capacity": 4,
+      "shortest_steps": 100,
+      "canonical_spine_states": 101,
+      "bfs_globally_verified": true,
+      "bfs_explored_states": 249
+    },
+    "L2": {
+      "places": 147,
+      "transitions": 177,
+      "capacity": 16,
+      "shortest_steps": 2124,
+      "canonical_spine_states": 2125,
+      "bfs_globally_verified": true,
+      "bfs_explored_states": 24613
+    },
+    "L3": {
+      "places": 247,
+      "transitions": 307,
+      "capacity": 256,
+      "shortest_steps": 142446,
+      "canonical_spine_states": 142447,
+      "bfs_globally_verified": false,
+      "bfs_explored_states": null
+    }
+  },
+  "companion_artifacts": {
+    "vass_witness_benchmarks.csv": {
+      "bytes": 2538,
+      "sha256": "3715b41b689bba0b34b114d2dda571cdfdd7c75e4eea4ee8149d5830ed17cff4"
+    },
+    "vass_witness_benchmarks.json": {
+      "bytes": 5743,
+      "sha256": "7b4ac7dd8e2627eee893c23ea61cc6132d72ba16c68ce89763611b477eaefb63"
+    }
+  }
+}

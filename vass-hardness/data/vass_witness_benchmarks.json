@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "paper_title": "Verification-Priced Hardness Beyond NP: Petri-Net Coverability, Ackermannian Reachability, and the Step-Horizon Asymmetry",
+  "authors": [
+    "Sofia Sweetbrier",
+    "Christopher Duguay (ORCID: 0009-0006-8693-6839)"
+  ],
+  "benchmark_count": 14,
+  "hierarchy_separation_chain": [
+    "NP U coNP subseteq PH subseteq PSPACE (Savitch 1970: NSPACE(s) subseteq DSPACE(s^2))",
+    "PSPACE subsetneq EXPSPACE (Stearns, Hartmanis & Lewis 1965 Space Hierarchy Theorem)",
+    "P subsetneq EXPTIME subseteq EXPSPACE (Hartmanis & Stearns 1965 Time Hierarchy Theorem)",
+    "EXPSPACE subsetneq F_3 subsetneq ... subsetneq F_omega (Fast-Growing Hierarchy / Ackermann)"
+  ],
+  "step_horizon_dichotomy": {
+    "unary_bounded_horizon_1_pow_T": {
+      "problem": "Given (N, M_0, M, 1^T), does there exist sigma with |sigma| <= T and M_0 ->^sigma M (or >= M)?",
+      "complexity": "NP-complete (in NP by O(T*d*b) trace replay; NP-hard via 3-SAT reduction in Suite D)",
+      "p_eq_np_effect": "Collapses to poly(|N| + T) when the adversary knows a polynomial/unary bound T on actual atomic event count."
+    },
+    "binary_succinct_horizon_bin_T": {
+      "problem": "Given (N, M_0, M, bin(T)), does there exist sigma with |sigma| <= T and M_0 ->^sigma M?",
+      "complexity": "PSPACE-hard even on 1-safe Petri nets (Cheng, Esparza & Palsberg 1995), where T = 2^d takes d bits.",
+      "p_eq_np_effect": "Remains outside P unless P = PSPACE."
+    },
+    "horizon_free_coverability": {
+      "problem": "Given (N, M_0, M) with no horizon bound, does there exist M' >= M with M_0 ->* M'?",
+      "complexity": "EXPSPACE-complete (Lipton 1976 lower bound; Rackoff 1978 doubly-exponential witness bound).",
+      "p_eq_np_effect": "Unconditionally outside P, NP, coNP, PH, and PSPACE even if P = NP."
+    },
+    "horizon_free_reachability": {
+      "problem": "Given (N, M_0, M) with no horizon bound, does M_0 ->* M?",
+      "complexity": "Ackermann-complete / F_omega-complete (Mayr 1981; Leroux & Schmitz 2019; Czerwinski & Orlikowski 2021; Leroux 2021).",
+      "p_eq_np_effect": "Unconditionally non-elementary and outside all primitive-recursive classes even if P = NP."
+    }
+  },
+  "suite_a_ledger_audits": {
+    "escrow_reachable_states_total": 452,
+    "escrow_trace_replay_ops": 36,
+    "escrow_invariant_obstruction_ops": 32,
+    "escrow_depth7_search_decided_no": false,
+    "unbounded_vault_karp_miller": {
+      "tree_nodes": 19,
+      "omega_nodes": 14,
+      "duplicate_leaves": 10,
+      "deadlock_leaves": 0,
+      "is_bounded": false,
+      "max_finite_coordinate": 2,
+      "target_coverable": true,
+      "truncated": false
+    }
+  },
+  "suite_b_doubling_chains": [
+    {
+      "k": 2,
+      "places_d": 3,
+      "transitions_m": 2,
+      "exact_shortest_witness_len": 3,
+      "terminal_counter_2pow_k": 4,
+      "replay_vector_ops": 12,
+      "bfs_visited_states": 4,
+      "bfs_exhausted": true
+    },
+    {
+      "k": 4,
+      "places_d": 5,
+      "transitions_m": 4,
+      "exact_shortest_witness_len": 15,
+      "terminal_counter_2pow_k": 16,
+      "replay_vector_ops": 80,
+      "bfs_visited_states": 36,
+      "bfs_exhausted": true
+    },
+    {
+      "k": 6,
+      "places_d": 7,
+      "transitions_m": 6,
+      "exact_shortest_witness_len": 63,
+      "terminal_counter_2pow_k": 64,
+      "replay_vector_ops": 448,
+      "bfs_visited_states": 1828,
+      "bfs_exhausted": true
+    },
+    {
+      "k": 8,
+      "places_d": 9,
+      "transitions_m": 8,
+      "exact_shortest_witness_len": 255,
+      "terminal_counter_2pow_k": 256,
+      "replay_vector_ops": 2304,
+      "bfs_visited_states": 30000,
+      "bfs_exhausted": false
+    }
+  ],
+  "suite_c_lipton_squaring_gadgets": [
+    {
+      "level_k": 0,
+      "places_d": 9,
+      "transitions_m": 5,
+      "max_initial_tokens_per_place": 2,
+      "total_initial_tokens": 3,
+      "counter_capacity_2_pow_2_pow_k": 2,
+      "shortest_witness_len": 6,
+      "canonical_spine_states": 7,
+      "bfs_globally_verified_shortest": true,
+      "bfs_explored_states_including_deadlocks": 9,
+      "replay_vector_ops": 63
+    },
+    {
+      "level_k": 1,
+      "places_d": 47,
+      "transitions_m": 47,
+      "max_initial_tokens_per_place": 2,
+      "total_initial_tokens": 5,
+      "counter_capacity_2_pow_2_pow_k": 4,
+      "shortest_witness_len": 100,
+      "canonical_spine_states": 101,
+      "bfs_globally_verified_shortest": true,
+      "bfs_explored_states_including_deadlocks": 249,
+      "replay_vector_ops": 4747
+    },
+    {
+      "level_k": 2,
+      "places_d": 147,
+      "transitions_m": 177,
+      "max_initial_tokens_per_place": 2,
+      "total_initial_tokens": 5,
+      "counter_capacity_2_pow_2_pow_k": 16,
+      "shortest_witness_len": 2124,
+      "canonical_spine_states": 2125,
+      "bfs_globally_verified_shortest": true,
+      "bfs_explored_states_including_deadlocks": 24613,
+      "replay_vector_ops": 312375
+    },
+    {
+      "level_k": 3,
+      "places_d": 247,
+      "transitions_m": 307,
+      "max_initial_tokens_per_place": 2,
+      "total_initial_tokens": 5,
+      "counter_capacity_2_pow_2_pow_k": 256,
+      "shortest_witness_len": 142446,
+      "canonical_spine_states": 142447,
+      "bfs_globally_verified_shortest": false,
+      "bfs_explored_states_including_deadlocks": null,
+      "replay_vector_ops": 35184409
+    }
+  ],
+  "suite_d_3sat_unary_reduction": {
+    "sat_instance": {
+      "vars": 4,
+      "clauses": 9,
+      "unary_horizon_T": 4,
+      "shortest_witness_len": 4,
+      "replay_ops": 65,
+      "bfs_visited_states": 71
+    },
+    "unsat_instance": {
+      "vars": 3,
+      "clauses": 8,
+      "unary_horizon_T": 3,
+      "exhausted_states": 27,
+      "coverable": false
+    }
+  }
+}

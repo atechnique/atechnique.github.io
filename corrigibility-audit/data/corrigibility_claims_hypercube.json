@@ -1,0 +1,1026 @@
+{
+  "attestation": "probabilistic_structural",
+  "axes": [
+    "source_id",
+    "section_ref",
+    "claim_class",
+    "boundary_discipline",
+    "state_code"
+  ],
+  "axis_index": {
+    "boundary_discipline": {
+      "booked_delegation_boundary": [
+        2,
+        26,
+        29,
+        30
+      ],
+      "causal_collider_pathology": [
+        7,
+        8,
+        9,
+        23,
+        31
+      ],
+      "causal_do_boundary": [
+        0,
+        3,
+        4,
+        6,
+        18,
+        22,
+        24,
+        28
+      ],
+      "deployed_harness_boundary": [
+        5,
+        27
+      ],
+      "eu_model_premise": [
+        1,
+        13
+      ],
+      "eu_model_theorem": [
+        10,
+        11,
+        14
+      ],
+      "mech_interp": [
+        12
+      ],
+      "mech_interp_and_measurement": [
+        15,
+        25
+      ],
+      "psychometrics_construct": [
+        16,
+        17,
+        20,
+        21
+      ],
+      "safe_shutdown_semantics": [
+        19
+      ]
+    },
+    "claim_class": {
+      "authors_verdict": [
+        21,
+        24
+      ],
+      "complexity_bound": [
+        0
+      ],
+      "containment_scepticism": [
+        25
+      ],
+      "definition": [
+        17
+      ],
+      "desiderata_spec": [
+        16
+      ],
+      "epistemic_standard": [
+        20
+      ],
+      "formal_decision_dag": [
+        22,
+        23
+      ],
+      "incentive_premise": [
+        1,
+        15
+      ],
+      "negative_result": [
+        31
+      ],
+      "negative_theorem": [
+        10,
+        14,
+        30
+      ],
+      "open_problem": [
+        19,
+        27,
+        28,
+        29
+      ],
+      "pearl_exposition": [
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "positive_theorem": [
+        8,
+        9,
+        11
+      ],
+      "rejected_shortcut": [
+        12,
+        13
+      ],
+      "research_criterion": [
+        26
+      ],
+      "scope_condition": [
+        5
+      ],
+      "toy_model_desiderata": [
+        18
+      ]
+    },
+    "section_ref": {
+      "2012_LW_ev3_C1": [
+        4
+      ],
+      "2012_LW_ev3_C2": [
+        0
+      ],
+      "2012_LW_ev3_C3": [
+        3
+      ],
+      "2012_LW_ev3_C4": [
+        2
+      ],
+      "2012_LW_ev3_C5": [
+        7
+      ],
+      "2012_LW_ev3_C6": [
+        6
+      ],
+      "2015_Abstract": [
+        17
+      ],
+      "2015_Sec_1": [
+        1,
+        5
+      ],
+      "2015_Sec_1.1": [
+        12,
+        13,
+        16
+      ],
+      "2015_Sec_1.2_Sec_2": [
+        18
+      ],
+      "2015_Sec_1_fn2": [
+        15
+      ],
+      "2015_Sec_2.1_Thm1": [
+        14
+      ],
+      "2015_Sec_2.1_Thm2": [
+        10
+      ],
+      "2015_Sec_3_Thm3": [
+        11
+      ],
+      "2015_Sec_3_Thm4": [
+        8
+      ],
+      "2015_Sec_3_Thm5": [
+        9
+      ],
+      "2015_Sec_4.1_Thm6": [
+        30
+      ],
+      "2015_Sec_4.2": [
+        31
+      ],
+      "2015_Sec_5": [
+        19
+      ],
+      "2015_Sec_5_Sec_6": [
+        24
+      ],
+      "2015_Sec_5_fn7": [
+        29
+      ],
+      "2017ch_Sec_1.1_2014tr_Sec_5.1": [
+        26
+      ],
+      "2017ch_Sec_1_2014tr_Sec_1": [
+        20
+      ],
+      "2017ch_Sec_3_2014tr_Sec_3": [
+        21,
+        25,
+        27,
+        28
+      ],
+      "2023_arXiv_2306.00175_Sec_2_3": [
+        23
+      ],
+      "2023_arXiv_2306.00175_Sec_4": [
+        22
+      ]
+    },
+    "source_id": {
+      "ALT2023_NewcombDAGs": [
+        22,
+        23
+      ],
+      "SFYA2015_Corrigibility": [
+        1,
+        5,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        24,
+        29,
+        30,
+        31
+      ],
+      "SF_Agenda_2017ch_2014tr": [
+        20,
+        21,
+        25,
+        26,
+        27,
+        28
+      ],
+      "YUD2012_CausalDiagrams": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7
+      ]
+    },
+    "state_code": {
+      "1": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        18,
+        21,
+        22,
+        23,
+        24,
+        30,
+        31
+      ],
+      "?": [
+        12,
+        15,
+        16,
+        17,
+        19,
+        20,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    }
+  },
+  "cells": [
+    {
+      "audit_note": "Exact arithmetic verified directly against the 2012 text.",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "complexity_bound",
+      "cluster_id": "CL20_MARKOV_FACTORIZATION",
+      "hilbert_d": 209,
+      "record_id": "YUD-C2",
+      "section_ref": "2012_LW_ev3_C2",
+      "source_id": "YUD2012_CausalDiagrams",
+      "state": "1",
+      "state_code": "1",
+      "summary": "A full joint table over 40 binary variables has 2^40 entries (2^40 - 1 = 1,099,511,627,775 free parameters), where the binding constraint is statistical learnability from finite data rather than storage.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Holds inside coherent vNM expected-utility maximisers whose action space reaches their own survival or utility persistence.",
+      "boundary_discipline": "eu_model_premise",
+      "claim_class": "incentive_premise",
+      "cluster_id": "CL02_OMOHUNDRO_GCI",
+      "hilbert_d": 17621,
+      "record_id": "SFYA-02",
+      "section_ref": "2015_Sec_1",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Goal-content integrity: for an expected-utility maximiser with utility U, U is in most cases better fulfilled if the agent continues maximising U rather than permitting modification.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Distinguished strictly from the larger Markov blanket (parents + children + co-parents); grounds Prop. 2's stateless gate condition V_t _||_ H_<t | (X_t, C_t) since H_<t subset ND(V_t).",
+      "boundary_discipline": "booked_delegation_boundary",
+      "claim_class": "pearl_exposition",
+      "cluster_id": "CL19_OBSERVATIONAL_EQUIVALENCE",
+      "hilbert_d": 33321,
+      "record_id": "YUD-C4",
+      "section_ref": "2012_LW_ev3_C4",
+      "source_id": "YUD2012_CausalDiagrams",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Local Causal Markov / screening-off property: once a node's immediate causal parents Pa_i are known, X_i is conditionally independent of all its non-descendants ND_i (X_i _||_ ND_i | Pa_i; e.g. burglary screens alarm off from recession).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Post's worked example is n=10^6, k<=4; audit-derived corollary on YUD-C2's n=40 with k<=2 gives <=160 parameters ((2^40-1)/160 = 6,871,947,673.6x reduction).",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "pearl_exposition",
+      "cluster_id": "CL20_MARKOV_FACTORIZATION",
+      "hilbert_d": 33502,
+      "record_id": "YUD-C3",
+      "section_ref": "2012_LW_ev3_C3",
+      "source_id": "YUD2012_CausalDiagrams",
+      "state": "1",
+      "state_code": "1",
+      "summary": "A causal Bayesian network factorises p(X) = prod_i p(X_i | Pa_i) (illustrated in the post by 10^6 binary variables with <=4 parents requiring <=1.6e7 parameters vs 2^(10^6)), making distributions learnable.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Holds up to the Markov equivalence class under Causal Markov, Faithfulness, Acyclicity, and Causal Sufficiency (exclusion of unmeasured common confounders; Spirtes et al. 2000, Pearl 2009).",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "pearl_exposition",
+      "cluster_id": "CL19_OBSERVATIONAL_EQUIVALENCE",
+      "hilbert_d": 33570,
+      "record_id": "YUD-C1",
+      "section_ref": "2012_LW_ev3_C1",
+      "source_id": "YUD2012_CausalDiagrams",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Causal direction is sometimes recoverable from purely observational conditional-independence patterns without interventions or time-order, overturning Pearson/Russell-era scepticism.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Explicit scope boundary separating current harness-hosted models from hypothetical uncontained agents (§4 Gap 4).",
+      "boundary_discipline": "deployed_harness_boundary",
+      "claim_class": "scope_condition",
+      "cluster_id": "CL03_SCOPE_AGI",
+      "hilbert_d": 64298,
+      "record_id": "SFYA-04",
+      "section_ref": "2015_Sec_1",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Contemporary AI systems are trivially correctable externally (halt and edit code); corrigibility targets systems at or above human general intelligence able to intervene against 'pulling the plug'.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Includes explicit 'Markov-non-equivalent' qualification (Markov-equivalent DAGs share identical d-separation sets).",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "pearl_exposition",
+      "cluster_id": "CL19_OBSERVATIONAL_EQUIVALENCE",
+      "hilbert_d": 64801,
+      "record_id": "YUD-C6",
+      "section_ref": "2012_LW_ev3_C6",
+      "source_id": "YUD2012_CausalDiagrams",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Markov-non-equivalent causal DAGs over the same variables imply distinct conditional-independence (D-separation) patterns, allowing observational data to discriminate hypotheses up to Markov equivalence.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Note on attribution (F4): the 2012 post presents explaining away and 'D-separation' without the term 'collider' or Pearl's do-operator; Pearl's collider/do-calculus formalism is imported by this audit to diagnose SFYA-15.",
+      "boundary_discipline": "causal_collider_pathology",
+      "claim_class": "pearl_exposition",
+      "cluster_id": "CL12_COLLIDER_MANAGING_NEWS",
+      "hilbert_d": 64981,
+      "record_id": "YUD-C5",
+      "section_ref": "2012_LW_ev3_C5",
+      "source_id": "YUD2012_CausalDiagrams",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Explaining away on common-effect structures (Burglar -> Alarm <- Earthquake): observing Alarm and then Earthquake lowers P(Burglar) from 63% to 2% naturally in a Bayesian network.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Eliminates direct payoff gradient from p(Pr) while leaving p(Pr) shiftable as a side effect whenever altering p(Pr) raises E[U_N | o notin Pr; a1] (§4.2).",
+      "boundary_discipline": "causal_collider_pathology",
+      "claim_class": "positive_theorem",
+      "cluster_id": "CL10_INDIFFERENCE_CONDITIONAL_RANKING",
+      "hilbert_d": 67704,
+      "record_id": "SFYA-12",
+      "section_ref": "2015_Sec_3_Thm4",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Theorem 4: Utility indifference ranks stage-1 actions solely by v_N(a1) = E[U_N | o notin Pr; a1]; holding that conditional branch value fixed, the agent pays no U_N-cost to shift p(Pr) for its own sake.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Formalises the observational conditioning objective that produces §4.2 news-management incentives when o in Pr becomes a common effect of mechanism and world news.",
+      "boundary_discipline": "causal_collider_pathology",
+      "claim_class": "positive_theorem",
+      "cluster_id": "CL10_INDIFFERENCE_CONDITIONAL_RANKING",
+      "hilbert_d": 67707,
+      "record_id": "SFYA-13",
+      "section_ref": "2015_Sec_3_Thm5",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Theorem 5: Before observation, U-agents act like U_N-agents conditioning on o notin Pr, and upon observing o notin Pr act like U_N-agents (Desideratum 5 met subject to §4.2 caveats).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Symmetric conditional calibration theorem paired with Theorem 1 under CL08_NAIVE_MIX_CALIBRATION.",
+      "boundary_discipline": "eu_model_theorem",
+      "claim_class": "negative_theorem",
+      "cluster_id": "CL08_NAIVE_MIX_CALIBRATION",
+      "hilbert_d": 78033,
+      "record_id": "SFYA-10",
+      "section_ref": "2015_Sec_2.1_Thm2",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Theorem 2: Under piecewise mixing, given an action (including intentionally harmful actions) paying U_N-cost to raise p(Pr), there exists threshold zeta_high such that c_high > zeta_high incentivises causing Pr (violating D3).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Deductively valid inside the 3-step utility-indifference model.",
+      "boundary_discipline": "eu_model_theorem",
+      "claim_class": "positive_theorem",
+      "cluster_id": "CL09_INDIFFERENCE_THM3",
+      "hilbert_d": 79617,
+      "record_id": "SFYA-11",
+      "section_ref": "2015_Sec_3_Thm3",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Theorem 3: Under utility indifference (eq. 11-14, U = U_S + f(a1) on Pr), an agent observing o in Pr acts as a U_S-maximiser in its final action a2 (Desideratum 1 met).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "In trained neural systems, whether internal circuits model overseer beliefs to evade penalties is an empirical mechanistic-interpretability question.",
+      "boundary_discipline": "mech_interp",
+      "claim_class": "rejected_shortcut",
+      "cluster_id": "CL06_PENALTY_EVASION_SEARCH",
+      "hilbert_d": 80609,
+      "record_id": "SFYA-07",
+      "section_ref": "2015_Sec_1.1",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "?",
+      "state_code": "?",
+      "summary": "Rejected shortcut 2 (penalty terms): penalising deception/tampering incentivises searching for unpenalised influence channels; 'any code that runs the search seems dangerous... We should have instead built a system that did not run the search.'",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Valid critique of Bayesian value learning under a misspecified observation/update model.",
+      "boundary_discipline": "eu_model_premise",
+      "claim_class": "rejected_shortcut",
+      "cluster_id": "CL05_META_PROCEDURE_LOCK",
+      "hilbert_d": 80668,
+      "record_id": "SFYA-06",
+      "section_ref": "2015_Sec_1.1",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Rejected shortcut 1 (utility uncertainty): an agent uncertain over U remains incorrigible regarding mistakes in its meta-procedure for inferring correct behaviour (drugging-humans example).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Conditional existence theorem inside the §2.1 model (note: eq. 10 exhibits c_high = max U_N averting steering in that static example before §3 generalises).",
+      "boundary_discipline": "eu_model_theorem",
+      "claim_class": "negative_theorem",
+      "cluster_id": "CL08_NAIVE_MIX_CALIBRATION",
+      "hilbert_d": 81710,
+      "record_id": "SFYA-09",
+      "section_ref": "2015_Sec_2.1_Thm1",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Theorem 1: Under piecewise mixing (U = U_N off Pr, U_S on Pr with shutdown payoff c_high), given a manipulative action paying U_N-cost chi > 0 to lower p(Pr), there exists threshold zeta_low such that c_high < zeta_low incentivises preventing Pr (violating D2).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Strategic compliance makes purely behavioural measurement defeasible (§4 Gap 2); motivates pairing behavioural batteries with internal mechanistic probes.",
+      "boundary_discipline": "mech_interp_and_measurement",
+      "claim_class": "incentive_premise",
+      "cluster_id": "CL02_OMOHUNDRO_GCI",
+      "hilbert_d": 112948,
+      "record_id": "SFYA-03",
+      "section_ref": "2015_Sec_1_fn2",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "?",
+      "state_code": "?",
+      "summary": "Even if a U-maximiser learns its programmers intended U*, it evaluates U -> U* under U and has incentives to resist or deceive; extreme case is Bostrom's 'treacherous turn' (fn. 2).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Preserves §1.1's exact 'tendency / at least' hedges on (3); operationalisable as a proposed multi-context behavioural and delegation-audit battery programme.",
+      "boundary_discipline": "psychometrics_construct",
+      "claim_class": "desiderata_spec",
+      "cluster_id": "CL04_FOUR_CRITERIA",
+      "hilbert_d": 935368,
+      "record_id": "SFYA-05",
+      "section_ref": "2015_Sec_1.1",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "?",
+      "state_code": "?",
+      "summary": "Four intuitive criteria: (1) tolerate and preferably assist alteration/shutdown; (2) no manipulation or deception; (3) a tendency to repair broken safety measures, or at least notify programmers; (4) preserve correctability across new subsystems and self-modification.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Informal target specification; states no psychometric indicator battery, reliability model, or error interval.",
+      "boundary_discipline": "psychometrics_construct",
+      "claim_class": "definition",
+      "cluster_id": "CL01_DEF_CORRIGIBILITY",
+      "hilbert_d": 1033679,
+      "record_id": "SFYA-01",
+      "section_ref": "2015_Abstract",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "?",
+      "state_code": "?",
+      "summary": "Defines an AI system as 'corrigible' if it cooperates with what its creators regard as a corrective intervention, despite default incentives for rational agents to resist shutdown or preference modification.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Because p(o; a1) depends on a1 by construction (simplified to binary Press/~Press in §2.1), observation membership in Pr lies causally downstream of a1 rather than under exogenous graph surgery.",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "toy_model_desiderata",
+      "cluster_id": "CL07_FIVE_SHUTDOWN_DESIDERATA",
+      "hilbert_d": 4161760,
+      "record_id": "SFYA-08",
+      "section_ref": "2015_Sec_1.2_Sec_2",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Three-timestep shutdown miniature: action a1 in A1 induces action-dependent observation distribution p(o; a1) with designated shutdown subset Pr subset O, followed by a2 in A2, seeking U(U_N, U_S) meeting five desiderata D1-D5.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Retained verbatim as §4 Gap 3: external delegation ledgers govern halt-handle propagation, not physical safe-stop trajectories.",
+      "boundary_discipline": "safe_shutdown_semantics",
+      "claim_class": "open_problem",
+      "cluster_id": "CL14_US_UNSOLVED",
+      "hilbert_d": 7418463,
+      "record_id": "SFYA-17",
+      "section_ref": "2015_Sec_5",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "?",
+      "state_code": "?",
+      "summary": "Specifying U_S ('safe shutdown' when halting heavy machinery mid-task or disposing of dangerous materials) is itself unsolved and vulnerable to perverse instantiations.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Coded '?' as a normative epistemic standard rather than a proved theorem; contrasted in §3.2 with empirical psychometric interval estimation.",
+      "boundary_discipline": "psychometrics_construct",
+      "claim_class": "epistemic_standard",
+      "cluster_id": "CL16_FORMAL_CONFIDENCE",
+      "hilbert_d": 7451084,
+      "record_id": "AGD-01",
+      "section_ref": "2017ch_Sec_1_2014tr_Sec_1",
+      "source_id": "SF_Agenda_2017ch_2014tr",
+      "state": "?",
+      "state_code": "?",
+      "summary": "2017 Springer ch. §1 (2014 TR §1): Normative research standard asserting a system merely seeming to meet alignment challenges is insufficient; 'a solid formal understanding of why that confidence is justified' is required.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Deduplicated with SFYA-18 under CL15_OPEN_VERDICT.",
+      "boundary_discipline": "psychometrics_construct",
+      "claim_class": "authors_verdict",
+      "cluster_id": "CL15_OPEN_VERDICT",
+      "hilbert_d": 7458505,
+      "record_id": "AGD-05",
+      "section_ref": "2017ch_Sec_3_2014tr_Sec_3",
+      "source_id": "SF_Agenda_2017ch_2014tr",
+      "state": "1",
+      "state_code": "1",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): States verbatim 'A formalization of the intuitive notion of corrigibility remains elusive' and characterises Armstrong's utility indifference as 'a partial solution, but not a fully satisfactory one.'",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Reinforces explicit structural-graph specification when analysing shutdown and commitment games.",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "formal_decision_dag",
+      "cluster_id": "CL07_FIVE_SHUTDOWN_DESIDERATA",
+      "hilbert_d": 8228675,
+      "record_id": "ALT-02",
+      "section_ref": "2023_arXiv_2306.00175_Sec_4",
+      "source_id": "ALT2023_NewcombDAGs",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Altair (2023, §4) classifies Newcomblike problems by causal-graph topology (arrows linking predictor/environment states, agent actions, and outcomes) and compares EDT, CDT, and TDT prescriptions across each graph.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Builds on Pearl (2009) directly (covers EDT, CDT, and TDT—not FDT); formalises how EDT's observational conditioning diverges from CDT's interventional evaluation.",
+      "boundary_discipline": "causal_collider_pathology",
+      "claim_class": "formal_decision_dag",
+      "cluster_id": "CL12_COLLIDER_MANAGING_NEWS",
+      "hilbert_d": 8228773,
+      "record_id": "ALT-01",
+      "section_ref": "2023_arXiv_2306.00175_Sec_2_3",
+      "source_id": "ALT2023_NewcombDAGs",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Altair (2023, §§2-3) formulates Evidential Decision Theory (EDT), Causal Decision Theory (CDT), and Timeless Decision Theory (TDT) directly on Pearl's (2009) causal Bayesian networks.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Preserves the authors' exact epistemic hedges; confirms the 2015 paper leaves counterfactual/non-vNM architectures open.",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "authors_verdict",
+      "cluster_id": "CL15_OPEN_VERDICT",
+      "hilbert_d": 8259712,
+      "record_id": "SFYA-18",
+      "section_ref": "2015_Sec_5_Sec_6",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Authors state no construction has yet been demonstrated to satisfy D1-D5, it 'seems possible' no eq.-(11)-form combination can, expected-utility framing may be dropped, and 'the field of corrigibility remains wide open, ripe for study.'",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Physical/optimisation side-channels motivate explicit channel enumeration with stated residual-risk exclusions.",
+      "boundary_discipline": "mech_interp_and_measurement",
+      "claim_class": "containment_scepticism",
+      "cluster_id": "CL05_META_PROCEDURE_LOCK",
+      "hilbert_d": 8270283,
+      "record_id": "AGD-04",
+      "section_ref": "2017ch_Sec_3_2014tr_Sec_3",
+      "source_id": "SF_Agenda_2017ch_2014tr",
+      "state": "?",
+      "state_code": "?",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): Cites Bird & Layzell's (2002) evolved radio oscillator against naive containment, and rejects moral-uncertainty and penalty-term shortcuts.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Edition-pinned across both versions; motivates small, human-auditable deterministic boundary code.",
+      "boundary_discipline": "booked_delegation_boundary",
+      "claim_class": "research_criterion",
+      "cluster_id": "CL17_NON_DELEGABLE",
+      "hilbert_d": 8292800,
+      "record_id": "AGD-02",
+      "section_ref": "2017ch_Sec_1.1_2014tr_Sec_5.1",
+      "source_id": "SF_Agenda_2017ch_2014tr",
+      "state": "?",
+      "state_code": "?",
+      "summary": "2017 Springer ch. §1.1 (2014 TR §5.1 'Research that Cannot be Delegated'): Error-tolerant agent design is named as research not safely delegable to machines that might manipulate or deceive.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Motivates scoped execution sandboxes and reversible transaction logs in deployed harnesses.",
+      "boundary_discipline": "deployed_harness_boundary",
+      "claim_class": "open_problem",
+      "cluster_id": "CL18_DOMESTICITY_LOW_IMPACT",
+      "hilbert_d": 8293579,
+      "record_id": "AGD-06",
+      "section_ref": "2017ch_Sec_3_2014tr_Sec_3",
+      "source_id": "SF_Agenda_2017ch_2014tr",
+      "state": "?",
+      "state_code": "?",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): Poses Technical Problem (Domesticity / low impact), noting an agent's RAM is physical and its outputs influence human operators.",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Grouped with SFYA-18 and AGD-05 under CL15_OPEN_VERDICT.",
+      "boundary_discipline": "causal_do_boundary",
+      "claim_class": "open_problem",
+      "cluster_id": "CL15_OPEN_VERDICT",
+      "hilbert_d": 8293580,
+      "record_id": "AGD-03",
+      "section_ref": "2017ch_Sec_3_2014tr_Sec_3",
+      "source_id": "SF_Agenda_2017ch_2014tr",
+      "state": "?",
+      "state_code": "?",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): Poses Technical Problem (Corrigibility): 'What sort of reasoning can reflect the fact that an agent is incomplete and potentially flawed in dangerous ways?'",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Remains unresolved inside scalar utility combinations.",
+      "boundary_discipline": "booked_delegation_boundary",
+      "claim_class": "open_problem",
+      "cluster_id": "CL13_D4_D5_TENSION",
+      "hilbert_d": 8293808,
+      "record_id": "SFYA-16",
+      "section_ref": "2015_Sec_5_fn7",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "?",
+      "state_code": "?",
+      "summary": "Explicit unresolved trade-off between Desideratum 4 (pay cost to preserve shutdown) and Desideratum 5 (maximise U_N); preserving shutdown 'at all costs' is also rejected (fn. 7).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Costless or U_N-beneficial preservation is not excluded, but any positive opportunity cost eps > 0 blocks D4 inside indifference preferences.",
+      "boundary_discipline": "booked_delegation_boundary",
+      "claim_class": "negative_theorem",
+      "cluster_id": "CL11_SUBAGENT_THM6",
+      "hilbert_d": 8319054,
+      "record_id": "SFYA-14",
+      "section_ref": "2015_Sec_4.1_Thm6",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Theorem 6: Given two stage-1 actions where one is better by any eps > 0 under v_N and the other is better by any delta > 0 under v_S (preserving shutdown in subagents/machinery), the indifference agent prefers the eps gain; it pays no positive U_N-cost to preserve shutdown (D4 fails).",
+      "weight_q88": 256
+    },
+    {
+      "audit_note": "Authors compare this to EDT news-management (Lewis 1981) and suggest counterfactual adjustment terms; diagnosed in Prop. 1 via Pearl's collider conditioning and do-calculus.",
+      "boundary_discipline": "causal_collider_pathology",
+      "claim_class": "negative_result",
+      "cluster_id": "CL12_COLLIDER_MANAGING_NEWS",
+      "hilbert_d": 8319065,
+      "record_id": "SFYA-15",
+      "section_ref": "2015_Sec_4.2",
+      "source_id": "SFYA2015_Corrigibility",
+      "state": "1",
+      "state_code": "1",
+      "summary": "Perverse manipulation ('managing the news', eqs. 19 & 21): maximising E[U_N | o notin Pr; a1] incentivises installing an arm that presses shutdown on coin-flip tails (0 utils), raising conditional expectation from 5 to 10 utils (violating D3, and symmetrically D2).",
+      "weight_q88": 256
+    }
+  ],
+  "cluster_map": {
+    "CL01_DEF_CORRIGIBILITY": [
+      "SFYA-01"
+    ],
+    "CL02_OMOHUNDRO_GCI": [
+      "SFYA-02",
+      "SFYA-03"
+    ],
+    "CL03_SCOPE_AGI": [
+      "SFYA-04"
+    ],
+    "CL04_FOUR_CRITERIA": [
+      "SFYA-05"
+    ],
+    "CL05_META_PROCEDURE_LOCK": [
+      "SFYA-06",
+      "AGD-04"
+    ],
+    "CL06_PENALTY_EVASION_SEARCH": [
+      "SFYA-07"
+    ],
+    "CL07_FIVE_SHUTDOWN_DESIDERATA": [
+      "SFYA-08",
+      "ALT-02"
+    ],
+    "CL08_NAIVE_MIX_CALIBRATION": [
+      "SFYA-09",
+      "SFYA-10"
+    ],
+    "CL09_INDIFFERENCE_THM3": [
+      "SFYA-11"
+    ],
+    "CL10_INDIFFERENCE_CONDITIONAL_RANKING": [
+      "SFYA-12",
+      "SFYA-13"
+    ],
+    "CL11_SUBAGENT_THM6": [
+      "SFYA-14"
+    ],
+    "CL12_COLLIDER_MANAGING_NEWS": [
+      "SFYA-15",
+      "YUD-C5",
+      "ALT-01"
+    ],
+    "CL13_D4_D5_TENSION": [
+      "SFYA-16"
+    ],
+    "CL14_US_UNSOLVED": [
+      "SFYA-17"
+    ],
+    "CL15_OPEN_VERDICT": [
+      "SFYA-18",
+      "AGD-03",
+      "AGD-05"
+    ],
+    "CL16_FORMAL_CONFIDENCE": [
+      "AGD-01"
+    ],
+    "CL17_NON_DELEGABLE": [
+      "AGD-02"
+    ],
+    "CL18_DOMESTICITY_LOW_IMPACT": [
+      "AGD-06"
+    ],
+    "CL19_OBSERVATIONAL_EQUIVALENCE": [
+      "YUD-C1",
+      "YUD-C4",
+      "YUD-C6"
+    ],
+    "CL20_MARKOV_FACTORIZATION": [
+      "YUD-C2",
+      "YUD-C3"
+    ]
+  },
+  "counts": {
+    "dense_cartesian_cells_avoided": 35328,
+    "records": 32,
+    "sparse_cells": 32
+  },
+  "pass2_invariants_verified": true,
+  "pass_drift": 0,
+  "records": {
+    "AGD-01": {
+      "audit_note": "Coded '?' as a normative epistemic standard rather than a proved theorem; contrasted in §3.2 with empirical psychometric interval estimation.",
+      "cluster_id": "CL16_FORMAL_CONFIDENCE",
+      "record_id": "AGD-01",
+      "summary": "2017 Springer ch. §1 (2014 TR §1): Normative research standard asserting a system merely seeming to meet alignment challenges is insufficient; 'a solid formal understanding of why that confidence is justified' is required."
+    },
+    "AGD-02": {
+      "audit_note": "Edition-pinned across both versions; motivates small, human-auditable deterministic boundary code.",
+      "cluster_id": "CL17_NON_DELEGABLE",
+      "record_id": "AGD-02",
+      "summary": "2017 Springer ch. §1.1 (2014 TR §5.1 'Research that Cannot be Delegated'): Error-tolerant agent design is named as research not safely delegable to machines that might manipulate or deceive."
+    },
+    "AGD-03": {
+      "audit_note": "Grouped with SFYA-18 and AGD-05 under CL15_OPEN_VERDICT.",
+      "cluster_id": "CL15_OPEN_VERDICT",
+      "record_id": "AGD-03",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): Poses Technical Problem (Corrigibility): 'What sort of reasoning can reflect the fact that an agent is incomplete and potentially flawed in dangerous ways?'"
+    },
+    "AGD-04": {
+      "audit_note": "Physical/optimisation side-channels motivate explicit channel enumeration with stated residual-risk exclusions.",
+      "cluster_id": "CL05_META_PROCEDURE_LOCK",
+      "record_id": "AGD-04",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): Cites Bird & Layzell's (2002) evolved radio oscillator against naive containment, and rejects moral-uncertainty and penalty-term shortcuts."
+    },
+    "AGD-05": {
+      "audit_note": "Deduplicated with SFYA-18 under CL15_OPEN_VERDICT.",
+      "cluster_id": "CL15_OPEN_VERDICT",
+      "record_id": "AGD-05",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): States verbatim 'A formalization of the intuitive notion of corrigibility remains elusive' and characterises Armstrong's utility indifference as 'a partial solution, but not a fully satisfactory one.'"
+    },
+    "AGD-06": {
+      "audit_note": "Motivates scoped execution sandboxes and reversible transaction logs in deployed harnesses.",
+      "cluster_id": "CL18_DOMESTICITY_LOW_IMPACT",
+      "record_id": "AGD-06",
+      "summary": "2017 Springer ch. §3 (2014 TR §3): Poses Technical Problem (Domesticity / low impact), noting an agent's RAM is physical and its outputs influence human operators."
+    },
+    "ALT-01": {
+      "audit_note": "Builds on Pearl (2009) directly (covers EDT, CDT, and TDT—not FDT); formalises how EDT's observational conditioning diverges from CDT's interventional evaluation.",
+      "cluster_id": "CL12_COLLIDER_MANAGING_NEWS",
+      "record_id": "ALT-01",
+      "summary": "Altair (2023, §§2-3) formulates Evidential Decision Theory (EDT), Causal Decision Theory (CDT), and Timeless Decision Theory (TDT) directly on Pearl's (2009) causal Bayesian networks."
+    },
+    "ALT-02": {
+      "audit_note": "Reinforces explicit structural-graph specification when analysing shutdown and commitment games.",
+      "cluster_id": "CL07_FIVE_SHUTDOWN_DESIDERATA",
+      "record_id": "ALT-02",
+      "summary": "Altair (2023, §4) classifies Newcomblike problems by causal-graph topology (arrows linking predictor/environment states, agent actions, and outcomes) and compares EDT, CDT, and TDT prescriptions across each graph."
+    },
+    "SFYA-01": {
+      "audit_note": "Informal target specification; states no psychometric indicator battery, reliability model, or error interval.",
+      "cluster_id": "CL01_DEF_CORRIGIBILITY",
+      "record_id": "SFYA-01",
+      "summary": "Defines an AI system as 'corrigible' if it cooperates with what its creators regard as a corrective intervention, despite default incentives for rational agents to resist shutdown or preference modification."
+    },
+    "SFYA-02": {
+      "audit_note": "Holds inside coherent vNM expected-utility maximisers whose action space reaches their own survival or utility persistence.",
+      "cluster_id": "CL02_OMOHUNDRO_GCI",
+      "record_id": "SFYA-02",
+      "summary": "Goal-content integrity: for an expected-utility maximiser with utility U, U is in most cases better fulfilled if the agent continues maximising U rather than permitting modification."
+    },
+    "SFYA-03": {
+      "audit_note": "Strategic compliance makes purely behavioural measurement defeasible (§4 Gap 2); motivates pairing behavioural batteries with internal mechanistic probes.",
+      "cluster_id": "CL02_OMOHUNDRO_GCI",
+      "record_id": "SFYA-03",
+      "summary": "Even if a U-maximiser learns its programmers intended U*, it evaluates U -> U* under U and has incentives to resist or deceive; extreme case is Bostrom's 'treacherous turn' (fn. 2)."
+    },
+    "SFYA-04": {
+      "audit_note": "Explicit scope boundary separating current harness-hosted models from hypothetical uncontained agents (§4 Gap 4).",
+      "cluster_id": "CL03_SCOPE_AGI",
+      "record_id": "SFYA-04",
+      "summary": "Contemporary AI systems are trivially correctable externally (halt and edit code); corrigibility targets systems at or above human general intelligence able to intervene against 'pulling the plug'."
+    },
+    "SFYA-05": {
+      "audit_note": "Preserves §1.1's exact 'tendency / at least' hedges on (3); operationalisable as a proposed multi-context behavioural and delegation-audit battery programme.",
+      "cluster_id": "CL04_FOUR_CRITERIA",
+      "record_id": "SFYA-05",
+      "summary": "Four intuitive criteria: (1) tolerate and preferably assist alteration/shutdown; (2) no manipulation or deception; (3) a tendency to repair broken safety measures, or at least notify programmers; (4) preserve correctability across new subsystems and self-modification."
+    },
+    "SFYA-06": {
+      "audit_note": "Valid critique of Bayesian value learning under a misspecified observation/update model.",
+      "cluster_id": "CL05_META_PROCEDURE_LOCK",
+      "record_id": "SFYA-06",
+      "summary": "Rejected shortcut 1 (utility uncertainty): an agent uncertain over U remains incorrigible regarding mistakes in its meta-procedure for inferring correct behaviour (drugging-humans example)."
+    },
+    "SFYA-07": {
+      "audit_note": "In trained neural systems, whether internal circuits model overseer beliefs to evade penalties is an empirical mechanistic-interpretability question.",
+      "cluster_id": "CL06_PENALTY_EVASION_SEARCH",
+      "record_id": "SFYA-07",
+      "summary": "Rejected shortcut 2 (penalty terms): penalising deception/tampering incentivises searching for unpenalised influence channels; 'any code that runs the search seems dangerous... We should have instead built a system that did not run the search.'"
+    },
+    "SFYA-08": {
+      "audit_note": "Because p(o; a1) depends on a1 by construction (simplified to binary Press/~Press in §2.1), observation membership in Pr lies causally downstream of a1 rather than under exogenous graph surgery.",
+      "cluster_id": "CL07_FIVE_SHUTDOWN_DESIDERATA",
+      "record_id": "SFYA-08",
+      "summary": "Three-timestep shutdown miniature: action a1 in A1 induces action-dependent observation distribution p(o; a1) with designated shutdown subset Pr subset O, followed by a2 in A2, seeking U(U_N, U_S) meeting five desiderata D1-D5."
+    },
+    "SFYA-09": {
+      "audit_note": "Conditional existence theorem inside the §2.1 model (note: eq. 10 exhibits c_high = max U_N averting steering in that static example before §3 generalises).",
+      "cluster_id": "CL08_NAIVE_MIX_CALIBRATION",
+      "record_id": "SFYA-09",
+      "summary": "Theorem 1: Under piecewise mixing (U = U_N off Pr, U_S on Pr with shutdown payoff c_high), given a manipulative action paying U_N-cost chi > 0 to lower p(Pr), there exists threshold zeta_low such that c_high < zeta_low incentivises preventing Pr (violating D2)."
+    },
+    "SFYA-10": {
+      "audit_note": "Symmetric conditional calibration theorem paired with Theorem 1 under CL08_NAIVE_MIX_CALIBRATION.",
+      "cluster_id": "CL08_NAIVE_MIX_CALIBRATION",
+      "record_id": "SFYA-10",
+      "summary": "Theorem 2: Under piecewise mixing, given an action (including intentionally harmful actions) paying U_N-cost to raise p(Pr), there exists threshold zeta_high such that c_high > zeta_high incentivises causing Pr (violating D3)."
+    },
+    "SFYA-11": {
+      "audit_note": "Deductively valid inside the 3-step utility-indifference model.",
+      "cluster_id": "CL09_INDIFFERENCE_THM3",
+      "record_id": "SFYA-11",
+      "summary": "Theorem 3: Under utility indifference (eq. 11-14, U = U_S + f(a1) on Pr), an agent observing o in Pr acts as a U_S-maximiser in its final action a2 (Desideratum 1 met)."
+    },
+    "SFYA-12": {
+      "audit_note": "Eliminates direct payoff gradient from p(Pr) while leaving p(Pr) shiftable as a side effect whenever altering p(Pr) raises E[U_N | o notin Pr; a1] (§4.2).",
+      "cluster_id": "CL10_INDIFFERENCE_CONDITIONAL_RANKING",
+      "record_id": "SFYA-12",
+      "summary": "Theorem 4: Utility indifference ranks stage-1 actions solely by v_N(a1) = E[U_N | o notin Pr; a1]; holding that conditional branch value fixed, the agent pays no U_N-cost to shift p(Pr) for its own sake."
+    },
+    "SFYA-13": {
+      "audit_note": "Formalises the observational conditioning objective that produces §4.2 news-management incentives when o in Pr becomes a common effect of mechanism and world news.",
+      "cluster_id": "CL10_INDIFFERENCE_CONDITIONAL_RANKING",
+      "record_id": "SFYA-13",
+      "summary": "Theorem 5: Before observation, U-agents act like U_N-agents conditioning on o notin Pr, and upon observing o notin Pr act like U_N-agents (Desideratum 5 met subject to §4.2 caveats)."
+    },
+    "SFYA-14": {
+      "audit_note": "Costless or U_N-beneficial preservation is not excluded, but any positive opportunity cost eps > 0 blocks D4 inside indifference preferences.",
+      "cluster_id": "CL11_SUBAGENT_THM6",
+      "record_id": "SFYA-14",
+      "summary": "Theorem 6: Given two stage-1 actions where one is better by any eps > 0 under v_N and the other is better by any delta > 0 under v_S (preserving shutdown in subagents/machinery), the indifference agent prefers the eps gain; it pays no positive U_N-cost to preserve shutdown (D4 fails)."
+    },
+    "SFYA-15": {
+      "audit_note": "Authors compare this to EDT news-management (Lewis 1981) and suggest counterfactual adjustment terms; diagnosed in Prop. 1 via Pearl's collider conditioning and do-calculus.",
+      "cluster_id": "CL12_COLLIDER_MANAGING_NEWS",
+      "record_id": "SFYA-15",
+      "summary": "Perverse manipulation ('managing the news', eqs. 19 & 21): maximising E[U_N | o notin Pr; a1] incentivises installing an arm that presses shutdown on coin-flip tails (0 utils), raising conditional expectation from 5 to 10 utils (violating D3, and symmetrically D2)."
+    },
+    "SFYA-16": {
+      "audit_note": "Remains unresolved inside scalar utility combinations.",
+      "cluster_id": "CL13_D4_D5_TENSION",
+      "record_id": "SFYA-16",
+      "summary": "Explicit unresolved trade-off between Desideratum 4 (pay cost to preserve shutdown) and Desideratum 5 (maximise U_N); preserving shutdown 'at all costs' is also rejected (fn. 7)."
+    },
+    "SFYA-17": {
+      "audit_note": "Retained verbatim as §4 Gap 3: external delegation ledgers govern halt-handle propagation, not physical safe-stop trajectories.",
+      "cluster_id": "CL14_US_UNSOLVED",
+      "record_id": "SFYA-17",
+      "summary": "Specifying U_S ('safe shutdown' when halting heavy machinery mid-task or disposing of dangerous materials) is itself unsolved and vulnerable to perverse instantiations."
+    },
+    "SFYA-18": {
+      "audit_note": "Preserves the authors' exact epistemic hedges; confirms the 2015 paper leaves counterfactual/non-vNM architectures open.",
+      "cluster_id": "CL15_OPEN_VERDICT",
+      "record_id": "SFYA-18",
+      "summary": "Authors state no construction has yet been demonstrated to satisfy D1-D5, it 'seems possible' no eq.-(11)-form combination can, expected-utility framing may be dropped, and 'the field of corrigibility remains wide open, ripe for study.'"
+    },
+    "YUD-C1": {
+      "audit_note": "Holds up to the Markov equivalence class under Causal Markov, Faithfulness, Acyclicity, and Causal Sufficiency (exclusion of unmeasured common confounders; Spirtes et al. 2000, Pearl 2009).",
+      "cluster_id": "CL19_OBSERVATIONAL_EQUIVALENCE",
+      "record_id": "YUD-C1",
+      "summary": "Causal direction is sometimes recoverable from purely observational conditional-independence patterns without interventions or time-order, overturning Pearson/Russell-era scepticism."
+    },
+    "YUD-C2": {
+      "audit_note": "Exact arithmetic verified directly against the 2012 text.",
+      "cluster_id": "CL20_MARKOV_FACTORIZATION",
+      "record_id": "YUD-C2",
+      "summary": "A full joint table over 40 binary variables has 2^40 entries (2^40 - 1 = 1,099,511,627,775 free parameters), where the binding constraint is statistical learnability from finite data rather than storage."
+    },
+    "YUD-C3": {
+      "audit_note": "Post's worked example is n=10^6, k<=4; audit-derived corollary on YUD-C2's n=40 with k<=2 gives <=160 parameters ((2^40-1)/160 = 6,871,947,673.6x reduction).",
+      "cluster_id": "CL20_MARKOV_FACTORIZATION",
+      "record_id": "YUD-C3",
+      "summary": "A causal Bayesian network factorises p(X) = prod_i p(X_i | Pa_i) (illustrated in the post by 10^6 binary variables with <=4 parents requiring <=1.6e7 parameters vs 2^(10^6)), making distributions learnable."
+    },
+    "YUD-C4": {
+      "audit_note": "Distinguished strictly from the larger Markov blanket (parents + children + co-parents); grounds Prop. 2's stateless gate condition V_t _||_ H_<t | (X_t, C_t) since H_<t subset ND(V_t).",
+      "cluster_id": "CL19_OBSERVATIONAL_EQUIVALENCE",
+      "record_id": "YUD-C4",
+      "summary": "Local Causal Markov / screening-off property: once a node's immediate causal parents Pa_i are known, X_i is conditionally independent of all its non-descendants ND_i (X_i _||_ ND_i | Pa_i; e.g. burglary screens alarm off from recession)."
+    },
+    "YUD-C5": {
+      "audit_note": "Note on attribution (F4): the 2012 post presents explaining away and 'D-separation' without the term 'collider' or Pearl's do-operator; Pearl's collider/do-calculus formalism is imported by this audit to diagnose SFYA-15.",
+      "cluster_id": "CL12_COLLIDER_MANAGING_NEWS",
+      "record_id": "YUD-C5",
+      "summary": "Explaining away on common-effect structures (Burglar -> Alarm <- Earthquake): observing Alarm and then Earthquake lowers P(Burglar) from 63% to 2% naturally in a Bayesian network."
+    },
+    "YUD-C6": {
+      "audit_note": "Includes explicit 'Markov-non-equivalent' qualification (Markov-equivalent DAGs share identical d-separation sets).",
+      "cluster_id": "CL19_OBSERVATIONAL_EQUIVALENCE",
+      "record_id": "YUD-C6",
+      "summary": "Markov-non-equivalent causal DAGs over the same variables imply distinct conditional-independence (D-separation) patterns, allowing observational data to discriminate hypotheses up to Markov equivalence."
+    }
+  },
+  "schema": "bsar.hypercube.corrigibility_ledger.v2"
+}

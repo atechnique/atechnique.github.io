@@ -1,0 +1,41 @@
+{
+  "slug": "vass-hardness",
+  "dossier_number": "014",
+  "archetype": "formal_systems",
+  "generated_at_utc": "2026-12-08T03:22:21.429916+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "data/compile_vass_hardness_witnesses.py": {
+      "bytes": 55230,
+      "sha256": "0caeb5e96c9f59ba3200460b26baeb77ec35b71c96db3832fdd044ad2d9c1802"
+    },
+    "data/vass_hardness_metrics.json": {
+      "bytes": 1583,
+      "sha256": "20085123f8b97c6bf252a59e3ced22f88ffc8d4e77a094bcb9e3c643d83d817a"
+    },
+    "data/vass_witness_benchmarks.csv": {
+      "bytes": 2538,
+      "sha256": "3715b41b689bba0b34b114d2dda571cdfdd7c75e4eea4ee8149d5830ed17cff4"
+    },
+    "data/vass_witness_benchmarks.json": {
+      "bytes": 5743,
+      "sha256": "7b4ac7dd8e2627eee893c23ea61cc6132d72ba16c68ce89763611b477eaefb63"
+    },
+    "index.html": {
+      "bytes": 31321,
+      "sha256": "8b16a32c3a92a9fc8865a9473c80011ed7498d08ff4143c80cf1aeb56da96029"
+    },
+    "scripts/reproduce_audit.py": {
+      "bytes": 1447,
+      "sha256": "acc9544616750f8d4d24ec28bbf7a357bd99a3d734970c66e9882ed6fd22fa7c"
+    },
+    "vass-hardness_preprint.pdf": {
+      "bytes": 151479,
+      "sha256": "edd8f88db7171ebc3c6e6abccf60ad6eb2538c2f3134193975d8edb4ffd33e98"
+    },
+    "workbench.html": {
+      "bytes": 4069,
+      "sha256": "d008d5f135eacf560faf9f2ff9df81989ccc8238c34adf2c5f41914816410611"
+    }
+  }
+}

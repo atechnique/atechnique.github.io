@@ -1,0 +1,41 @@
+{
+  "slug": "corrigibility-audit",
+  "dossier_number": "012",
+  "archetype": "formal_systems",
+  "generated_at_utc": "2026-12-05T23:28:47.662933+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "corrigibility-audit_preprint.pdf": {
+      "bytes": 141269,
+      "sha256": "8bd0a706a6cb8e1718893f3894a7d8c8de06217868e38f23f6702f6064c67c81"
+    },
+    "data/compile_corrigibility_hypercube.py": {
+      "bytes": 38310,
+      "sha256": "60402460a5e79a811e45c50e035bb63ac32a809db2be2633fbaf7816212e8878"
+    },
+    "data/corrigibility_audit_metrics.json": {
+      "bytes": 2675,
+      "sha256": "08e6e337aa6b11747867e81f9d5c456018080fd87045635e62ee46ad9e74d015"
+    },
+    "data/corrigibility_claims_hypercube.json": {
+      "bytes": 45317,
+      "sha256": "17841b6b2ed8bdfc473b056d55b784ea25e4d3e506670cac98529bd9f0865719"
+    },
+    "data/corrigibility_claims_ledger.csv": {
+      "bytes": 14874,
+      "sha256": "ce8809db89e86c12cbe9ad75dae73d7e35d418ccd53e94809da4c2fea3c37eeb"
+    },
+    "index.html": {
+      "bytes": 31588,
+      "sha256": "177c5edaf0be6f9c807856b696c23011f0375dc2ab3a0c7bb76a49f1a7f9b10d"
+    },
+    "scripts/reproduce_audit.py": {
+      "bytes": 1547,
+      "sha256": "5cd1d704a8a24d103da6be15eb0fb0dccb991d00cd7abbbd250ec8e92ccaed2a"
+    },
+    "workbench.html": {
+      "bytes": 4169,
+      "sha256": "3729c71293d65e1c0bbd89766edc3254dc99e496d3a43a2a3ce4befc842711ec"
+    }
+  }
+}

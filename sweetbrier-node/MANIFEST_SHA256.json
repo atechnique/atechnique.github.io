@@ -1,0 +1,61 @@
+{
+  "slug": "sweetbrier-node",
+  "dossier_number": "015",
+  "archetype": "formal_systems",
+  "generated_at_utc": "2026-12-08T20:21:34.255787+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "data/causal_corrigibility_gate.py": {
+      "bytes": 22206,
+      "sha256": "17b50c168ffa9ddb7dff303e567c8453511d01c5b0c8312da4ea2480e5d2a473"
+    },
+    "data/compile_sweetbrier_node_audit.py": {
+      "bytes": 23365,
+      "sha256": "7d5c32a0f51853799733ebde4cbf84cefd8977969395aa0714b96de5441273b7"
+    },
+    "data/constraint_checker.py": {
+      "bytes": 7495,
+      "sha256": "68beebfaac3c076e198731faf35ab81b778988a0bc5ded2873564be1890a343b"
+    },
+    "data/ghost_state_battery.py": {
+      "bytes": 17276,
+      "sha256": "6bb3c9b1413f91d0a8565e2510534f710d0b1846a23c61b395106923aaab88bf"
+    },
+    "data/ledger.py": {
+      "bytes": 13079,
+      "sha256": "8a298ff2bb4e782a7a33324d22da3001d9b0f4f9cb37181063f521641537b498"
+    },
+    "data/obb_primitives.py": {
+      "bytes": 8924,
+      "sha256": "de1fd15c8bdce0539ea59948d93a3b41d07a50994d6afec8732eb186c2dc1406"
+    },
+    "data/sweetbrier_node_corrigibility_matrix.csv": {
+      "bytes": 2826,
+      "sha256": "a1d93c39d8ed5168005178a2a0946840c2dd2414f25ce8446811e892f108c3c8"
+    },
+    "data/sweetbrier_node_metrics.json": {
+      "bytes": 712,
+      "sha256": "9d94e1aba2a4cd62821be2cd46b3008a5d87790ed56db988f6a62d66c0103efa"
+    },
+    "data/sweetbrier_node_verification_bundle.json": {
+      "bytes": 10458,
+      "sha256": "afcb1dfb15c42c94d59fc305949b59deaaeb6f5f71b900e0f0dae4648d8ae449"
+    },
+    "index.html": {
+      "bytes": 33838,
+      "sha256": "4e96a227053fa71c9c3d52cfdb12830c11896ea5e7fb7032df9295343e00493f"
+    },
+    "scripts/reproduce_audit.py": {
+      "bytes": 1646,
+      "sha256": "68d344f8767ae51ada8213dea6b21f21b046e6d74e7ffad17103e408ae9e5959"
+    },
+    "sweetbrier-node_preprint.pdf": {
+      "bytes": 107649,
+      "sha256": "2b8f4db98eea1e62200c9073298efe7a30c7f0547dcac965500fc88a9a8c560d"
+    },
+    "workbench.html": {
+      "bytes": 4101,
+      "sha256": "08bb109d43a974e6749952bc59ace4ac718e84ebdd7fff1814e269028fd1f312"
+    }
+  }
+}

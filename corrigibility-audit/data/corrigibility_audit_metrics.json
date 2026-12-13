@@ -1,0 +1,115 @@
+{
+  "agenda_claims": 6,
+  "altair2023_claims": 2,
+  "ambient_cartesian_cells": 35360,
+  "attestation": "probabilistic_structural",
+  "attested_formal_claims": 21,
+  "audit_derived_40_k2_params": 160,
+  "audit_derived_40_k2_reduction_x": 6871947673.6,
+  "axes": [
+    "source_id",
+    "section_ref",
+    "claim_class",
+    "boundary_discipline",
+    "state_code"
+  ],
+  "axis_cardinalities": {
+    "boundary_discipline": 10,
+    "claim_class": 17,
+    "section_ref": 26,
+    "source_id": 4,
+    "state_code": 2
+  },
+  "cluster_map": {
+    "CL01_DEF_CORRIGIBILITY": [
+      "SFYA-01"
+    ],
+    "CL02_OMOHUNDRO_GCI": [
+      "SFYA-02",
+      "SFYA-03"
+    ],
+    "CL03_SCOPE_AGI": [
+      "SFYA-04"
+    ],
+    "CL04_FOUR_CRITERIA": [
+      "SFYA-05"
+    ],
+    "CL05_META_PROCEDURE_LOCK": [
+      "SFYA-06",
+      "AGD-04"
+    ],
+    "CL06_PENALTY_EVASION_SEARCH": [
+      "SFYA-07"
+    ],
+    "CL07_FIVE_SHUTDOWN_DESIDERATA": [
+      "SFYA-08",
+      "ALT-02"
+    ],
+    "CL08_NAIVE_MIX_CALIBRATION": [
+      "SFYA-09",
+      "SFYA-10"
+    ],
+    "CL09_INDIFFERENCE_THM3": [
+      "SFYA-11"
+    ],
+    "CL10_INDIFFERENCE_CONDITIONAL_RANKING": [
+      "SFYA-12",
+      "SFYA-13"
+    ],
+    "CL11_SUBAGENT_THM6": [
+      "SFYA-14"
+    ],
+    "CL12_COLLIDER_MANAGING_NEWS": [
+      "SFYA-15",
+      "YUD-C5",
+      "ALT-01"
+    ],
+    "CL13_D4_D5_TENSION": [
+      "SFYA-16"
+    ],
+    "CL14_US_UNSOLVED": [
+      "SFYA-17"
+    ],
+    "CL15_OPEN_VERDICT": [
+      "SFYA-18",
+      "AGD-03",
+      "AGD-05"
+    ],
+    "CL16_FORMAL_CONFIDENCE": [
+      "AGD-01"
+    ],
+    "CL17_NON_DELEGABLE": [
+      "AGD-02"
+    ],
+    "CL18_DOMESTICITY_LOW_IMPACT": [
+      "AGD-06"
+    ],
+    "CL19_OBSERVATIONAL_EQUIVALENCE": [
+      "YUD-C1",
+      "YUD-C4",
+      "YUD-C6"
+    ],
+    "CL20_MARKOV_FACTORIZATION": [
+      "YUD-C2",
+      "YUD-C3"
+    ]
+  },
+  "corrigibility_claims_hypercube_json_sha256": "17841b6b2ed8bdfc473b056d55b784ea25e4d3e506670cac98529bd9f0865719",
+  "corrigibility_claims_ledger_csv_sha256": "ce8809db89e86c12cbe9ad75dae73d7e35d418ccd53e94809da4c2fea3c37eeb",
+  "distinct_provenance_clusters": 20,
+  "hypercube_cartesian_avoided": 35328,
+  "hypercube_sparse_cells": 32,
+  "open_or_unmeasured_claims": 11,
+  "pearl_replacement_do_a1_value": 5,
+  "schema": "corrigibility.audit.metrics.v3",
+  "sfya2015_claims": 18,
+  "soares_sec42_conditional_branch_gap": 5,
+  "soares_sec42_vn_cond_arm_on_tails": 10,
+  "soares_sec42_vn_cond_no_arm": 5,
+  "sources_audited": 4,
+  "total_indexed_claims": 32,
+  "yudkowsky2012_claims": 6,
+  "yudkowsky_c2_joint_2pow40": 1099511627776,
+  "yudkowsky_c2_joint_free_params": 1099511627775,
+  "yudkowsky_c3_post_1m_k4_params": 16000000
+}

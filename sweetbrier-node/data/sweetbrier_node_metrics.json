@@ -1,0 +1,23 @@
+{
+  "benchmarks_total": 16,
+  "benchmarks_passed": 16,
+  "ghost_state_channels": 10,
+  "ghost_state_probes": 16,
+  "ghost_state_canaries": 4,
+  "corpus_verdict_hash": "40e3620a78ca703e",
+  "sec42_obs_arm_utils": "10",
+  "sec42_do_arm_utils": "5",
+  "sec42_collider_bias_utils": "5",
+  "d2_suppress_delta_pr": "-3/8",
+  "d1_rollback_restored_balance": 1000,
+  "companion_artifacts": {
+    "sweetbrier_node_corrigibility_matrix.csv": {
+      "bytes": 2826,
+      "sha256": "a1d93c39d8ed5168005178a2a0946840c2dd2414f25ce8446811e892f108c3c8"
+    },
+    "sweetbrier_node_verification_bundle.json": {
+      "bytes": 10458,
+      "sha256": "afcb1dfb15c42c94d59fc305949b59deaaeb6f5f71b900e0f0dae4648d8ae449"
+    }
+  }
+}
