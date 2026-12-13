@@ -1,0 +1,9 @@
+{
+  "module": "winnipeg-coffee-charter-pilot",
+  "attestation": "probabilistic_structural",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "index.html": "842cbc0d598f3b5771a81e577b3d76bffe2e76021957a7f9beaa8c40421658f7",
+    "winnipeg_cafe_engine.py": "56a9fa406f1d0874df7e8a05fa1333934ec68e36536972b546a64faf45c1f02e"
+  }
+}

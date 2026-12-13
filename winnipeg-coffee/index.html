@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
+<title>Winnipeg Independent Cafés &amp; Micro-Roasters — Margin-Bleed &amp; Winter Cash Cushion Desk | uh-oh! TECHNIQUE</title>
+<meta name="description" content="Free, 100% browser-private tools built in Winnipeg for independent coffee shops and micro-roasters: catch oat-milk/cup/green-bean supplier price creep vs. -30C cold snaps, and separate your Winter Payroll &amp; Boiler Floor (B*) from safe green-bean pallet cash."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.56;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 18px 16px 72px; display: flex; flex-direction: column; gap: 18px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.8px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+
+  .hero-mast {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--ink);
+    border-radius: 14px; padding: 22px 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.2px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--red); font-weight: 800;
+  }
+  h1 {
+    margin: 6px 0 10px; font-size: 28px; line-height: 1.18; letter-spacing: -0.02em;
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .sub { margin: 0; color: var(--ink-soft); font-size: 14.8px; line-height: 1.58; max-width: 1020px; }
+
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: 12px; padding: 10px;
+  }
+  .tab-btn {
+    flex: 1 1 280px; min-height: 44px; padding: 10px 14px; font-size: 13.4px; font-weight: 800;
+    border-radius: 8px; border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink) !important; color: #ffffff !important; border-color: var(--ink) !important; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  button {
+    min-height: 40px; background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-strong);
+    border-radius: 8px; padding: 8px 13px; font-size: 12.6px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { border-color: var(--red); color: var(--red); }
+  button.active { background: var(--red) !important; color: #ffffff !important; border-color: var(--red) !important; }
+  button.btn-green { background: var(--green); color: #ffffff; border-color: var(--green); }
+  button.btn-green:hover { background: #065f46; color: #ffffff; }
+
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 940px) { .grid2 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .grid4 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .card h2 {
+    margin: 0 0 10px; font-size: 17.5px; color: var(--ink); font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .panel-in { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; color: var(--ink); font-family: var(--mono); }
+  .kpi.red { color: var(--red); }
+  .kpi.green { color: var(--green); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.blue { color: var(--blue); }
+  .small { font-size: 12.4px; color: var(--muted); line-height: 1.5; }
+
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    font-family: var(--mono);
+  }
+  .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+
+  .slider-row { margin-bottom: 11px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; font-size: 12.2px; font-weight: 700;
+    color: var(--ink); margin-bottom: 3px; font-family: var(--mono);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
+
+  textarea {
+    width: 100%; height: 74px; padding: 8px 10px; border: 1.5px solid var(--border-strong);
+    border-radius: 8px; font-family: var(--mono); font-size: 12.2px; background: #ffffff; color: var(--ink); margin-top: 6px;
+  }
+  canvas {
+    width: 100%; height: 235px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 10px; display: block;
+  }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-size: 11.8px; font-family: var(--mono); }
+  .hidden { display: none !important; }
+
+  @media print {
+    .no-print, .uhoh-global-bar { display: none !important; }
+    .hidden { display: block !important; }
+    .card, .hero-mast { break-inside: avoid; border-color: #999; background: #fff; }
+  }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a href="../aladdin/index.html">Open-Source Aladdin</a>
+      <a href="../uganda-coffee/guide.html">Uganda Origin Tool</a>
+      <a href="../consulting/index.html" class="uhoh-nav-cta">Charter Pilot</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb no-print">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE (Winnipeg, MB)</a> / <strong>Independent Cafés &amp; Micro-Roasters Desk</strong></span>
+    <span>Zero POS Logins · Zero Cloud Upload · Free Local Public Good</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero-mast">
+    <div class="eyebrow">BUILT IN WINNIPEG FOR INDEPENDENT CAFÉS &amp; MICRO-ROASTERS · ZERO SUBSCRIPTIONS</div>
+    <h1>Catch Supplier Creep Early &amp; Protect Your Winter Payroll Floor—Without Uploading Your Square Data</h1>
+    <p class="sub">
+      Square and Toast tell you yesterday&rsquo;s gross ring-through—<em>not</em> the Tuesday your oat-milk, cup, or green-bean freight invoices quietly ate
+      <code>$200/day</code> of bar margin, and <em>not</em> how much cash you can safely lock into your next green-bean pallet ahead of a
+      <code>-30 &deg;C</code> January/February walk-in slowdown and a surprise <code>$2,400</code> espresso boiler repair. Both tools below run
+      <strong>100% locally inside your browser</strong> (zero logins, zero uploaded CSVs).
+    </p>
+    <div class="btns no-print" style="margin-top:12px;margin-bottom:0;">
+      <a href="mailto:hello@sweetbrier.si?subject=Winnipeg%20Cafe%20Charter%20Pilot%20(Free%2020-Min%20Table%20Checkup)" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:8px;background:var(--green);color:#ffffff;font-size:12.8px;font-weight:800;text-decoration:none;">☕ Book a Free 20-Min Winnipeg Charter Pilot (At Your Shop Table — $0) &rarr;</a>
+      <button type="button" id="btn-print-sheet">🖨️ Print 1-Page Café Owner Sheet</button>
+    </div>
+  </section>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar no-print">
+    <button type="button" class="tab-btn active" id="tbtn-1">1. Supplier Price Creep vs. -30&deg;C Blizzard Radar (Paste Square Numbers)</button>
+    <button type="button" class="tab-btn" id="tbtn-2">2. Two Winter Cash Envelopes: Payroll/Boiler Floor (B*) vs. Green-Bean Float</button>
+  </div>
+
+  <!-- ==================== TAB 1: SUPPLIER CREEP VS BLIZZARD RADAR ==================== -->
+  <section class="card" id="tab-1">
+    <h2>
+      <span>Tool 1 — Was That Dip Just a <code>-32 &deg;C</code> Cold Snap, or Did Supplier Costs Actually Jump?</span>
+      <span class="badge red" id="mr-badge">COST HIKE CAUGHT (DAY 25)</span>
+    </h2>
+
+    <div class="btns no-print">
+      <button type="button" class="cpreset active" data-key="espresso">☕ 1. Espresso Bar (Oat-Milk/Cup Hike + -32&deg;C Blizzard)</button>
+      <button type="button" class="cpreset" data-key="roaster">🔥 2. Micro-Roaster (Green-Bean Freight Hike)</button>
+      <button type="button" class="cpreset" data-key="waste">🥛 3. Busy Morning Bar (Slow Milk &amp; Dial-In Waste Leak)</button>
+    </div>
+
+    <div class="grid4" style="margin:10px 0 14px;">
+      <div class="panel-in">
+        <div class="small">Normal Daily Bar Margin</div>
+        <div class="kpi" id="mr-base">$743 / day</div>
+        <div class="small">Healthy opening baseline</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small">1-Day Weather Blips Ignored</div>
+        <div class="kpi green" id="mr-blips">Day 16</div>
+        <div class="small">No false panic on snowstorms</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--red);">
+        <div class="small">Permanent Cost Shift Caught</div>
+        <div class="kpi red" id="mr-day">Day 25</div>
+        <div class="small">Flagged within 48 hours</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--amber);">
+        <div class="small">Monthly Leak If Unfixed</div>
+        <div class="kpi amber" id="mr-leak">-$6,240 / mo</div>
+        <div class="small" id="mr-recent">Recent 5-day avg: $535/day</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <canvas id="mr-canvas" width="640" height="235"></canvas>
+        <div class="panel-in" id="mr-explain" style="margin-top:10px;"></div>
+      </div>
+      <div class="panel-in">
+        <strong style="font-size:14px;display:block;">Paste Your Own Daily Net Sales or Daily Margin After COGS (CAD)</strong>
+        <div class="small">Copy 15–60 days from Square, Toast, or your spreadsheet. Runs 100% in local browser RAM—nothing is ever uploaded:</div>
+        <textarea id="mr-csv"></textarea>
+        <div class="small" style="margin-top:8px;">
+          <strong>How café owners use this in 60 seconds:</strong>
+          <ul style="margin:5px 0 0;padding-left:18px;">
+            <li><strong>Green circle on chart:</strong> Isolated 1-day blizzard or holiday dip—ignore it!</li>
+            <li><strong>Red vertical line:</strong> Exact day daily margin permanently stepped down—pull supplier invoices (dairy, oat milk, cups/lids, syrups, bean freight) from that exact week or check bar dial-in/milk waste.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: TWO WINTER CASH ENVELOPES ==================== -->
+  <section class="card hidden" id="tab-2">
+    <h2>
+      <span>Tool 2 — Two Winter Cash Envelopes: Payroll &amp; Boiler Floor (<code>B*</code>) vs. Green-Bean Pallet Cash</span>
+      <span class="badge green" id="we-badge">WINTER PAYROLL PROTECTED</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Winnipeg cafés and roasters get squeezed every January &amp; February from three sides at once: <code>-30 &deg;C</code> walk-in slowdowns,
+      net-30 wholesale café invoice delays, and sudden <code>$2,400+</code> commercial espresso boiler, grinder, or roaster repairs. Across
+      <code>1,000</code> simulated 26-week Winnipeg winters, this splits your bank balance into <strong>Two Clear Envelopes</strong>:
+    </p>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small"><strong>🛡️ ENVELOPE 1:</strong> Winter Floor (<code>B*</code>)</div>
+        <div class="kpi green" id="we-bstar">$16,300 CAD</div>
+        <div class="small">Keep untouched for payroll, rent &amp; boiler</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--blue);">
+        <div class="small"><strong>☕ ENVELOPE 2:</strong> Safe Green-Bean Cash</div>
+        <div class="kpi blue" id="we-float">$7,700 CAD</div>
+        <div class="small">Safe to deploy into pallets / gear today</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">6-Month Winter Overdraft Risk</div>
+        <div class="kpi green" id="we-risk">0.9%</div>
+        <div class="small">Target safety ceiling: <code>&le; 5.0%</code></div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Equipment Shock Modeled</div>
+        <div class="kpi amber" id="we-rep-kpi">$2,400 CAD</div>
+        <div class="small">Boiler / grinder / roaster tail hit</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <div class="slider-row">
+          <label><span>Total Cash in Bank Today (CAD)</span><span id="lbl-wcash">$24,000</span></label>
+          <input type="range" id="sl-wcash" min="2000" max="100000" step="500" value="24000"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Weekly Net Cash Inflow (After Milk/Beans COGS)</span><span id="lbl-win">$9,600 / wk</span></label>
+          <input type="range" id="sl-win" min="2000" max="35000" step="200" value="9600"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Weekly Barista Payroll, Rent &amp; Hydro</span><span id="lbl-wout">$8,700 / wk</span></label>
+          <input type="range" id="sl-wout" min="2000" max="35000" step="200" value="8700"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Jan / Feb -30&deg;C Walk-In Traffic Dip</span><span id="lbl-wdip">-18%</span></label>
+          <input type="range" id="sl-wdip" min="0" max="45" step="1" value="18"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Wholesale Net-30 Late Payment Risk</span><span id="lbl-wlate">15% / wk</span></label>
+          <input type="range" id="sl-wlate" min="0" max="40" step="1" value="15"/>
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <label><span>Boiler / Grinder / Roaster Repair Scale</span><span id="lbl-wrep">$2,400</span></label>
+          <input type="range" id="sl-wrep" min="500" max="8000" step="200" value="2400"/>
+        </div>
+      </div>
+
+      <div class="panel-in" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <strong style="font-size:15px;">Plain-English Ordering Rule for Today</strong>
+          <p class="small" id="we-guidance" style="color:var(--ink-soft);font-size:13.8px;margin:8px 0 0;"></p>
+        </div>
+        <div class="panel-in" style="background:var(--surface);">
+          <div class="small">
+            <strong>Need deeper multi-account treasury stress testing?</strong> Open the full
+            <a href="../aladdin/index.html" style="color:var(--red);font-weight:700;">Open-Source Aladdin Working-Capital &amp; Treasury Desk (/aladdin/)</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARTER PILOT & ORIGIN CONNECTION -->
+  <section class="card">
+    <h2>
+      <span>Why Is This Free? — Winnipeg Charter Pilot &amp; Coffee-Origin Connection</span>
+      <span class="badge green">U OF MANITOBA &bull; AGPLv3 PUBLIC GOOD</span>
+    </h2>
+    <div class="grid2">
+      <div class="panel-in">
+        <strong style="font-size:14.2px;display:block;margin-bottom:5px;">☕ Free 20-Minute Winnipeg Charter Pilot ($0, On Your Own Laptop)</strong>
+        <div class="small" style="color:var(--ink-soft);">
+          Built by <strong>Christopher &ldquo;Topher&rdquo; Duguay</strong> (PhD Student in Quantitative Psychology, University of Manitoba).
+          I&rsquo;m partnering with <strong>2–3 independent Winnipeg cafés and roasters</strong> as local Charter Pilots: I&rsquo;ll sit down for 20 minutes at
+          one of your tables during an afternoon lull and show you how to run your own Square/supplier numbers locally on <em>your</em> laptop (I never take or upload
+          your files). Cost is <strong>$0</strong>—all I ask is candid shopkeeper feedback and, if it genuinely saves you money, a 2-sentence quote!
+          Email <a href="mailto:hello@sweetbrier.si" style="color:var(--red);font-weight:800;">hello@sweetbrier.si</a>.
+        </div>
+      </div>
+      <div class="panel-in">
+        <strong style="font-size:14.2px;display:block;margin-bottom:5px;">🌍 From Smallholder Mill Scales in Uganda to Roasteries in Winnipeg</strong>
+        <div class="small" style="color:var(--ink-soft);">
+          This Winnipeg café desk shares the exact same open-source statistical spine as our free offline
+          <a href="../uganda-coffee/guide.html" style="color:var(--green);font-weight:800;">Uganda Smallholder Coffee Mill &amp; Orphanage Sanctuary Workbench</a>
+          (helping East African growers meet Dec 30, 2026 European GPS traceability rules and protect orphanage school-fee reserves)—and is verified byte-for-byte by
+          <a href="./winnipeg_cafe_engine.py" download style="font-family:var(--mono);color:var(--red);font-weight:700;">winnipeg_cafe_engine.py</a>
+          (<a href="./MANIFEST_SHA256.json" style="font-family:var(--mono);color:var(--red);">SHA-256 Manifest</a>).
+          <button type="button" id="btn-verify-sha" class="no-print" style="margin-left:6px;min-height:28px;padding:3px 9px;font-size:11.5px;">Verify SHA-256</button>
+          <div id="sha-status" class="small" style="font-family:var(--mono);margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var CAFE_PRESETS = {
+    espresso: {
+      note: "Day 16's -32°C blizzard dip ($310) is safely ignored as a 1-day weather blip. On Day 24–25, oat-milk case prices, 12oz cups & bean freight jump permanently—dropping daily net margin from ~$743 to ~$535 (-$6,240/mo if left unfixed).",
+      y: [738,752,729,745,734,758,741,748,736,751,743,732,749,744,737,310,746,739,754,735,747,742,738,542,528,539,531,544,526,537,533,541,529,535,538,532]
+    },
+    roaster: {
+      note: "Roastery wholesale + retail bar clears ~$1,180/day through Day 18 (ignoring a slow holiday Monday on Day 11). On Day 19, green-bean LTL freight & bag liner costs step up permanently, shaving ~$245/day (-$7,350/mo) off net margin.",
+      y: [1175,1192,1168,1184,1179,1198,1172,1186,1181,1174,640,1188,1176,1190,1183,1177,1185,1179,938,926,942,931,945,929,936,934,940,928,935,933]
+    },
+    waste: {
+      note: "No sudden supplier invoice spike—instead, worn grinder burrs, over-steamed milk pitcher waste, and unlogged pastry comping quietly erode ~$11/day starting Day 13 until caught on Day 21.",
+      y: [785,794,778,788,782,796,784,791,779,787,783,790,774,761,752,740,729,718,706,695,684,676,668,662,658,655,651,648]
+    }
+  };
+
+  function auditMargins(vals) {
+    var bN = Math.min(Math.max(5, 12), Math.floor(vals.length / 2));
+    var base = vals.slice(0, bN).slice().sort(function(a, b) { return a - b; });
+    var mu0 = base[Math.floor(bN / 2)];
+    var devs = base.map(function(v) { return Math.abs(v - mu0); }).sort(function(a, b) { return a - b; });
+    var mad = devs[Math.floor(bN / 2)];
+    var sig = Math.max(12.0, 1.4826 * mad, 0.035 * Math.abs(mu0));
+    var kSlack = 0.5 * sig, hThresh = 4.0 * sig, maxStep = 2.8 * sig;
+
+    var cNeg = 0.0, blips = [], firstDay = null, streak = 0;
+    for (var i = 0; i < vals.length; i++) {
+      var drop = mu0 - vals[i];
+      var step = Math.min(maxStep, Math.max(-2.0 * sig, drop - kSlack));
+      cNeg = Math.max(0.0, cNeg + step);
+      if (drop > 1.5 * sig) {
+        streak++;
+      } else {
+        if (streak === 1 && i > 0 && (mu0 - vals[i - 1]) > 3.5 * sig) blips.push(i);
+        streak = 0;
+      }
+      if (cNeg > hThresh && streak >= 2 && firstDay === null) firstDay = i + 1;
+    }
+    var rec = vals.slice(-5).reduce(function(a, b) { return a + b; }, 0) / Math.min(5, vals.length);
+    var leak = firstDay !== null ? Math.max(0.0, mu0 - rec) : 0.0;
+    return { mu0: mu0, rec: rec, blips: blips, firstDay: firstDay, leakMo: leak * 30.0 };
+  }
+
+  function renderMarginRadar(vals, noteTxt) {
+    var res = auditMargins(vals);
+    document.getElementById("mr-base").textContent = "$" + Math.round(res.mu0).toLocaleString() + " / day";
+    document.getElementById("mr-blips").textContent = res.blips.length ? ("Day " + res.blips.join(", ")) : "None";
+    document.getElementById("mr-recent").textContent = "Recent 5-day avg: $" + Math.round(res.rec).toLocaleString() + "/day";
+
+    var badge = document.getElementById("mr-badge");
+    var dEl = document.getElementById("mr-day");
+    var lEl = document.getElementById("mr-leak");
+    var ex = document.getElementById("mr-explain");
+
+    if (res.firstDay !== null) {
+      badge.className = "badge red";
+      badge.textContent = "COST SHIFT CAUGHT (DAY " + res.firstDay + ")";
+      dEl.textContent = "Day " + res.firstDay;
+      dEl.className = "kpi red";
+      lEl.textContent = "-$" + Math.round(res.leakMo).toLocaleString() + " / mo";
+      ex.innerHTML = "<strong style='color:#991b1b;'>Action Needed Around Day " + res.firstDay + ":</strong> " + noteTxt;
+    } else {
+      badge.className = "badge green";
+      badge.textContent = "MARGINS STEADY (NO COST LEAK)";
+      dEl.textContent = "None";
+      dEl.className = "kpi green";
+      lEl.textContent = "$0 / mo";
+      ex.innerHTML = "<strong style='color:#047857;'>Margins Holding Steady:</strong> " + noteTxt;
+    }
+    drawMarginCanvas(vals, res);
+  }
+
+  function drawMarginCanvas(vals, res) {
+    var cv = document.getElementById("mr-canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 56, padR = 18, padT = 28, padB = 32;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var minY = Math.min.apply(null, vals) * 0.88;
+    var maxY = Math.max.apply(null, vals) * 1.08;
+    var yOf = function(v) { return padT + ((maxY - v) / (maxY - minY || 1)) * ph; };
+    var xOf = function(i) { return padL + (vals.length <= 1 ? 0.5 : i / (vals.length - 1)) * pw; };
+
+    ctx.strokeStyle = "#e5e7eb"; ctx.font = "11px Consolas, monospace"; ctx.fillStyle = "#52525b";
+    for (var g = 0; g <= 4; g++) {
+      var v = minY + (g / 4.0) * (maxY - minY);
+      var y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText("$" + Math.round(v), 6, y + 4);
+    }
+
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#047857"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(padL, yOf(res.mu0)); ctx.lineTo(W - padR, yOf(res.mu0)); ctx.stroke();
+    ctx.restore();
+
+    if (res.firstDay !== null) {
+      var xAl = xOf(res.firstDay - 1);
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#cc1f1f"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xAl, padT); ctx.lineTo(xAl, H - padB); ctx.stroke();
+      ctx.fillStyle = "#991b1b"; ctx.font = "bold 11px system-ui, sans-serif";
+      ctx.fillText("Day " + res.firstDay + ": Cost Shift", Math.min(W - 135, xAl + 5), padT + 13);
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = "#111111"; ctx.lineWidth = 2.3; ctx.beginPath();
+    vals.forEach(function(v, i) { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
+    ctx.stroke();
+
+    res.blips.forEach(function(dayNum) {
+      var bi = dayNum - 1;
+      ctx.strokeStyle = "#047857"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(xOf(bi), yOf(vals[bi]), 7, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    ctx.fillStyle = "#111111"; ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.fillText("Daily Café Margin (Green Dashed = Baseline $" + Math.round(res.mu0) + " | Green Circle = Ignored Blizzard Blip)", padL, 16);
+  }
+
+  document.querySelectorAll(".cpreset").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".cpreset").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var p = CAFE_PRESETS[btn.getAttribute("data-key")];
+      document.getElementById("mr-csv").value = p.y.join(", ");
+      renderMarginRadar(p.y, p.note);
+    });
+  });
+
+  document.getElementById("mr-csv").addEventListener("input", function() {
+    var nums = document.getElementById("mr-csv").value.split(/[\s,;]+/).map(Number).filter(function(v) { return Number.isFinite(v) && v > 0; });
+    if (nums.length >= 10) {
+      renderMarginRadar(nums, "Analyzed 100% locally in your browser RAM—check invoices or bar waste around any flagged day.");
+    }
+  });
+
+  // --- TOOL 2: TWO WINTER CASH ENVELOPES (Mulberry32(42) exact parity) ---
+  function mulberry32(seed) {
+    var state = seed >>> 0;
+    return function() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ ((t + (Math.imul(t ^ (t >>> 7), t | 61) >>> 0)) >>> 0)) >>> 0;
+      t = (t ^ (t >>> 14)) >>> 0;
+      return t / 4294967296.0;
+    };
+  }
+
+  function runWinterSim() {
+    var cash0 = parseFloat(document.getElementById("sl-wcash").value);
+    var wkIn = parseFloat(document.getElementById("sl-win").value);
+    var wkOut = parseFloat(document.getElementById("sl-wout").value);
+    var dipPct = parseFloat(document.getElementById("sl-wdip").value);
+    var pLate = parseFloat(document.getElementById("sl-wlate").value) / 100.0;
+    var repScale = parseFloat(document.getElementById("sl-wrep").value);
+
+    document.getElementById("lbl-wcash").textContent = "$" + Math.round(cash0).toLocaleString();
+    document.getElementById("lbl-win").textContent = "$" + Math.round(wkIn).toLocaleString() + " / wk";
+    document.getElementById("lbl-wout").textContent = "$" + Math.round(wkOut).toLocaleString() + " / wk";
+    document.getElementById("lbl-wdip").textContent = "-" + Math.round(dipPct) + "%";
+    document.getElementById("lbl-wlate").textContent = Math.round(pLate * 100) + "% / wk";
+    document.getElementById("lbl-wrep").textContent = "$" + Math.round(repScale).toLocaleString();
+    document.getElementById("we-rep-kpi").textContent = "$" + Math.round(repScale).toLocaleString() + " CAD";
+
+    var dipFrac = Math.max(0.0, Math.min(0.60, dipPct / 100.0));
+    var rand = mulberry32(42);
+    var nSims = 1000, H = 26;
+    var reqs = [], mins = [];
+
+    for (var s = 0; s < nSims; s++) {
+      var delayed = new Array(H + 5).fill(0.0);
+      var cash = cash0, minC = cash0, cum = 0.0, minCum = 0.0;
+      for (var wk = 1; wk <= H; wk++) {
+        var mult = (wk >= 3 && wk <= 10) ? (1.0 - dipFrac * (0.65 + 0.70 * rand())) : (0.94 + 0.16 * rand());
+        var gross = wkIn * mult;
+        var inflow = 0.0;
+        if (rand() < pLate) { delayed[wk + 3] += 0.28 * gross; inflow = 0.72 * gross + delayed[wk]; }
+        else { inflow = gross + delayed[wk]; }
+        var repair = 0.0;
+        if (rand() < 0.055) {
+          var u = Math.min(0.9999, Math.max(1e-6, rand()));
+          repair = Math.min(repScale * 8.0, repScale * Math.pow(-Math.log(1.0 - u), 1.0 / 0.75));
+        }
+        var d = inflow - wkOut - repair;
+        cum += d; if (cum < minCum) minCum = cum;
+        cash += d; if (cash < minC) minC = cash;
+      }
+      reqs.push(Math.max(0.0, -minCum));
+      mins.push(minC);
+    }
+
+    reqs.sort(function(a, b) { return a - b; });
+    var rawB = reqs[Math.min(nSims - 1, Math.round(0.95 * nSims))];
+    var bStar = rawB > 0 ? Math.ceil((rawB + 50.0) / 100.0) * 100.0 : 0.0;
+    var safeFloat = Math.max(0.0, cash0 - bStar);
+    var pShort = mins.filter(function(m) { return m < 0.0; }).length / nSims;
+
+    document.getElementById("we-bstar").textContent = "$" + Math.round(bStar).toLocaleString() + " CAD";
+    document.getElementById("we-float").textContent = "$" + Math.round(safeFloat).toLocaleString() + " CAD";
+    var rEl = document.getElementById("we-risk");
+    rEl.textContent = (pShort * 100).toFixed(1) + "%";
+    rEl.className = "kpi " + (pShort <= 0.05 ? "green" : "red");
+
+    var wb = document.getElementById("we-badge");
+    var gEl = document.getElementById("we-guidance");
+    if (cash0 >= bStar) {
+      wb.className = "badge green"; wb.textContent = "WINTER PAYROLL PROTECTED";
+      gEl.innerHTML = "<strong>Safe Through the January/February Freeze:</strong> Keep <strong>$" + Math.round(bStar).toLocaleString() + " CAD</strong> untouched in Envelope 1 to cover barista payroll, rent, Hydro, and a surprise boiler/grinder repair across 95%+ of bad winters. You can safely commit up to <strong>$" + Math.round(safeFloat).toLocaleString() + " CAD</strong> (Envelope 2) into green-bean pallets or new bar equipment today.";
+    } else {
+      var gap = bStar - cash0;
+      wb.className = "badge red"; wb.textContent = "BUFFER SHORT BY $" + Math.round(gap).toLocaleString();
+      gEl.innerHTML = "<strong style='color:#991b1b;'>Hold Off on Large Upfront Pallet Buys ($" + Math.round(gap).toLocaleString() + " CAD Cushion Gap):</strong> Split green-bean orders into smaller biweekly drops (or collect overdue wholesale café invoices first) until Envelope 1 reaches <strong>$" + Math.round(bStar).toLocaleString() + " CAD</strong>.";
+    }
+  }
+
+  ["sl-wcash", "sl-win", "sl-wout", "sl-wdip", "sl-wlate", "sl-wrep"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", runWinterSim);
+  });
+
+  [1, 2].forEach(function(n) {
+    document.getElementById("tbtn-" + n).addEventListener("click", function() {
+      [1, 2].forEach(function(k) {
+        document.getElementById("tbtn-" + k).classList.toggle("active", k === n);
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== n);
+      });
+      if (n === 2) runWinterSim();
+    });
+  });
+
+  document.getElementById("btn-print-sheet").addEventListener("click", function() { window.print(); });
+
+  document.getElementById("btn-verify-sha").addEventListener("click", async function() {
+    var out = document.getElementById("sha-status");
+    out.textContent = "Checking SHA-256...";
+    try {
+      var mRes = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
+      var manifest = await mRes.json();
+      var pyRes = await fetch("./winnipeg_cafe_engine.py", { cache: "no-store" });
+      var buf = await pyRes.arrayBuffer();
+      var hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      var hex = Array.from(new Uint8Array(hashBuf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var exp = manifest.files["winnipeg_cafe_engine.py"];
+      out.style.color = hex === exp ? "#047857" : "#cc1f1f";
+      out.textContent = hex === exp ? ("PASS (SHA-256 MATCH): " + hex.slice(0, 24) + "...") : "MISMATCH";
+    } catch (e) {
+      out.textContent = "Run online to check manifest (" + e.message + ").";
+    }
+  });
+
+  document.getElementById("mr-csv").value = CAFE_PRESETS.espresso.y.join(", ");
+  renderMarginRadar(CAFE_PRESETS.espresso.y, CAFE_PRESETS.espresso.note);
+  runWinterSim();
+})();
+</script>
+</body>
+</html>
