@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:"/>
+<title>Plain-English Guide &amp; Farato–Brikama Grant Roadmap (The Gambia) — uh-oh! TECHNIQUE</title>
+<meta name="description" content="Zero-jargon layperson's guide and verified West Coast Region grant roadmap (TEFConnect Jan 1 2027, NEDI Westfield, MoHERST SIE Fund Window 3, WIDU GYIN Brusubi, UNDP UniPod USET) for Farato and Brikama partners in The Gambia."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-tint: #fef2f2;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --violet: #5b21b6;
+    --violet-tint: #f5f3ff;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.62;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 72px; display: flex; flex-direction: column; gap: 22px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--blue);
+    border-radius: 14px; padding: 24px 26px;
+  }
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); font-weight: 800; }
+  h1 { margin: 6px 0 10px; font-size: 28px; line-height: 1.2; font-family: Georgia, 'Times New Roman', serif; }
+  .lead { margin: 0 0 16px; font-size: 15.5px; color: var(--ink-soft); }
+  .cta-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px;
+    border-radius: 8px; font-weight: 800; font-size: 13.2px; text-decoration: none;
+    border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer;
+  }
+  .btn-blue { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  .btn-blue:hover { background: #1e40af; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .card h2 { margin: 0 0 10px; font-size: 20px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink-soft); }
+
+  .piles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  @media (max-width: 720px) { .piles-grid { grid-template-columns: 1fr; } }
+  .pile { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .pile.green { border-left: 5px solid var(--green); background: var(--green-tint); }
+  .pile.amber { border-left: 5px solid var(--amber); background: var(--amber-tint); }
+  .pile.red { border-left: 5px solid var(--red); background: var(--red-tint); }
+  .pile.violet { border-left: 5px solid var(--violet); background: var(--violet-tint); }
+  .pile.blue { border-left: 5px solid var(--blue); background: var(--blue-tint); }
+  .pile h3 { margin: 0 0 5px; font-size: 15px; }
+  .pile p { margin: 0; font-size: 13.4px; }
+
+  table { width: 100%; border-collapse: collapse; background: #ffffff; font-size: 13.2px; margin-top: 10px; }
+  th, td { text-align: left; padding: 10px 12px; border: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-family: var(--mono); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 12px; }
+
+  @media print {
+    .no-print, .uhoh-global-bar { display: none !important; }
+    body { font-size: 11pt; }
+    .wrap { max-width: 100%; padding: 0; gap: 12px; }
+    .card, .hero { break-inside: avoid; border-color: #999; background: #fff; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a href="./index.html" style="color:#1d4ed8;font-weight:800;">&larr; Open Gambia Workbench</a>
+      <a href="../uganda-coffee/index.html">Uganda Coffee</a>
+      <a href="../aladdin/index.html">Open-Source Aladdin</a>
+      <a href="../lab/index.html">Rabbithole Lab</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb no-print">
+    <span><a href="../index.html">uh-oh! TECHNIQUE</a> / <a href="./index.html">Gambia Workbench</a> / <strong>Plain-English Guide &amp; Grant Roadmap</strong></span>
+    <span>Farato &amp; Brikama (West Coast Region) · Printable Handout</span>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">ZERO-JARGON FIELD GUIDE · 100% PARTNER-OWNED · ZERO FOREIGN CUT</div>
+    <h1>Farato &amp; Brikama Co-op, Cross-Border Trade &amp; Grant Guide (In Plain English)</h1>
+    <p class="lead">
+      Built for partner families and young entrepreneurs in <strong>Farato &amp; Brikama (West Coast Region, The Gambia)</strong>.
+      <strong>Ground rule up front:</strong> Every grant in this guide is applied for <strong>100% in your own Gambian names</strong> for your own
+      computers, solar power, tools, workspace, and training. Our open-source software (<code>GNU AGPLv3</code>) is <strong>100% free forever</strong>—we
+      never appear on your grant applications and take <strong>$0 cut</strong>.
+    </p>
+    <div class="cta-bar no-print">
+      <a class="btn btn-blue" href="./index.html">🛠️ Open the Interactive Offline Workbench &rarr;</a>
+      <button type="button" class="btn" id="btn-print-guide">🖨️ Print / Save Guide as PDF</button>
+    </div>
+  </section>
+
+  <!-- PART 1: GRANT ROADMAP -->
+  <section class="card">
+    <h2>1. Urgent December–January Funding Doors for Farato &amp; Brikama</h2>
+    <p>
+      Almost every Gambian and pan-African startup grant shares <strong>one strict prerequisite</strong>:
+      <strong>Registering your business first</strong> at the <strong>Registrar of Companies (Banjul) + GRA TIN</strong>. Here is the exact step-by-step sequence:
+    </p>
+    <table>
+      <thead>
+        <tr><th>Step &amp; Door</th><th>Amount &amp; Eligibility</th><th>What to Do Right Now</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Step 0: Registrar of Companies + GRA TIN</strong></td>
+          <td>Required gating credential for almost all startup disbursements.</td>
+          <td>Register each partner venture formally so grant portals accept your business certificate and bank/mobile payout details.</td>
+        </tr>
+        <tr>
+          <td><strong>1. Tony Elumelu Foundation (<code>TEFConnect.com</code>)</strong></td>
+          <td><strong>$5,000 USD (~D360,000 GMD)</strong> non-refundable seed grant + training. Any African citizen <code>18+</code> with an idea or business aged <code>0–3 years</code>.</td>
+          <td><strong>Opens January 1 – March 1, 2027!</strong> Create your <code>TEFConnect.com</code> account in December so you submit in early January.</td>
+        </tr>
+        <tr>
+          <td><strong>2. NEDI (Jawara Plaza, Westfield)</strong></td>
+          <td>Historical mini-grants around <strong>~D50,000 GMD</strong> (periodic calls). Gambian youth <code>18–35</code> and <strong>women <code>35+</code></strong>.</td>
+          <td>Enroll in <strong>NEDI&rsquo;s own entrepreneurship training</strong> first—it gives you the exact training certificate NEDI and other Gambian grants demand.</td>
+        </tr>
+        <tr>
+          <td><strong>3. MoHERST SIE Fund — Window 3 (<code>sief.moherst.gov.gm</code>)</strong></td>
+          <td><strong>$2,000–$2,758 USD</strong> per startup (75 startups/yr; World Bank RISE). Citizens <code>18–35</code> with registered business; <strong>ICT is a named priority sector</strong>.</td>
+          <td>Check <code>sief.moherst.gov.gm</code> for current Window 3 call dates and attach the <strong>26-Week Projections CSV</strong> exported from Tab 3 of the workbench.</td>
+        </tr>
+        <tr>
+          <td><strong>4. WIDU Africa via GYIN Gambia (Brusubi!)</strong></td>
+          <td>Up to <strong>&euro;3,000</strong> round 1 / <strong>&euro;5,000</strong> later rounds (25% you + 25% Europe-based diaspora friend/relative + 50% WIDU grant) + 3 free coaching sessions.</td>
+          <td><strong>Actively onboarding through March 2027</strong> right next door in <strong>Brusubi</strong>—available if either partner has a relative/friend living in Europe (note: sponsor must reside in Europe, not Canada/US).</td>
+        </tr>
+        <tr>
+          <td><strong>5. Free Workspace: UNDP UniPod at USET</strong></td>
+          <td>Free lab &amp; mentorship facility (not a cash grant)—launched <strong>Nov 18, 2026</strong> at USET Kanifing with AI/fab labs and Africell internet.</td>
+          <td>Use UniPod &amp; USET Brikama connections for reliable power/internet, testing, and student collaboration.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PART 2: THREE NON-COMPETING IDEAS -->
+  <section class="card">
+    <h2>2. How Partner Families Can Team Up Without Competing</h2>
+    <p>
+      Farato and Brikama sit on the main South Bank highway between Greater Banjul/Serekunda, USET Brikama, and the <strong>Seleti border into Casamance, Senegal (25 km south)</strong>.
+      Instead of three shops competing for the exact same customers, partners can run complementary services sharing the same offline tools:
+    </p>
+    <div class="piles-grid">
+      <div class="pile blue">
+        <h3>⚡ Idea A: Digital Bookkeeping, Tutoring &amp; Grant Bureau</h3>
+        <p>Run local 32 GB computers + solar backup helping Brikama shops, tailors, schools, and <em>osusu</em> circles keep clean books, formalize TINs, and prepare grant projections.</p>
+      </div>
+      <div class="pile green">
+        <h3>☀️ Idea B: Diaspora Solar, Borehole &amp; Build Milestones</h3>
+        <p>Give Gambians abroad itemized cost-plus (<code>Murabaha</code>) quotes where cash only unlocks when supplier invoices and milestone photos clear the Green Bucket.</p>
+      </div>
+      <div class="pile amber" style="grid-column: 1 / -1;">
+        <h3>🥭 Idea C: Brikama &harr; Casamance Agro &amp; Cold-Storage Trade</h3>
+        <p>Coordinate solar cold-storage and cross-border cashew, mango, produce, or fish trade across Seleti—using Tab 2 to stop losing thousands of Dalasi to bad street CFA exchange rates.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 3: HOW THE 3 TABS WORK -->
+  <section class="card">
+    <h2>3. How the 3 Offline Workbench Tabs Work (Zero Math Jargon)</h2>
+    <div class="piles-grid">
+      <div class="pile green">
+        <h3>🟢 Tab 1: Four Honest Ledger Buckets (Zero-<em>Riba</em>)</h3>
+        <p>Whether tracking a women&rsquo;s <em>osusu / kafo</em> savings circle or a diaspora roof/solar build, every entry goes into <strong>Green</strong> (verified &amp; zero interest), <strong>Yellow</strong> (hold until receipt/photo arrives), <strong>Red</strong> (blocked: has <em>riba</em> interest or exceeds budget), or <strong>Purple</strong> (duplicate tag)—with 1-click Undo (<code>Iqalah</code>).</p>
+      </div>
+      <div class="pile blue">
+        <h3>💱 Tab 2: Brikama &harr; Casamance (<code>GMD &harr; CFA</code>) Radar</h3>
+        <p>Senegal uses <code>CFA Francs (XOF)</code> and French <code>SYSCOHADA</code> accounting; The Gambia uses <code>Dalasi (GMD)</code> and English Common-Law books. Tab 2 calculates exact border money-changer losses and downloads a <strong>2-language English/French trade voucher</strong>.</p>
+      </div>
+      <div class="pile amber" style="grid-column: 1 / -1;">
+        <h3>🛡️ Tab 3: Two Cash Envelopes (Family Rice/School Floor <code>B*</code> vs. Shop Float)</h3>
+        <p>Simulates 1,000 6-month seasons (including late customers, NAWEC CashPower/generator fuel costs, and surprise solar/equipment repairs) so you lock <strong>Envelope 1 (<code>B*</code>)</strong> safely away for family rice and Week-6 school fees before spending <strong>Envelope 2</strong> on business stock—and downloads a <strong>26-Week Grant Projections CSV</strong> in 1 click.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 4: DICTIONARY -->
+  <section class="card">
+    <h2>4. Quick Dictionary of Terms</h2>
+    <table>
+      <thead>
+        <tr><th>Term</th><th>Plain-English Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong><em>Osusu / Kafo</em></strong></td><td>Community rotating savings circle or local association where members pool weekly/monthly contributions without bank interest.</td></tr>
+        <tr><td><strong>Zero-<em>Riba</em> / <em>Murabaha</em> / <em>Iqalah</em></strong></td><td><strong>Zero-<em>Riba</em></strong> = no interest loans. <strong><em>Murabaha</em></strong> = honest, transparent cost + agreed flat markup. <strong><em>Iqalah</em></strong> = cancelling/undoing a mistaken sale or entry cleanly at original par value.</td></tr>
+        <tr><td><strong><code>GMD</code> vs. <code>XOF (CFA)</code></strong></td><td><code>GMD</code> is the Gambian Dalasi (~D72 per $1 USD). <code>XOF</code> is Senegal&rsquo;s West African CFA Franc (~D120 GMD per 1,000 XOF).</td></tr>
+        <tr><td><strong><code>SYSCOHADA</code></strong></td><td>The official French-language business accounting system used across Senegal and 16 other African countries (<code>OHADA</code>)—printed automatically on Tab 2&rsquo;s bilingual voucher.</td></tr>
+        <tr><td><strong>Compound Floor <code>B*</code></strong></td><td>The untouchable cash reserve that keeps family food, CashPower electricity, and school fees safe across 95%+ of rough 6-month business seasons.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+    <div>
+      <strong>Works 100% offline on Android or Windows:</strong> Open the workbench once and tap <em>Save Page As</em> to keep using it even when power or mobile data drops.
+    </div>
+    <a class="btn btn-blue" href="./index.html">🛠️ Open the Offline Gambia Workbench &rarr;</a>
+  </section>
+</div>
+<script>
+  document.getElementById("btn-print-guide").addEventListener("click", function() { window.print(); });
+</script>
+</body>
+</html>

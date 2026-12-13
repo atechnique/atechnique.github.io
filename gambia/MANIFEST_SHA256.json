@@ -1,0 +1,12 @@
+{
+  "dossier": "013-gambia-kombo-coop",
+  "attestation": "probabilistic_structural",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "index.html": "72575a3e4d3b15512b1931103e4a6b28ba48bce227abc5626162c09cc92a507a",
+    "guide.html": "03b90f2b6d519a22bf2a0f42a49a8fc891d2d3acb3ecb55cd2df9a807ecf75e1",
+    "guide.htm": "e53fa1f4a6742ebf7f8e575416af031acf0ba596c9b6f85446ce35218dd4f6ea",
+    "guide/index.html": "fc4f4656878b7812b7f980743552927b3cf9473b5b4f8e2c6bf433c6af37bafc",
+    "gambia_coop_corridor_engine.py": "84d7fd3fc73fd5e6774b82ef8e62ca5694dc2228b62afb384370079250a15553"
+  }
+}

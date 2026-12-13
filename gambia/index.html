@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
+<title>The Gambia (Farato–Brikama) Co-op, GMD–CFA Corridor &amp; Grant Workbench — uh-oh! TECHNIQUE</title>
+<meta name="description" content="100% offline-capable, zero-SaaS, zero-riba phone &amp; laptop workbench for Farato &amp; Brikama (West Coast Region, The Gambia): 4-bucket Osusu &amp; Diaspora Escrow gate, Brikama-Casamance GMD-XOF corridor FX radar, Family Compound Sanctuary Floor B*, and 2027 Grant Projection exporter."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --violet: #5b21b6;
+    --violet-tint: #f5f3ff;
+    --violet-border: #ddd6fe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.56;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 76px; display: flex; flex-direction: column; gap: 18px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.8px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .hero-mast {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--blue);
+    border-radius: 14px; padding: 22px 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.2px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--blue); font-weight: 800;
+  }
+  h1 {
+    margin: 6px 0 10px; font-size: 27px; line-height: 1.2; letter-spacing: -0.02em;
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .sub { margin: 0; color: var(--ink-soft); font-size: 14.6px; line-height: 1.58; max-width: 1050px; }
+
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: 12px; padding: 10px;
+  }
+  .tab-btn {
+    flex: 1 1 240px; min-height: 44px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+    border-radius: 8px; border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink) !important; color: #ffffff !important; border-color: var(--ink) !important; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  button {
+    min-height: 40px; background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-strong);
+    border-radius: 8px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { border-color: var(--red); color: var(--red); }
+  button.active { background: var(--red) !important; color: #ffffff !important; border-color: var(--red) !important; }
+  button.btn-green { background: var(--green); color: #ffffff; border-color: var(--green); }
+  button.btn-green:hover { background: #065f46; color: #ffffff; }
+  button.btn-blue { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  button.btn-blue:hover { background: #1e40af; color: #ffffff; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .grid4 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .card h2 {
+    margin: 0 0 10px; font-size: 17px; color: var(--ink); font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .panel-in { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; color: var(--ink); font-family: var(--mono); }
+  .kpi.red { color: var(--red); }
+  .kpi.green { color: var(--green); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.violet { color: var(--violet); }
+  .kpi.blue { color: var(--blue); }
+  .small { font-size: 12.3px; color: var(--muted); line-height: 1.48; }
+
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    font-family: var(--mono);
+  }
+  .badge.TRUE, .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.UNKNOWN, .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.FALSE, .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .badge.CONTRADICTORY, .badge.violet { background: var(--violet-tint); color: var(--violet); border: 1px solid var(--violet-border); }
+  .badge.blue { background: var(--blue-tint); color: var(--blue); border: 1px solid var(--blue-border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+  .field label { display: block; font-size: 11.5px; font-weight: 800; font-family: var(--mono); margin-bottom: 3px; color: var(--ink); }
+  .field input[type="text"], .field input[type="number"], .field select {
+    width: 100%; min-height: 40px; padding: 7px 10px; border: 1.5px solid var(--border-strong);
+    border-radius: 7px; font-size: 13.5px; font-family: inherit; background: #ffffff; color: var(--ink);
+  }
+
+  .slider-row { margin-bottom: 11px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; font-size: 12.2px; font-weight: 700;
+    color: var(--ink); margin-bottom: 3px; font-family: var(--mono);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.3px; background: #ffffff; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-family: var(--mono); font-size: 10.8px; text-transform: uppercase; font-weight: 800; }
+
+  canvas {
+    width: 100%; height: 225px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 10px; display: block;
+  }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-size: 11.8px; font-family: var(--mono); }
+  .hidden { display: none !important; }
+
+  .chk-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .chk-item {
+    display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); font-size: 12.6px;
+  }
+  .chk-item input { margin-top: 3px; transform: scale(1.15); }
+
+  .seal-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--ink);
+    border-radius: 12px; padding: 14px 18px; font-size: 12.4px;
+  }
+  .seal-bar a { color: var(--red); text-decoration: none; font-weight: 700; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a href="../uganda-coffee/index.html">Uganda Coffee</a>
+      <a href="../aladdin/index.html">Open-Source Aladdin</a>
+      <a href="../honesty-layer/index.html">Honesty Layer</a>
+      <a href="../lab/index.html">Rabbithole Lab</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE Home</a> / <strong>Dossier #013: The Gambia (Farato–Brikama) Co-op &amp; Corridor Workbench</strong></span>
+    <span>100% Offline-Ready · Zero Foreign Fees · Zero Uploaded Data</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero-mast">
+    <div class="eyebrow">DOSSIER #013 · WEST COAST REGION SOVEREIGN PUBLIC GOOD · FARATO &amp; BRIKAMA, THE GAMBIA</div>
+    <h1>Farato–Brikama Co-op, <code>GMD &harr; CFA</code> Corridor &amp; Grant Workbench</h1>
+    <p class="sub">
+      A free, <strong>100% offline</strong> phone &amp; laptop tool built for partner enterprises in <strong>Farato &amp; Brikama (Kombo South, The Gambia)</strong>—surviving
+      NAWEC power and internet cuts with zero cloud lock-in: (1) keeps <strong>zero-<em>riba</em> <em>osusu / kafo</em> savings, shop books &amp; diaspora building milestones</strong>
+      in 4 honest buckets with 1-click undo, (2) catches <strong>street-FX losses on Brikama &harr; Casamance (<code>Dalasi GMD &harr; CFA XOF</code>) trade</strong> and prints
+      bilingual English/French vouchers, and (3) separates the <strong>Family Compound Rice, CashPower &amp; School-Fee Floor (<code>B*</code>)</strong> while exporting
+      ready-to-submit <strong>26-Week Grant Projections</strong> for <strong>Jan 1, 2027 <code>TEFConnect</code> ($5,000)</strong>, <strong><code>SIE Fund Window 3</code></strong>, and <strong><code>WIDU Brusubi</code></strong>.
+    </p>
+    <div class="btns" style="margin-top:12px;margin-bottom:0;">
+      <button type="button" class="btn-blue" id="btn-toggle-guide">📖 New Here? Hide / Show the 90-Second Plain-English Guide</button>
+      <a href="./guide.html" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:8px;border:1.5px solid var(--border-strong);background:#ffffff;color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:none;">🖨️ Open Full Printable Layperson&rsquo;s Guide &amp; Local Grant Doors &rarr;</a>
+    </div>
+  </section>
+
+  <!-- BUILT-IN OFFLINE LAYPERSON GUIDE -->
+  <section class="card" id="layperson-guide" style="border-left:4px solid var(--blue);">
+    <h2>
+      <span>📖 Plain-English Starter Guide &amp; Honest-Broker Pact</span>
+      <span class="badge blue">100% GAMBIAN-OWNED GRANTS</span>
+    </h2>
+    <div class="grid2" style="grid-template-columns:1fr 1fr;">
+      <div class="panel-in">
+        <strong style="font-size:13.8px;display:block;margin-bottom:5px;">The Honest-Broker Ground Rule &amp; Why Farato–Brikama Is Special</strong>
+        <div class="small" style="color:var(--ink-soft);">
+          <strong>100% Local Ownership:</strong> Every grant listed in this kit (<code>TEF $5,000</code> opening <strong>Jan 1, 2027</strong>, <code>NEDI</code> at Westfield, <code>MoHERST SIE Fund Window 3</code>, and <code>WIDU</code> via <code>GYIN Gambia</code> right next door in Brusubi) is applied for <strong>100% in the Gambian partners&rsquo; own names</strong> for local computers, solar batteries, tools, and registration. Foreign software support takes <strong>$0 cut</strong> and stays free forever under <code>GNU AGPLv3</code>.<br/><br/>
+          <strong>Strategic Geography:</strong> Farato &amp; Brikama sit on the main South Bank road linking Banjul/Serekunda to <strong>USET Brikama</strong> (with the new free <strong>UNDP UniPod</strong> lab) and just <strong>25 km north of the Seleti border into Casamance, Senegal</strong>—where Gambian <code>Dalasi (GMD)</code> meets Senegalese <code>CFA Francs (XOF)</code>.
+        </div>
+      </div>
+      <div class="panel-in">
+        <strong style="font-size:13.8px;display:block;margin-bottom:5px;">What Each of the 3 Tabs Below Does in Everyday Words</strong>
+        <div class="small" style="color:var(--ink-soft);">
+          <strong>1. Tab 1 (4 Honest Ledger Buckets — Zero Interest / Zero Guesswork):</strong> Sorts <em>osusu / kafo</em> rotating savings, shop expenses, and diaspora building/solar milestones into 4 clear buckets: <strong>🟢 Green</strong> = verified receipt &amp; zero interest; <strong>🟡 Yellow</strong> = hold in escrow until supplier invoice/photo arrives; <strong>🔴 Red</strong> = blocked (predatory interest loan or over budget cap); <strong>🟣 Purple</strong> = duplicate receipt tag.<br/><br/>
+          <strong>2. Tab 2 (Brikama &harr; Casamance Border Money Radar):</strong> Shows exactly how many Dalasi you lose to informal Seleti border money-changers and downloads a 2-language (English + French <code>SYSCOHADA</code>) trade receipt.<br/><br/>
+          <strong>3. Tab 3 (Two Cash Envelopes + Grant Numbers):</strong> Protects the <strong>🛡️ Family Compound Rice, CashPower &amp; School-Fee Envelope (<code>B*</code>)</strong> first, and exports a clean <strong>26-Week Financial Projection CSV</strong> for Gambian grant applications!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" id="tbtn-1">1. Zero-Riba Osusu, Shop &amp; Escrow Books (4 Buckets)</button>
+    <button type="button" class="tab-btn" id="tbtn-2">2. Brikama &harr; Casamance (GMD &harr; CFA) Trade Radar</button>
+    <button type="button" class="tab-btn" id="tbtn-3">3. Compound Floor (B*) &amp; Jan 2027 Grant Readiness</button>
+  </div>
+
+  <!-- ==================== TAB 1: BELNAP ZERO-RIBA & ESCROW GATE ==================== -->
+  <section class="card" id="tab-1">
+    <h2>
+      <span>Tab 1 — 4-Bucket Zero-<em>Riba</em> <em>Osusu</em>, Shop &amp; Diaspora Milestone Gate</span>
+      <span class="badge green">ZERO-RIBA &amp; 1-CLICK UNDO</span>
+    </h2>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <div class="small">Replaces paper notebook disputes &amp; blurry WhatsApp quotes with SHA-256 receipts and 1-click <code>Iqalah</code> par undo.</div>
+      <div class="btns" style="margin:0;">
+        <button type="button" id="btn-undo-entry">↩ Undo Last Entry (Iqalah)</button>
+        <button type="button" id="btn-clear-entries">Clear Demo &amp; Start Blank Ledger</button>
+      </div>
+    </div>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small"><strong>🟢 GREEN BUCKET</strong> · Cleared (<code>TRUE</code>)</div>
+        <div class="kpi green" id="kpi-true-gmd">D57,000</div>
+        <div class="small" id="kpi-true-usd">~$792 USD · Verified &amp; zero-riba</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--amber);">
+        <div class="small"><strong>🟡 YELLOW BUCKET</strong> · Hold Escrow (<code>0</code>)</div>
+        <div class="kpi amber" id="kpi-unk-gmd">D28,000</div>
+        <div class="small">Waiting on supplier invoice / photo</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--red);">
+        <div class="small"><strong>🔴 RED BUCKET</strong> · Blocked (<code>FALSE</code>)</div>
+        <div class="kpi red" id="kpi-false-gmd">D25,000</div>
+        <div class="small">Has riba interest or exceeds cap</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--violet);">
+        <div class="small"><strong>🟣 PURPLE BUCKET</strong> · Conflict (<code>&top;</code>)</div>
+        <div class="kpi violet" id="kpi-conf-gmd">D15,000</div>
+        <div class="small">Duplicate tag or math conflict</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <strong style="display:block;margin-bottom:8px;font-size:14px;">Record Co-op, <em>Osusu</em> or Diaspora Milestone Entry</strong>
+        <div class="form-grid">
+          <div class="field"><label>Receipt / Voucher Tag</label><input type="text" id="in-rid" value="GM-BRK-205"/></div>
+          <div class="field"><label>Member / Supplier Code (Zero PII)</label><input type="text" id="in-party" value="KAFO-AWA-09"/></div>
+          <div class="field"><label>Amount in Dalasi (GMD)</label><input type="number" id="in-amt" step="100" value="18000"/></div>
+          <div class="field"><label>Approved Budget Cap (GMD)</label><input type="number" id="in-cap" step="100" value="20000" placeholder="Leave blank if unapproved"/></div>
+          <div class="field">
+            <label>Agreement Structure</label>
+            <select id="in-mode">
+              <option value="osusu_share">Osusu / Kafo Rotating Share (0% Riba)</option>
+              <option value="murabaha_cost_plus">Murabaha Transparent Cost-Plus (0% Riba)</option>
+              <option value="mudarabah_profit_share">Mudarabah Co-op Profit-Share (0% Riba)</option>
+              <option value="diaspora_escrow">Diaspora Solar / Build Milestone Escrow</option>
+              <option value="interest_loan">Interest-Bearing Loan (Blocked)</option>
+            </select>
+          </div>
+          <div class="field"><label>Interest Rate APR % (Must Be 0%)</label><input type="number" id="in-riba" step="0.5" value="0"/></div>
+        </div>
+        <div style="margin:10px 0;font-size:12.6px;">
+          <label><input type="checkbox" id="in-inv" checked/> Supplier Invoice or Solar/Build Milestone Photo Checked in Person</label>
+        </div>
+        <button type="button" class="btn-green" id="btn-add-entry" style="width:100%;font-size:13.5px;">+ Gate &amp; Post Entry to Co-op Ledger</button>
+      </div>
+
+      <div class="panel-in" style="overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:14px;">4-Bucket Co-op &amp; Escrow Journal</strong>
+          <button type="button" id="btn-dl-ledger-csv">⬇ Export Cleared Grant-Audit CSV</button>
+        </div>
+        <div class="small" style="font-family:var(--mono);margin:4px 0;" id="ledger-sha-line">Cleared Ledger SHA-256: computing...</div>
+        <table>
+          <thead>
+            <tr><th>Tag / Party</th><th>Dalasi / Cap</th><th>Structure</th><th>Bucket &amp; Action</th></tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: BRIKAMA <-> CASAMANCE GMD <-> XOF RADAR ==================== -->
+  <section class="card hidden" id="tab-2">
+    <h2>
+      <span>Tab 2 — Brikama &harr; Seleti &harr; Casamance (<code>GMD &harr; CFA XOF</code>) Corridor Radar</span>
+      <span class="badge red" id="fx-badge">CHECKING TRIPS</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Brikama is <strong>25 km from the Seleti border into Casamance, Senegal</strong>. When traders sell cashews, fish, produce, or solar/digital services in
+      <code>CFA Francs (XOF)</code> and change cash at bad roadside rates (e.g., <code>D108</code> instead of <code>D120</code> per <code>1,000 XOF</code>), profits silently bleed away.
+      Log each trip below—and download a <strong>bilingual English (Common-Law <code>GMD</code>) + French (<code>OHADA SYSCOHADA XOF</code>) trade voucher</strong>!
+    </p>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <strong style="display:block;margin-bottom:8px;font-size:14px;">Log Cross-Border Trade Trip &amp; Issue Bilingual Voucher</strong>
+        <div class="form-grid">
+          <div class="field"><label>Trip / Goods Label</label><input type="text" id="tr-id" value="Wk5-SolarKit-Ziguinchor"/></div>
+          <div class="field"><label>Stock / Purchase Cost (GMD)</label><input type="number" id="tr-cost" value="24000"/></div>
+          <div class="field"><label>Sale Revenue in Senegal (CFA XOF)</label><input type="number" id="tr-xof" value="265000"/></div>
+          <div class="field"><label>Changer Rate (GMD per 1,000 XOF)</label><input type="number" id="tr-rate" step="0.5" value="119.0"/></div>
+          <div class="field"><label>Fair Mid-Rate (GMD per 1,000 XOF)</label><input type="number" id="tr-fair" step="0.5" value="120.0"/></div>
+          <div class="field"><label>Transport &amp; Border Fees (GMD)</label><input type="number" id="tr-fees" value="2000"/></div>
+        </div>
+        <div class="btns" style="margin-top:10px;">
+          <button type="button" class="btn-green" id="btn-add-trip">+ Add Corridor Trip</button>
+          <button type="button" class="btn-blue" id="btn-dl-bilingual">⬇ Bilingual EN/FR (GMD + SYSCOHADA XOF) Voucher</button>
+          <button type="button" id="btn-reset-trips">Reset Demo Trips</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Trip</th><th>Net Margin</th><th>Street-FX Loss</th><th>CUSUM</th></tr>
+          </thead>
+          <tbody id="trip-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <canvas id="trip-canvas" width="640" height="235"></canvas>
+        <div class="panel-in" id="trip-explain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: COMPOUND FLOOR B* & GRANT READINESS ==================== -->
+  <section class="card hidden" id="tab-3">
+    <h2>
+      <span>Tab 3 — Two Cash Envelopes (<code>B*</code> in <code>GMD</code> &amp; <code>USD</code>) &amp; 2027 Grant Readiness</span>
+      <span class="badge green">JAN 1, 2027 TEF &amp; SIE READY</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      A family enterprise in Farato or Brikama can <strong>never</strong> risk compound rice bags, NAWEC CashPower electricity tokens, or children&rsquo;s school fees
+      when a customer pays 3 weeks late or a solar inverter needs repair. Across <code>1,000</code> 26-week heavy-tailed seasons, this solver separates
+      <strong>Envelope 1 (Untouchable Compound Reserve <code>B*</code>)</strong> from <strong>Envelope 2 (Safe Business Working Capital)</strong>—and exports a
+      <strong>26-Week Financial Projection CSV</strong> ready for Gambian startup grant applications.
+    </p>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small"><strong>🛡️ ENVELOPE 1:</strong> Compound Floor (<code>B*</code>)</div>
+        <div class="kpi green" id="cmp-bstar-gmd">D50,000 GMD</div>
+        <div class="small" id="cmp-bstar-usd">$694 USD (Keep untouched for family)</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--blue);">
+        <div class="small"><strong>🛠️ ENVELOPE 2:</strong> Safe Business Float</div>
+        <div class="kpi blue" id="cmp-float-gmd">D95,000 GMD</div>
+        <div class="small" id="cmp-float-usd">$1,319 USD safe for stock &amp; ops</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">6-Month Compound Shortfall Risk</div>
+        <div class="kpi green" id="cmp-prisk">0.0%</div>
+        <div class="small">Target ceiling: <code>&le; 5.0%</code></div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Nearest Major Grant Window</div>
+        <div class="kpi amber" style="font-size:17px;">Jan 1, 2027</div>
+        <div class="small">TEFConnect $5,000 (~D360,000)</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <div class="slider-row">
+          <label><span>Total Cash on Hand (Compound + Business)</span><span id="lbl-gcash">D145,000</span></label>
+          <input type="range" id="sl-gcash" min="15000" max="500000" step="5000" value="145000"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Weekly Compound Food, Rice &amp; CashPower</span><span id="lbl-gwk">D6,500 / wk</span></label>
+          <input type="range" id="sl-gwk" min="2000" max="25000" step="500" value="6500"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Term School Fees &amp; Uniforms (Wk 6)</span><span id="lbl-gterm">D18,000</span></label>
+          <input type="range" id="sl-gterm" min="0" max="80000" step="1000" value="18000"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Expected Weekly Shop / Bureau Net Margin</span><span id="lbl-gnode">D9,200 / wk</span></label>
+          <input type="range" id="sl-gnode" min="2000" max="35000" step="400" value="9200"/>
+        </div>
+        <div class="slider-row" style="margin-bottom:10px;">
+          <label><span>Client 3-Week Late Payment Risk</span><span id="lbl-gdelay">14% / wk</span></label>
+          <input type="range" id="sl-gdelay" min="0" max="40" step="1" value="14"/>
+        </div>
+        <button type="button" class="btn-blue" id="btn-dl-grant-proj" style="width:100%;">⬇ Download 26-Week Financial Projections CSV (For TEF / SIE / WIDU)</button>
+        <p class="small" id="cmp-guidance" style="color:var(--ink-soft);margin:10px 0 0;"></p>
+      </div>
+
+      <div class="panel-in">
+        <strong style="font-size:14.5px;display:block;margin-bottom:4px;">Farato &amp; Brikama 6-Step Local Grant Checklist (100% Partner-Owned)</strong>
+        <div class="small">Check off steps locally on your phone as your team completes them:</div>
+        <div class="chk-list">
+          <label class="chk-item"><input type="checkbox"/> <span><strong>Step 1 — Register the Business (Step Zero!):</strong> Register at the <strong>Registrar of Companies (Banjul) + GRA TIN</strong>. Required before SIE Fund, TEF disbursement, or WIDU can pay out.</span></label>
+          <label class="chk-item"><input type="checkbox"/> <span><strong>Step 2 — Open <code>TEFConnect.com</code> Account Before Jan 1, 2027:</strong> <strong>Tony Elumelu Foundation ($5,000 USD / ~D360,000 non-refundable seed grant)</strong> opens <strong>Jan 1 – Mar 1, 2027</strong> for founders 18+ (0–3 yr business).</span></label>
+          <label class="chk-item"><input type="checkbox"/> <span><strong>Step 3 — Enroll in NEDI Training (Jawara Plaza, Westfield):</strong> Earns the official entrepreneurship certificate required for <strong>NEDI (~D50,000 historical mini-grants)</strong>; covers youth 18–35 &amp; women 35+.</span></label>
+          <label class="chk-item"><input type="checkbox"/> <span><strong>Step 4 — Check MoHERST SIE Fund Window 3 (<code>sief.moherst.gov.gm</code>):</strong> <strong>$2,000–$2,758 USD</strong> ICT startup grant (citizens 18–35 with registered business + projections CSV from the blue button).</span></label>
+          <label class="chk-item"><input type="checkbox"/> <span><strong>Step 5 — WIDU Africa via GYIN Gambia (Brusubi — Right Next Door!):</strong> Actively onboarding to March 2027 (<strong>&euro;3,000–&euro;5,000 grant</strong> + 3 free coaching sessions) <em>if</em> a relative/friend living in Europe acts as 25% diaspora co-sponsor.</span></label>
+          <label class="chk-item"><input type="checkbox"/> <span><strong>Step 6 — Visit UNDP UniPod at USET (Kanifing / Brikama Ecosystem):</strong> Opened Nov 18, 2026 — free workspace, AI/fab lab, and Africell internet (facility resource, not a cash grant).</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHA-256 SEAL -->
+  <section class="card">
+    <h2>
+      <span>Offline Python Verifier &amp; WebCrypto SHA-256 Receipt</span>
+      <span class="badge green">probabilistic_structural (&square;)</span>
+    </h2>
+    <div class="seal-bar">
+      <div>
+        <strong>Save Once, Run Offline Through Any NAWEC Outage:</strong> Tap <em>Save Page As</em> on Android/Windows, or verify
+        <a href="./gambia_coop_corridor_engine.py" download>gambia_coop_corridor_engine.py</a> against <a href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>:
+        <div id="sha-status" class="small" style="font-family:var(--mono);margin-top:4px;color:var(--muted);">Click &ldquo;Verify SHA-256 in Browser&rdquo; when online to check cryptographic integrity.</div>
+      </div>
+      <button type="button" id="btn-verify-sha" class="active">Verify SHA-256 in Browser</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  var FX_USD = 72.0;
+
+  var DEMO_ENTRIES = [
+    { rid: "GM-BRK-201", party: "KAFO-FATOU-03", mode: "osusu_share", amt: 15000, cap: 20000, riba: 0, inv: true },
+    { rid: "GM-FAR-202", party: "SOLAR-LIFEPO4-01", mode: "murabaha_cost_plus", amt: 42000, cap: 45000, riba: 0, inv: true },
+    { rid: "GM-FAR-203", party: "MASON-ROOF-07", mode: "diaspora_escrow", amt: 28000, cap: 30000, riba: 0, inv: false },
+    { rid: "GM-BRK-204", party: "MICROLOAN-SHARK", mode: "interest_loan", amt: 25000, cap: 30000, riba: 28, inv: true },
+    { rid: "GM-BRK-201", party: "KAFO-FATOU-03", mode: "osusu_share", amt: 15000, cap: 20000, riba: 0, inv: true }
+  ];
+
+  var entries = DEMO_ENTRIES.map(function(x) { return Object.assign({}, x); });
+  var undoStack = [];
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function csvCell(val) {
+    var s = String(val == null ? "" : val).replace(/"/g, '""');
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s + '"';
+  }
+
+  function classifyEntry(e, seen) {
+    if (!Number.isFinite(e.amt) || e.amt <= 0) {
+      return { belnap: "CONTRADICTORY", reason: "Invalid or non-positive Dalasi amount." };
+    }
+    if (e.rid && seen.has(e.rid)) {
+      return { belnap: "CONTRADICTORY", reason: "Duplicate receipt tag '" + e.rid + "' — blocked against double payout." };
+    }
+    if (e.cap !== null && (!Number.isFinite(e.cap) || e.cap <= 0)) {
+      return { belnap: "CONTRADICTORY", reason: "Invalid budget cap number." };
+    }
+    if (!Number.isFinite(e.riba) || e.riba < 0 || e.riba > 500) {
+      return { belnap: "CONTRADICTORY", reason: "Invalid APR % number." };
+    }
+    if (e.riba > 0 || e.mode === "interest_loan") {
+      return { belnap: "FALSE", reason: "Riba interest (" + e.riba.toFixed(1) + "% APR) blocked — use Murabaha cost-plus or profit-share." };
+    }
+    if (e.cap !== null && e.amt > e.cap) {
+      return { belnap: "FALSE", reason: "D" + Math.round(e.amt).toLocaleString() + " exceeds approved cap D" + Math.round(e.cap).toLocaleString() + "." };
+    }
+    var miss = [];
+    if (!e.rid) miss.push("receipt tag");
+    if (!e.party) miss.push("member/supplier code");
+    if (e.cap === null) miss.push("approved cap");
+    if (!e.inv) miss.push("invoice / milestone photo");
+    if (miss.length > 0) {
+      return { belnap: "UNKNOWN", reason: "Hold escrow — missing: " + miss.join(", ") + "." };
+    }
+    seen.add(e.rid);
+    return { belnap: "TRUE", reason: "Verified & zero-riba (within D" + Math.round(e.cap).toLocaleString() + " cap)." };
+  }
+
+  async function renderLedger() {
+    var seen = new Set();
+    var gTrue = 0, gUnk = 0, gFalse = 0, gConf = 0;
+    var cleanRows = [];
+    var tb = document.getElementById("ledger-tbody");
+    tb.innerHTML = "";
+
+    entries.forEach(function(e) {
+      var v = classifyEntry(e, seen);
+      var safeAmt = (Number.isFinite(e.amt) && e.amt > 0) ? e.amt : 0;
+      if (v.belnap === "TRUE") { gTrue += safeAmt; cleanRows.push(e); }
+      else if (v.belnap === "UNKNOWN") gUnk += safeAmt;
+      else if (v.belnap === "FALSE") gFalse += safeAmt;
+      else gConf += safeAmt;
+
+      var capTxt = (e.cap !== null && Number.isFinite(e.cap)) ? "Cap D" + Math.round(e.cap).toLocaleString() : "<em>no cap</em>";
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td><strong>" + esc(e.rid) + "</strong><br/><span class='small'>" + esc(e.party) + "</span></td>"
+        + "<td><strong>D" + Math.round(safeAmt).toLocaleString() + "</strong><br/><span class='small'>" + capTxt + "</span></td>"
+        + "<td><code>" + esc(e.mode) + "</code><br/><span class='small'>" + (e.inv ? "Proof checked" : "<em>No photo/invoice</em>") + "</span></td>"
+        + "<td><span class='badge " + v.belnap + "'>" + v.belnap + "</span><div class='small' style='margin-top:3px;'>" + esc(v.reason) + "</div></td>";
+      tb.appendChild(tr);
+    });
+
+    document.getElementById("kpi-true-gmd").textContent = "D" + Math.round(gTrue).toLocaleString();
+    document.getElementById("kpi-true-usd").textContent = "~$" + Math.round(gTrue / FX_USD).toLocaleString() + " USD · Verified & zero-riba";
+    document.getElementById("kpi-unk-gmd").textContent = "D" + Math.round(gUnk).toLocaleString();
+    document.getElementById("kpi-false-gmd").textContent = "D" + Math.round(gFalse).toLocaleString();
+    document.getElementById("kpi-conf-gmd").textContent = "D" + Math.round(gConf).toLocaleString();
+
+    if (window.crypto && crypto.subtle) {
+      var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(cleanRows)));
+      var hex = Array.from(new Uint8Array(digest)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      document.getElementById("ledger-sha-line").textContent = "Cleared Ledger SHA-256 (" + cleanRows.length + " entries): " + hex.slice(0, 28) + "...";
+    }
+  }
+
+  document.getElementById("btn-add-entry").addEventListener("click", function() {
+    var amt = parseFloat(document.getElementById("in-amt").value);
+    if (!(amt > 0)) return;
+    undoStack.push(JSON.parse(JSON.stringify(entries)));
+    var capRaw = document.getElementById("in-cap").value.trim();
+    var ribaRaw = document.getElementById("in-riba").value.trim();
+    entries.unshift({
+      rid: document.getElementById("in-rid").value.trim() || ("GM-" + (200 + entries.length + 1)),
+      party: document.getElementById("in-party").value.trim(),
+      mode: document.getElementById("in-mode").value,
+      amt: amt,
+      cap: capRaw === "" ? null : parseFloat(capRaw),
+      riba: ribaRaw === "" ? 0 : parseFloat(ribaRaw),
+      inv: document.getElementById("in-inv").checked
+    });
+    document.getElementById("in-rid").value = "GM-BRK-" + (201 + entries.length + 1);
+    renderLedger();
+  });
+
+  document.getElementById("btn-undo-entry").addEventListener("click", function() {
+    if (undoStack.length > 0) { entries = undoStack.pop(); renderLedger(); }
+  });
+  document.getElementById("btn-clear-entries").addEventListener("click", function() {
+    undoStack.push(JSON.parse(JSON.stringify(entries)));
+    entries = [];
+    renderLedger();
+  });
+
+  document.getElementById("btn-dl-ledger-csv").addEventListener("click", function() {
+    var seen = new Set();
+    var clean = entries.filter(function(e) { return classifyEntry(e, seen).belnap === "TRUE"; });
+    var lines = ["Receipt_Tag,Party_Code,Contract_Mode,Amount_GMD,Budget_Cap_GMD,Riba_APR_Pct,Invoice_Verified"];
+    clean.forEach(function(e) {
+      lines.push([csvCell(e.rid), csvCell(e.party), csvCell(e.mode), e.amt.toFixed(2), e.cap.toFixed(2), "0.0", "true"].join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_cleared_ledger.csv"; a.click();
+  });
+
+  // --- TAB 2: BRIKAMA <-> CASAMANCE GMD <-> XOF CORRIDOR ---
+  var DEMO_TRIPS = [
+    { id: "Wk1-Cashew-Ziguinchor", cost: 24000, xof: 265000, rate: 119.0, fees: 2100 },
+    { id: "Wk2-SmokedFish-Seleti", cost: 24000, xof: 262000, rate: 118.5, fees: 2200 },
+    { id: "Wk3-BadChanger-Seleti", cost: 24000, xof: 255000, rate: 108.0, fees: 2800 },
+    { id: "Wk4-BadChanger-Seleti", cost: 24000, xof: 252000, rate: 107.0, fees: 2900 }
+  ];
+  var trips = DEMO_TRIPS.map(function(x) { return Object.assign({}, x); });
+
+  function renderTrips() {
+    var fair = parseFloat(document.getElementById("tr-fair").value) || 120.0;
+    var mu0 = 22.0, sig = 4.0, kSlack = 2.0, hThresh = 16.0;
+    var cNeg = 0.0, firstAlarm = null, totBleed = 0.0;
+    var tb = document.getElementById("trip-tbody");
+    tb.innerHTML = "";
+    var margins = [];
+
+    trips.forEach(function(t) {
+      var grossGmd = (t.xof / 1000.0) * t.rate;
+      var bleed = Math.max(0.0, (t.xof / 1000.0) * (fair - t.rate));
+      totBleed += bleed;
+      var netGmd = grossGmd - t.cost - t.fees;
+      var mPct = (netGmd / t.cost) * 100.0;
+      cNeg = Math.max(0.0, cNeg + (mu0 - kSlack) - mPct);
+      var alarm = cNeg > hThresh;
+      if (alarm && !firstAlarm) firstAlarm = t.id;
+      margins.push(mPct);
+
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td><strong>" + esc(t.id) + "</strong><br/><span class='small'>" + Math.round(t.xof).toLocaleString() + " XOF @ D" + t.rate.toFixed(1) + "</span></td>"
+        + "<td><strong>" + mPct.toFixed(1) + "%</strong><br/><span class='small'>Net D" + Math.round(netGmd).toLocaleString() + "</span></td>"
+        + "<td>" + (bleed > 100 ? "<span style='color:#cc1f1f;font-weight:800;'>D" + Math.round(bleed).toLocaleString() + " lost</span>" : "D" + Math.round(bleed)) + "</td>"
+        + "<td><span class='badge " + (alarm ? "red" : "green") + "'>" + cNeg.toFixed(1) + (alarm ? " ALARM" : " OK") + "</span></td>";
+      tb.appendChild(tr);
+    });
+
+    var fb = document.getElementById("fx-badge");
+    var ex = document.getElementById("trip-explain");
+    if (firstAlarm) {
+      fb.className = "badge red"; fb.textContent = "FX / MARGIN BLEED (" + firstAlarm + ")";
+      ex.innerHTML = "<strong style='color:#991b1b;'>Corridor Margin Bleed Caught on <code>" + esc(firstAlarm) + "</code> (Total FX Loss: D" + Math.round(totBleed).toLocaleString() + "):</strong> Informal border exchange rates below <code>D" + fair.toFixed(1) + " / 1,000 XOF</code> ate your profit. Pool co-op CFA conversions through licensed Brikama/Serekunda bureaus or settle directly in inventory.";
+    } else {
+      fb.className = "badge green"; fb.textContent = "CORRIDOR HEALTHY";
+      ex.innerHTML = "<strong style='color:#047857;'>Corridor Margin Healthy:</strong> Net margin tracking near <code>" + mu0.toFixed(0) + "%</code> target.";
+    }
+    drawTripCanvas(margins, mu0);
+  }
+
+  function drawTripCanvas(vals, mu0) {
+    var cv = document.getElementById("trip-canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 52, padR = 20, padT = 28, padB = 34;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var minY = Math.min(0, Math.min.apply(null, vals) - 4);
+    var maxY = Math.max(mu0 + 8, Math.max.apply(null, vals) + 4);
+    var yOf = function(v) { return padT + ((maxY - v) / (maxY - minY)) * ph; };
+    var xOf = function(i) { return padL + (vals.length <= 1 ? 0.5 : i / (vals.length - 1)) * pw; };
+
+    ctx.strokeStyle = "#e5e7eb"; ctx.font = "11px Consolas, monospace"; ctx.fillStyle = "#52525b";
+    for (var g = 0; g <= 4; g++) {
+      var v = minY + (g / 4.0) * (maxY - minY);
+      var y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(v.toFixed(0) + "%", 10, y + 4);
+    }
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#047857";
+    ctx.beginPath(); ctx.moveTo(padL, yOf(mu0)); ctx.lineTo(W - padR, yOf(mu0)); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.6; ctx.beginPath();
+    vals.forEach(function(v, i) { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
+    ctx.stroke();
+    vals.forEach(function(v, i) {
+      ctx.fillStyle = "#111111"; ctx.beginPath(); ctx.arc(xOf(i), yOf(v), 4.5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#111111"; ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.fillText("Brikama <-> Casamance Net Margin % (Dashed Green = +22% Target)", padL, 16);
+  }
+
+  document.getElementById("btn-add-trip").addEventListener("click", function() {
+    var c = parseFloat(document.getElementById("tr-cost").value);
+    var x = parseFloat(document.getElementById("tr-xof").value);
+    var r = parseFloat(document.getElementById("tr-rate").value);
+    var f = parseFloat(document.getElementById("tr-fees").value) || 0;
+    if (!(c > 0 && x >= 0 && r > 0 && f >= 0)) return;
+    trips.push({ id: document.getElementById("tr-id").value || ("Trip-" + (trips.length + 1)), cost: c, xof: x, rate: r, fees: f });
+    renderTrips();
+  });
+  document.getElementById("btn-reset-trips").addEventListener("click", function() {
+    trips = DEMO_TRIPS.map(function(x) { return Object.assign({}, x); });
+    renderTrips();
+  });
+  document.getElementById("tr-fair").addEventListener("input", renderTrips);
+
+  document.getElementById("btn-dl-bilingual").addEventListener("click", function() {
+    var tid = document.getElementById("tr-id").value || "Corridor-Lot";
+    var c = parseFloat(document.getElementById("tr-cost").value) || 0;
+    var x = parseFloat(document.getElementById("tr-xof").value) || 0;
+    var r = parseFloat(document.getElementById("tr-rate").value) || 120;
+    var f = parseFloat(document.getElementById("tr-fees").value) || 0;
+    var gGross = (x / 1000.0) * r;
+    var txt = [
+      "====================================================================",
+      "BILATERAL SENEGAMBIA TRADE VOUCHER / PIECE COMPTABLE SYSCOHADA",
+      "Corridor: Farato-Brikama (The Gambia) <-> Seleti-Casamance (Senegal)",
+      "====================================================================",
+      "Reference / Piece ID : " + tid,
+      "",
+      "[EN - COMMON LAW / IFRS-SME BOOKING (THE GAMBIA - GMD)]",
+      "  Purchase / Cost of Goods (Dr Inventory) : D " + c.toFixed(2) + " GMD",
+      "  Transport & Customs Clearance           : D " + f.toFixed(2) + " GMD",
+      "  Gross Settlement Received (@ D" + r.toFixed(2) + "/1k) : D " + gGross.toFixed(2) + " GMD",
+      "  Net Realized Operating Surplus          : D " + (gGross - c - f).toFixed(2) + " GMD",
+      "",
+      "[FR - OHADA / SYSCOHADA REVISE (SENEGAL / UEMOA - XOF)]",
+      "  Compte 701 - Ventes de marchandises     : " + x.toFixed(0) + " FCFA (XOF)",
+      "  Compte 601/61 - Achats & Transport eq.  : " + (((c + f) / r) * 1000.0).toFixed(0) + " FCFA (XOF)",
+      "  Taux de conversion applique             : 1 000 XOF = " + r.toFixed(2) + " GMD",
+      "  Regime : Zero-Riba / Reglement au comptant verifie",
+      "===================================================================="
+    ].join("\n");
+    var blob = new Blob([txt + "\n"], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "brikama_casamance_voucher_EN_FR.txt"; a.click();
+  });
+
+  // --- TAB 3: COMPOUND SANCTUARY B* & 26-WEEK GRANT PROJECTIONS ---
+  function mulberry32(seed) {
+    var state = seed >>> 0;
+    return function() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ ((t + (Math.imul(t ^ (t >>> 7), t | 61) >>> 0)) >>> 0)) >>> 0;
+      t = (t ^ (t >>> 14)) >>> 0;
+      return t / 4294967296.0;
+    };
+  }
+
+  var lastGrantParams = null;
+
+  function runCompoundSim() {
+    var cash0 = parseFloat(document.getElementById("sl-gcash").value);
+    var wkCare = parseFloat(document.getElementById("sl-gwk").value);
+    var termFee = parseFloat(document.getElementById("sl-gterm").value);
+    var nodeM = parseFloat(document.getElementById("sl-gnode").value);
+    var pDelay = parseFloat(document.getElementById("sl-gdelay").value) / 100.0;
+
+    document.getElementById("lbl-gcash").textContent = "D" + Math.round(cash0).toLocaleString();
+    document.getElementById("lbl-gwk").textContent = "D" + Math.round(wkCare).toLocaleString() + " / wk";
+    document.getElementById("lbl-gterm").textContent = "D" + Math.round(termFee).toLocaleString();
+    document.getElementById("lbl-gnode").textContent = "D" + Math.round(nodeM).toLocaleString() + " / wk";
+    document.getElementById("lbl-gdelay").textContent = Math.round(pDelay * 100) + "% / wk";
+
+    var rand = mulberry32(42);
+    var nSims = 1000, H = 26, repScale = 8500.0;
+    var reqs = [], mins = [];
+
+    for (var s = 0; s < nSims; s++) {
+      var delayed = new Array(H + 5).fill(0.0);
+      var cash = cash0, minC = cash0, cum = 0.0, minCum = 0.0;
+      for (var wk = 1; wk <= H; wk++) {
+        var need = wkCare + (wk === 6 ? termFee : 0.0);
+        var powerDrag = nodeM * 0.25 * 0.20 * (0.8 + 0.4 * rand());
+        var gross = nodeM * (0.75 + 0.50 * rand());
+        var inflow = 0.0;
+        if (rand() < pDelay) { delayed[wk + 3] += 0.85 * gross; inflow = delayed[wk]; }
+        else { inflow = gross + delayed[wk]; }
+        var repair = 0.0;
+        if (rand() < 0.06) {
+          var u = Math.min(0.9999, Math.max(1e-6, rand()));
+          repair = Math.min(repScale * 9.0, repScale * Math.pow(-Math.log(1.0 - u), 1.0 / 0.75));
+        }
+        var d = inflow - need - powerDrag - repair;
+        cum += d; if (cum < minCum) minCum = cum;
+        cash += d; if (cash < minC) minC = cash;
+      }
+      reqs.push(Math.max(0.0, -minCum));
+      mins.push(minC);
+    }
+
+    reqs.sort(function(a, b) { return a - b; });
+    var rawB = reqs[Math.min(nSims - 1, Math.round(0.95 * nSims))];
+    var bStar = rawB > 0 ? Math.ceil((rawB + 100.0) / 500.0) * 500.0 : 0.0;
+    var safeFloat = Math.max(0.0, cash0 - bStar);
+    var pShort = mins.filter(function(m) { return m < 0.0; }).length / nSims;
+
+    lastGrantParams = { cash0: cash0, wkCare: wkCare, termFee: termFee, nodeM: nodeM, bStar: bStar, safeFloat: safeFloat };
+
+    document.getElementById("cmp-bstar-gmd").textContent = "D" + Math.round(bStar).toLocaleString() + " GMD";
+    document.getElementById("cmp-bstar-usd").textContent = "$" + (bStar / FX_USD).toFixed(0) + " USD (Keep untouched for family)";
+    document.getElementById("cmp-float-gmd").textContent = "D" + Math.round(safeFloat).toLocaleString() + " GMD";
+    document.getElementById("cmp-float-usd").textContent = "$" + (safeFloat / FX_USD).toFixed(0) + " USD safe for stock & ops";
+    var prEl = document.getElementById("cmp-prisk");
+    prEl.textContent = (pShort * 100).toFixed(1) + "%";
+    prEl.className = "kpi " + (pShort <= 0.05 ? "green" : "red");
+
+    var gEl = document.getElementById("cmp-guidance");
+    if (cash0 >= bStar) {
+      gEl.innerHTML = "<strong>Compound Protected (&le;5% 6-month risk):</strong> Keep <strong>D" + Math.round(bStar).toLocaleString() + " GMD</strong> ($" + (bStar / FX_USD).toFixed(0) + " USD) ring-fenced for family rice, CashPower, and Week-6 school fees. You can safely deploy up to <strong>D" + Math.round(safeFloat).toLocaleString() + " GMD</strong> ($" + (safeFloat / FX_USD).toFixed(0) + " USD) into shop inventory, solar kits, or corridor stock.";
+    } else {
+      var gap = bStar - cash0;
+      gEl.innerHTML = "<strong style='color:#991b1b;'>Compound Reserve Short by D" + Math.round(gap).toLocaleString() + " GMD ($" + (gap / FX_USD).toFixed(0) + " USD):</strong> Avoid locking cash in slow-moving stock until the family food &amp; school-fee cushion reaches <code>B*</code>.";
+    }
+  }
+
+  document.getElementById("btn-dl-grant-proj").addEventListener("click", function() {
+    if (!lastGrantParams) runCompoundSim();
+    var p = lastGrantParams;
+    var lines = ["Week,Opening_Business_Float_GMD,Projected_Net_Margin_GMD,Power_And_Maint_Reserve_GMD,Compound_Draw_GMD,Term_School_Fee_GMD,Closing_Balance_GMD,Closing_Balance_USD"];
+    var bal = p.cash0;
+    for (var w = 1; w <= 26; w++) {
+      var openB = bal;
+      var rev = p.nodeM;
+      var maint = Math.round(p.nodeM * 0.10);
+      var tf = (w === 6) ? p.termFee : 0;
+      bal = openB + rev - maint - p.wkCare - tf;
+      lines.push([w, Math.round(openB), Math.round(rev), maint, Math.round(p.wkCare), Math.round(tf), Math.round(bal), (bal / FX_USD).toFixed(2)].join(","));
+    }
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_26wk_grant_projections.csv"; a.click();
+  });
+
+  ["sl-gcash", "sl-gwk", "sl-gterm", "sl-gnode", "sl-gdelay"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", runCompoundSim);
+  });
+
+  document.getElementById("btn-toggle-guide").addEventListener("click", function() {
+    document.getElementById("layperson-guide").classList.toggle("hidden");
+  });
+
+  [1, 2, 3].forEach(function(n) {
+    document.getElementById("tbtn-" + n).addEventListener("click", function() {
+      [1, 2, 3].forEach(function(k) {
+        document.getElementById("tbtn-" + k).classList.toggle("active", k === n);
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== n);
+      });
+      if (n === 2) renderTrips();
+      if (n === 3) runCompoundSim();
+    });
+  });
+
+  document.getElementById("btn-verify-sha").addEventListener("click", async function() {
+    var out = document.getElementById("sha-status");
+    out.textContent = "Hashing ./gambia_coop_corridor_engine.py via WebCrypto SHA-256...";
+    try {
+      var mRes = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
+      if (!mRes.ok) throw new Error("MANIFEST_SHA256.json HTTP " + mRes.status);
+      var manifest = await mRes.json();
+      var pyRes = await fetch("./gambia_coop_corridor_engine.py", { cache: "no-store" });
+      if (!pyRes.ok) throw new Error("gambia_coop_corridor_engine.py HTTP " + pyRes.status);
+      var buf = await pyRes.arrayBuffer();
+      var hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      var hex = Array.from(new Uint8Array(hashBuf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var expected = manifest.files["gambia_coop_corridor_engine.py"];
+      if (hex === expected) { out.style.color = "#047857"; out.textContent = "PASS (SHA-256 MATCH): " + hex; }
+      else { out.style.color = "#cc1f1f"; out.textContent = "MISMATCH: " + hex + " vs " + expected; }
+    } catch (err) {
+      out.style.color = "#b45309";
+      out.textContent = "Online fetch required for manifest check (all 3 co-op tabs above work 100% offline): " + err.message;
+    }
+  });
+
+  renderLedger();
+  renderTrips();
+  runCompoundSim();
+})();
+</script>
+</body>
+</html>
