@@ -185,6 +185,7 @@
       (3) separates the <strong>Children&rsquo;s Untouchable Food &amp; School-Fee Envelope (<code>B*</code>)</strong> from safe coffee-buying cash.
     </p>
     <div class="btns" style="margin-top:12px;margin-bottom:0;">
+      <a href="./kasese.html" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:8px;border:1.5px solid #14532d;background:#14532d;color:#ffffff;font-size:12.5px;font-weight:800;text-decoration:none;">📱 Small Buyer? Open Kasese / Rwenzori Arabica Offline Phone Book &rarr;</a>
       <button type="button" class="btn-green" id="btn-toggle-guide">📖 New Here? Hide / Show the 90-Second Plain-English Guide</button>
       <a href="./guide.html" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:8px;border:1.5px solid var(--border-strong);background:#ffffff;color:var(--ink);font-size:12.5px;font-weight:700;text-decoration:none;">🖨️ Open Full Printable Layperson&rsquo;s Guide &amp; Dictionary &rarr;</a>
     </div>
@@ -232,7 +233,8 @@
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
       <div class="btns" style="margin:0;">
         <button type="button" class="mode-btn active" data-mode="robusta_kiboko">Robusta (Kiboko &rarr; FAQ, &le;13.0% moist)</button>
-        <button type="button" class="mode-btn" data-mode="arabica_parchment">Arabica (Parchment &rarr; Green, &le;12.5% moist)</button>
+        <button type="button" class="mode-btn" data-mode="arabica_parchment">Arabica WUGAR (Parchment &rarr; Green, &le;12.5%)</button>
+        <button type="button" class="mode-btn" data-mode="arabica_drugar">Arabica DRUGAR (Dry Cherry &rarr; Green, &le;13.0%)</button>
       </div>
       <div class="btns" style="margin:0;">
         <button type="button" id="btn-undo-sack">↩ Undo Last Entry</button>
@@ -439,7 +441,8 @@
 
   var SPECS = {
     robusta_kiboko: { label: "ROBUSTA (Kiboko <= 13.0%)", maxM: 13.0, stdM: 12.0, mu0: 53.0, sig: 2.0 },
-    arabica_parchment: { label: "ARABICA (Parchment <= 12.5%)", maxM: 12.5, stdM: 11.5, mu0: 79.0, sig: 1.8 }
+    arabica_parchment: { label: "ARABICA WUGAR (Parchment <= 12.5%)", maxM: 12.5, stdM: 11.5, mu0: 79.0, sig: 1.8 },
+    arabica_drugar: { label: "ARABICA DRUGAR (Dry Cherry <= 13.0%)", maxM: 13.0, stdM: 12.5, mu0: 52.0, sig: 2.0 }
   };
   var curMode = "robusta_kiboko";
 

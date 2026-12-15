@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#14532d"/>
+  <path d="M56 368 L184 188 L268 292 L348 204 L456 368 Z" fill="#166534"/>
+  <path d="M184 188 L224 238 L194 248 L166 226 Z" fill="#dcfce7" opacity="0.85"/>
+  <ellipse cx="256" cy="276" rx="92" ry="122" transform="rotate(-18 256 276)" fill="#fef3c7" stroke="#78350f" stroke-width="18"/>
+  <path d="M226 164 C264 230, 248 318, 286 388" fill="none" stroke="#78350f" stroke-width="18" stroke-linecap="round"/>
+  <rect x="116" y="396" width="280" height="54" rx="27" fill="#dcfce7"/>
+  <text x="256" y="432" font-family="system-ui,sans-serif" font-size="30" font-weight="800" text-anchor="middle" fill="#14532d">KASESE ARABICA</text>
+</svg>

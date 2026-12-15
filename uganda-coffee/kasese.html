@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#14532d"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Kasese Coffee"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'"/>
+<title>Kasese / Rwenzori Arabica Phone Book (100% Offline Android Chrome)</title>
+<meta name="description" content="100% offline Android Chrome pocket book for Kasese, Rwenzori Arabica small buyers (500,000-1,000,000 UGX daily float): separate school-fees &amp; food money from coffee float, quarantine wet WUGAR parchment and DRUGAR dry cherry sacks by hand/bite test without a moisture meter, and learn Arabica hulling yields."/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png"/>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="./icon-192.png"/>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --card: #ffffff;
+    --soft: #f1efe8;
+    --border: #d6d3cb;
+    --border-strong: #9ca3af;
+    --ink: #111827;
+    --ink-soft: #374151;
+    --muted: #57534e;
+    --green: #14532d;
+    --green-mid: #15803d;
+    --green-bg: #ecfdf5;
+    --green-bd: #86efac;
+    --amber: #92400e;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fcd34d;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-bd: #fca5a5;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --blue-bd: #93c5fd;
+    --mono: ui-monospace, Consolas, 'Roboto Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    line-height: 1.48; -webkit-text-size-adjust: 100%; overflow-x: hidden;
+  }
+  .app { max-width: 720px; margin: 0 auto; padding: 10px 10px 80px; display: flex; flex-direction: column; gap: 11px; }
+
+  .top-bar {
+    background: var(--green); color: #ffffff; border-radius: 14px; padding: 14px 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.09);
+  }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #bbf7d0; }
+  .top-bar h1 { margin: 4px 0 4px; font-size: 20.5px; line-height: 1.2; font-weight: 800; }
+  .top-bar p { margin: 0; font-size: 12.8px; color: #dcfce7; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.18); color: #ffffff; font-size: 11px; font-weight: 800; font-family: var(--mono);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
+  .dot.offline { background: #fde047; }
+
+  .install-banner {
+    background: #dcfce7; border: 2px solid #16a34a; border-radius: 12px; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .install-banner strong { color: #14532d; font-size: 13.4px; }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    position: sticky; top: 4px; z-index: 25;
+    background: var(--bg); padding: 4px 0;
+  }
+  .tab-btn {
+    min-height: 54px; padding: 8px 5px; border-radius: 11px; border: 2px solid var(--border);
+    background: var(--card); color: var(--ink); font-weight: 800; font-size: 12.4px; line-height: 1.2;
+    cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .tab-btn.active { background: var(--green); color: #ffffff; border-color: var(--green); box-shadow: 0 2px 6px rgba(20,83,45,0.24); }
+
+  .card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 16.5px; font-weight: 800; color: var(--ink);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .card h3 { margin: 12px 0 6px; font-size: 14.4px; font-weight: 800; color: var(--ink); }
+  .small { font-size: 12.4px; color: var(--muted); line-height: 1.44; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .box { border-radius: 12px; padding: 11px 12px; border: 2px solid var(--border); background: var(--soft); }
+  .box.green { background: var(--green-bg); border-color: var(--green-bd); }
+  .box.blue { background: var(--blue-bg); border-color: var(--blue-bd); }
+  .box.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .box.red { background: var(--red-bg); border-color: var(--red-bd); }
+  .box-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); }
+  .big-num { font-size: 20.5px; font-weight: 900; font-family: var(--mono); margin: 3px 0; font-variant-numeric: tabular-nums; }
+  .big-num.green { color: var(--green-mid); }
+  .big-num.blue { color: var(--blue); }
+  .big-num.amber { color: var(--amber); }
+  .big-num.red { color: var(--red); }
+
+  .meter-track {
+    width: 100%; height: 11px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 6px 0 4px;
+  }
+  .meter-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.2s ease; }
+  .meter-fill.warn { background: #d97706; }
+  .meter-fill.danger { background: var(--red); }
+
+  .alert {
+    border-radius: 11px; padding: 11px 12px; font-size: 13.2px; font-weight: 600; margin-top: 8px;
+    border: 2px solid var(--border);
+  }
+  .alert.green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+  .alert.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+  .alert.red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .field input[type="number"], .field input[type="text"], .field select {
+    width: 100%; min-height: 48px; padding: 9px 11px; font-size: 16px;
+    border: 1.8px solid var(--border-strong); border-radius: 9px; background: #ffffff; color: var(--ink);
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus { outline: 3px solid #86efac; border-color: var(--green); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .chip {
+    min-height: 40px; padding: 6px 11px; border-radius: 999px; border: 1.8px solid var(--border-strong);
+    background: #ffffff; color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .chip.active { background: var(--green); color: #ffffff; border-color: var(--green); }
+  .chip.blue-active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+
+  .crop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
+  .crop-btn {
+    min-height: 54px; padding: 7px 6px; border-radius: 10px; border: 2px solid var(--border-strong);
+    background: #ffffff; color: var(--ink); font-size: 12px; font-weight: 800; line-height: 1.22;
+    cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .crop-btn.active { background: var(--green); color: #ffffff; border-color: var(--green); }
+  .crop-btn .sub-tag { display: block; font-size: 10.6px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  button.btn, label.btn {
+    display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+    min-height: 48px; padding: 10px 13px; border-radius: 10px;
+    border: 1.8px solid var(--border-strong); background: #ffffff; color: var(--ink);
+    font-size: 13.6px; font-weight: 800; cursor: pointer; font-family: inherit; text-decoration: none;
+  }
+  button.btn.primary { background: var(--green); color: #ffffff; border-color: var(--green); }
+  button.btn.blue { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  button.btn.danger { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+  button.btn.sm { min-height: 38px; padding: 6px 10px; font-size: 12.2px; border-radius: 8px; }
+  .full { width: 100%; }
+
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 800; font-family: var(--mono);
+  }
+  .pill.GREEN { background: var(--green-bg); color: var(--green-mid); border: 1px solid var(--green-bd); }
+  .pill.YELLOW { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .pill.RED { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .pill.BLUE { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+
+  .list-item {
+    border: 1.5px solid var(--border); border-radius: 11px; padding: 10px 11px; background: #ffffff;
+    margin-top: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .list-item.GREEN { border-left: 5px solid var(--green-mid); }
+  .list-item.YELLOW { border-left: 5px solid #d97706; }
+  .list-item.RED { border-left: 5px solid var(--red); }
+  .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+
+  .sell-inline {
+    background: var(--blue-bg); border: 1.5px solid var(--blue-bd); border-radius: 9px; padding: 9px 10px; margin-top: 4px;
+  }
+
+  details {
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px; background: var(--soft); margin-top: 8px;
+  }
+  summary { font-weight: 800; font-size: 13px; cursor: pointer; color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.4px; margin-top: 8px; background: #ffffff; }
+  th, td { border: 1px solid var(--border); padding: 7px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+
+  .hidden { display: none !important; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13.2px; font-weight: 700; margin: 8px 0; }
+  .check-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--green); flex-shrink: 0; }
+  .footer-links { text-align: center; font-size: 12.2px; color: var(--muted); padding: 6px 0; }
+  .footer-links a { color: var(--green); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="top-bar">
+    <div class="top-row">
+      <span class="eyebrow">KASESE &middot; RWENZORI ARABICA (WUGAR + DRUGAR)</span>
+      <span class="status-pill" id="offline-pill"><span class="dot" id="offline-dot"></span><span id="offline-text">SAVED ON PHONE</span></span>
+    </div>
+    <h1>Kasese Arabica Phone Book</h1>
+    <p>Built for Android Chrome (500k&ndash;1M UGX/day float): guard school fees &amp; food cash, isolate wet Parchment &amp; Drugar bags by hand/bite test, and track hulling yields offline.</p>
+  </header>
+
+  <!-- NATIVE CHROME ANDROID PWA INSTALL PROMPT (AUTO-REVEALED WHEN ELIGIBLE) -->
+  <div id="install-banner" class="install-banner hidden">
+    <div>
+      <strong>📲 Install on Your Android Home Screen</strong>
+      <div class="small" style="color:#166534;">Opens with zero airtime &amp; zero signal after installing once.</div>
+    </div>
+    <button type="button" class="btn primary sm" id="btn-install-pwa">Install Offline App</button>
+  </div>
+
+  <!-- ALWAYS-AVAILABLE CHROME ANDROID OFFLINE GUIDE -->
+  <details>
+    <summary>📱 Android Chrome: How to Save for Zero-Data Offline Use</summary>
+    <ol class="small" style="margin:8px 0 2px;padding-left:20px;color:var(--ink-soft);">
+      <li>Open this page once in <strong>Google Chrome on Android</strong> while you have signal.</li>
+      <li>Tap the <strong>3 dots (&vellip;)</strong> at the top-right of Chrome &rarr; tap <strong>&ldquo;Add to Home screen&rdquo;</strong> &rarr; tap <strong>&ldquo;Install&rdquo;</strong> (or &ldquo;Add&rdquo;).</li>
+      <li>Tap the green <strong>Kasese Coffee</strong> icon on your home screen anytime &mdash; it works with <strong>zero airtime / airplane mode</strong>, and every UGX and kg stays privately on your phone.</li>
+    </ol>
+  </details>
+
+  <!-- 3 MAIN TABS IN BUYER'S EXACT PRIORITY ORDER -->
+  <nav class="tabs" aria-label="Main sections">
+    <button type="button" class="tab-btn active" id="tabbtn-cash" data-tab="cash">1. School Fees<br/>&amp; Daily Float</button>
+    <button type="button" class="tab-btn" id="tabbtn-sacks" data-tab="sacks">2. Wet Sack<br/>Guard (Bite)</button>
+    <button type="button" class="tab-btn" id="tabbtn-yield" data-tab="yield">3. Learn<br/>Hulling Yield</button>
+  </nav>
+
+  <!-- ==================== TAB 1: SCHOOL FEES & 500k-1M DAILY FLOAT ==================== -->
+  <section id="panel-cash" class="card">
+    <h2><span>🛡️ 1. Keep School Fees &amp; Food Safe From Buying Cash</span></h2>
+    <p class="small" style="margin-top:0;">
+      <strong>Envelope 1</strong> locks away school fees &amp; food first. <strong>Envelope 2</strong> tracks your safe <strong>500,000&ndash;1,000,000 UGX/day</strong> coffee-buying float. Everything auto-saves on your phone.
+    </p>
+
+    <!-- TWO ENVELOPES -->
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="box green">
+        <div class="box-label">🛡️ Envelope 1: Untouchable School &amp; Food Lockbox</div>
+        <div class="big-num green" id="out-lockbox">550,000 UGX</div>
+        <div class="small" id="out-lockbox-break">DO NOT spend this on coffee</div>
+      </div>
+      <div class="box blue">
+        <div class="box-label">☕ Envelope 2: Safe Coffee-Buying Room Today</div>
+        <div class="big-num blue" id="out-safe-today">750,000 UGX</div>
+        <div class="small" id="out-safe-kg">Parchment &amp; Drugar kg capacity</div>
+      </div>
+    </div>
+
+    <!-- TODAY'S DAILY FLOAT METER (500k - 1M UGX/DAY) -->
+    <div class="box" style="margin-bottom:8px;">
+      <div class="top-row">
+        <span class="box-label">📅 Today&rsquo;s Buying Float (<span id="out-today-date"></span>)</span>
+        <span class="small" style="font-family:var(--mono);font-weight:800;color:var(--ink);" id="out-float-ratio">0 / 750,000 UGX spent</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="float-meter-fill" style="width:0%;"></div></div>
+      <div class="small" id="out-float-detail">Safe cash above Lockbox: 750,000 UGX &middot; Daily float cap: 750,000 UGX</div>
+      <div class="chip-row" style="margin-bottom:2px;">
+        <button type="button" class="chip" data-float-preset="500000">500k / day Float</button>
+        <button type="button" class="chip" data-float-preset="750000">750k / day Float</button>
+        <button type="button" class="chip" data-float-preset="1000000">1,000k / day Float</button>
+      </div>
+    </div>
+
+    <div id="cash-banner" class="alert green"></div>
+
+    <h3>My Cash, Daily Float &amp; Family Lockbox (UGX)</h3>
+    <div class="small" style="margin-bottom:6px;">Starter numbers are pre-filled as a Kasese example &mdash; tap any box to put your real UGX today.</div>
+    <div class="grid2">
+      <div class="field">
+        <label for="c-total">Total Cash I Hold Right Now (UGX)</label>
+        <input type="number" id="c-total" inputmode="numeric" step="10000" min="0"/>
+      </div>
+      <div class="field">
+        <label for="c-daily-cap">My Daily Coffee Float Cap (UGX / day)</label>
+        <input type="number" id="c-daily-cap" inputmode="numeric" step="50000" min="0"/>
+      </div>
+      <div class="field">
+        <label for="c-price-parch">Today&rsquo;s Washed Parchment Price (UGX / kg)</label>
+        <input type="number" id="c-price-parch" inputmode="numeric" step="500" min="100"/>
+      </div>
+      <div class="field">
+        <label for="c-price-drugar">Today&rsquo;s Sun-Dried Drugar Price (UGX / kg)</label>
+        <input type="number" id="c-price-drugar" inputmode="numeric" step="500" min="100"/>
+      </div>
+      <div class="field">
+        <label for="c-food">Weekly Food &amp; Home Needs (UGX / week)</label>
+        <input type="number" id="c-food" inputmode="numeric" step="5000" min="0"/>
+      </div>
+      <div class="field">
+        <label for="c-weeks">Weeks of Food Locked Ahead</label>
+        <input type="number" id="c-weeks" inputmode="numeric" step="1" min="0" max="52"/>
+      </div>
+      <div class="field">
+        <label for="c-school">School Fees Lockbox Amount (UGX)</label>
+        <input type="number" id="c-school" inputmode="numeric" step="10000" min="0"/>
+      </div>
+      <div class="field">
+        <label for="c-emerg">Emergency / Medical Buffer (UGX)</label>
+        <input type="number" id="c-emerg" inputmode="numeric" step="10000" min="0"/>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:4px;">
+      <div class="small">
+        <strong>Unsold Coffee Stock (from Tab 2):</strong>
+        <span id="out-stock-summary">0.0 kg (0 UGX invested)</span>
+      </div>
+    </div>
+
+    <h3>Quick Cash Book (Record Money In or Home Payments)</h3>
+    <div class="grid2">
+      <div class="field">
+        <label for="cm-amt">Amount (UGX)</label>
+        <input type="number" id="cm-amt" inputmode="numeric" step="5000" min="0" placeholder="e.g. 250000"/>
+      </div>
+      <div class="field">
+        <label for="cm-note">Short Note</label>
+        <input type="text" id="cm-note" placeholder="e.g. Sold 20kg WUGAR / Paid school fees"/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btn-cash-in" style="flex:1;">+ Money In (Sale / Float)</button>
+      <button type="button" class="btn" id="btn-cash-home" style="flex:1;">- Paid Food / School Fees</button>
+    </div>
+    <div id="cash-log-list" style="margin-top:8px;"></div>
+
+    <!-- COLLAPSIBLE TEF SEED GRANT HELPER (JAN 1 - MAR 1, 2027) -->
+    <details style="margin-top:12px;">
+      <summary>🌱 Grow Past 1M/Day: Jan 1, 2027 Seed-Grant Planner (TEF $5,000 / ~18.5M UGX)</summary>
+      <p class="small" style="margin:8px 0 6px;color:var(--ink-soft);">
+        The <strong>Tony Elumelu Foundation (<code>TEFConnect.com</code>)</strong> opens <strong>January 1 &ndash; March 1, 2027</strong> for planning &amp; early-stage (0&ndash;3 yr) African founders (18+). It is a <strong>$5,000 USD (~18,500,000 UGX) non-refundable seed grant</strong>, 100% in your own name. Adjust this starter Kasese equipment + float budget below:
+      </p>
+      <div class="grid2">
+        <div class="field">
+          <label for="tef-meter">Digital Coffee Moisture Meter (UGX)</label>
+          <input type="number" id="tef-meter" inputmode="numeric" step="50000" min="0" value="650000"/>
+        </div>
+        <div class="field">
+          <label for="tef-scale">Digital Hanging / Platform Scale (UGX)</label>
+          <input type="number" id="tef-scale" inputmode="numeric" step="50000" min="0" value="450000"/>
+        </div>
+        <div class="field">
+          <label for="tef-tarps">Raised Drying Tarps, Mesh &amp; Pallets (UGX)</label>
+          <input type="number" id="tef-tarps" inputmode="numeric" step="50000" min="0" value="1400000"/>
+        </div>
+        <div class="field">
+          <label for="tef-bags">Hermetic &amp; Sisal Coffee Bags (UGX)</label>
+          <input type="number" id="tef-bags" inputmode="numeric" step="50000" min="0" value="1000000"/>
+        </div>
+      </div>
+      <div class="box green" style="margin-top:4px;">
+        <div class="box-label">Remaining Working Arabica Buying Float (Out of 18,500,000 UGX)</div>
+        <div class="big-num green" id="tef-float-left">15,000,000 UGX</div>
+        <div class="small" id="tef-float-note">Tools = 3,500,000 UGX &middot; Working Float = 15,000,000 UGX</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm blue" id="btn-copy-tef">📋 Copy Grant Budget for TEF Application</button>
+      </div>
+      <div id="tef-msg" class="small" style="margin-top:4px;font-weight:700;"></div>
+    </details>
+  </section>
+
+  <!-- ==================== TAB 2: WET SACK GUARD (NO METER / HAND & BITE FIRST) ==================== -->
+  <section id="panel-sacks" class="card hidden">
+    <h2><span>💧 2. Keep Wet Coffee Out of Good Sacks (Hand &amp; Bite Test)</span></h2>
+    <p class="small" style="margin-top:0;">
+      Built for buying <strong>both Washed Parchment (WUGAR) and Sun-Dried Cherry (DRUGAR)</strong> with <strong>no moisture meter</strong>. One damp bag poured into dry Arabica spoils the whole lot with mold.
+    </p>
+
+    <!-- 3 PHYSICAL FLOOR PILES -->
+    <div class="grid3" style="margin-bottom:10px;">
+      <div class="box green">
+        <div class="box-label">🟢 Good Dry</div>
+        <div class="big-num green" id="pile-green-kg">0.0 kg</div>
+        <div class="small" id="pile-green-split">0 WUGAR &middot; 0 DRUGAR</div>
+      </div>
+      <div class="box amber">
+        <div class="box-label">🟡 Hold / Test</div>
+        <div class="big-num amber" id="pile-yellow-kg">0.0 kg</div>
+        <div class="small">Do not mix yet</div>
+      </div>
+      <div class="box red">
+        <div class="box-label">🔴 Wet — Tarp!</div>
+        <div class="big-num red" id="pile-red-kg">0.0 kg</div>
+        <div class="small">Keep separate</div>
+      </div>
+    </div>
+
+    <h3>Step 1: What Coffee Did the Farmer Bring?</h3>
+    <div class="crop-grid" role="group" aria-label="Arabica coffee form">
+      <button type="button" class="crop-btn active" data-crop="parchment">
+        Washed Parchment
+        <span class="sub-tag">WUGAR (&le;12.5%)</span>
+      </button>
+      <button type="button" class="crop-btn" data-crop="drugar">
+        Sun-Dried Cherry
+        <span class="sub-tag">DRUGAR (&le;13.0%)</span>
+      </button>
+      <button type="button" class="crop-btn" data-crop="cherry">
+        Fresh Red Cherry
+        <span class="sub-tag">Pulp / Dry First</span>
+      </button>
+    </div>
+
+    <h3>Step 2: Hand, Smell &amp; Bite Check (Reach Deep Into Middle of Sack!)</h3>
+    <div class="grid2">
+      <div class="field">
+        <label for="s-smell">✋ Hand Feel &amp; Smell Inside Sack</label>
+        <select id="s-smell">
+          <option value="clean">Clean sweet smell, dry &amp; room-warm</option>
+          <option value="bad">Musty, sour, moldy, damp, or warm inside sack</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-bite" id="lbl-s-bite">🦷 Bite / Crack Test (Rub Skin Off 3&ndash;5 Beans)</label>
+        <select id="s-bite">
+          <option value="hard" id="opt-bite-hard">Cracks hard &amp; snaps clean (Dry ~11.5&ndash;12.5%)</option>
+          <option value="dent" id="opt-bite-dent">Tooth leaves a dent / bends slightly (Damp ~14%)</option>
+          <option value="soft" id="opt-bite-soft">Soft / chewy / feels cool &amp; wet (&gt;15%)</option>
+          <option value="unchecked">Not tested yet &rarr; Hold in Yellow</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>Step 3: Weight &amp; Price</h3>
+    <div class="chip-row" aria-label="Quick weight buttons">
+      <button type="button" class="chip" data-kg-preset="5">5 kg</button>
+      <button type="button" class="chip" data-kg-preset="10">10 kg</button>
+      <button type="button" class="chip" data-kg-preset="15">15 kg</button>
+      <button type="button" class="chip" data-kg-preset="25">25 kg</button>
+      <button type="button" class="chip" data-kg-preset="50">50 kg</button>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="s-kg">Weight (kg)</label>
+        <input type="number" id="s-kg" inputmode="decimal" step="0.5" min="0.1" value="15"/>
+      </div>
+      <div class="field">
+        <label for="s-price">Price per kg (UGX)</label>
+        <input type="number" id="s-price" inputmode="numeric" step="500" min="0" value="13500"/>
+      </div>
+      <div class="field">
+        <label for="s-seller">Farmer / Village Bag Tag (Optional)</label>
+        <input type="text" id="s-seller" placeholder="e.g. Kyarumba-01 or Joseph"/>
+      </div>
+    </div>
+
+    <div id="sack-preview" class="alert green"></div>
+
+    <label class="check-row">
+      <input type="checkbox" id="s-deduct" checked/>
+      <span>Deduct this purchase from my Cash &amp; Today&rsquo;s Float (Tab 1)</span>
+    </label>
+
+    <!-- COLLAPSIBLE NO-METER POCKET FIELD GUIDE -->
+    <details>
+      <summary>📖 Pocket Field Guide: Testing WUGAR &amp; DRUGAR Without a Moisture Meter</summary>
+      <ul class="small" style="margin:8px 0 2px;padding-left:18px;color:var(--ink-soft);">
+        <li><strong>Never test only the top of the bag:</strong> Push your bare hand deep into the <em>middle and bottom</em> of the sack. Wet coffee traps heat and feels cool/clammy or abnormally warm.</li>
+        <li><strong>Washed Parchment (WUGAR):</strong> Rub the papery skin off 4&ndash;5 beans. Dry Arabica looks pale blue-green and <strong>snaps hard</strong> between teeth with zero dent. If your fingernail or tooth marks the bean, it is still &ge;13.5% &mdash; put it in the <strong>Red Pile</strong> for 1&ndash;2 more sunny days on a raised tarp.</li>
+        <li><strong>Sun-Dried Red Cherry (DRUGAR):</strong> Shake a handful next to your ear &mdash; dry Drugar pods <strong>rattle crisp like dry pebbles</strong>, and the inner seed snaps clean when bitten (UCDA dry cherry limit &le;13.0%). Leathery, silent pods are still wet inside!</li>
+        <li><strong>Storage rule:</strong> Never lay Green-pile bags directly on bare earth or concrete floor (concrete sweats moisture back into dry beans). Stack on dry timber or wooden pallets.</li>
+      </ul>
+    </details>
+
+    <!-- OPTIONAL METER & GPS TUCKED OUT OF THE WAY -->
+    <details>
+      <summary>🔧 Optional: Digital Moisture Meter % &amp; Farm GPS (Use Later When Needed)</summary>
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field">
+          <label for="s-meter">Moisture Meter % (Leave blank for Hand/Bite test)</label>
+          <input type="number" id="s-meter" inputmode="decimal" step="0.1" min="5" max="65" placeholder="Blank = hand/bite test"/>
+        </div>
+        <div class="field">
+          <label>Phone GPS (Kasese ~0.1833, 30.0833)</label>
+          <button type="button" class="btn sm full" id="btn-s-gps">📍 Capture Local Phone GPS</button>
+        </div>
+        <div class="field">
+          <label for="s-lat">Latitude</label>
+          <input type="number" id="s-lat" step="0.000001" placeholder="Optional"/>
+        </div>
+        <div class="field">
+          <label for="s-lon">Longitude</label>
+          <input type="number" id="s-lon" step="0.000001" placeholder="Optional"/>
+        </div>
+      </div>
+      <div class="small" id="s-gps-msg" style="margin-top:2px;"></div>
+    </details>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button type="button" class="btn primary full" id="btn-save-sack">+ Save This Lot Into My Phone Book</button>
+    </div>
+
+    <h3>My Saved Lots (Re-Dry Wet Bags &middot; Record Sales Back Into Cash)</h3>
+    <div id="sack-list"></div>
+  </section>
+
+  <!-- ==================== TAB 3: LEARN HULLING YIELD ==================== -->
+  <section id="panel-yield" class="card hidden">
+    <h2><span>📚 3. Learn Rwenzori Arabica Hulling Yield</span></h2>
+    <p class="small" style="margin-top:0;">
+      <strong>Hulling yield (outturn)</strong> is how many clean green kilograms come out of the hulling machine compared to the raw kilograms you put in.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Kasese Arabica Form</th><th>Clean Green Yield</th><th>Simple Rule of Thumb</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Washed Parchment (WUGAR)</strong><br/><span class="small">(Dry &le;12.5% moisture)</span></td>
+          <td><strong>78% &ndash; 80%</strong><br/><span class="small">(~21% papery husk)</span></td>
+          <td><strong>10 kg</strong> dry parchment &rarr; <strong>~7.9 kg</strong> clean green<br/><span class="small">(~1.27 kg parchment = 1 kg green)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Sun-Dried Cherry (DRUGAR)</strong><br/><span class="small">(Dry cherry pod &le;13.0%)</span></td>
+          <td><strong>50% &ndash; 52%</strong><br/><span class="small">(~48% dry cherry pod)</span></td>
+          <td><strong>10 kg</strong> dry Drugar &rarr; <strong>~5.2 kg</strong> clean green<br/><span class="small">(~1.92 kg Drugar = 1 kg green)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Fresh Red Cherry</strong><br/><span class="small">(Picked straight from tree)</span></td>
+          <td><strong>~20%</strong> to parchment<br/><strong>~16%</strong> to clean green</td>
+          <td><strong>5 kg</strong> red cherry &rarr; <strong>1 kg</strong> parchment &rarr; <strong>~0.8 kg</strong> green</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="alert amber" style="margin-top:10px;">
+      <strong>3 Silent Ways Small Buyers Lose Money on Hulling:</strong><br/>
+      1. <strong>Paying dry prices for damp coffee:</strong> Extra water evaporates before/during hulling, leaving fewer green kg.<br/>
+      2. <strong>Stones, twigs &amp; hollow black pods:</strong> Add buying weight on the scale, give zero clean green beans.<br/>
+      3. <strong>Worn huller screen:</strong> Crushes whole beans into low-value dust/triage &mdash; always weigh both IN and OUT!
+    </div>
+
+    <h3>Calculator: Will This Buy Make a Profit or a Loss?</h3>
+    <div class="grid2">
+      <div class="field">
+        <label for="y-type">Coffee Type</label>
+        <select id="y-type">
+          <option value="parchment">Washed Parchment / WUGAR (~79% outturn)</option>
+          <option value="drugar">Sun-Dried Cherry / DRUGAR (~52% outturn)</option>
+          <option value="cherry">Fresh Red Cherry (~16% to clean green)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="y-moist">Dryness Check (Bite / Hand Feel)</label>
+        <select id="y-moist">
+          <option value="12.0">Dry &mdash; Cracks hard (~12%)</option>
+          <option value="14.0">Slightly Damp &mdash; Tooth dents (~14%)</option>
+          <option value="16.0">Wet &mdash; Soft / cool inside (~16%)</option>
+          <option value="18.0">Very Wet &mdash; Heavy water (~18%)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="y-kg">Kg You Plan to Buy</label>
+        <input type="number" id="y-kg" inputmode="decimal" step="1" min="1" value="25"/>
+      </div>
+      <div class="field">
+        <label for="y-buy">Farm-Gate Buying Price (UGX / kg)</label>
+        <input type="number" id="y-buy" inputmode="numeric" step="500" min="0" value="13500"/>
+      </div>
+      <div class="field">
+        <label for="y-cost">Hulling + Transport Cost (UGX / kg bought)</label>
+        <input type="number" id="y-cost" inputmode="numeric" step="100" min="0" value="500"/>
+      </div>
+      <div class="field">
+        <label for="y-sell">Expected Selling Price of Clean Green (UGX / kg)</label>
+        <input type="number" id="y-sell" inputmode="numeric" step="500" min="0" value="19500"/>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:6px;">
+      <div class="box">
+        <div class="box-label">Expected Clean Green Out</div>
+        <div class="big-num" id="y-out-kg">19.8 kg</div>
+        <div class="small" id="y-water-note">0.0 kg lost to extra water</div>
+      </div>
+      <div class="box" id="y-profit-box">
+        <div class="box-label">Estimated Profit / Loss</div>
+        <div class="big-num" id="y-profit-ugx">+35,125 UGX</div>
+        <div class="small" id="y-breakeven">Break-even max buy: 14,905 UGX/kg</div>
+      </div>
+    </div>
+    <div id="y-advice" class="alert green"></div>
+
+    <h3>My Real Hulling Notebook (Learn From Your Own Batches)</h3>
+    <p class="small" style="margin-top:0;">Whenever you hull even a small test batch (e.g. 20 kg or 50 kg), write the IN and OUT weights here to track your local huller&rsquo;s true percentage.</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="hb-type">Type Hulled</label>
+        <select id="hb-type">
+          <option value="parchment">Washed Parchment / WUGAR (Target 79%)</option>
+          <option value="drugar">Sun-Dried Cherry / DRUGAR (Target 52%)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="hb-note">Batch Note / Huller Name</label>
+        <input type="text" id="hb-note" placeholder="e.g. Kasese Town Huller #1"/>
+      </div>
+      <div class="field">
+        <label for="hb-in">Weight Put In (kg)</label>
+        <input type="number" id="hb-in" inputmode="decimal" step="0.5" min="0.5" placeholder="e.g. 30"/>
+      </div>
+      <div class="field">
+        <label for="hb-out">Clean Green Weight Out (kg)</label>
+        <input type="number" id="hb-out" inputmode="decimal" step="0.5" min="0" placeholder="e.g. 23.5"/>
+      </div>
+    </div>
+    <button type="button" class="btn primary full" id="btn-save-hull">+ Save Real Hulling Batch</button>
+    <div id="hull-list" style="margin-top:8px;"></div>
+  </section>
+
+  <!-- OFFLINE BACKUP & WHATSAPP EXPORT -->
+  <section class="card">
+    <h2><span>💾 Phone Backup &amp; WhatsApp Summary</span></h2>
+    <p class="small" style="margin-top:0;">Your data stays 100% private on this Android phone unless you tap Copy or Save Backup below.</p>
+    <div class="btn-row">
+      <button type="button" class="btn blue" id="btn-copy-wa" style="flex:1;">📋 Copy Daily Summary for WhatsApp</button>
+      <button type="button" class="btn" id="btn-backup" style="flex:1;">⬇ Save Backup File</button>
+      <label class="btn" style="flex:1;">⬆ Restore Backup<input type="file" id="in-restore" accept=".json,application/json" style="display:none;"/></label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn danger sm" id="btn-reset-all">Clear All &amp; Start Blank</button>
+    </div>
+    <div id="backup-msg" class="small" style="margin-top:6px;font-weight:700;"></div>
+  </section>
+
+  <footer class="footer-links">
+    <a href="./guide.html">Plain-English Coffee Guide</a> &middot;
+    <a href="./index.html">Full Mill &amp; EUDR Workbench</a> &middot;
+    Zero Cloud Fees &middot; 100% Local Chrome Storage
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY_V2 = "kasese_arabica_pocketbook_v2";
+  var STORE_KEY_V1 = "kasese_arabica_pocketbook_v1";
+
+  var CROP_SPECS = {
+    parchment: {
+      label: "Washed Parchment (WUGAR)",
+      shortLabel: "WUGAR",
+      maxMoist: 12.5,
+      stdMoist: 12.0,
+      baseYield: 0.79,
+      biteEst: { hard: 12.0, dent: 14.0, soft: 16.0 }
+    },
+    drugar: {
+      label: "Sun-Dried Cherry (DRUGAR)",
+      shortLabel: "DRUGAR",
+      maxMoist: 13.0,
+      stdMoist: 12.5,
+      baseYield: 0.52,
+      biteEst: { hard: 12.5, dent: 14.5, soft: 16.5 }
+    },
+    cherry: {
+      label: "Fresh Red Cherry",
+      shortLabel: "CHERRY",
+      maxMoist: 12.5,
+      stdMoist: 12.0,
+      baseYield: 0.16,
+      biteEst: { hard: 60.0, dent: 60.0, soft: 60.0 }
+    }
+  };
+
+  var curCrop = "parchment";
+  var openSellIdx = -1;
+  var deferredInstallPrompt = null;
+
+  function defaultState() {
+    return {
+      cash: {
+        total: 1300000,
+        dailyCap: 750000,
+        priceParchment: 13500,
+        priceDrugar: 8500,
+        foodWeekly: 50000,
+        weeksToSchool: 4,
+        schoolFees: 250000,
+        emergency: 100000
+      },
+      cashLog: [],
+      sacks: [],
+      hulls: []
+    };
+  }
+
+  function migrateAndLoadState() {
+    var def = defaultState();
+    try {
+      var rawV2 = window.localStorage.getItem(STORE_KEY_V2);
+      if (rawV2) {
+        var p2 = JSON.parse(rawV2);
+        return {
+          cash: Object.assign(def.cash, p2.cash || {}),
+          cashLog: Array.isArray(p2.cashLog) ? p2.cashLog : [],
+          sacks: Array.isArray(p2.sacks) ? p2.sacks : [],
+          hulls: Array.isArray(p2.hulls) ? p2.hulls : []
+        };
+      }
+      var rawV1 = window.localStorage.getItem(STORE_KEY_V1);
+      if (rawV1) {
+        var p1 = JSON.parse(rawV1);
+        var c1 = p1.cash || {};
+        var mergedCash = Object.assign(def.cash, {
+          total: Number.isFinite(c1.total) ? c1.total : def.cash.total,
+          priceParchment: Number.isFinite(c1.price) ? c1.price : def.cash.priceParchment,
+          foodWeekly: Number.isFinite(c1.foodWeekly) ? c1.foodWeekly : def.cash.foodWeekly,
+          weeksToSchool: Number.isFinite(c1.weeksToSchool) ? c1.weeksToSchool : def.cash.weeksToSchool,
+          schoolFees: Number.isFinite(c1.schoolFees) ? c1.schoolFees : def.cash.schoolFees,
+          emergency: Number.isFinite(c1.emergency) ? c1.emergency : def.cash.emergency
+        });
+        return {
+          cash: mergedCash,
+          cashLog: Array.isArray(p1.cashLog) ? p1.cashLog : [],
+          sacks: Array.isArray(p1.sacks) ? p1.sacks : [],
+          hulls: Array.isArray(p1.hulls) ? p1.hulls : []
+        };
+      }
+    } catch (e) {
+      // Fall through to defaults
+    }
+    return def;
+  }
+
+  var state = migrateAndLoadState();
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORE_KEY_V2, JSON.stringify(state));
+    } catch (e) {
+      // Storage disabled or full
+    }
+  }
+
+  function ugx(n) {
+    var v = Number.isFinite(n) ? Math.round(n) : 0;
+    return v.toLocaleString("en-US") + " UGX";
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function num(id, fallback) {
+    var el = document.getElementById(id);
+    if (!el) return fallback;
+    var v = parseFloat(el.value);
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  }
+
+  function todayStamp() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  // Exact dry-matter water loss (kg) relative to crop standard dry moisture (12.0% WUGAR, 12.5% DRUGAR)
+  function calcWaterLossKg(weightKg, moistPct, cropForm) {
+    var sp = CROP_SPECS[cropForm] || CROP_SPECS.parchment;
+    if (!Number.isFinite(weightKg) || weightKg <= 0) return 0;
+    if (!Number.isFinite(moistPct) || moistPct <= sp.stdMoist) return 0;
+    var wIn = Math.min(0.80, moistPct / 100.0);
+    var wStd = sp.stdMoist / 100.0;
+    return weightKg * Math.max(0.0, 1.0 - (1.0 - wIn) / (1.0 - wStd));
+  }
+
+  function calcSpentToday() {
+    var today = todayStamp();
+    var spent = 0;
+    state.sacks.forEach(function (s) {
+      if (s.date === today && s.deducted !== false) {
+        spent += (s.kg || 0) * (s.price || 0);
+      }
+    });
+    return spent;
+  }
+
+  function calcCashGuard() {
+    var c = state.cash;
+    var foodTotal = c.foodWeekly * c.weeksToSchool;
+    var lockbox = foodTotal + c.schoolFees + c.emergency;
+    var safeCash = Math.max(0, c.total - lockbox);
+    var deficit = Math.max(0, lockbox - c.total);
+    var spentToday = calcSpentToday();
+    var dailyCap = c.dailyCap > 0 ? c.dailyCap : safeCash;
+    var floatRemaining = Math.max(0, dailyCap - spentToday);
+    var safeToday = Math.min(safeCash, floatRemaining);
+    var safeKgParch = c.priceParchment > 0 ? safeToday / c.priceParchment : 0;
+    var safeKgDrugar = c.priceDrugar > 0 ? safeToday / c.priceDrugar : 0;
+    return {
+      foodTotal: foodTotal,
+      lockbox: lockbox,
+      safeCash: safeCash,
+      deficit: deficit,
+      spentToday: spentToday,
+      dailyCap: dailyCap,
+      floatRemaining: floatRemaining,
+      safeToday: safeToday,
+      safeKgParch: safeKgParch,
+      safeKgDrugar: safeKgDrugar
+    };
+  }
+
+  function classifySmallLot(item) {
+    var sp = CROP_SPECS[item.form] || CROP_SPECS.parchment;
+    if (item.form === "cherry") {
+      return {
+        pile: "RED",
+        title: "RED — Fresh Red Cherry (Pulp or Sun-Dry First)",
+        reason: "Never mix fresh red cherry with dry Parchment or Drugar. Pulp for washed parchment or spread on raised drying beds right away.",
+        estMoist: 60.0
+      };
+    }
+    if (item.smell === "bad") {
+      return {
+        pile: "RED",
+        title: "RED — Quarantine (Warm, Musty, or Damp Inside Sack)",
+        reason: "Musty, sour, or warm coffee inside a bag means mold or fermentation has started. Keep strictly separate from good dry lots!",
+        estMoist: item.meter !== null ? item.meter : sp.biteEst.soft
+      };
+    }
+    if (item.meter !== null) {
+      if (!Number.isFinite(item.meter) || item.meter <= 0 || item.meter >= 80) {
+        return { pile: "YELLOW", title: "YELLOW — Re-test Meter", reason: "Moisture meter reading looks invalid. Re-test before mixing.", estMoist: null };
+      }
+      if (item.meter > sp.maxMoist) {
+        return {
+          pile: "RED",
+          title: "RED — Too Wet (" + item.meter.toFixed(1) + "% > " + sp.maxMoist.toFixed(1) + "% UCDA " + sp.shortLabel + " limit)",
+          reason: "Above UCDA moisture ceiling for " + sp.label + ". Spread on raised drying tarp before bagging with good coffee.",
+          estMoist: item.meter
+        };
+      }
+      return {
+        pile: "GREEN",
+        title: "GREEN — Dry & Safe (" + item.meter.toFixed(1) + "% " + sp.shortLabel + ")",
+        reason: "Passes UCDA dryness limit (<= " + sp.maxMoist.toFixed(1) + "%) with clean smell.",
+        estMoist: item.meter
+      };
+    }
+    // Primary No-Meter Hand, Rattle & Bite Check
+    if (item.bite === "soft") {
+      return {
+        pile: "RED",
+        title: "RED — Wet by Hand / Bite Test (>" + (sp.biteEst.soft - 1).toFixed(0) + "%)",
+        reason: item.form === "drugar"
+          ? "Soft / dark damp cherry pods carry heavy water and will mold dry Drugar. Spread on a raised tarp until pods rattle crisp."
+          : "Soft / cool parchment beans carry heavy water and will mold good sacks. Spread on a raised tarp until beans crack hard.",
+        estMoist: sp.biteEst.soft
+      };
+    }
+    if (item.bite === "dent") {
+      return {
+        pile: "RED",
+        title: "RED — Damp by Bite Test (~" + sp.biteEst.dent.toFixed(1) + "%)",
+        reason: item.form === "drugar"
+          ? "Pods feel leathery / inner bean still dents — needs 1 to 2 more sunny days on a tarp before joining Green Drugar."
+          : "Bean still dents slightly under tooth — needs 1 to 2 more sunny days on a tarp before joining Green Parchment.",
+        estMoist: sp.biteEst.dent
+      };
+    }
+    if (item.bite === "unchecked") {
+      return {
+        pile: "YELLOW",
+        title: "YELLOW — Hold Aside & Test From Middle of Sack",
+        reason: "Do not pour into your good dry bags until you hand-check and bite-test beans from deep inside the middle of the sack.",
+        estMoist: null
+      };
+    }
+    return {
+      pile: "GREEN",
+      title: "GREEN — Good Dry " + sp.shortLabel + " (Hand & Bite Test Passed)",
+      reason: item.form === "drugar"
+        ? "Dry Drugar pods rattle crisp and inner beans crack clean with sweet smell. Store raised off the floor on timber/pallets."
+        : "Parchment beans crack hard & clean with sweet smell. Safe to store raised off the floor on timber/pallets.",
+      estMoist: sp.biteEst.hard
+    };
+  }
+
+  // ==================== RENDER TAB 1: CASH & DAILY FLOAT ====================
+  function syncCashInputsFromState() {
+    document.getElementById("c-total").value = state.cash.total;
+    document.getElementById("c-daily-cap").value = state.cash.dailyCap;
+    document.getElementById("c-price-parch").value = state.cash.priceParchment;
+    document.getElementById("c-price-drugar").value = state.cash.priceDrugar;
+    document.getElementById("c-food").value = state.cash.foodWeekly;
+    document.getElementById("c-weeks").value = state.cash.weeksToSchool;
+    document.getElementById("c-school").value = state.cash.schoolFees;
+    document.getElementById("c-emerg").value = state.cash.emergency;
+  }
+
+  function renderCash() {
+    var g = calcCashGuard();
+    document.getElementById("out-today-date").textContent = todayStamp();
+    document.getElementById("out-lockbox").textContent = ugx(g.lockbox);
+    document.getElementById("out-lockbox-break").textContent =
+      "Food (" + ugx(g.foodTotal) + ") + School (" + ugx(state.cash.schoolFees) + ") + Buffer (" + ugx(state.cash.emergency) + ")";
+
+    document.getElementById("out-safe-today").textContent = ugx(g.safeToday);
+    document.getElementById("out-safe-kg").textContent =
+      "~" + g.safeKgParch.toFixed(1) + " kg WUGAR Parchment  OR  ~" + g.safeKgDrugar.toFixed(1) + " kg DRUGAR";
+
+    var pct = g.dailyCap > 0 ? Math.min(100, (g.spentToday / g.dailyCap) * 100) : 0;
+    document.getElementById("out-float-ratio").textContent = ugx(g.spentToday) + " / " + ugx(g.dailyCap) + " spent";
+    var fill = document.getElementById("float-meter-fill");
+    fill.style.width = pct.toFixed(1) + "%";
+    fill.className = "meter-fill" + (g.deficit > 0 || pct >= 100 ? " danger" : (pct >= 80 ? " warn" : ""));
+    document.getElementById("out-float-detail").textContent =
+      "Total safe cash above Lockbox: " + ugx(g.safeCash) + " · Daily float remaining today: " + ugx(g.floatRemaining);
+
+    document.querySelectorAll("[data-float-preset]").forEach(function (btn) {
+      var val = parseInt(btn.getAttribute("data-float-preset"), 10);
+      btn.classList.toggle("blue-active", Math.round(state.cash.dailyCap) === val);
+    });
+
+    var banner = document.getElementById("cash-banner");
+    if (g.deficit > 0) {
+      banner.className = "alert red";
+      banner.innerHTML = "🛑 <strong>STOP — SCHOOL FEES &amp; FOOD ZONE:</strong> Your Total Cash is <strong>" + ugx(g.deficit)
+        + "</strong> below your Untouchable Lockbox. Do not buy coffee right now &mdash; sell current dry stock first to refill the Lockbox.";
+    } else if (g.floatRemaining <= 0 && state.cash.dailyCap > 0) {
+      banner.className = "alert amber";
+      banner.innerHTML = "⚠️ <strong>Today&rsquo;s Daily Float Reached (" + ugx(g.spentToday) + " spent):</strong> Your School Fees &amp; Food Lockbox is safe. Pause buying until tomorrow or until you sell dry bags to turn your cash over.";
+    } else if (g.safeToday < state.cash.priceDrugar * 5) {
+      banner.className = "alert amber";
+      banner.innerHTML = "⚠️ <strong>Small Buying Room Left Today:</strong> School Fees &amp; Food Lockbox is protected, with <strong>"
+        + ugx(g.safeToday) + "</strong> left for dry Arabica today (~<strong>" + g.safeKgParch.toFixed(1) + " kg</strong> WUGAR or ~<strong>" + g.safeKgDrugar.toFixed(1) + " kg</strong> DRUGAR).";
+    } else {
+      banner.className = "alert green";
+      banner.innerHTML = "✅ <strong>School Fees &amp; Food Protected:</strong> Keep <strong>" + ugx(g.lockbox)
+        + "</strong> locked away separately. You can safely buy up to <strong>" + ugx(g.safeToday)
+        + "</strong> today (~<strong>" + g.safeKgParch.toFixed(1) + " kg</strong> WUGAR or ~<strong>" + g.safeKgDrugar.toFixed(1) + " kg</strong> DRUGAR).";
+    }
+
+    var stockKg = 0, stockUgx = 0, dryKg = 0, wetKg = 0;
+    state.sacks.forEach(function (s) {
+      if (!s.sold) {
+        stockKg += s.kg;
+        stockUgx += s.kg * s.price;
+        var p = classifySmallLot(s).pile;
+        if (p === "GREEN") dryKg += s.kg;
+        else if (p === "RED") wetKg += s.kg;
+      }
+    });
+    document.getElementById("out-stock-summary").textContent =
+      stockKg.toFixed(1) + " kg unsold (" + ugx(stockUgx) + " invested · " + dryKg.toFixed(1) + " kg Green dry, " + wetKg.toFixed(1) + " kg Red drying)";
+
+    var list = document.getElementById("cash-log-list");
+    list.innerHTML = "";
+    if (state.cashLog.length === 0) {
+      list.innerHTML = "<div class='small'>No cash movements recorded yet. Sales recorded from Tab 2 or entries above appear here.</div>";
+    } else {
+      state.cashLog.slice(0, 12).forEach(function (entry, idx) {
+        var div = document.createElement("div");
+        div.className = "list-item " + (entry.kind === "in" ? "GREEN" : "YELLOW");
+        var sign = entry.kind === "in" ? "+" : "-";
+        div.innerHTML = "<div class='item-head'><div><strong>" + sign + ugx(entry.amt) + "</strong> &middot; " + esc(entry.note)
+          + "<div class='small'>" + esc(entry.date) + " (" + (entry.kind === "in" ? "Money In" : "Home / School Paid") + ")</div></div>"
+          + "<button type='button' class='btn sm danger' data-del-cash='" + idx + "'>Undo</button></div>";
+        list.appendChild(div);
+      });
+    }
+    renderSackPreview();
+  }
+
+  function renderTefHelper() {
+    var totalGrant = 18500000;
+    var tools = num("tef-meter", 0) + num("tef-scale", 0) + num("tef-tarps", 0) + num("tef-bags", 0);
+    var floatLeft = Math.max(0, totalGrant - tools);
+    document.getElementById("tef-float-left").textContent = ugx(floatLeft);
+    document.getElementById("tef-float-note").textContent =
+      tools > totalGrant
+        ? "Equipment exceeds 18.5M UGX by " + ugx(tools - totalGrant) + " — trim tool estimates to keep working float."
+        : "Tools = " + ugx(tools) + " · Working Arabica Buying Float = " + ugx(floatLeft) + " (approx. " + Math.floor(floatLeft / Math.max(1, state.cash.priceParchment)) + " kg WUGAR)";
+  }
+
+  // ==================== RENDER TAB 2: WET SACK GUARD ====================
+  function updateBiteWordingForCrop() {
+    var lbl = document.getElementById("lbl-s-bite");
+    var optH = document.getElementById("opt-bite-hard");
+    var optD = document.getElementById("opt-bite-dent");
+    var optS = document.getElementById("opt-bite-soft");
+    if (curCrop === "drugar") {
+      lbl.textContent = "🦷 Hand Shake & Bite Test (Middle of Drugar Sack)";
+      optH.textContent = "Pods rattle crisp & inner bean cracks hard (Dry <=13.0%)";
+      optD.textContent = "Pods feel leathery / inner bean dents (Damp ~14.5%)";
+      optS.textContent = "Pods soft / dark damp husk / cool inside (>16%)";
+    } else if (curCrop === "cherry") {
+      lbl.textContent = "🍒 Fresh Red Cherry Status";
+      optH.textContent = "Freshly picked red cherry (Must pulp/dry first)";
+      optD.textContent = "Mixed ripe & under-ripe red cherry (Sort & dry)";
+      optS.textContent = "Warm / bruised red cherry (Dry immediately!)";
+    } else {
+      lbl.textContent = "🦷 Bite / Crack Test (Rub Skin Off 3–5 Parchment Beans)";
+      optH.textContent = "Cracks hard & snaps clean, no dent (Dry <=12.5%)";
+      optD.textContent = "Tooth leaves a dent / bends slightly (Damp ~14%)";
+      optS.textContent = "Soft / chewy / feels cool & wet (>15%)";
+    }
+  }
+
+  function applyCropSelection(crop, autoFillPrice) {
+    curCrop = crop;
+    document.querySelectorAll(".crop-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-crop") === crop);
+    });
+    if (autoFillPrice) {
+      if (crop === "parchment") document.getElementById("s-price").value = state.cash.priceParchment;
+      else if (crop === "drugar") document.getElementById("s-price").value = state.cash.priceDrugar;
+      else document.getElementById("s-price").value = Math.round(state.cash.priceParchment / 5 / 100) * 100;
+    }
+    updateBiteWordingForCrop();
+    renderSackPreview();
+  }
+
+  function readSackForm() {
+    var mRaw = document.getElementById("s-meter").value.trim();
+    var latRaw = document.getElementById("s-lat").value.trim();
+    var lonRaw = document.getElementById("s-lon").value.trim();
+    return {
+      form: curCrop,
+      seller: document.getElementById("s-seller").value.trim() || ("KAS-" + (state.sacks.length + 1)),
+      kg: num("s-kg", 0),
+      price: num("s-price", 0),
+      bite: document.getElementById("s-bite").value,
+      smell: document.getElementById("s-smell").value,
+      meter: mRaw === "" ? null : parseFloat(mRaw),
+      lat: latRaw === "" ? null : parseFloat(latRaw),
+      lon: lonRaw === "" ? null : parseFloat(lonRaw),
+      deducted: document.getElementById("s-deduct").checked,
+      redried: false,
+      sold: false,
+      soldUgx: null,
+      date: todayStamp()
+    };
+  }
+
+  function renderSackPreview() {
+    var item = readSackForm();
+    var v = classifySmallLot(item);
+    var cost = item.kg * item.price;
+    var g = calcCashGuard();
+    var waterKg = (item.form !== "cherry" && v.estMoist !== null) ? calcWaterLossKg(item.kg, v.estMoist, item.form) : 0;
+    var waterUgx = waterKg * item.price;
+
+    var box = document.getElementById("sack-preview");
+    box.className = "alert " + (v.pile === "GREEN" ? "green" : (v.pile === "YELLOW" ? "amber" : "red"));
+    var html = "<strong>" + esc(v.title) + "</strong><br/>" + esc(v.reason);
+    html += "<br/><strong>Purchase Cost:</strong> " + ugx(cost);
+    if (waterKg >= 0.05) {
+      html += "<br/>💧 <strong>Water Trap:</strong> About <strong>" + waterKg.toFixed(2) + " kg</strong> is extra water (~<strong>" + ugx(waterUgx) + "</strong> lost if bought at dry price!).";
+    }
+    if (cost > g.safeCash) {
+      html += "<br/>🛑 <strong>LOCKBOX WARNING:</strong> Cost (" + ugx(cost) + ") is above Safe Coffee Cash (" + ugx(g.safeCash) + ") and would dip into School Fees / Food money!";
+      box.className = "alert red";
+    } else if (cost > g.floatRemaining && state.cash.dailyCap > 0) {
+      html += "<br/>⚠️ <strong>DAILY FLOAT WARNING:</strong> Cost (" + ugx(cost) + ") exceeds remaining Today&rsquo;s Float (" + ugx(g.floatRemaining) + " left out of " + ugx(g.dailyCap) + ").";
+      if (v.pile === "GREEN") box.className = "alert amber";
+    }
+    box.innerHTML = html;
+  }
+
+  function renderSacks() {
+    var gKg = 0, gParch = 0, gDrugar = 0, yKg = 0, rKg = 0;
+    var list = document.getElementById("sack-list");
+    list.innerHTML = "";
+
+    state.sacks.forEach(function (s) {
+      if (s.sold) return;
+      var v = classifySmallLot(s);
+      if (v.pile === "GREEN") {
+        gKg += s.kg;
+        if (s.form === "drugar") gDrugar += s.kg;
+        else gParch += s.kg;
+      } else if (v.pile === "YELLOW") {
+        yKg += s.kg;
+      } else {
+        rKg += s.kg;
+      }
+    });
+
+    document.getElementById("pile-green-kg").textContent = gKg.toFixed(1) + " kg";
+    document.getElementById("pile-green-split").textContent =
+      gParch.toFixed(0) + " kg WUGAR · " + gDrugar.toFixed(0) + " kg DRUGAR";
+    document.getElementById("pile-yellow-kg").textContent = yKg.toFixed(1) + " kg";
+    document.getElementById("pile-red-kg").textContent = rKg.toFixed(1) + " kg";
+
+    if (state.sacks.length === 0) {
+      list.innerHTML = "<div class='small'>No lots saved yet. Log your first small buy above &mdash; dry bags go to Green, damp/wet bags stay quarantined in Red.</div>";
+      return;
+    }
+
+    state.sacks.forEach(function (s, idx) {
+      var sp = CROP_SPECS[s.form] || CROP_SPECS.parchment;
+      var v = classifySmallLot(s);
+      var div = document.createElement("div");
+      div.className = "list-item " + (s.sold ? "GREEN" : v.pile);
+
+      var checkLabel = s.meter !== null
+        ? (s.meter.toFixed(1) + "% meter")
+        : (s.redried ? "re-dried, bite OK" : ("bite: " + s.bite));
+      var actions = "";
+      if (!s.sold && v.pile !== "GREEN" && s.form !== "cherry") {
+        actions += "<button type='button' class='btn sm primary' data-mark-dry='" + idx + "'>☀ Re-Dried (Bite OK)</button>";
+      }
+      if (!s.sold) {
+        actions += "<button type='button' class='btn sm blue' data-open-sell='" + idx + "'>💵 Record Sale</button>";
+      }
+      actions += "<button type='button' class='btn sm danger' data-del-sack='" + idx + "'>Delete</button>";
+
+      var soldNote = s.sold
+        ? (" &middot; Sold" + (Number.isFinite(s.soldUgx) ? (" for " + ugx(s.soldUgx)) : ""))
+        : "";
+
+      var html = "<div class='item-head'><div><strong>" + esc(s.seller) + "</strong> &middot; " + s.kg.toFixed(1) + " kg "
+        + "<span class='pill BLUE'>" + esc(sp.shortLabel) + "</span> "
+        + (s.sold ? "<span class='pill GREEN'>SOLD</span>" : "<span class='pill " + v.pile + "'>" + v.pile + "</span>")
+        + "<div class='small'>" + ugx(s.kg * s.price) + " (" + ugx(s.price) + "/kg) &middot; " + esc(checkLabel) + " &middot; " + esc(s.date) + soldNote
+        + (s.lat !== null && s.lon !== null ? (" &middot; GPS " + s.lat.toFixed(4) + "," + s.lon.toFixed(4)) : "") + "</div>"
+        + "<div class='small'>" + esc(v.reason) + "</div></div></div>"
+        + "<div class='btn-row' style='margin-top:4px;'>" + actions + "</div>";
+
+      if (openSellIdx === idx && !s.sold) {
+        var estSale = Math.round(s.kg * s.price * 1.12 / 1000) * 1000;
+        html += "<div class='sell-inline'>"
+          + "<div class='small' style='color:var(--ink);font-weight:800;margin-bottom:6px;'>💵 Record Sale Back Into Cash Book</div>"
+          + "<div class='grid2'>"
+          + "<div class='field' style='margin-bottom:6px;'><label>Total Sale Received (UGX)</label>"
+          + "<input type='number' inputmode='numeric' step='1000' min='0' id='sell-amt-" + idx + "' value='" + estSale + "'/></div>"
+          + "<div class='field' style='margin-bottom:6px;'><label>Optional: Move Profit to School Fees Lockbox (UGX)</label>"
+          + "<input type='number' inputmode='numeric' step='5000' min='0' id='sell-skim-" + idx + "' value='0'/></div>"
+          + "</div>"
+          + "<div class='btn-row' style='margin-top:2px;'>"
+          + "<button type='button' class='btn sm primary' data-confirm-sell='" + idx + "'>Save Sale &amp; Add Cash</button>"
+          + "<button type='button' class='btn sm' data-cancel-sell='1'>Cancel</button>"
+          + "</div></div>";
+      }
+
+      div.innerHTML = html;
+      list.appendChild(div);
+    });
+  }
+
+  // ==================== RENDER TAB 3: HULLING YIELD LEARNER ====================
+  function renderYieldCalc() {
+    var type = document.getElementById("y-type").value;
+    var moist = parseFloat(document.getElementById("y-moist").value) || 12.0;
+    var kg = num("y-kg", 0);
+    var buyP = num("y-buy", 0);
+    var costPerKg = num("y-cost", 0);
+    var sellP = num("y-sell", 0);
+
+    var sp = CROP_SPECS[type] || CROP_SPECS.parchment;
+    var waterLoss = (type === "cherry") ? 0 : calcWaterLossKg(kg, moist, type);
+    var dryInputKg = Math.max(0, kg - waterLoss);
+    var greenOutKg = dryInputKg * sp.baseYield;
+    var effOutturn = kg > 0 ? (greenOutKg / kg) : 0;
+
+    var totalCost = kg * (buyP + costPerKg);
+    var expectedRev = greenOutKg * sellP;
+    var profit = expectedRev - totalCost;
+    var maxBuyBreakEven = Math.max(0, effOutturn * sellP - costPerKg);
+    var safeBuy10Pct = Math.max(0, (effOutturn * sellP / 1.10) - costPerKg);
+
+    document.getElementById("y-out-kg").textContent = greenOutKg.toFixed(1) + " kg (" + (effOutturn * 100).toFixed(1) + "%)";
+    document.getElementById("y-water-note").textContent =
+      type === "cherry"
+        ? "Red cherry shrinks ~5:1 to dry parchment and ~6.25:1 to clean green"
+        : (waterLoss > 0.05 ? ("Includes " + waterLoss.toFixed(2) + " kg lost to extra water evaporation!") : "Dry " + sp.shortLabel + " — zero extra water shrinkage");
+
+    var pBox = document.getElementById("y-profit-box");
+    var pNum = document.getElementById("y-profit-ugx");
+    pNum.textContent = (profit >= 0 ? "+" : "") + ugx(profit);
+    if (profit > 0) {
+      pBox.className = "box green"; pNum.className = "big-num green";
+    } else if (profit === 0) {
+      pBox.className = "box amber"; pNum.className = "big-num amber";
+    } else {
+      pBox.className = "box red"; pNum.className = "big-num red";
+    }
+    document.getElementById("y-breakeven").textContent =
+      "Break-even max buy: " + ugx(maxBuyBreakEven) + "/kg | 10% margin max: " + ugx(safeBuy10Pct) + "/kg";
+
+    var adv = document.getElementById("y-advice");
+    if (profit < 0) {
+      adv.className = "alert red";
+      adv.innerHTML = "🛑 <strong>You Would Lose " + ugx(Math.abs(profit)) + ":</strong> Total cost (" + ugx(totalCost)
+        + ") is higher than expected clean-green sale (" + ugx(expectedRev) + "). Lower your farm-gate price below <strong>"
+        + ugx(safeBuy10Pct) + "/kg</strong> or insist on dry coffee.";
+    } else {
+      adv.className = "alert green";
+      adv.innerHTML = "✅ <strong>Estimated Profit: +" + ugx(profit) + "</strong> (Spend " + ugx(totalCost)
+        + " &rarr; Sell " + greenOutKg.toFixed(1) + " kg green for " + ugx(expectedRev)
+        + "). Damp coffee or stones shrink this profit quickly.";
+    }
+  }
+
+  function renderHulls() {
+    var list = document.getElementById("hull-list");
+    list.innerHTML = "";
+    if (state.hulls.length === 0) {
+      list.innerHTML = "<div class='small'>No real hulling batches recorded yet. Your first real test batch will show your huller&rsquo;s true percentage here.</div>";
+      return;
+    }
+    state.hulls.forEach(function (h, idx) {
+      var pct = h.ink > 0 ? (h.outk / h.ink) * 100.0 : 0;
+      var target = h.type === "parchment" ? 79.0 : 52.0;
+      var diff = pct - target;
+      var status = diff >= -3.0 ? "GREEN" : (diff >= -6.0 ? "YELLOW" : "RED");
+      var verdict = diff >= -3.0
+        ? "Good yield (near " + target.toFixed(0) + "% Rwenzori target)"
+        : "Low yield (" + diff.toFixed(1) + "% below " + target.toFixed(0) + "% target — check coffee dryness & huller screen!)";
+      var div = document.createElement("div");
+      div.className = "list-item " + status;
+      div.innerHTML = "<div class='item-head'><div><strong>" + esc(h.note) + "</strong> &middot; " + h.ink.toFixed(1) + " kg &rarr; " + h.outk.toFixed(1)
+        + " kg = <strong>" + pct.toFixed(1) + "%</strong> <span class='pill " + status + "'>" + (h.type === "parchment" ? "WUGAR" : "DRUGAR") + "</span>"
+        + "<div class='small'>" + esc(verdict) + " &middot; " + esc(h.date) + "</div></div>"
+        + "<button type='button' class='btn sm danger' data-del-hull='" + idx + "'>Delete</button></div>";
+      list.appendChild(div);
+    });
+  }
+
+  // ==================== EVENT BINDINGS ====================
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      ["cash", "sacks", "yield"].forEach(function (id) {
+        document.getElementById("panel-" + id).classList.toggle("hidden", id !== target);
+      });
+    });
+  });
+
+  ["c-total", "c-daily-cap", "c-price-parch", "c-price-drugar", "c-food", "c-weeks", "c-school", "c-emerg"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      state.cash.total = num("c-total", 0);
+      state.cash.dailyCap = num("c-daily-cap", 0);
+      state.cash.priceParchment = num("c-price-parch", 0);
+      state.cash.priceDrugar = num("c-price-drugar", 0);
+      state.cash.foodWeekly = num("c-food", 0);
+      state.cash.weeksToSchool = num("c-weeks", 0);
+      state.cash.schoolFees = num("c-school", 0);
+      state.cash.emergency = num("c-emerg", 0);
+      if (id === "c-price-parch" && curCrop === "parchment") {
+        document.getElementById("s-price").value = state.cash.priceParchment;
+      } else if (id === "c-price-drugar" && curCrop === "drugar") {
+        document.getElementById("s-price").value = state.cash.priceDrugar;
+      }
+      var yt = document.getElementById("y-type").value;
+      if (id === "c-price-parch" && yt === "parchment") {
+        document.getElementById("y-buy").value = state.cash.priceParchment;
+        renderYieldCalc();
+      } else if (id === "c-price-drugar" && yt === "drugar") {
+        document.getElementById("y-buy").value = state.cash.priceDrugar;
+        renderYieldCalc();
+      }
+      saveState();
+      renderCash();
+      renderTefHelper();
+    });
+  });
+
+  document.querySelectorAll("[data-float-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cap = parseInt(btn.getAttribute("data-float-preset"), 10);
+      state.cash.dailyCap = cap;
+      document.getElementById("c-daily-cap").value = cap;
+      saveState();
+      renderCash();
+    });
+  });
+
+  document.getElementById("btn-cash-in").addEventListener("click", function () {
+    var amt = num("cm-amt", 0);
+    if (!(amt > 0)) return;
+    var note = document.getElementById("cm-note").value.trim() || "Coffee sale / cash added";
+    state.cash.total += amt;
+    state.cashLog.unshift({ kind: "in", amt: amt, note: note, date: todayStamp() });
+    document.getElementById("cm-amt").value = "";
+    document.getElementById("cm-note").value = "";
+    syncCashInputsFromState();
+    saveState();
+    renderCash();
+  });
+
+  document.getElementById("btn-cash-home").addEventListener("click", function () {
+    var amt = num("cm-amt", 0);
+    if (!(amt > 0)) return;
+    var note = document.getElementById("cm-note").value.trim() || "Paid school fees / food";
+    state.cash.total = Math.max(0, state.cash.total - amt);
+    state.cashLog.unshift({ kind: "home", amt: amt, note: note, date: todayStamp() });
+    document.getElementById("cm-amt").value = "";
+    document.getElementById("cm-note").value = "";
+    syncCashInputsFromState();
+    saveState();
+    renderCash();
+  });
+
+  document.getElementById("cash-log-list").addEventListener("click", function (ev) {
+    var idx = ev.target && ev.target.getAttribute("data-del-cash");
+    if (idx === null) return;
+    var i = parseInt(idx, 10);
+    var entry = state.cashLog[i];
+    if (!entry) return;
+    if (entry.kind === "in") state.cash.total = Math.max(0, state.cash.total - entry.amt);
+    else state.cash.total += entry.amt;
+    state.cashLog.splice(i, 1);
+    syncCashInputsFromState();
+    saveState();
+    renderCash();
+  });
+
+  ["tef-meter", "tef-scale", "tef-tarps", "tef-bags"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", renderTefHelper);
+  });
+
+  document.getElementById("btn-copy-tef").addEventListener("click", function () {
+    var m = num("tef-meter", 0), sc = num("tef-scale", 0), t = num("tef-tarps", 0), b = num("tef-bags", 0);
+    var fl = Math.max(0, 18500000 - (m + sc + t + b));
+    var txt = [
+      "KASESE RWENZORI ARABICA STARTUP BUDGET (TEF $5,000 / ~18,500,000 UGX)",
+      "- Digital Coffee Moisture Meter: " + ugx(m),
+      "- Digital Weighing Scale: " + ugx(sc),
+      "- Raised Drying Tarps, Mesh & Timber Pallets: " + ugx(t),
+      "- Hermetic & Sisal Coffee Storage Bags: " + ugx(b),
+      "- Initial Dry Arabica (WUGAR & DRUGAR) Buying Float: " + ugx(fl),
+      "Total Planned Budget: " + ugx(m + sc + t + b + fl)
+    ].join("\n");
+    copyTextWithFallback(txt, document.getElementById("tef-msg"), "Copied TEF startup budget! Paste into Notes or your TEFConnect draft.");
+  });
+
+  document.querySelectorAll(".crop-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyCropSelection(btn.getAttribute("data-crop"), true);
+    });
+  });
+
+  document.querySelectorAll("[data-kg-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.getElementById("s-kg").value = btn.getAttribute("data-kg-preset");
+      renderSackPreview();
+    });
+  });
+
+  ["s-seller", "s-kg", "s-price", "s-bite", "s-smell", "s-meter"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", renderSackPreview);
+    document.getElementById(id).addEventListener("change", renderSackPreview);
+  });
+
+  document.getElementById("btn-s-gps").addEventListener("click", function () {
+    var msg = document.getElementById("s-gps-msg");
+    if (!navigator.geolocation) { msg.textContent = "GPS not available on this browser — you can type coordinates manually."; return; }
+    msg.textContent = "Reading GPS locally on your phone...";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      document.getElementById("s-lat").value = pos.coords.latitude.toFixed(6);
+      document.getElementById("s-lon").value = pos.coords.longitude.toFixed(6);
+      msg.textContent = "GPS saved locally (±" + Math.round(pos.coords.accuracy) + " m).";
+    }, function (err) {
+      msg.textContent = "GPS unavailable (" + err.message + ").";
+    }, { enableHighAccuracy: true, timeout: 8000 });
+  });
+
+  document.getElementById("btn-save-sack").addEventListener("click", function () {
+    var item = readSackForm();
+    if (!(item.kg > 0)) return;
+    var cost = item.kg * item.price;
+    var g = calcCashGuard();
+    if (item.deducted && cost > g.safeCash) {
+      if (!window.confirm("LOCKBOX WARNING: This purchase (" + ugx(cost) + ") is above your Safe Coffee Cash (" + ugx(g.safeCash) + ") and dips into School Fees / Food money. Save anyway?")) {
+        return;
+      }
+    } else if (item.deducted && state.cash.dailyCap > 0 && cost > g.floatRemaining) {
+      if (!window.confirm("DAILY FLOAT WARNING: This purchase (" + ugx(cost) + ") goes past Today's remaining Float (" + ugx(g.floatRemaining) + "). Save anyway?")) {
+        return;
+      }
+    }
+    state.sacks.unshift(item);
+    if (item.deducted && cost > 0) {
+      state.cash.total = Math.max(0, state.cash.total - cost);
+      syncCashInputsFromState();
+    }
+    document.getElementById("s-seller").value = "";
+    document.getElementById("s-meter").value = "";
+    openSellIdx = -1;
+    saveState();
+    renderCash();
+    renderSacks();
+    renderSackPreview();
+  });
+
+  document.getElementById("sack-list").addEventListener("click", function (ev) {
+    var el = ev.target;
+    if (!el) return;
+    var dryIdx = el.getAttribute("data-mark-dry");
+    var openIdx = el.getAttribute("data-open-sell");
+    var confirmIdx = el.getAttribute("data-confirm-sell");
+    var cancelSell = el.getAttribute("data-cancel-sell");
+    var delIdx = el.getAttribute("data-del-sack");
+
+    if (dryIdx !== null) {
+      var s = state.sacks[parseInt(dryIdx, 10)];
+      if (s) {
+        // Honest state update: never invent a fake digital moisture meter % when testing by hand/bite
+        s.bite = "hard";
+        s.smell = "clean";
+        s.meter = null;
+        s.redried = true;
+        saveState();
+        renderSacks();
+        renderCash();
+      }
+    } else if (openIdx !== null) {
+      var oi = parseInt(openIdx, 10);
+      openSellIdx = (openSellIdx === oi) ? -1 : oi;
+      renderSacks();
+    } else if (cancelSell !== null) {
+      openSellIdx = -1;
+      renderSacks();
+    } else if (confirmIdx !== null) {
+      var ci = parseInt(confirmIdx, 10);
+      var lot = state.sacks[ci];
+      if (!lot) return;
+      var saleAmt = num("sell-amt-" + ci, 0);
+      var skimAmt = num("sell-skim-" + ci, 0);
+      lot.sold = true;
+      lot.soldUgx = saleAmt;
+      if (saleAmt > 0) {
+        var sp = CROP_SPECS[lot.form] || CROP_SPECS.parchment;
+        state.cash.total += saleAmt;
+        state.cashLog.unshift({
+          kind: "in",
+          amt: saleAmt,
+          note: "Sold " + lot.kg.toFixed(1) + " kg " + sp.shortLabel + " (" + lot.seller + ")",
+          date: todayStamp()
+        });
+      }
+      if (skimAmt > 0) {
+        state.cash.schoolFees += skimAmt;
+      }
+      openSellIdx = -1;
+      syncCashInputsFromState();
+      saveState();
+      renderCash();
+      renderSacks();
+    } else if (delIdx !== null) {
+      var di = parseInt(delIdx, 10);
+      var target = state.sacks[di];
+      if (!target) return;
+      var refund = (!target.sold && target.deducted !== false) ? (target.kg * target.price) : 0;
+      var q = refund > 0
+        ? ("Delete lot " + target.seller + " (" + target.kg.toFixed(1) + " kg) and refund " + ugx(refund) + " back to Total Cash?")
+        : ("Delete lot " + target.seller + " (" + target.kg.toFixed(1) + " kg)?");
+      if (!window.confirm(q)) return;
+      if (refund > 0) {
+        state.cash.total += refund;
+        syncCashInputsFromState();
+      }
+      state.sacks.splice(di, 1);
+      openSellIdx = -1;
+      saveState();
+      renderSacks();
+      renderCash();
+    }
+  });
+
+  document.getElementById("y-type").addEventListener("change", function () {
+    var t = document.getElementById("y-type").value;
+    if (t === "parchment") document.getElementById("y-buy").value = state.cash.priceParchment;
+    else if (t === "drugar") document.getElementById("y-buy").value = state.cash.priceDrugar;
+    else document.getElementById("y-buy").value = Math.round(state.cash.priceParchment / 5 / 100) * 100;
+    renderYieldCalc();
+  });
+
+  ["y-moist", "y-kg", "y-buy", "y-cost", "y-sell"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", renderYieldCalc);
+    document.getElementById(id).addEventListener("change", renderYieldCalc);
+  });
+
+  document.getElementById("btn-save-hull").addEventListener("click", function () {
+    var ink = num("hb-in", 0);
+    var outk = num("hb-out", 0);
+    if (!(ink > 0 && outk >= 0 && outk <= ink)) return;
+    state.hulls.unshift({
+      type: document.getElementById("hb-type").value,
+      note: document.getElementById("hb-note").value.trim() || ("Batch #" + (state.hulls.length + 1)),
+      ink: ink,
+      outk: outk,
+      date: todayStamp()
+    });
+    document.getElementById("hb-in").value = "";
+    document.getElementById("hb-out").value = "";
+    document.getElementById("hb-note").value = "";
+    saveState();
+    renderHulls();
+  });
+
+  document.getElementById("hull-list").addEventListener("click", function (ev) {
+    var idx = ev.target && ev.target.getAttribute("data-del-hull");
+    if (idx === null) return;
+    state.hulls.splice(parseInt(idx, 10), 1);
+    saveState();
+    renderHulls();
+  });
+
+  // ==================== WHATSAPP SUMMARY & BACKUP ====================
+  function copyTextWithFallback(text, msgEl, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        msgEl.textContent = okMsg;
+      }).catch(function () {
+        window.prompt("Copy this text:", text);
+      });
+    } else {
+      window.prompt("Copy this text:", text);
+    }
+  }
+
+  function buildWhatsAppSummary() {
+    var g = calcCashGuard();
+    var gParch = 0, gDrugar = 0, yKg = 0, rKg = 0;
+    state.sacks.forEach(function (s) {
+      if (s.sold) return;
+      var p = classifySmallLot(s).pile;
+      if (p === "GREEN") {
+        if (s.form === "drugar") gDrugar += s.kg;
+        else gParch += s.kg;
+      } else if (p === "YELLOW") yKg += s.kg;
+      else rKg += s.kg;
+    });
+    var lines = [
+      "KASESE RWENZORI ARABICA REPORT (" + todayStamp() + ")",
+      "--- CASH & DAILY FLOAT ---",
+      "Total Cash: " + ugx(state.cash.total),
+      "Untouchable School/Food Lockbox: " + ugx(g.lockbox),
+      "Today's Float Spent: " + ugx(g.spentToday) + " / " + ugx(g.dailyCap),
+      "Safe Buying Room Today: " + ugx(g.safeToday) + " (~" + g.safeKgParch.toFixed(1) + " kg WUGAR or ~" + g.safeKgDrugar.toFixed(1) + " kg DRUGAR)",
+      "--- UNSOLD STOCK PILES ---",
+      "GREEN Good Dry: " + (gParch + gDrugar).toFixed(1) + " kg (" + gParch.toFixed(1) + " kg WUGAR, " + gDrugar.toFixed(1) + " kg DRUGAR)",
+      "YELLOW Hold/Test: " + yKg.toFixed(1) + " kg",
+      "RED Wet Quarantine (Drying): " + rKg.toFixed(1) + " kg"
+    ];
+    if (state.hulls.length > 0) {
+      var h = state.hulls[0];
+      lines.push("--- LATEST HULLING BATCH ---");
+      lines.push(h.note + " (" + (h.type === "parchment" ? "WUGAR" : "DRUGAR") + "): " + h.ink.toFixed(1) + " kg -> " + h.outk.toFixed(1) + " kg (" + ((h.outk / h.ink) * 100).toFixed(1) + "%)");
+    }
+    return lines.join("\n");
+  }
+
+  document.getElementById("btn-copy-wa").addEventListener("click", function () {
+    copyTextWithFallback(
+      buildWhatsAppSummary(),
+      document.getElementById("backup-msg"),
+      "Copied daily summary! Paste directly into WhatsApp or Notes."
+    );
+  });
+
+  document.getElementById("btn-backup").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kasese_arabica_backup_" + todayStamp() + ".json";
+    a.click();
+    document.getElementById("backup-msg").textContent = "Backup JSON saved to Downloads.";
+  });
+
+  document.getElementById("in-restore").addEventListener("change", function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var loaded = JSON.parse(String(reader.result || "{}"));
+        var def = defaultState();
+        var lc = loaded.cash || {};
+        if (Number.isFinite(lc.price) && !Number.isFinite(lc.priceParchment)) lc.priceParchment = lc.price;
+        var safeSacks = Array.isArray(loaded.sacks) ? loaded.sacks.map(function (s) {
+          return {
+            form: CROP_SPECS[s && s.form] ? s.form : "parchment",
+            seller: String((s && s.seller) || "Lot"),
+            kg: Number.isFinite(Number(s && s.kg)) ? Math.max(0, Number(s.kg)) : 0,
+            price: Number.isFinite(Number(s && s.price)) ? Math.max(0, Number(s.price)) : 0,
+            bite: (s && s.bite) || "unchecked",
+            smell: (s && s.smell) || "clean",
+            meter: (s && s.meter !== null && s.meter !== undefined && Number.isFinite(Number(s.meter))) ? Number(s.meter) : null,
+            lat: (s && s.lat !== null && s.lat !== undefined && Number.isFinite(Number(s.lat))) ? Number(s.lat) : null,
+            lon: (s && s.lon !== null && s.lon !== undefined && Number.isFinite(Number(s.lon))) ? Number(s.lon) : null,
+            deducted: s ? s.deducted !== false : true,
+            redried: Boolean(s && s.redried),
+            sold: Boolean(s && s.sold),
+            soldUgx: (s && Number.isFinite(Number(s.soldUgx))) ? Number(s.soldUgx) : null,
+            date: String((s && s.date) || todayStamp())
+          };
+        }) : [];
+        var safeHulls = Array.isArray(loaded.hulls) ? loaded.hulls.map(function (h) {
+          return {
+            type: (h && h.type === "drugar") ? "drugar" : "parchment",
+            note: String((h && h.note) || "Batch"),
+            ink: Number.isFinite(Number(h && h.ink)) ? Math.max(0, Number(h.ink)) : 0,
+            outk: Number.isFinite(Number(h && h.outk)) ? Math.max(0, Number(h.outk)) : 0,
+            date: String((h && h.date) || todayStamp())
+          };
+        }) : [];
+        var safeLog = Array.isArray(loaded.cashLog) ? loaded.cashLog.map(function (e) {
+          return {
+            kind: (e && e.kind === "home") ? "home" : "in",
+            amt: Number.isFinite(Number(e && e.amt)) ? Math.max(0, Number(e.amt)) : 0,
+            note: String((e && e.note) || "Cash entry"),
+            date: String((e && e.date) || todayStamp())
+          };
+        }) : [];
+        state = {
+          cash: Object.assign(def.cash, lc),
+          cashLog: safeLog,
+          sacks: safeSacks,
+          hulls: safeHulls
+        };
+        saveState();
+        syncCashInputsFromState();
+        renderCash(); renderSacks(); renderHulls();
+        document.getElementById("backup-msg").textContent = "Backup restored cleanly!";
+      } catch (e) {
+        document.getElementById("backup-msg").textContent = "Could not read backup file — please choose a valid .json backup.";
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-reset-all").addEventListener("click", function () {
+    if (!window.confirm("Clear all saved cash, lots, and hulling batches on this phone?")) return;
+    state = defaultState();
+    state.cash.total = 0;
+    state.cash.foodWeekly = 0;
+    state.cash.schoolFees = 0;
+    state.cash.emergency = 0;
+    openSellIdx = -1;
+    saveState();
+    syncCashInputsFromState();
+    renderCash(); renderSacks(); renderHulls();
+    document.getElementById("backup-msg").textContent = "Cleared to a blank book.";
+  });
+
+  // ==================== ANDROID CHROME PWA + OFFLINE STATUS ====================
+  function updateNetworkPill(swReady) {
+    var txt = document.getElementById("offline-text");
+    var dot = document.getElementById("offline-dot");
+    if (!navigator.onLine) {
+      txt.textContent = "OFFLINE MODE ACTIVE";
+      dot.classList.add("offline");
+    } else if (swReady) {
+      txt.textContent = "OFFLINE READY";
+      dot.classList.remove("offline");
+    } else {
+      txt.textContent = "SAVED ON PHONE";
+      dot.classList.remove("offline");
+    }
+  }
+
+  var swInstalled = false;
+  if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+    navigator.serviceWorker.register("./sw.js").then(function () {
+      swInstalled = true;
+      updateNetworkPill(true);
+    }).catch(function () {
+      updateNetworkPill(false);
+    });
+  } else {
+    updateNetworkPill(false);
+  }
+  window.addEventListener("online", function () { updateNetworkPill(swInstalled); });
+  window.addEventListener("offline", function () { updateNetworkPill(swInstalled); });
+
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(function () {});
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById("install-banner").classList.remove("hidden");
+  });
+
+  document.getElementById("btn-install-pwa").addEventListener("click", function () {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function () {
+      deferredInstallPrompt = null;
+      document.getElementById("install-banner").classList.add("hidden");
+    });
+  });
+
+  // Initial render
+  syncCashInputsFromState();
+  applyCropSelection("parchment", true);
+  renderCash();
+  renderTefHelper();
+  renderSacks();
+  renderYieldCalc();
+  renderHulls();
+})();
+</script>
+</body>
+</html>

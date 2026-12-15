@@ -56,6 +56,12 @@ COFFEE_SPECS: Dict[str, Dict[str, float]] = {
         "expected_outturn_pct": 79.0,
         "outturn_sigma_pct": 1.8,
     },
+    "arabica_drugar": {
+        "max_moisture_pct": 13.0,
+        "std_moisture_pct": 12.5,
+        "expected_outturn_pct": 52.0,
+        "outturn_sigma_pct": 2.0,
+    },
 }
 
 

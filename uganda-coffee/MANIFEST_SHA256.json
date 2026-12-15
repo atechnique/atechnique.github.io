@@ -3,10 +3,16 @@
   "attestation": "probabilistic_structural",
   "license": "AGPL-3.0-or-later",
   "files": {
-    "index.html": "49ebf6c934dffb66d1dcaae07045c7f1631ecd048e4178e2a30055e4f1212ba9",
-    "guide.html": "f7fbd4a514e37e42512e3f1e76af1351c3fc46f4a7fac3536d9a34a35f0edb4f",
+    "index.html": "bfa22ab94c68d040e3d3b2ee4f1a4853ae05b79731c0af98698a63782b8944fd",
+    "kasese.html": "4d0c9885472b818e736ca595cc2f0d6d557f393bd66212468a2247936eb881a6",
+    "guide.html": "787e9a4b226d0e271a58a9b2a08625eaf48eddf862176f19da9d04f2206ff0dc",
     "guide.htm": "4204448d4d4a86841a3184a69886175090676703f8a76beacea3403dfd4169c5",
     "guide/index.html": "1cb155a540150f7e05cf3f099bf9fc1fca2d38f31261fa64e12f80808dc13556",
-    "uganda_coffee_mill_engine.py": "df7b9fa960d3cc2167e8878fd085193cc2b231e686f27dbd7cd68bd83d1bd9ed"
+    "manifest.webmanifest": "383604960798697d14421fe0fb661ec8946c0769f85ab49062253046af1cc2d0",
+    "sw.js": "5f9e26fd08392c2aa1e2b69f36c00edfd0eaa5a8fea4bc62e60831411d71af62",
+    "icon.svg": "1a34014d9c45616ffe303bff0aa48eaf213a98cb29c4e0ad0a8b98dc39e7f308",
+    "icon-192.png": "7d459a26b93bbf3b9ef3925b5780ef4cecd5e8eacd8602e06408c59ef9af8815",
+    "icon-512.png": "f6ff9c1e9b6b9d65d1d0a1c9cd8ba018a639382346c4839080449a9bc391966a",
+    "uganda_coffee_mill_engine.py": "814796bc9c63066f766b7976e0db574626cc78f77a3e6e93bd3f8d00cefaaa05"
   }
 }

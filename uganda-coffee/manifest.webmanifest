@@ -1,0 +1,32 @@
+{
+  "id": "./kasese.html",
+  "name": "Kasese Rwenzori Arabica Pocket Book (Offline)",
+  "short_name": "Kasese Coffee",
+  "description": "100% offline Android Chrome pocket book for Kasese, Rwenzori Arabica small buyers (500k-1M UGX daily float): protect school fees and food cash, keep wet WUGAR parchment and DRUGAR dry cherry sacks out of good coffee by hand/bite test, and learn Arabica hulling yields.",
+  "start_url": "./kasese.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8f7f3",
+  "theme_color": "#14532d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
