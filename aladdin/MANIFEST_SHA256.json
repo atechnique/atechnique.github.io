@@ -1,9 +1,11 @@
 {
-  "dossier": "011-aladdin-alm",
+  "dossier": "011-aladdin-alm-v2",
+  "kernel_version": "2.0.0",
   "attestation": "probabilistic_structural",
   "license": "AGPL-3.0-or-later",
   "files": {
-    "index.html": "c794241527d8926f5a69a9b4333c234cf373e59d7bed3c6f188a6ba43068fd9e",
-    "aladdin_alm_engine.py": "06ab2ff22d4a41b7f6719f006dec3160dbf3d9c0a369fca899c7bb54de516c98"
+    "index.html": "f199d87e9bfc45d0d5546b973b5daf5cdc871f5cf44d18486a93f9b11b9c2f86",
+    "aladdin_alm_engine.py": "f307c54b3ba6241863d7a6c113f2ec6116e2c688b72c954b89a559950e067e49",
+    "aladdin_kernel.js": "8a4ee8512d2f1fec3ceb6ec3dde163e94fc23d93b4d4e39ff5f67db81b0a0642"
   }
 }

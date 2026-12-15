@@ -1,9 +1,10 @@
 {
   "portal": "https://atechnique.github.io/cyberstride/",
+  "kernel_version": "2.0.0",
   "attestation": "probabilistic_structural",
   "license": "GNU AGPLv3",
   "files": {
-    "index.html": "a117a305c3d6cdf333e14beaaea7dd3e93df7ab2841812eca4fed901dd4c53a5",
-    "obb_semiring_cyberstride.py": "e89205bcc4e5b6fdec0c4733219a188a91881ce1871196797bcb5db44f86d3a1"
+    "index.html": "7aa9d1bdc5b5d4f0378dc885fb0c0799e3c2c765eb5010337aee8a4bda2b36dc",
+    "obb_semiring_cyberstride.py": "ba18250d43f70ac7611b7dff09e3a3a57523c534bcd1d229c41c9458e597fc36"
   }
 }
