@@ -648,9 +648,10 @@ def evaluate_operating_shock(
     n_sims: int = DEFAULT_N_SIMS,
     seed: int = 42,
     return_world_state: bool = False,
+    horizon_weeks: int = HORIZON_WEEKS,
 ) -> Dict[str, Any]:
     """
-    v2.0 26-Week Coupled Heavy-Tailed Operating Cashflow & Sovereign Buffer Solver (`B*`).
+    v2.0 Coupled Heavy-Tailed Operating Cashflow & Sovereign Buffer Solver (`B*`).
 
     Remediations verified vs. v1:
       - Exact bit-level parity with `aladdin_kernel.js` (no hidden w_scale drift, exact top_k rounding).
@@ -662,6 +663,7 @@ def evaluate_operating_shock(
     """
     if isinstance(n_sims, bool) or not isinstance(n_sims, int) or n_sims < 50:
         raise ValueError("n_sims must be an integer >= 50.")
+    h_weeks = max(4, min(104, int(horizon_weeks)))
 
     inflow0 = _clamp(raw_state.get("weekly_inflow_cad", 1520.0), 50.0, 500000.0)
     outflow0 = _clamp(raw_state.get("weekly_essentials_cad", 1360.0), 50.0, 500000.0)
@@ -708,7 +710,7 @@ def evaluate_operating_shock(
     growth = 1.0 + r_eff
     weekly_borrow = (1.0 + credit_apr) ** (1.0 / 52.0) - 1.0
     borrow_growth = 1.0 + weekly_borrow
-    disc_factors = [growth ** (-(t + 1)) for t in range(HORIZON_WEEKS)]
+    disc_factors = [growth ** (-(t + 1)) for t in range(h_weeks)]
 
     # Decompose operating revenue shock into systematic macro factor + idiosyncratic Student-t
     macro_load = rho_ww * (1.0 + 0.15 * regime_stress)
@@ -722,7 +724,7 @@ def evaluate_operating_shock(
     req_buffers: List[float] = []
     overdraft_interests: List[float] = []
     world_macros: List[float] = []
-    week_matrix: List[List[float]] = [[] for _ in range(HORIZON_WEEKS + 1)]
+    week_matrix: List[List[float]] = [[] for _ in range(h_weeks + 1)]
 
     for _ in range(n_sims):
         # Shared Student-t systematic macro shock Z_macro (negative = macro/demand crisis!)
@@ -731,7 +733,7 @@ def evaluate_operating_shock(
 
         # In negative macro crises (z_macro < 0), freight/energy pressure rises smoothly (no 0.75 floor)
         world_mult = math.exp(max(-0.60, min(1.50, -0.14 * z_macro + 0.08 * rng.std_normal())))
-        delayed_rec = [0.0] * (HORIZON_WEEKS + 22)
+        delayed_rec = [0.0] * (h_weeks + 22)
         cash = b_cur
         min_c = b_cur
         disc_cum = 0.0
@@ -742,7 +744,7 @@ def evaluate_operating_shock(
         # Macro stress modestly lifts weekly late-payout probability (wrong-way AR contagion)
         world_p_late = min(0.65, p_late * (1.0 + max(0.0, -z_macro) * 0.25))
 
-        for t in range(HORIZON_WEEKS):
+        for t in range(h_weeks):
             pump_noise = (rng.random() + rng.random()) * 0.02
             e_drag = fg_base * (shock_pct * world_mult + pump_noise)
             r_drag = rate_jump
@@ -750,7 +752,7 @@ def evaluate_operating_shock(
             # Unclipped variance-matched Student-t operating revenue shock coupled to Z_macro
             if inc_std > 0.0:
                 eps_t = rng.unit_student_t(op_tail_df)
-                inc_noise = inc_std * (macro_load * (z_macro / math.sqrt(HORIZON_WEEKS)) * 2.5 + idio_load * eps_t)
+                inc_noise = inc_std * (macro_load * (z_macro / math.sqrt(h_weeks)) * 2.5 + idio_load * eps_t)
             else:
                 inc_noise = 0.0
 
@@ -765,7 +767,7 @@ def evaluate_operating_shock(
                 lag_w = max(1, min(20, int(math.floor(lag_raw + 0.5))))
                 tot_invoiced_late += late_dip
                 tot_credit_def += bad_debt
-                if t + lag_w < HORIZON_WEEKS:
+                if t + lag_w < h_weeks:
                     delayed_rec[t + lag_w] += recoverable
                     tot_recovered_in_h += recoverable
                 else:
@@ -850,7 +852,7 @@ def evaluate_operating_shock(
         fan_p50.append(round(ws[n_sims // 2], 2))
         fan_p95.append(round(ws[min(n_sims - 1, int(0.95 * n_sims))], 2))
 
-    tbill_yield_6m = round(b_cur * tbill_pct * ((1.0 + tbill_apy) ** 0.5 - 1.0), 2)
+    tbill_yield_6m = round(b_cur * tbill_pct * ((1.0 + tbill_apy) ** (h_weeks / 52.0) - 1.0), 2)
     avg_late_inv = tot_invoiced_late / n_sims
     avg_rec_h = tot_recovered_in_h / n_sims
     avg_end_ar = tot_ending_ar / n_sims
@@ -858,6 +860,7 @@ def evaluate_operating_shock(
 
     result: Dict[str, Any] = {
         "kernel_version": KERNEL_VERSION,
+        "horizon_weeks": h_weeks,
         "n_sims": n_sims,
         "seed": seed,
         "title": str(raw_state.get("title", "Custom Operating Scenario")),
@@ -870,7 +873,7 @@ def evaluate_operating_shock(
         "current_reserve_cad": round(b_cur, 2),
         "sovereign_buffer_b_star_cad": round(b_star, 2),
         "buffer_gap_cad": b_gap,
-        "weekly_savings_step_cad": round(b_gap / float(HORIZON_WEEKS), 2),
+        "weekly_savings_step_cad": round(b_gap / float(h_weeks), 2),
         "tbill_yield_6m_cad": tbill_yield_6m,
         "sovereign_tbill_apy": round(tbill_apy, 4),
         "credit_line_apr": round(credit_apr, 4),
@@ -1391,7 +1394,1085 @@ def build_report() -> Dict[str, Any]:
     }
 
 
+# ==============================================================================
+# PART IV: ZERO-PII LEDGER CSV PARSER, 3-LAYER AUTO-CALIBRATOR & BACKTESTER
+# ==============================================================================
+
+_MONTH_MAP: Dict[str, int] = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+_FUEL_COGS_KEYS: Tuple[str, ...] = (
+    "fuel", "diesel", "gas", "freight", "shipping", "courier", "ups", "fedex",
+    "dhl", "wholesale", "roast", "green bean", "bean", "flour", "dairy", "milk",
+    "grocery", "produce", "inventory", "cogs", "sysco", "gfs", "supplier", "materials",
+)
+_FIXED_DEBT_KEYS: Tuple[str, ...] = (
+    "rent", "lease", "mortgage", "loan", "interest", "insurance", "hydro",
+    "utility", "utilities", "payroll", "wages", "salary", "tax", "cra", "irs",
+)
+_REPAIR_CAPEX_KEYS: Tuple[str, ...] = (
+    "repair", "boiler", "hvac", "furnace", "plumb", "electric", "refriger",
+    "reefer", "compressor", "tow", "emergency", "parts", "maintenance",
+    "equipment", "overhaul", "service call", "breakdown", "chargeback",
+    "dispute", "refund",
+)
+
+
+def _days_from_civil(y: int, m: int, d: int) -> int:
+    """Howard Hinnant exact civil-calendar -> days since 1970-01-01 (timezone-free, JS-exact)."""
+    yr = y - (1 if m <= 2 else 0)
+    era = (yr // 400) if yr >= 0 else ((yr - 399) // 400)
+    yoe = yr - era * 400
+    mp = (m + 9) if m <= 2 else (m - 3)
+    doy = (153 * mp + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+
+def _civil_from_days(z: int) -> str:
+    """Inverse Howard Hinnant epoch day -> `YYYY-MM-DD` (exact match with JS)."""
+    z0 = z + 719468
+    era = (z0 // 146097) if z0 >= 0 else ((z0 - 146096) // 146097)
+    doe = z0 - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    y = yoe + era * 400
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    d = doy - (153 * mp + 2) // 5 + 1
+    m = mp + 3 if mp < 10 else mp - 9
+    if m <= 2:
+        y += 1
+    return f"{y:04d}-{m:02d}-{d:02d}"
+
+
+def parse_date_to_epoch_day(raw: str) -> Optional[int]:
+    """Deterministic timezone-free parser for ISO, US/QBO, EU, and Mon-name dates."""
+    s = str(raw or "").strip().strip('"').strip("'")
+    if not s:
+        return None
+    # Trim ISO time suffixes (`YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SSZ`)
+    if len(s) >= 10 and s[4] in ("-", "/") and s[7] in ("-", "/") and s[:4].isdigit():
+        try:
+            y, m, d = int(s[0:4]), int(s[5:7]), int(s[8:10])
+            if 1970 <= y <= 2100 and 1 <= m <= 12 and 1 <= d <= 31:
+                return _days_from_civil(y, m, d)
+        except ValueError:
+            pass
+    # Slash/dash numeric dates (`MM/DD/YYYY` or `DD/MM/YYYY`)
+    token = s.split(" ")[0].split("T")[0]
+    sep = "/" if "/" in token else ("-" if "-" in token else "")
+    if sep:
+        parts = token.split(sep)
+        if len(parts) == 3:
+            if parts[0].isdigit() and parts[1].isdigit() and parts[2].isdigit():
+                a, b, c = int(parts[0]), int(parts[1]), int(parts[2])
+                if c < 100:
+                    c += 2000
+                if a > 31 and 1 <= b <= 12 and 1 <= c <= 31:
+                    return _days_from_civil(a, b, c)
+                if 1970 <= c <= 2100:
+                    if a > 12 and 1 <= b <= 12:
+                        return _days_from_civil(c, b, a)
+                    if 1 <= a <= 12 and 1 <= b <= 31:
+                        return _days_from_civil(c, a, b)
+            elif parts[0].isdigit() and parts[2].isdigit() and parts[1][:3].lower() in _MONTH_MAP:
+                d = int(parts[0])
+                m = _MONTH_MAP[parts[1][:3].lower()]
+                y = int(parts[2])
+                if y < 100:
+                    y += 2000
+                if 1970 <= y <= 2100 and 1 <= d <= 31:
+                    return _days_from_civil(y, m, d)
+    # `Jan 15, 2025`
+    cleaned = s.replace(",", " ")
+    toks = [t for t in cleaned.split() if t]
+    if len(toks) >= 3 and toks[0][:3].lower() in _MONTH_MAP and toks[1].isdigit() and toks[2].isdigit():
+        m = _MONTH_MAP[toks[0][:3].lower()]
+        d = int(toks[1])
+        y = int(toks[2])
+        if 1970 <= y <= 2100 and 1 <= d <= 31:
+            return _days_from_civil(y, m, d)
+    return None
+
+
+def parse_money(raw: str) -> Optional[float]:
+    """Parses `$1,234.56`, `(1,234.56)`, `CA$500`, `-42.10` cleanly; returns None if blank."""
+    s = str(raw or "").strip()
+    if not s or s in ("-", "--", "N/A", "n/a", "null", "None"):
+        return None
+    neg = False
+    if s.startswith("(") and s.endswith(")"):
+        neg = True
+        s = s[1:-1].strip()
+    for sym in ("CA$", "US$", "CAD", "USD", "$", "€", "£", ",", " "):
+        s = s.replace(sym, "")
+    if not s:
+        return None
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    if not math.isfinite(v):
+        return None
+    return -abs(v) if neg else v
+
+
+def parse_csv_rows(csv_text: str) -> List[List[str]]:
+    """Strict RFC-4180 CSV state-machine parser (BOM-safe, matches `aladdin_kernel.js`)."""
+    txt = str(csv_text or "")
+    if txt.startswith("\ufeff"):
+        txt = txt[1:]
+    rows: List[List[str]] = []
+    row: List[str] = []
+    cell: List[str] = []
+    in_quotes = False
+    i = 0
+    n = len(txt)
+    while i < n:
+        ch = txt[i]
+        if in_quotes:
+            if ch == '"':
+                if i + 1 < n and txt[i + 1] == '"':
+                    cell.append('"')
+                    i += 2
+                    continue
+                in_quotes = False
+            else:
+                cell.append(ch)
+        else:
+            if ch == '"':
+                in_quotes = True
+            elif ch == ",":
+                row.append("".join(cell).strip())
+                cell = []
+            elif ch == "\n":
+                row.append("".join(cell).strip())
+                cell = []
+                if any(c != "" for c in row):
+                    rows.append(row)
+                row = []
+            elif ch == "\r":
+                pass
+            else:
+                cell.append(ch)
+        i += 1
+    if cell or row:
+        row.append("".join(cell).strip())
+        if any(c != "" for c in row):
+            rows.append(row)
+    return rows
+
+
+def _classify_outflow_bucket(desc_lower: str) -> str:
+    """Zero-PII deterministic outflow bucket classifier (never stores raw text)."""
+    for kw in _REPAIR_CAPEX_KEYS:
+        if kw in desc_lower:
+            return "repair"
+    for kw in _FUEL_COGS_KEYS:
+        if kw in desc_lower:
+            return "fuel_cogs"
+    for kw in _FIXED_DEBT_KEYS:
+        if kw in desc_lower:
+            return "fixed"
+    return "other"
+
+
+def _find_col(headers: Sequence[str], candidates: Sequence[str]) -> Optional[int]:
+    for cand in candidates:
+        for idx, h in enumerate(headers):
+            if h == cand:
+                return idx
+    for cand in candidates:
+        for idx, h in enumerate(headers):
+            if cand in h:
+                return idx
+    return None
+
+
+def parse_ledger_csv(csv_text: str) -> Dict[str, Any]:
+    """
+    Zero-PII Multi-Format Ledger CSV Parser (QuickBooks Online, Stripe, Xero, Bank Feed, Generic).
+    Strips all vendor/customer/memo text immediately and aggregates into contiguous weekly vectors.
+    """
+    rows = parse_csv_rows(csv_text)
+    if len(rows) < 3:
+        raise ValueError("CSV must contain a header row and at least 2 transaction rows.")
+
+    # Locate the first header row containing a recognized date/amount column (skips QBO title banners!)
+    hdr_idx = 0
+    for idx in range(min(8, len(rows) - 1)):
+        low = [c.lower().strip() for c in rows[idx]]
+        if any(any(k in c for k in ("date", "created")) for c in low) and any(
+            any(k in c for k in ("amount", "net", "debit", "credit", "withdrawal", "deposit", "inflow", "total", "cashflow"))
+            for c in low
+        ):
+            hdr_idx = idx
+            break
+
+    headers = [c.lower().strip() for c in rows[hdr_idx]]
+    data_rows = rows[hdr_idx + 1:]
+
+    col_date = _find_col(headers, ("created (utc)", "created", "invoicedate", "invoice date", "date", "posted date", "transaction date"))
+    col_avail = _find_col(headers, ("available on (utc)", "available_on", "available on", "fullypaidondate", "paid date", "settlement date", "due date"))
+    col_type = _find_col(headers, ("transaction type", "type", "source", "category"))
+    col_desc = _find_col(headers, ("memo/description", "description", "memo", "account", "split", "name", "details"))
+    col_net = _find_col(headers, ("net", "net_cashflow", "net cashflow", "cashflow"))
+    col_amt = _find_col(headers, ("amount", "total"))
+    col_in = _find_col(headers, ("inflow", "deposit", "credit", "credits", "money in"))
+    col_out = _find_col(headers, ("outflow", "withdrawal", "debit", "debits", "money out"))
+    col_bal = _find_col(headers, ("balance", "running balance", "ending balance"))
+    pii_cols = [
+        idx for idx, h in enumerate(headers)
+        if any(k in h for k in ("name", "customer", "vendor", "memo", "description", "account", "email", "card", "id"))
+    ]
+
+    if col_date is None:
+        raise ValueError("Could not detect a Date / Created column in CSV header.")
+
+    # Auto-detect accounting format
+    has_stripe_sig = any("available" in h for h in headers) and any("created" in h for h in headers)
+    has_xero_sig = any("fullypaidondate" in h or "invoicedate" in h for h in headers)
+    has_qbo_sig = any("transaction type" in h or "memo/description" in h or "split" in h for h in headers)
+    has_in_out = (col_in is not None) and (col_out is not None)
+    if has_stripe_sig:
+        fmt = "STRIPE_BALANCE"
+    elif has_xero_sig:
+        fmt = "XERO_INVOICES"
+    elif has_qbo_sig:
+        fmt = "QUICKBOOKS_ONLINE"
+    elif has_in_out and any(k in headers[col_in] for k in ("deposit", "credit")):
+        fmt = "BANK_FEED"
+    elif has_in_out:
+        fmt = "SIMPLE_CASHFLOW"
+    elif col_bal is not None:
+        fmt = "BANK_FEED"
+    else:
+        fmt = "SIMPLE_CASHFLOW"
+
+    # First pass for Stripe: check whether gross charge/payment rows exist so payouts aren't double-counted
+    stripe_has_charges = False
+    if fmt == "STRIPE_BALANCE" and col_type is not None:
+        for r in data_rows:
+            if col_type < len(r) and r[col_type].lower() in ("charge", "payment", "payment_intent"):
+                stripe_has_charges = True
+                break
+
+    parsed_tx: List[Tuple[int, float, float, str, Optional[float], Optional[float]]] = []
+    # Tuple: (epoch_day, inflow, outflow, bucket, settlement_days, balance)
+    skipped_transfers = 0
+    pii_redacted = 0
+
+    for r in data_rows:
+        if col_date >= len(r):
+            continue
+        day = parse_date_to_epoch_day(r[col_date])
+        if day is None:
+            continue
+        pii_redacted += sum(1 for pi in pii_cols if pi < len(r) and r[pi] != "")
+
+        tx_type = r[col_type].lower() if (col_type is not None and col_type < len(r)) else ""
+        if fmt == "STRIPE_BALANCE" and stripe_has_charges and tx_type in ("payout", "transfer", "payout_cancel"):
+            skipped_transfers += 1
+            continue
+
+        desc_parts = []
+        if col_desc is not None and col_desc < len(r):
+            desc_parts.append(r[col_desc].lower())
+        if tx_type:
+            desc_parts.append(tx_type)
+        desc_low = " ".join(desc_parts)
+
+        inflow = 0.0
+        outflow = 0.0
+        if has_in_out:
+            vi = parse_money(r[col_in]) if col_in < len(r) else None
+            vo = parse_money(r[col_out]) if col_out < len(r) else None
+            inflow = abs(vi) if vi is not None and vi > 0.0 else 0.0
+            outflow = abs(vo) if vo is not None and vo != 0.0 else 0.0
+            if vi is not None and vi < 0.0:
+                outflow += abs(vi)
+        else:
+            val_col = col_net if (fmt == "STRIPE_BALANCE" and col_net is not None) else (col_amt if col_amt is not None else col_net)
+            if val_col is None or val_col >= len(r):
+                continue
+            v = parse_money(r[val_col])
+            if v is None:
+                continue
+            if v >= 0.0:
+                inflow = v
+            else:
+                outflow = -v
+
+        settle_days: Optional[float] = None
+        if col_avail is not None and col_avail < len(r) and inflow > 0.0:
+            avail_day = parse_date_to_epoch_day(r[col_avail])
+            if avail_day is not None and avail_day >= day:
+                settle_days = float(max(1, avail_day - day))
+
+        bal_val = parse_money(r[col_bal]) if (col_bal is not None and col_bal < len(r)) else None
+        bucket = _classify_outflow_bucket(desc_low) if outflow > 0.0 else "revenue"
+        parsed_tx.append((day, inflow, outflow, bucket, settle_days, bal_val))
+
+    if len(parsed_tx) < 4:
+        raise ValueError(f"Only {len(parsed_tx)} valid dated transactions parsed; need at least 4.")
+
+    parsed_tx.sort(key=lambda x: x[0])
+    min_day = parsed_tx[0][0]
+    max_day = parsed_tx[-1][0]
+    num_weeks = ((max_day - min_day) // 7) + 1
+    if num_weeks < 6:
+        raise ValueError(f"Ledger spans only {num_weeks} weeks; need >= 6 calendar weeks for calibration.")
+
+    w_in = [0.0] * num_weeks
+    w_out = [0.0] * num_weeks
+    w_fuel = [0.0] * num_weeks
+    w_fixed = [0.0] * num_weeks
+    w_rep = [0.0] * num_weeks
+    w_inv_cnt = [0] * num_weeks
+    direct_settle_days: List[float] = []
+    settle_week_idx: List[int] = []
+    repair_events: List[float] = []
+    repair_weeks: List[int] = []
+    latest_bal: Optional[float] = None
+
+    for day, inf, outf, bkt, sdays, bal in parsed_tx:
+        w = (day - min_day) // 7
+        w_in[w] += inf
+        w_out[w] += outf
+        if inf > 0.0:
+            w_inv_cnt[w] += 1
+        if bkt == "fuel_cogs":
+            w_fuel[w] += outf
+        elif bkt == "fixed":
+            w_fixed[w] += outf
+        elif bkt == "repair":
+            w_rep[w] += outf
+            repair_events.append(round(outf, 2))
+            repair_weeks.append(w)
+        if sdays is not None:
+            direct_settle_days.append(sdays)
+            settle_week_idx.append(w)
+        if bal is not None:
+            latest_bal = bal
+
+    w_net = [round(w_in[i] - w_out[i], 2) for i in range(num_weeks)]
+    w_dates = [_civil_from_days(min_day + i * 7) for i in range(num_weeks)]
+
+    return {
+        "detected_format": fmt,
+        "zero_pii_verified": True,
+        "pii_fields_redacted_count": pii_redacted,
+        "rows_parsed": len(parsed_tx),
+        "skipped_internal_transfers": skipped_transfers,
+        "start_date": _civil_from_days(min_day),
+        "end_date": _civil_from_days(max_day),
+        "num_weeks": num_weeks,
+        "weekly_dates": w_dates,
+        "weekly_inflows": [round(x, 2) for x in w_in],
+        "weekly_outflows": [round(x, 2) for x in w_out],
+        "weekly_net": w_net,
+        "weekly_fuel_cogs": [round(x, 2) for x in w_fuel],
+        "weekly_fixed": [round(x, 2) for x in w_fixed],
+        "weekly_repairs": [round(x, 2) for x in w_rep],
+        "weekly_invoice_counts": w_inv_cnt,
+        "direct_settlement_days": direct_settle_days,
+        "settlement_week_indices": settle_week_idx,
+        "repair_events_cad": repair_events,
+        "repair_week_indices": repair_weeks,
+        "latest_ending_balance_cad": round(latest_bal, 2) if latest_bal is not None else None,
+    }
+
+
+def run_cyberstride_light(series: Sequence[float], burn_in: int = 6) -> Dict[str, Any]:
+    """
+    Compact, Zero-Dependency Scale-Invariant Harrison-Stevens Class-II 5-Regime Filter + Viterbi.
+    Bit-identical counterpart to `SweetbrierALM.runCyberstrideLight` in `aladdin_kernel.js`.
+    """
+    y = [float(v) for v in series]
+    n = len(y)
+    bi = min(max(4, burn_in), max(4, n - 3))
+    if n <= bi + 1:
+        raise ValueError(f"Need > {bi + 1} observations for regime filter, got {n}.")
+
+    # Shift to strictly positive support if cashflow series contains negative values
+    min_y = min(y)
+    shift = (abs(min_y) + max(1.0, 0.1 * (max(y) - min_y))) if min_y <= 0.0 else 0.0
+    yp = [v + shift for v in y]
+
+    diffs = [yp[i + 1] - yp[i] for i in range(bi - 1)]
+    mean_d = sum(diffs) / len(diffs)
+    var0 = sum((d - mean_d) ** 2 for d in diffs) / max(1, len(diffs) - 1)
+    if var0 <= 1e-12:
+        var0 = max(1e-6, (0.05 * max(abs(yp[0]), 1.0)) ** 2)
+
+    names = ("steady", "linear_trend", "exponential", "step_change", "transient")
+    priors = (0.72, 0.09, 0.07, 0.08, 0.04)
+    trans = (
+        (0.84, 0.04, 0.04, 0.04, 0.04),
+        (0.05, 0.83, 0.04, 0.04, 0.04),
+        (0.05, 0.04, 0.83, 0.04, 0.04),
+        (0.14, 0.04, 0.02, 0.76, 0.04),
+        (0.72, 0.04, 0.04, 0.08, 0.12),
+    )
+    configs = (
+        (False, False, 0.97, 0.94, 1.0, 0.0),
+        (False, True,  0.96, 0.94, 1.0, 0.0),
+        (True,  True,  0.96, 0.94, 1.0, 0.0),
+        (False, False, 0.95, 0.94, 1.0, 25.0),
+        (False, False, 0.97, 0.94, 25.0, 0.0),
+    )
+    y0 = max(abs(yp[bi - 1]), 1e-6)
+    models: List[Dict[str, float]] = []
+    for use_log, has_g, dl, dg, ovm, svm in configs:
+        bv = (var0 / (y0 * y0)) if use_log else var0
+        models.append({
+            "use_log": 1.0 if use_log else 0.0,
+            "has_g": 1.0 if has_g else 0.0,
+            "dl": dl, "dg": dg, "svm": svm,
+            "m0": math.log(y0) if use_log else yp[bi - 1],
+            "m1": 0.0, "c00": bv * 10.0, "c01": 0.0, "c11": bv, "v_obs": bv * ovm,
+        })
+
+    prior_lp = [math.log(p) for p in priors]
+    log_post = list(prior_lp)
+    prev_post = list(priors)
+    step_streak = 0
+    post_hist: List[List[float]] = []
+    vit_dp: List[Tuple[float, List[int]]] = [(prior_lp[i], []) for i in range(5)]
+    fc_sds: List[float] = []
+    lin_idx = (0, 1, 3, 4)
+
+    for t in range(bi, n):
+        if t > bi:
+            snap = [(m["m0"], m["m1"], m["c00"], m["c01"], m["c11"]) for m in models]
+            for ti in lin_idx:
+                raw_w: List[Tuple[int, float]] = []
+                tot_w = 0.0
+                for si in lin_idx:
+                    if si == 3 and ti in (0, 4) and step_streak < 2:
+                        continue
+                    w_val = trans[si][ti] * prev_post[si]
+                    raw_w.append((si, w_val))
+                    tot_w += w_val
+                if tot_w <= 1e-12:
+                    continue
+                mix_m0 = sum((wv / tot_w) * snap[si][0] for si, wv in raw_w)
+                mix_c00 = sum((wv / tot_w) * (snap[si][2] + (snap[si][0] - mix_m0) ** 2) for si, wv in raw_w)
+                sm0, sm1, sc00, sc01, sc11 = snap[ti]
+                eta = 0.85
+                nm0 = (1.0 - eta) * sm0 + eta * mix_m0
+                nc00 = (1.0 - eta) * (sc00 + (sm0 - nm0) ** 2) + eta * (mix_c00 + (mix_m0 - nm0) ** 2)
+                models[ti]["m0"] = nm0
+                models[ti]["c00"] = max(1e-12, min(max(models[ti]["v_obs"] * 30.0, sc00 * 4.0), nc00))
+                if models[ti]["has_g"] > 0.5:
+                    mix_m1 = sum((wv / tot_w) * snap[si][1] for si, wv in raw_w)
+                    models[ti]["m1"] = (1.0 - eta) * sm1 + eta * mix_m1
+
+        yt = yp[t]
+        lls = [0.0] * 5
+        sds = [0.0] * 5
+        for k in range(5):
+            m = models[k]
+            if m["use_log"] > 0.5:
+                sy = max(yt, 1e-6)
+                z = math.log(sy)
+                jac = -math.log(sy)
+            else:
+                z = yt
+                jac = 0.0
+            if m["has_g"] > 0.5:
+                a0 = m["m0"] + m["m1"]
+                a1 = m["m1"]
+                g00 = m["c00"] + 2.0 * m["c01"] + m["c11"]
+                g01 = m["c01"] + m["c11"]
+                g11 = m["c11"]
+                r00 = g00 / m["dl"]
+                r01 = g01 / math.sqrt(m["dl"] * m["dg"])
+                r11 = g11 / m["dg"]
+            else:
+                a0 = m["m0"]
+                a1 = 0.0
+                r00 = (m["c00"] / m["dl"]) + (m["svm"] * m["v_obs"])
+                r01 = 0.0
+                r11 = m["c11"]
+            q = max(r00 + m["v_obs"], 1e-12)
+            err = z - a0
+            lls[k] = -0.5 * (math.log(2.0 * math.pi * q) + (err * err) / q) + jac
+            k0 = r00 / q
+            k1 = r01 / q
+            m["m0"] = a0 + k0 * err
+            m["m1"] = (a1 + k1 * err) if m["has_g"] > 0.5 else 0.0
+            m["c00"] = max(1e-12, r00 - k0 * r00)
+            m["c01"] = (r01 - k0 * r01) if m["has_g"] > 0.5 else 0.0
+            m["c11"] = max(1e-12, r11 - k1 * r01) if m["has_g"] > 0.5 else r11
+            if m["use_log"] > 0.5:
+                fvar = max(0.0, (math.exp(min(q, 20.0)) - 1.0) * math.exp(min(2.0 * a0 + q, 160.0)))
+                sds[k] = math.sqrt(fvar)
+            else:
+                sds[k] = math.sqrt(q)
+
+        for k in range(5):
+            dec = prior_lp[k] + 0.92 * (log_post[k] - prior_lp[k])
+            log_post[k] = dec + lls[k]
+        mx = max(log_post)
+        norm_l = mx + math.log(sum(math.exp(lp - mx) for lp in log_post))
+        post = [math.exp(lp - norm_l) for lp in log_post]
+        prev_post = post
+        step_streak = (step_streak + 1) if post[3] >= 0.40 else 0
+        post_hist.append(post)
+        fc_sds.append(sum(post[k] * sds[k] for k in range(5)))
+
+        new_dp: List[Tuple[float, List[int]]] = []
+        for to_i in range(5):
+            best_sc = -math.inf
+            best_path: List[int] = []
+            for fr_j in range(5):
+                sc = vit_dp[fr_j][0] + math.log(trans[fr_j][to_i]) + lls[to_i]
+                if sc > best_sc:
+                    best_sc = sc
+                    best_path = vit_dp[fr_j][1] + [to_i]
+            new_dp.append((best_sc, best_path))
+        vit_dp = new_dp
+
+    best_path = max(vit_dp, key=lambda x: x[0])[1]
+    cps: List[Dict[str, Any]] = []
+    for idx in range(1, len(best_path)):
+        if best_path[idx] != best_path[idx - 1]:
+            cps.append({
+                "week_index": bi + idx,
+                "from_regime": names[best_path[idx - 1]],
+                "to_regime": names[best_path[idx]],
+            })
+
+    tail = min(6, len(post_hist))
+    recent_p = {names[k]: sum(post_hist[-tail + j][k] for j in range(tail)) / tail for k in range(5)}
+    dom_recent = max(names, key=lambda nm: recent_p[nm])
+    step_pressure = min(1.0, recent_p["step_change"] + 0.5 * recent_p["transient"])
+    recent_sd = sum(fc_sds[-tail:]) / max(1, tail)
+    base_mean = sum(y[:bi]) / bi
+    rec_mean = sum(y[-min(5, n):]) / min(5, n)
+
+    return {
+        "dominant_regime_recent": dom_recent,
+        "recent_posteriors": {k: round(v, 4) for k, v in recent_p.items()},
+        "step_pressure": round(step_pressure, 4),
+        "changepoints": cps,
+        "baseline_mean": round(base_mean, 2),
+        "recent_mean": round(rec_mean, 2),
+        "recent_predictive_sd": round(recent_sd, 2),
+    }
+
+
+def calibrate_alm_from_ledger(
+    parsed_ledger: Dict[str, Any],
+    upto_week: Optional[int] = None,
+    default_reserve_cad: Optional[float] = None,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """
+    Strictly past-only 3-Layer Auto-Calibrator (`Cyberstride -> Bayesian M/G/c Queue -> ALM v2`).
+    When `upto_week` is provided, uses ONLY weeks `0 .. upto_week - 1` (zero look-ahead bias!).
+    """
+    n_tot = int(parsed_ledger["num_weeks"])
+    end_w = n_tot if upto_week is None else min(n_tot, max(6, int(upto_week)))
+
+    w_in = [float(x) for x in parsed_ledger["weekly_inflows"][:end_w]]
+    w_out = [float(x) for x in parsed_ledger["weekly_outflows"][:end_w]]
+    w_net = [float(x) for x in parsed_ledger["weekly_net"][:end_w]]
+    w_fuel = [float(x) for x in parsed_ledger["weekly_fuel_cogs"][:end_w]]
+    w_rep = [float(x) for x in parsed_ledger["weekly_repairs"][:end_w]]
+    w_inv_cnt = [int(x) for x in parsed_ledger["weekly_invoice_counts"][:end_w]]
+
+    # Layer 1: Cyberstride Class-II regime detection on weekly net cashflow
+    cs_res = run_cyberstride_light(w_net, burn_in=min(6, max(4, end_w // 4)))
+    step_pressure = float(cs_res["step_pressure"])
+
+    # Separate recurring operating essentials from sporadic Weibull repair/capex spikes (zero double-counting!)
+    w_op_out = [max(0.0, w_out[i] - w_rep[i]) for i in range(end_w)]
+    w_op_net = [w_in[i] - w_op_out[i] for i in range(end_w)]
+
+    # Emphasize recent regime window if a structural break is active; else blend full + recent
+    rec_k = min(10, max(4, end_w // 3))
+    mean_in_all = sum(w_in) / end_w
+    mean_out_all = sum(w_op_out) / end_w
+    mean_in_rec = sum(w_in[-rec_k:]) / rec_k
+    mean_out_rec = sum(w_op_out[-rec_k:]) / rec_k
+    blend = 0.65 if step_pressure >= 0.35 else 0.30
+    est_inflow = max(50.0, (1.0 - blend) * mean_in_all + blend * mean_in_rec)
+    est_outflow = max(50.0, (1.0 - blend) * mean_out_all + blend * mean_out_rec)
+
+    # Empirical recurring inflow & net volatility (ex-repairs) + excess kurtosis -> op_tail_df
+    var_in = sum((x - mean_in_all) ** 2 for x in w_in) / max(1, end_w - 1)
+    sd_in = math.sqrt(max(0.0, var_in))
+    mean_net_all = sum(w_op_net) / end_w
+    var_net = sum((x - mean_net_all) ** 2 for x in w_op_net) / max(1, end_w - 1)
+    sd_net = math.sqrt(max(0.0, var_net))
+    emp_cv = _clamp(max(sd_in, sd_net) / max(est_inflow, 1.0), 0.05, 0.60)
+    # Finite-sample Bayesian drift uncertainty SE(mu_hat) = sd_net / sqrt(T_train)
+    se_drift = sd_net / math.sqrt(float(end_w))
+
+    if sd_net > 1e-6 and end_w >= 8:
+        m4 = sum(((x - mean_net_all) / sd_net) ** 4 for x in w_op_net) / end_w
+        ex_kurt = max(0.2, m4 - 3.0)
+        # Excess kurtosis of Student-t(df) is 6/(df - 4) -> infer df safely in [3.2, 12.0]
+        inferred_df = _clamp(4.0 + 6.0 / ex_kurt, 3.2, 12.0)
+    else:
+        inferred_df = 4.5
+
+    # Fuel / Freight / COGS share & forward-looking residual drift (zero double-counting!)
+    tot_out = sum(w_op_out)
+    tot_fuel = sum(w_fuel)
+    fg_share = _clamp((tot_fuel / tot_out) if (tot_out > 1e-6 and tot_fuel > 0.0) else 0.30, 0.08, 0.80)
+    shock_pct = _clamp(0.08 + 0.08 * step_pressure, 0.06, 0.22)
+    rate_jump = max(0.0, round(se_drift * (0.95 + 0.40 * step_pressure), 2))
+
+    # Repair / Capex Weibull spikes (either keyword-tagged repair events OR outflow spikes > 1.8x median)
+    rep_events = [
+        float(v)
+        for v, wk in zip(parsed_ledger.get("repair_events_cad", []), parsed_ledger.get("repair_week_indices", []))
+        if wk < end_w and v > 0.0
+    ]
+    if len(rep_events) < 2:
+        med_out = sorted(w_out)[end_w // 2]
+        spike_excess = [max(0.0, x - 1.65 * med_out) for x in w_out if x > 1.65 * med_out]
+        rep_events = [round(v, 2) for v in spike_excess if v > 50.0]
+
+    if rep_events:
+        p_emerg = _clamp(len(rep_events) / float(end_w), 0.025, 0.35)
+        w_scale = _clamp(sum(rep_events) / len(rep_events), 50.0, 150000.0)
+        # Fit Weibull k cleanly if >= 3 repair spikes exist
+        if len(rep_events) >= 3:
+            mean_r = sum(rep_events) / len(rep_events)
+            norm_r = [x / mean_r for x in rep_events]
+            best_u = math.log(0.78)
+            best_lp = -math.inf
+            for gi in range(25):
+                u_try = math.log(0.45) + (math.log(2.2) - math.log(0.45)) * (gi / 24.0)
+                lp_v, _ = _weibull_profile_logpost(u_try, norm_r)
+                if lp_v > best_lp:
+                    best_lp = lp_v
+                    best_u = u_try
+            weibull_k = _clamp(math.exp(best_u), 0.45, 2.2)
+        else:
+            weibull_k = 0.78
+    else:
+        p_emerg = 0.04
+        w_scale = _clamp(est_outflow * 0.14, 75.0, 50000.0)
+        weibull_k = 0.80
+
+    # Layer 2: Bayesian M/G/c Queue calibration (direct settlement days OR transparent lumpiness proxy)
+    direct_days = [
+        float(d)
+        for d, wk in zip(parsed_ledger.get("direct_settlement_days", []), parsed_ledger.get("settlement_week_indices", []))
+        if wk < end_w and d > 0.0
+    ]
+    if len(direct_days) >= 4:
+        ar_source = "direct_invoice_settlement_dates"
+        arr_series = [max(1, c) for c in w_inv_cnt] if sum(w_inv_cnt) > 0 else [1] * end_w
+        mean_arr_wk = sum(arr_series) / len(arr_series)
+        mean_d_wk = (sum(direct_days) / len(direct_days)) / 7.0
+        # Infer effective concurrent AR capacity slots c from peak open-invoice WIP (p90 load + 20% headroom)
+        est_c = max(2, int(math.ceil(mean_arr_wk * mean_d_wk * 1.45)))
+        q_res = evaluate_bayesian_queue_mgc(
+            arrival_counts=arr_series,
+            service_times=direct_days,
+            num_servers=est_c,
+            service_to_arrival_unit_scale=1.0 / 7.0,
+            n_posterior_draws=1000,
+            seed=seed,
+        )
+        ar_k = _clamp(q_res["weibull_k_median"], WEIBULL_K_MIN, 3.5)
+        ar_rho = _clamp(q_res["rho_median"], 0.15, 0.92)
+        ar_base_delay = _clamp(mean_d_wk, 0.5, 10.0)
+        p_late = _clamp(sum(1 for d in direct_days if d > 21.0) / float(len(direct_days)) * 0.35 + 0.04, 0.03, 0.35)
+    else:
+        ar_source = "inferred_inflow_lumpiness_proxy"
+        # Compute inter-deposit gaps & inflow drawdown weeks transparently as a conservative AR proxy
+        low_in_weeks = sum(1 for x in w_in if x < 0.65 * mean_in_all)
+        p_late = _clamp(low_in_weeks / float(end_w), 0.03, 0.30)
+        ar_k = 0.85 if emp_cv > 0.16 else 1.05
+        ar_rho = _clamp(0.35 + emp_cv * 1.2 + 0.15 * step_pressure, 0.25, 0.85)
+        ar_base_delay = _clamp(1.2 + emp_cv * 4.0, 1.0, 5.0)
+        q_res = {
+            "inference_method": "inferred_inflow_lumpiness_proxy",
+            "weibull_k_median": round(ar_k, 4),
+            "rho_median": round(ar_rho, 4),
+            "service_cs2_median": round(weibull_moments(ar_k, 1.0)[1], 4),
+            "p_saturation": 0.0,
+            "expected_wait_p50": round(ar_base_delay * 7.0, 2),
+            "expected_wait_p95": round(ar_base_delay * 7.0 * 2.2, 2),
+            "queue_regime_status": "ELEVATED_CONGESTION" if ar_rho >= 0.72 else "STABLE_FLOW",
+        }
+
+    # Seed liquid reserve from ledger Balance column (only if full-ledger or explicitly provided)
+    if default_reserve_cad is not None:
+        b_cur = max(0.0, float(default_reserve_cad))
+    elif upto_week is None and parsed_ledger.get("latest_ending_balance_cad") is not None:
+        b_cur = max(0.0, float(parsed_ledger["latest_ending_balance_cad"]))
+    else:
+        b_cur = round(est_outflow * 2.0, 2)
+
+    cal_state = {
+        "preset_id": f"ledger_{parsed_ledger['detected_format'].lower()}",
+        "title": f"Auto-Calibrated {parsed_ledger['detected_format']} Ledger ({end_w} Weeks)",
+        "entity_kind": "Calibrated Real Ledger",
+        "weekly_inflow_cad": round(est_inflow, 2),
+        "weekly_essentials_cad": round(est_outflow, 2),
+        "fuel_grocery_share": round(fg_share, 4),
+        "liquid_reserve_cad": round(b_cur, 2),
+        "tbill_allocation_pct": 0.60,
+        "fuel_freight_shock_pct": round(shock_pct, 4),
+        "rate_rent_jump_weekly_cad": round(rate_jump, 2),
+        "income_volatility_cv": round(emp_cv, 4),
+        "late_payout_prob_weekly": round(p_late, 4),
+        "ar_invoice_share": 0.40,
+        "ar_base_delay_weeks": round(ar_base_delay, 3),
+        "ar_weibull_k": round(ar_k, 4),
+        "ar_queue_rho": round(ar_rho, 4),
+        "credit_default_rate": 0.02,
+        "emergency_weekly_prob": round(p_emerg, 4),
+        "weibull_k": round(weibull_k, 4),
+        "weibull_scale_cad": round(w_scale, 2),
+        "op_tail_df": round(inferred_df, 2),
+        "wrong_way_corr": 0.45,
+        "sovereign_tbill_apy": DEFAULT_TBILL_APY,
+        "credit_line_apr": DEFAULT_CREDIT_LINE_APR,
+        "regime_stress_weight": round(step_pressure, 4),
+    }
+
+    return {
+        "weeks_used": end_w,
+        "ar_calibration_source": ar_source,
+        "layer1_cyberstride": cs_res,
+        "layer2_bayesian_queue": q_res,
+        "calibrated_alm_state": cal_state,
+    }
+
+
+def _replay_realized_cash_path(
+    start_buffer: float,
+    realized_net_weeks: Sequence[float],
+    tbill_apy: float = DEFAULT_TBILL_APY,
+    tbill_pct: float = 0.60,
+    credit_apr: float = DEFAULT_CREDIT_LINE_APR,
+) -> Tuple[bool, float, float]:
+    """Replays actual realized weekly net cashflows under asymmetric rates; returns (breached, deficit, min_needed)."""
+    weekly_rf = (1.0 + tbill_apy) ** (1.0 / 52.0) - 1.0
+    growth = 1.0 + tbill_pct * weekly_rf
+    weekly_borrow = (1.0 + credit_apr) ** (1.0 / 52.0) - 1.0
+    borrow_growth = 1.0 + weekly_borrow
+
+    cash = float(start_buffer)
+    min_cash = cash
+    disc_cum = 0.0
+    min_disc = 0.0
+    for idx, d_t in enumerate(realized_net_weeks):
+        disc_cum += (growth ** (-(idx + 1))) * d_t
+        if disc_cum < min_disc:
+            min_disc = disc_cum
+        if cash >= 0.0:
+            cash = cash * growth + d_t
+        else:
+            cash = cash * borrow_growth + d_t
+        if cash < min_cash:
+            min_cash = cash
+    breached = min_cash < 0.0
+    deficit = max(0.0, -min_cash)
+    min_needed = max(0.0, -min_disc)
+    return breached, deficit, min_needed
+
+
+def _kupiec_pof_lr(n_windows: int, n_breaches: int, alpha: float = SAFETY_RUIN_CEILING) -> Dict[str, Any]:
+    """Kupiec (1995) Proportion-of-Failures Likelihood Ratio check against 5% nominal target."""
+    if n_windows <= 0:
+        return {"lr_stat": 0.0, "passes_5pct_ceiling": True}
+    p_hat = n_breaches / float(n_windows)
+    # One-sided operational pass: observed breach rate <= alpha passes automatically!
+    if p_hat <= alpha:
+        return {"lr_stat": 0.0, "passes_5pct_ceiling": True}
+    eps = 1e-12
+    p_c = min(1.0 - eps, max(eps, p_hat))
+    ll_null = n_breaches * math.log(alpha) + (n_windows - n_breaches) * math.log(1.0 - alpha)
+    ll_alt = n_breaches * math.log(p_c) + (n_windows - n_breaches) * math.log(1.0 - p_c)
+    lr = max(0.0, -2.0 * (ll_null - ll_alt))
+    return {"lr_stat": round(lr, 3), "passes_5pct_ceiling": lr <= 3.841}
+
+
+def run_walkforward_backtest(
+    csv_or_ledger: Any,
+    eval_horizon_weeks: Optional[int] = None,
+    min_train_weeks: int = 16,
+    step_weeks: int = 2,
+    n_sims: int = 600,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """
+    Strictly Out-of-Sample Rolling Walk-Forward Backtester (Zero Look-Ahead Bias).
+    Compares 3 reserve rules at every rolling origin `t_0` using strictly past weeks `0 .. t_0-1`:
+      1. Naive 2-Week Outflow Rule
+      2. Gaussian Normal Spreadsheet 95% Buffer
+      3. Unified v2 Sovereign Buffer `B*` (Cyberstride + Bayesian M/G/c Queue + Coupled ALM)
+    """
+    ledger = parse_ledger_csv(csv_or_ledger) if isinstance(csv_or_ledger, str) else csv_or_ledger
+    n_weeks = int(ledger["num_weeks"])
+    w_out = ledger["weekly_outflows"]
+    w_net = ledger["weekly_net"]
+    w_dates = ledger["weekly_dates"]
+
+    h_eval = (
+        int(eval_horizon_weeks)
+        if eval_horizon_weeks is not None
+        else min(26, max(8, n_weeks // 3))
+    )
+    train_min = min(max(8, int(min_train_weeks)), max(8, n_weeks - h_eval - 1))
+    step = max(1, int(step_weeks))
+    if n_weeks < train_min + h_eval:
+        raise ValueError(
+            f"Ledger has {n_weeks} weeks; need >= {train_min + h_eval} weeks for train({train_min}) + test({h_eval})."
+        )
+
+    origins = list(range(train_min, n_weeks - h_eval + 1, step))
+    timeline: List[Dict[str, Any]] = []
+
+    stats = {
+        "naive_2wk": {"breaches": 0, "deficits": [], "buffers": []},
+        "gaussian_95": {"breaches": 0, "deficits": [], "buffers": []},
+        "unified_v2": {"breaches": 0, "deficits": [], "buffers": []},
+    }
+
+    for t0 in origins:
+        # Strict information barrier: past-only training slice `0 .. t0 - 1`
+        train_out = w_out[:t0]
+        train_net = w_net[:t0]
+        mean_out = sum(train_out) / t0
+        mean_net = sum(train_net) / t0
+        var_net = sum((x - mean_net) ** 2 for x in train_net) / max(1, t0 - 1)
+        sd_net = math.sqrt(max(0.0, var_net))
+
+        # Rule 1: Naive 2-Week Outflow Rule
+        b_naive = round(2.0 * mean_out, 2)
+
+        # Rule 2: Gaussian Normal 95% Buffer (z_95 = 1.6448536)
+        b_gauss = 0.0
+        for h in range(1, h_eval + 1):
+            req_h = -h * mean_net + 1.6448536269514722 * sd_net * math.sqrt(h)
+            if req_h > b_gauss:
+                b_gauss = req_h
+        b_gauss = float(math.ceil((b_gauss + 1.0) / 10.0) * 10.0) if b_gauss > 0.0 else 0.0
+
+        # Rule 3: Unified v2 Sovereign Kernel (strictly past-only calibration!)
+        cal = calibrate_alm_from_ledger(ledger, upto_week=t0, seed=seed + t0)
+        op_v2 = evaluate_operating_shock(
+            cal["calibrated_alm_state"],
+            n_sims=n_sims,
+            seed=seed + t0,
+            horizon_weeks=h_eval,
+        )
+        b_v2 = float(op_v2["sovereign_buffer_b_star_cad"])
+
+        # Out-of-sample realized future cashflow slice `t0 .. t0 + h_eval - 1`
+        fut_net = w_net[t0: t0 + h_eval]
+        br_n, def_n, min_need = _replay_realized_cash_path(b_naive, fut_net)
+        br_g, def_g, _ = _replay_realized_cash_path(b_gauss, fut_net)
+        br_v, def_v, _ = _replay_realized_cash_path(b_v2, fut_net)
+
+        for key, buf, br, dfc in (
+            ("naive_2wk", b_naive, br_n, def_n),
+            ("gaussian_95", b_gauss, br_g, def_g),
+            ("unified_v2", b_v2, br_v, def_v),
+        ):
+            if br:
+                stats[key]["breaches"] += 1
+            stats[key]["deficits"].append(dfc)
+            stats[key]["buffers"].append(buf)
+
+        timeline.append({
+            "origin_week": t0,
+            "origin_date": w_dates[t0],
+            "detected_regime": cal["layer1_cyberstride"]["dominant_regime_recent"],
+            "step_pressure": cal["layer1_cyberstride"]["step_pressure"],
+            "naive_2wk_buffer_cad": round(b_naive, 2),
+            "gaussian_95_buffer_cad": round(b_gauss, 2),
+            "unified_v2_buffer_cad": round(b_v2, 2),
+            "realized_needed_buffer_cad": round(min_need, 2),
+            "naive_breached": br_n,
+            "gaussian_breached": br_g,
+            "unified_v2_breached": br_v,
+        })
+
+    n_win = len(origins)
+    summary: Dict[str, Any] = {}
+    for key in ("naive_2wk", "gaussian_95", "unified_v2"):
+        st = stats[key]
+        br_cnt = st["breaches"]
+        kup = _kupiec_pof_lr(n_win, br_cnt)
+        summary[key] = {
+            "windows_evaluated": n_win,
+            "breach_count": br_cnt,
+            "breach_rate_pct": round((br_cnt / float(n_win)) * 100.0, 2),
+            "max_unfunded_deficit_cad": round(max(st["deficits"]), 2),
+            "avg_unfunded_deficit_cad": round(sum(st["deficits"]) / n_win, 2),
+            "avg_starting_buffer_cad": round(sum(st["buffers"]) / n_win, 2),
+            "kupiec_pof_lr": kup["lr_stat"],
+            "passes_5pct_calibration": kup["passes_5pct_ceiling"],
+        }
+
+    # Also return full-ledger calibration ready to push to Tab 1 & Tab 2
+    full_cal = calibrate_alm_from_ledger(ledger, upto_week=None, seed=seed)
+    return {
+        "kernel_version": KERNEL_VERSION,
+        "detected_format": ledger["detected_format"],
+        "zero_pii_verified": True,
+        "num_weeks_total": n_weeks,
+        "eval_horizon_weeks": h_eval,
+        "min_train_weeks": train_min,
+        "windows_evaluated": n_win,
+        "benchmarks": summary,
+        "timeline": timeline,
+        "full_ledger_calibration": full_cal,
+        "attestation": "probabilistic_structural",
+    }
+
+
+def generate_sample_ledger_csv(sample_id: str = "qbo_winnipeg_roastery") -> str:
+    """
+    Generates realistic 56-64 week Zero-PII demo CSVs in authentic QuickBooks Online,
+    Stripe Balance Transactions, or Canadian Bank Feed formats (identical in Python & JS!).
+    """
+    rng = Mulberry32(202603)
+    start_day = _days_from_civil(2025, 1, 6)  # Monday 2025-01-06
+
+    if sample_id == "stripe_b2b_merchant":
+        lines = ["id,Type,Created (UTC),Available On (UTC),Amount,Fee,Net,Currency,Description"]
+        tx_id = 1000
+        for w in range(60):
+            base_day = start_day + w * 7
+            # Q3 demand contraction & rising settlement lag after week 30
+            regime_mult = 0.78 if w >= 32 else 1.0
+            n_charges = 5 + int(rng.random() * 4)
+            wk_net = 0.0
+            for j in range(n_charges):
+                tx_id += 1
+                c_day = base_day + (j % 6)
+                u = min(0.999, max(1e-4, rng.random()))
+                lag_days = max(2, min(42, int(math.floor((7.0 if w >= 32 else 3.5) * ((-math.log(1.0 - u)) ** (1.0 / 0.72)) + 0.5))))
+                amt = round((1650.0 * regime_mult) * (0.75 + rng.random() * 0.55), 2)
+                fee = round(amt * 0.029 + 0.30, 2)
+                net = round(amt - fee, 2)
+                wk_net += net
+                lines.append(
+                    f"txn_{tx_id},charge,{_civil_from_days(c_day)} 14:15:00,{_civil_from_days(c_day + lag_days)} 09:00:00,"
+                    f"{amt:.2f},{fee:.2f},{net:.2f},cad,Wholesale B2B subscription invoice"
+                )
+            # Operating SaaS + shipping + cloud costs & occasional refund/dispute burst
+            tx_id += 1
+            op_cost = round(6800.0 + (1150.0 if w >= 30 else 0.0) + rng.random() * 450.0, 2)
+            lines.append(
+                f"txn_{tx_id},adjustment,{_civil_from_days(base_day + 3)} 16:00:00,{_civil_from_days(base_day + 3)} 16:00:00,"
+                f"{-op_cost:.2f},0.00,{-op_cost:.2f},cad,Supplier wholesale freight and cloud payroll"
+            )
+            if w in (22, 37, 46):
+                tx_id += 1
+                ref_amt = round(2900.0 + rng.random() * 2400.0, 2)
+                lines.append(
+                    f"txn_{tx_id},refund,{_civil_from_days(base_day + 4)} 11:20:00,{_civil_from_days(base_day + 4)} 11:20:00,"
+                    f"{-ref_amt:.2f},0.00,{-ref_amt:.2f},cad,Emergency chargeback dispute refund"
+                )
+            # Include real Stripe bank sweep `payout` row (must be skipped by parser to prevent double-counting!)
+            tx_id += 1
+            lines.append(
+                f"po_{tx_id},payout,{_civil_from_days(base_day + 5)} 08:00:00,{_civil_from_days(base_day + 6)} 08:00:00,"
+                f"{-round(wk_net, 2):.2f},0.00,{-round(wk_net, 2):.2f},cad,STRIPE PAYOUT TO BANK"
+            )
+        return "\n".join(lines) + "\n"
+
+    if sample_id == "bank_trades_contractor":
+        lines = ["Date,Description,Withdrawal,Deposit,Balance"]
+        bal = 12500.0
+        for w in range(56):
+            d0 = start_day + w * 7
+            # Lumpy contractor invoices (occasional skipped billing week!)
+            if rng.random() > (0.24 if w >= 28 else 0.10):
+                dep = round((3400.0 if w < 30 else 3050.0) * (0.75 + rng.random() * 0.55), 2)
+                bal = round(bal + dep, 2)
+                lines.append(f"{_civil_from_days(d0 + 1)},Client progress invoice deposit,,{dep:.2f},{bal:.2f}")
+            fuel = round((980.0 if w < 26 else 1380.0) + rng.random() * 220.0, 2)
+            bal = round(bal - fuel, 2)
+            lines.append(f"{_civil_from_days(d0 + 2)},Diesel fuel and building materials supplier,{fuel:.2f},,{bal:.2f}")
+            fixed = round(1420.0 + (160.0 if w >= 28 else 0.0), 2)
+            bal = round(bal - fixed, 2)
+            lines.append(f"{_civil_from_days(d0 + 4)},Shop lease insurance and utilities,{fixed:.2f},,{bal:.2f}")
+            if w in (16, 33, 44):
+                rep = round(2650.0 + rng.random() * 2100.0, 2)
+                bal = round(bal - rep, 2)
+                lines.append(f"{_civil_from_days(d0 + 5)},Emergency truck compressor hydraulic repair,{rep:.2f},,{bal:.2f}")
+        return "\n".join(lines) + "\n"
+
+    # Default: `qbo_winnipeg_roastery` (64-Week QuickBooks Online Roastery & Cafe with -35C blip + Wk 30 bean hike)
+    lines = ["Date,Transaction Type,Num,Name,Memo/Description,Account,Amount,Paid Date"]
+    inv_num = 2000
+    for w in range(64):
+        d0 = start_day + w * 7
+        cold_snap = (w == 18)
+        bean_hike = (w >= 28)
+        # Retail POS + 3 wholesale Net-30/60 invoices per week
+        pos_rev = round((5600.0 * (0.58 if cold_snap else 1.0)) * (0.88 + rng.random() * 0.24), 2)
+        lines.append(
+            f"{_civil_from_days(d0 + 1)},Sales Receipt,POS-{w+1},Walk-In Counter,Daily cafe espresso counter sales,Sales Revenue,{pos_rev:.2f},{_civil_from_days(d0 + 2)}"
+        )
+        for j in range(3):
+            inv_num += 1
+            u = min(0.999, max(1e-4, rng.random()))
+            # Heavy-tailed Net-30/60 wholesale invoice settlement lag (widens after Wk 28)
+            lag_scale = 24.0 if bean_hike else 14.0
+            settle = max(5, min(68, int(math.floor(lag_scale * ((-math.log(1.0 - u)) ** (1.0 / 0.76)) + 0.5))))
+            w_rev = round(1320.0 * (0.80 + rng.random() * 0.45), 2)
+            lines.append(
+                f"{_civil_from_days(d0 + j + 1)},Invoice,INV-{inv_num},Local Wholesale Account {j+1},"
+                f"Roasted coffee bean wholesale delivery,Accounts Receivable,{w_rev:.2f},{_civil_from_days(d0 + j + 1 + settle)}"
+            )
+        # Green beans, dairy & freight COGS (permanent +26% jump at Week 28!)
+        cogs = round((3450.0 * (1.26 if bean_hike else 1.0)) + rng.random() * 280.0, 2)
+        lines.append(
+            f"{_civil_from_days(d0 + 2)},Bill,B-{w+1},Prairie Green Bean Co,Green bean wholesale milk dairy freight,Cost of Goods Sold,{-cogs:.2f},"
+        )
+        # Lease, payroll & winter hydro utilities
+        fixed = round(4850.0 + (260.0 if bean_hike else 0.0) + (220.0 if cold_snap else 0.0), 2)
+        lines.append(
+            f"{_civil_from_days(d0 + 4)},Expense,E-{w+1},Osborne Landlord,Shop lease payroll wages hydro utilities,Operating Expenses,{-fixed:.2f},"
+        )
+        # Heavy-tailed Weibull winter equipment repairs (boiler / roaster / furnace)
+        if w in (14, 31, 47):
+            rep = round(3800.0 + rng.random() * 3400.0, 2)
+            lines.append(
+                f"{_civil_from_days(d0 + 5)},Expense,REP-{w+1},Winnipeg Mechanical,Emergency espresso boiler furnace HVAC repair,Repairs & Maintenance,{-rep:.2f},"
+            )
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
+    if "--backtest-demo" in sys.argv:
+        sample = "qbo_winnipeg_roastery"
+        for sid in ("qbo_winnipeg_roastery", "stripe_b2b_merchant", "bank_trades_contractor"):
+            if f"--{sid}" in sys.argv:
+                sample = sid
+        csv_txt = generate_sample_ledger_csv(sample)
+        bt = run_walkforward_backtest(csv_txt, eval_horizon_weeks=20, min_train_weeks=18, step_weeks=2, n_sims=600, seed=42)
+        if "--json" in sys.argv:
+            print(json.dumps(bt, indent=2))
+            return
+        print(f"=== ZERO-PII WALK-FORWARD BACKTEST ({sample} | {bt['detected_format']}) ===")
+        print(f"    Weeks: {bt['num_weeks_total']} | Rolling Origins: {bt['windows_evaluated']} (H={bt['eval_horizon_weeks']}wk out-of-sample)")
+        for name, row in bt["benchmarks"].items():
+            print(
+                f"    [{name:11s}] Breach Rate = {row['breach_rate_pct']:5.1f}% ({row['breach_count']}/{row['windows_evaluated']}) | "
+                f"Max Deficit = ${row['max_unfunded_deficit_cad']:9,.2f} | Avg Buffer = ${row['avg_starting_buffer_cad']:9,.2f} | "
+                f"Kupiec <=5%: {'PASS' if row['passes_5pct_calibration'] else 'FAIL'}"
+            )
+        return
+
     if "--unified-demo" in sys.argv:
         rng = Mulberry32(2026)
         series = [

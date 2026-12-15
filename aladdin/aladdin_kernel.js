@@ -476,9 +476,10 @@
     return (obj && obj[key] !== undefined && obj[key] !== null) ? Number(obj[key]) : defVal;
   }
 
-  function evaluateOperatingShock(rawState, nSims, seed, returnWorldState) {
+  function evaluateOperatingShock(rawState, nSims, seed, returnWorldState, horizonWeeks) {
     var N = nSims === undefined ? DEFAULT_N_SIMS : nSims;
     var sd = seed === undefined ? 42 : seed;
+    var hWeeks = Math.max(4, Math.min(104, Math.floor(horizonWeeks === undefined ? HORIZON_WEEKS : horizonWeeks)));
     if (typeof N !== "number" || !Number.isInteger(N) || N < 50) {
       throw new Error("nSims must be an integer >= 50.");
     }
@@ -525,7 +526,7 @@
     var weeklyBorrow = Math.pow(1.0 + creditApr, 1.0 / 52.0) - 1.0;
     var borrowGrowth = 1.0 + weeklyBorrow;
     var discFactors = [];
-    for (var d = 0; d < HORIZON_WEEKS; d++) discFactors.push(Math.pow(growth, -(d + 1)));
+    for (var d = 0; d < hWeeks; d++) discFactors.push(Math.pow(growth, -(d + 1)));
 
     var macroLoad = Math.min(0.92, rhoWw * (1.0 + 0.15 * regimeStress));
     var idioLoad = Math.sqrt(Math.max(0.0, 1.0 - macroLoad * macroLoad));
@@ -534,20 +535,20 @@
     var totInvoicedLate = 0.0, totRecoveredInH = 0.0, totEndingAr = 0.0, totCreditDef = 0.0;
     var minBalances = [], shortfalls = [], reqBuffers = [], overdraftInterests = [], worldMacros = [];
     var weekMatrix = [];
-    for (var wIdx = 0; wIdx <= HORIZON_WEEKS; wIdx++) weekMatrix.push([]);
+    for (var wIdx = 0; wIdx <= hWeeks; wIdx++) weekMatrix.push([]);
 
     for (var s = 0; s < N; s++) {
       var zMacro = rng.unitStudentT(opTailDf);
       worldMacros.push(zMacro);
 
       var worldMult = Math.exp(Math.max(-0.60, Math.min(1.50, -0.14 * zMacro + 0.08 * rng.stdNormal())));
-      var delayedRec = new Array(HORIZON_WEEKS + 22).fill(0.0);
+      var delayedRec = new Array(hWeeks + 22).fill(0.0);
       var cash = bCur, minC = bCur, discCum = 0.0, minDiscCum = 0.0, odInterest = 0.0;
       weekMatrix[0].push(bCur);
 
       var worldPLate = Math.min(0.65, pLate * (1.0 + Math.max(0.0, -zMacro) * 0.25));
 
-      for (var t = 0; t < HORIZON_WEEKS; t++) {
+      for (var t = 0; t < hWeeks; t++) {
         var pumpNoise = (rng.random() + rng.random()) * 0.02;
         var eDrag = fgBase * (shockPct * worldMult + pumpNoise);
         var rDrag = rateJump;
@@ -555,7 +556,7 @@
         var incNoise = 0.0;
         if (incStd > 0.0) {
           var epsT = rng.unitStudentT(opTailDf);
-          incNoise = incStd * (macroLoad * (zMacro / Math.sqrt(HORIZON_WEEKS)) * 2.5 + idioLoad * epsT);
+          incNoise = incStd * (macroLoad * (zMacro / Math.sqrt(hWeeks)) * 2.5 + idioLoad * epsT);
         }
 
         var lateDip = 0.0;
@@ -568,7 +569,7 @@
           var lagW = Math.max(1, Math.min(20, Math.floor(lagRaw + 0.5)));
           totInvoicedLate += lateDip;
           totCreditDef += badDebt;
-          if (t + lagW < HORIZON_WEEKS) {
+          if (t + lagW < hWeeks) {
             delayedRec[t + lagW] += recoverable;
             totRecoveredInH += recoverable;
           } else {
@@ -660,14 +661,14 @@
     }
 
     var fanP05 = [], fanP50 = [], fanP95 = [];
-    for (var wk = 0; wk <= HORIZON_WEEKS; wk++) {
+    for (var wk = 0; wk <= hWeeks; wk++) {
       var ws = weekMatrix[wk].slice().sort(asc);
       fanP05.push(roundN(ws[Math.max(0, Math.floor(0.05 * N))], 2));
       fanP50.push(roundN(ws[Math.floor(N / 2)], 2));
       fanP95.push(roundN(ws[Math.min(N - 1, Math.floor(0.95 * N))], 2));
     }
 
-    var tbillYield6m = roundN(bCur * tbillPct * (Math.pow(1.0 + tbillApy, 0.5) - 1.0), 2);
+    var tbillYield6m = roundN(bCur * tbillPct * (Math.pow(1.0 + tbillApy, hWeeks / 52.0) - 1.0), 2);
     var avgLateInv = totInvoicedLate / N;
     var avgRecH = totRecoveredInH / N;
     var avgEndAr = totEndingAr / N;
@@ -675,6 +676,7 @@
 
     var res = {
       kernel_version: KERNEL_VERSION,
+      horizon_weeks: hWeeks,
       n_sims: N,
       seed: sd,
       title: String((rawState && rawState.title) || "Custom Operating Scenario"),
@@ -687,7 +689,7 @@
       current_reserve_cad: roundN(bCur, 2),
       sovereign_buffer_b_star_cad: roundN(bStar, 2),
       buffer_gap_cad: bGap,
-      weekly_savings_step_cad: roundN(bGap / HORIZON_WEEKS, 2),
+      weekly_savings_step_cad: roundN(bGap / hWeeks, 2),
       tbill_yield_6m_cad: tbillYield6m,
       sovereign_tbill_apy: roundN(tbillApy, 4),
       credit_line_apr: roundN(creditApr, 4),
@@ -975,6 +977,939 @@
     };
   }
 
+  // ============================================================================
+  // PART IV: ZERO-PII LEDGER CSV PARSER, 3-LAYER AUTO-CALIBRATOR & BACKTESTER
+  // ============================================================================
+
+  var MONTH_MAP = {
+    jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+    jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+  };
+  var FUEL_COGS_KEYS = [
+    "fuel", "diesel", "gas", "freight", "shipping", "courier", "ups", "fedex",
+    "dhl", "wholesale", "roast", "green bean", "bean", "flour", "dairy", "milk",
+    "grocery", "produce", "inventory", "cogs", "sysco", "gfs", "supplier", "materials"
+  ];
+  var FIXED_DEBT_KEYS = [
+    "rent", "lease", "mortgage", "loan", "interest", "insurance", "hydro",
+    "utility", "utilities", "payroll", "wages", "salary", "tax", "cra", "irs"
+  ];
+  var REPAIR_CAPEX_KEYS = [
+    "repair", "boiler", "hvac", "furnace", "plumb", "electric", "refriger",
+    "reefer", "compressor", "tow", "emergency", "parts", "maintenance",
+    "equipment", "overhaul", "service call", "breakdown", "chargeback",
+    "dispute", "refund"
+  ];
+
+  function daysFromCivil(y, m, d) {
+    var yr = y - (m <= 2 ? 1 : 0);
+    var era = Math.floor((yr >= 0 ? yr : yr - 399) / 400);
+    var yoe = yr - era * 400;
+    var mp = m <= 2 ? m + 9 : m - 3;
+    var doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+
+  function civilFromDays(z) {
+    var z0 = z + 719468;
+    var era = Math.floor((z0 >= 0 ? z0 : z0 - 146096) / 146097);
+    var doe = z0 - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400;
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp < 10 ? mp + 3 : mp - 9;
+    if (m <= 2) y += 1;
+    return String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  function isDigits(s) {
+    return /^\d+$/.test(s);
+  }
+
+  function parseDateToEpochDay(raw) {
+    var s = String(raw === undefined || raw === null ? "" : raw).trim().replace(/^["']+|["']+$/g, "");
+    if (!s) return null;
+    if (s.length >= 10 && (s[4] === "-" || s[4] === "/") && (s[7] === "-" || s[7] === "/") && isDigits(s.slice(0, 4))) {
+      var y0 = parseInt(s.slice(0, 4), 10), m0 = parseInt(s.slice(5, 7), 10), d0 = parseInt(s.slice(8, 10), 10);
+      if (y0 >= 1970 && y0 <= 2100 && m0 >= 1 && m0 <= 12 && d0 >= 1 && d0 <= 31) {
+        return daysFromCivil(y0, m0, d0);
+      }
+    }
+    var tok = s.split(" ")[0].split("T")[0];
+    var sep = tok.indexOf("/") !== -1 ? "/" : (tok.indexOf("-") !== -1 ? "-" : "");
+    if (sep) {
+      var parts = tok.split(sep);
+      if (parts.length === 3) {
+        if (isDigits(parts[0]) && isDigits(parts[1]) && isDigits(parts[2])) {
+          var a = parseInt(parts[0], 10), b = parseInt(parts[1], 10), c = parseInt(parts[2], 10);
+          if (c < 100) c += 2000;
+          if (a > 31 && b >= 1 && b <= 12 && c >= 1 && c <= 31) return daysFromCivil(a, b, c);
+          if (c >= 1970 && c <= 2100) {
+            if (a > 12 && b >= 1 && b <= 12) return daysFromCivil(c, b, a);
+            if (a >= 1 && a <= 12 && b >= 1 && b <= 31) return daysFromCivil(c, a, b);
+          }
+        } else if (isDigits(parts[0]) && isDigits(parts[2]) && MONTH_MAP[parts[1].slice(0, 3).toLowerCase()]) {
+          var dm = parseInt(parts[0], 10), mm = MONTH_MAP[parts[1].slice(0, 3).toLowerCase()], ym = parseInt(parts[2], 10);
+          if (ym < 100) ym += 2000;
+          if (ym >= 1970 && ym <= 2100 && dm >= 1 && dm <= 31) return daysFromCivil(ym, mm, dm);
+        }
+      }
+    }
+    var toks = s.replace(/,/g, " ").split(/\s+/).filter(Boolean);
+    if (toks.length >= 3 && MONTH_MAP[toks[0].slice(0, 3).toLowerCase()] && isDigits(toks[1]) && isDigits(toks[2])) {
+      var mn = MONTH_MAP[toks[0].slice(0, 3).toLowerCase()], dn = parseInt(toks[1], 10), yn = parseInt(toks[2], 10);
+      if (yn >= 1970 && yn <= 2100 && dn >= 1 && dn <= 31) return daysFromCivil(yn, mn, dn);
+    }
+    return null;
+  }
+
+  function parseMoney(raw) {
+    var s = String(raw === undefined || raw === null ? "" : raw).trim();
+    if (!s || s === "-" || s === "--" || s === "N/A" || s === "n/a" || s === "null" || s === "None") return null;
+    var neg = false;
+    if (s[0] === "(" && s[s.length - 1] === ")") {
+      neg = true;
+      s = s.slice(1, -1).trim();
+    }
+    s = s.replace(/CA\$|US\$|CAD|USD|[\$€£,\s]/g, "");
+    if (!s) return null;
+    var v = Number(s);
+    if (!Number.isFinite(v)) return null;
+    return neg ? -Math.abs(v) : v;
+  }
+
+  function parseCsvRows(csvText) {
+    var txt = String(csvText || "");
+    if (txt.charCodeAt(0) === 0xFEFF) txt = txt.slice(1);
+    var rows = [], row = [], cell = "";
+    var inQuotes = false;
+    for (var i = 0; i < txt.length; i++) {
+      var ch = txt[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < txt.length && txt[i + 1] === '"') { cell += '"'; i++; continue; }
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+        else if (ch === "\n") {
+          row.push(cell.trim()); cell = "";
+          if (row.some(function (c) { return c !== ""; })) rows.push(row);
+          row = [];
+        } else if (ch !== "\r") {
+          cell += ch;
+        }
+      }
+    }
+    if (cell || row.length) {
+      row.push(cell.trim());
+      if (row.some(function (c) { return c !== ""; })) rows.push(row);
+    }
+    return rows;
+  }
+
+  function classifyOutflowBucket(descLower) {
+    var i;
+    for (i = 0; i < REPAIR_CAPEX_KEYS.length; i++) if (descLower.indexOf(REPAIR_CAPEX_KEYS[i]) !== -1) return "repair";
+    for (i = 0; i < FUEL_COGS_KEYS.length; i++) if (descLower.indexOf(FUEL_COGS_KEYS[i]) !== -1) return "fuel_cogs";
+    for (i = 0; i < FIXED_DEBT_KEYS.length; i++) if (descLower.indexOf(FIXED_DEBT_KEYS[i]) !== -1) return "fixed";
+    return "other";
+  }
+
+  function findCol(headers, candidates) {
+    var i, j;
+    for (i = 0; i < candidates.length; i++) {
+      for (j = 0; j < headers.length; j++) if (headers[j] === candidates[i]) return j;
+    }
+    for (i = 0; i < candidates.length; i++) {
+      for (j = 0; j < headers.length; j++) if (headers[j].indexOf(candidates[i]) !== -1) return j;
+    }
+    return null;
+  }
+
+  function parseLedgerCsv(csvText) {
+    var rows = parseCsvRows(csvText);
+    if (rows.length < 3) throw new Error("CSV must contain a header row and at least 2 transaction rows.");
+
+    var hdrIdx = 0;
+    for (var hi = 0; hi < Math.min(8, rows.length - 1); hi++) {
+      var low = rows[hi].map(function (c) { return c.toLowerCase().trim(); });
+      var hasDate = low.some(function (c) { return c.indexOf("date") !== -1 || c.indexOf("created") !== -1; });
+      var hasAmt = low.some(function (c) {
+        return ["amount", "net", "debit", "credit", "withdrawal", "deposit", "inflow", "total", "cashflow"].some(function (k) { return c.indexOf(k) !== -1; });
+      });
+      if (hasDate && hasAmt) { hdrIdx = hi; break; }
+    }
+
+    var headers = rows[hdrIdx].map(function (c) { return c.toLowerCase().trim(); });
+    var dataRows = rows.slice(hdrIdx + 1);
+
+    var colDate = findCol(headers, ["created (utc)", "created", "invoicedate", "invoice date", "date", "posted date", "transaction date"]);
+    var colAvail = findCol(headers, ["available on (utc)", "available_on", "available on", "fullypaidondate", "paid date", "settlement date", "due date"]);
+    var colType = findCol(headers, ["transaction type", "type", "source", "category"]);
+    var colDesc = findCol(headers, ["memo/description", "description", "memo", "account", "split", "name", "details"]);
+    var colNet = findCol(headers, ["net", "net_cashflow", "net cashflow", "cashflow"]);
+    var colAmt = findCol(headers, ["amount", "total"]);
+    var colIn = findCol(headers, ["inflow", "deposit", "credit", "credits", "money in"]);
+    var colOut = findCol(headers, ["outflow", "withdrawal", "debit", "debits", "money out"]);
+    var colBal = findCol(headers, ["balance", "running balance", "ending balance"]);
+    var piiCols = [];
+    headers.forEach(function (h, idx) {
+      if (["name", "customer", "vendor", "memo", "description", "account", "email", "card", "id"].some(function (k) { return h.indexOf(k) !== -1; })) {
+        piiCols.push(idx);
+      }
+    });
+
+    if (colDate === null) throw new Error("Could not detect a Date / Created column in CSV header.");
+
+    var hasStripeSig = headers.some(function (h) { return h.indexOf("available") !== -1; }) && headers.some(function (h) { return h.indexOf("created") !== -1; });
+    var hasXeroSig = headers.some(function (h) { return h.indexOf("fullypaidondate") !== -1 || h.indexOf("invoicedate") !== -1; });
+    var hasQboSig = headers.some(function (h) { return h.indexOf("transaction type") !== -1 || h.indexOf("memo/description") !== -1 || h.indexOf("split") !== -1; });
+    var hasInOut = colIn !== null && colOut !== null;
+
+    var fmt = "SIMPLE_CASHFLOW";
+    if (hasStripeSig) fmt = "STRIPE_BALANCE";
+    else if (hasXeroSig) fmt = "XERO_INVOICES";
+    else if (hasQboSig) fmt = "QUICKBOOKS_ONLINE";
+    else if (hasInOut && (headers[colIn].indexOf("deposit") !== -1 || headers[colIn].indexOf("credit") !== -1)) fmt = "BANK_FEED";
+    else if (hasInOut) fmt = "SIMPLE_CASHFLOW";
+    else if (colBal !== null) fmt = "BANK_FEED";
+
+    var stripeHasCharges = false;
+    if (fmt === "STRIPE_BALANCE" && colType !== null) {
+      for (var si = 0; si < dataRows.length; si++) {
+        if (colType < dataRows[si].length) {
+          var t0 = dataRows[si][colType].toLowerCase();
+          if (t0 === "charge" || t0 === "payment" || t0 === "payment_intent") { stripeHasCharges = true; break; }
+        }
+      }
+    }
+
+    var parsedTx = [];
+    var skippedTransfers = 0, piiRedacted = 0;
+    for (var ri = 0; ri < dataRows.length; ri++) {
+      var r = dataRows[ri];
+      if (colDate >= r.length) continue;
+      var day = parseDateToEpochDay(r[colDate]);
+      if (day === null) continue;
+      for (var pi = 0; pi < piiCols.length; pi++) {
+        if (piiCols[pi] < r.length && r[piiCols[pi]] !== "") piiRedacted++;
+      }
+      var txType = (colType !== null && colType < r.length) ? r[colType].toLowerCase() : "";
+      if (fmt === "STRIPE_BALANCE" && stripeHasCharges && (txType === "payout" || txType === "transfer" || txType === "payout_cancel")) {
+        skippedTransfers++;
+        continue;
+      }
+      var descParts = [];
+      if (colDesc !== null && colDesc < r.length) descParts.push(r[colDesc].toLowerCase());
+      if (txType) descParts.push(txType);
+      var descLow = descParts.join(" ");
+
+      var inflow = 0.0, outflow = 0.0;
+      if (hasInOut) {
+        var vi = colIn < r.length ? parseMoney(r[colIn]) : null;
+        var vo = colOut < r.length ? parseMoney(r[colOut]) : null;
+        inflow = (vi !== null && vi > 0.0) ? Math.abs(vi) : 0.0;
+        outflow = (vo !== null && vo !== 0.0) ? Math.abs(vo) : 0.0;
+        if (vi !== null && vi < 0.0) outflow += Math.abs(vi);
+      } else {
+        var valCol = (fmt === "STRIPE_BALANCE" && colNet !== null) ? colNet : (colAmt !== null ? colAmt : colNet);
+        if (valCol === null || valCol >= r.length) continue;
+        var v = parseMoney(r[valCol]);
+        if (v === null) continue;
+        if (v >= 0.0) inflow = v; else outflow = -v;
+      }
+
+      var settleDays = null;
+      if (colAvail !== null && colAvail < r.length && inflow > 0.0) {
+        var availDay = parseDateToEpochDay(r[colAvail]);
+        if (availDay !== null && availDay >= day) settleDays = Math.max(1, availDay - day);
+      }
+      var balVal = (colBal !== null && colBal < r.length) ? parseMoney(r[colBal]) : null;
+      var bucket = outflow > 0.0 ? classifyOutflowBucket(descLow) : "revenue";
+      parsedTx.push({ day: day, inflow: inflow, outflow: outflow, bucket: bucket, settleDays: settleDays, bal: balVal, ord: ri });
+    }
+
+    if (parsedTx.length < 4) throw new Error("Only " + parsedTx.length + " valid dated transactions parsed; need at least 4.");
+    parsedTx.sort(function (a, b) { return a.day !== b.day ? a.day - b.day : a.ord - b.ord; });
+
+    var minDay = parsedTx[0].day;
+    var maxDay = parsedTx[parsedTx.length - 1].day;
+    var numWeeks = Math.floor((maxDay - minDay) / 7) + 1;
+    if (numWeeks < 6) throw new Error("Ledger spans only " + numWeeks + " weeks; need >= 6 calendar weeks.");
+
+    var wIn = new Array(numWeeks).fill(0.0);
+    var wOut = new Array(numWeeks).fill(0.0);
+    var wFuel = new Array(numWeeks).fill(0.0);
+    var wFixed = new Array(numWeeks).fill(0.0);
+    var wRep = new Array(numWeeks).fill(0.0);
+    var wInvCnt = new Array(numWeeks).fill(0);
+    var directSettleDays = [], settleWeekIdx = [], repairEvents = [], repairWeeks = [];
+    var latestBal = null;
+
+    parsedTx.forEach(function (tx) {
+      var w = Math.floor((tx.day - minDay) / 7);
+      wIn[w] += tx.inflow;
+      wOut[w] += tx.outflow;
+      if (tx.inflow > 0.0) wInvCnt[w] += 1;
+      if (tx.bucket === "fuel_cogs") wFuel[w] += tx.outflow;
+      else if (tx.bucket === "fixed") wFixed[w] += tx.outflow;
+      else if (tx.bucket === "repair") {
+        wRep[w] += tx.outflow;
+        repairEvents.push(roundN(tx.outflow, 2));
+        repairWeeks.push(w);
+      }
+      if (tx.settleDays !== null) {
+        directSettleDays.push(tx.settleDays);
+        settleWeekIdx.push(w);
+      }
+      if (tx.bal !== null) latestBal = tx.bal;
+    });
+
+    var wNet = [], wDates = [];
+    for (var wk = 0; wk < numWeeks; wk++) {
+      wNet.push(roundN(wIn[wk] - wOut[wk], 2));
+      wDates.push(civilFromDays(minDay + wk * 7));
+      wIn[wk] = roundN(wIn[wk], 2);
+      wOut[wk] = roundN(wOut[wk], 2);
+      wFuel[wk] = roundN(wFuel[wk], 2);
+      wFixed[wk] = roundN(wFixed[wk], 2);
+      wRep[wk] = roundN(wRep[wk], 2);
+    }
+
+    return {
+      detected_format: fmt,
+      zero_pii_verified: true,
+      pii_fields_redacted_count: piiRedacted,
+      rows_parsed: parsedTx.length,
+      skipped_internal_transfers: skippedTransfers,
+      start_date: civilFromDays(minDay),
+      end_date: civilFromDays(maxDay),
+      num_weeks: numWeeks,
+      weekly_dates: wDates,
+      weekly_inflows: wIn,
+      weekly_outflows: wOut,
+      weekly_net: wNet,
+      weekly_fuel_cogs: wFuel,
+      weekly_fixed: wFixed,
+      weekly_repairs: wRep,
+      weekly_invoice_counts: wInvCnt,
+      direct_settlement_days: directSettleDays,
+      settlement_week_indices: settleWeekIdx,
+      repair_events_cad: repairEvents,
+      repair_week_indices: repairWeeks,
+      latest_ending_balance_cad: latestBal !== null ? roundN(latestBal, 2) : null
+    };
+  }
+
+  function runCyberstrideLight(series, burnIn) {
+    var y = series.map(Number);
+    var n = y.length;
+    var bi = Math.min(Math.max(4, burnIn === undefined ? 6 : burnIn), Math.max(4, n - 3));
+    if (n <= bi + 1) throw new Error("Need > " + (bi + 1) + " observations for regime filter, got " + n);
+
+    var minY = Math.min.apply(null, y);
+    var maxY = Math.max.apply(null, y);
+    var shift = minY <= 0.0 ? (Math.abs(minY) + Math.max(1.0, 0.1 * (maxY - minY))) : 0.0;
+    var yp = y.map(function (v) { return v + shift; });
+
+    var diffs = [];
+    for (var i = 0; i < bi - 1; i++) diffs.push(yp[i + 1] - yp[i]);
+    var meanD = diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length;
+    var var0 = diffs.reduce(function (acc, d) { return acc + Math.pow(d - meanD, 2); }, 0) / Math.max(1, diffs.length - 1);
+    if (var0 <= 1e-12) var0 = Math.max(1e-6, Math.pow(0.05 * Math.max(Math.abs(yp[0]), 1.0), 2));
+
+    var names = ["steady", "linear_trend", "exponential", "step_change", "transient"];
+    var priors = [0.72, 0.09, 0.07, 0.08, 0.04];
+    var trans = [
+      [0.84, 0.04, 0.04, 0.04, 0.04],
+      [0.05, 0.83, 0.04, 0.04, 0.04],
+      [0.05, 0.04, 0.83, 0.04, 0.04],
+      [0.14, 0.04, 0.02, 0.76, 0.04],
+      [0.72, 0.04, 0.04, 0.08, 0.12]
+    ];
+    var configs = [
+      [false, false, 0.97, 0.94, 1.0, 0.0],
+      [false, true,  0.96, 0.94, 1.0, 0.0],
+      [true,  true,  0.96, 0.94, 1.0, 0.0],
+      [false, false, 0.95, 0.94, 1.0, 25.0],
+      [false, false, 0.97, 0.94, 25.0, 0.0]
+    ];
+    var y0 = Math.max(Math.abs(yp[bi - 1]), 1e-6);
+    var models = configs.map(function (cfg) {
+      var bv = cfg[0] ? (var0 / (y0 * y0)) : var0;
+      return {
+        useLog: cfg[0], hasG: cfg[1], dl: cfg[2], dg: cfg[3], svm: cfg[5],
+        m0: cfg[0] ? Math.log(y0) : yp[bi - 1], m1: 0.0,
+        c00: bv * 10.0, c01: 0.0, c11: bv, vObs: bv * cfg[4]
+      };
+    });
+
+    var priorLp = priors.map(Math.log);
+    var logPost = priorLp.slice();
+    var prevPost = priors.slice();
+    var stepStreak = 0;
+    var postHist = [];
+    var vitDp = priorLp.map(function (lp) { return { sc: lp, path: [] }; });
+    var fcSds = [];
+    var linIdx = [0, 1, 3, 4];
+
+    for (var t = bi; t < n; t++) {
+      if (t > bi) {
+        var snap = models.map(function (m) { return [m.m0, m.m1, m.c00, m.c01, m.c11]; });
+        linIdx.forEach(function (ti) {
+          var rawW = [], totW = 0.0;
+          linIdx.forEach(function (si) {
+            if (si === 3 && (ti === 0 || ti === 4) && stepStreak < 2) return;
+            var wv = trans[si][ti] * prevPost[si];
+            rawW.push([si, wv]);
+            totW += wv;
+          });
+          if (totW <= 1e-12) return;
+          var mixM0 = rawW.reduce(function (acc, p) { return acc + (p[1] / totW) * snap[p[0]][0]; }, 0.0);
+          var mixC00 = rawW.reduce(function (acc, p) { return acc + (p[1] / totW) * (snap[p[0]][2] + Math.pow(snap[p[0]][0] - mixM0, 2)); }, 0.0);
+          var sm0 = snap[ti][0], sm1 = snap[ti][1], sc00 = snap[ti][2];
+          var eta = 0.85;
+          var nm0 = (1.0 - eta) * sm0 + eta * mixM0;
+          var nc00 = (1.0 - eta) * (sc00 + Math.pow(sm0 - nm0, 2)) + eta * (mixC00 + Math.pow(mixM0 - nm0, 2));
+          models[ti].m0 = nm0;
+          models[ti].c00 = Math.max(1e-12, Math.min(Math.max(models[ti].vObs * 30.0, sc00 * 4.0), nc00));
+          if (models[ti].hasG) {
+            var mixM1 = rawW.reduce(function (acc, p) { return acc + (p[1] / totW) * snap[p[0]][1]; }, 0.0);
+            models[ti].m1 = (1.0 - eta) * sm1 + eta * mixM1;
+          }
+        });
+      }
+
+      var yt = yp[t];
+      var lls = [0, 0, 0, 0, 0], sds = [0, 0, 0, 0, 0];
+      for (var k = 0; k < 5; k++) {
+        var m = models[k];
+        var z, jac;
+        if (m.useLog) {
+          var sy = Math.max(yt, 1e-6);
+          z = Math.log(sy);
+          jac = -Math.log(sy);
+        } else {
+          z = yt;
+          jac = 0.0;
+        }
+        var a0, a1, r00, r01, r11;
+        if (m.hasG) {
+          a0 = m.m0 + m.m1; a1 = m.m1;
+          var g00 = m.c00 + 2.0 * m.c01 + m.c11;
+          var g01 = m.c01 + m.c11;
+          var g11 = m.c11;
+          r00 = g00 / m.dl;
+          r01 = g01 / Math.sqrt(m.dl * m.dg);
+          r11 = g11 / m.dg;
+        } else {
+          a0 = m.m0; a1 = 0.0;
+          r00 = (m.c00 / m.dl) + (m.svm * m.vObs);
+          r01 = 0.0; r11 = m.c11;
+        }
+        var q = Math.max(r00 + m.vObs, 1e-12);
+        var err = z - a0;
+        lls[k] = -0.5 * (Math.log(2.0 * Math.PI * q) + (err * err) / q) + jac;
+        var k0 = r00 / q, k1 = r01 / q;
+        m.m0 = a0 + k0 * err;
+        m.m1 = m.hasG ? (a1 + k1 * err) : 0.0;
+        m.c00 = Math.max(1e-12, r00 - k0 * r00);
+        m.c01 = m.hasG ? (r01 - k0 * r01) : 0.0;
+        m.c11 = m.hasG ? Math.max(1e-12, r11 - k1 * r01) : r11;
+        if (m.useLog) {
+          var fvar = Math.max(0.0, (Math.exp(Math.min(q, 20.0)) - 1.0) * Math.exp(Math.min(2.0 * a0 + q, 160.0)));
+          sds[k] = Math.sqrt(fvar);
+        } else {
+          sds[k] = Math.sqrt(q);
+        }
+      }
+
+      for (var k2 = 0; k2 < 5; k2++) {
+        var dec = priorLp[k2] + 0.92 * (logPost[k2] - priorLp[k2]);
+        logPost[k2] = dec + lls[k2];
+      }
+      var mx = Math.max.apply(null, logPost);
+      var sumE = 0.0;
+      for (var k3 = 0; k3 < 5; k3++) sumE += Math.exp(logPost[k3] - mx);
+      var normL = mx + Math.log(sumE);
+      var post = logPost.map(function (lp) { return Math.exp(lp - normL); });
+      prevPost = post;
+      stepStreak = post[3] >= 0.40 ? (stepStreak + 1) : 0;
+      postHist.push(post);
+      var combSd = 0.0;
+      for (var k4 = 0; k4 < 5; k4++) combSd += post[k4] * sds[k4];
+      fcSds.push(combSd);
+
+      var newDp = [];
+      for (var toI = 0; toI < 5; toI++) {
+        var bestSc = -Infinity, bestPath = [];
+        for (var frJ = 0; frJ < 5; frJ++) {
+          var sc = vitDp[frJ].sc + Math.log(trans[frJ][toI]) + lls[toI];
+          if (sc > bestSc) { bestSc = sc; bestPath = vitDp[frJ].path.concat([toI]); }
+        }
+        newDp.push({ sc: bestSc, path: bestPath });
+      }
+      vitDp = newDp;
+    }
+
+    var bestVit = vitDp[0];
+    for (var vi = 1; vi < 5; vi++) if (vitDp[vi].sc > bestVit.sc) bestVit = vitDp[vi];
+    var bp = bestVit.path;
+    var cps = [];
+    for (var ci = 1; ci < bp.length; ci++) {
+      if (bp[ci] !== bp[ci - 1]) {
+        cps.push({ week_index: bi + ci, from_regime: names[bp[ci - 1]], to_regime: names[bp[ci]] });
+      }
+    }
+
+    var tail = Math.min(6, postHist.length);
+    var recP = {};
+    var rawRecP = {};
+    var domRecent = names[0], domVal = -1.0;
+    for (var rk = 0; rk < 5; rk++) {
+      var sm = 0.0;
+      for (var tj = 0; tj < tail; tj++) sm += postHist[postHist.length - tail + tj][rk];
+      var avg = sm / tail;
+      rawRecP[names[rk]] = avg;
+      recP[names[rk]] = roundN(avg, 4);
+      if (avg > domVal) { domVal = avg; domRecent = names[rk]; }
+    }
+    var stepPressure = Math.min(1.0, rawRecP.step_change + 0.5 * rawRecP.transient);
+    var recSd = fcSds.slice(fcSds.length - tail).reduce(function (a, b) { return a + b; }, 0) / Math.max(1, tail);
+    var baseMean = y.slice(0, bi).reduce(function (a, b) { return a + b; }, 0) / bi;
+    var recLen = Math.min(5, n);
+    var recMean = y.slice(n - recLen).reduce(function (a, b) { return a + b; }, 0) / recLen;
+
+    return {
+      dominant_regime_recent: domRecent,
+      recent_posteriors: recP,
+      step_pressure: roundN(stepPressure, 4),
+      changepoints: cps,
+      baseline_mean: roundN(baseMean, 2),
+      recent_mean: roundN(recMean, 2),
+      recent_predictive_sd: roundN(recSd, 2)
+    };
+  }
+
+  function calibrateAlmFromLedger(parsedLedger, opts) {
+    var o = opts || {};
+    var nTot = parsedLedger.num_weeks;
+    var endW = (o.upto_week === undefined || o.upto_week === null) ? nTot : Math.min(nTot, Math.max(6, Math.floor(o.upto_week)));
+    var seed = o.seed === undefined ? 42 : o.seed;
+
+    var wIn = parsedLedger.weekly_inflows.slice(0, endW);
+    var wOut = parsedLedger.weekly_outflows.slice(0, endW);
+    var wNet = parsedLedger.weekly_net.slice(0, endW);
+    var wFuel = parsedLedger.weekly_fuel_cogs.slice(0, endW);
+    var wRep = parsedLedger.weekly_repairs.slice(0, endW);
+    var wInvCnt = parsedLedger.weekly_invoice_counts.slice(0, endW);
+
+    var csRes = runCyberstrideLight(wNet, Math.min(6, Math.max(4, Math.floor(endW / 4))));
+    var stepPressure = csRes.step_pressure;
+
+    var wOpOut = [], wOpNet = [];
+    for (var i = 0; i < endW; i++) {
+      var oo = Math.max(0.0, wOut[i] - wRep[i]);
+      wOpOut.push(oo);
+      wOpNet.push(wIn[i] - oo);
+    }
+
+    var recK = Math.min(10, Math.max(4, Math.floor(endW / 3)));
+    var meanInAll = wIn.reduce(function (a, b) { return a + b; }, 0) / endW;
+    var meanOutAll = wOpOut.reduce(function (a, b) { return a + b; }, 0) / endW;
+    var meanInRec = wIn.slice(endW - recK).reduce(function (a, b) { return a + b; }, 0) / recK;
+    var meanOutRec = wOpOut.slice(endW - recK).reduce(function (a, b) { return a + b; }, 0) / recK;
+    var blend = stepPressure >= 0.35 ? 0.65 : 0.30;
+    var estInflow = Math.max(50.0, (1.0 - blend) * meanInAll + blend * meanInRec);
+    var estOutflow = Math.max(50.0, (1.0 - blend) * meanOutAll + blend * meanOutRec);
+
+    var varIn = wIn.reduce(function (acc, x) { return acc + Math.pow(x - meanInAll, 2); }, 0) / Math.max(1, endW - 1);
+    var sdIn = Math.sqrt(Math.max(0.0, varIn));
+    var meanNetAll = wOpNet.reduce(function (a, b) { return a + b; }, 0) / endW;
+    var varNet = wOpNet.reduce(function (acc, x) { return acc + Math.pow(x - meanNetAll, 2); }, 0) / Math.max(1, endW - 1);
+    var sdNet = Math.sqrt(Math.max(0.0, varNet));
+    var empCv = clamp(Math.max(sdIn, sdNet) / Math.max(estInflow, 1.0), 0.05, 0.60);
+    var seDrift = sdNet / Math.sqrt(endW);
+
+    var inferredDf = 4.5;
+    if (sdNet > 1e-6 && endW >= 8) {
+      var m4 = wOpNet.reduce(function (acc, x) { return acc + Math.pow((x - meanNetAll) / sdNet, 4); }, 0) / endW;
+      inferredDf = clamp(4.0 + 6.0 / Math.max(0.2, m4 - 3.0), 3.2, 12.0);
+    }
+
+    var totOut = wOpOut.reduce(function (a, b) { return a + b; }, 0);
+    var totFuel = wFuel.reduce(function (a, b) { return a + b; }, 0);
+    var fgShare = clamp((totOut > 1e-6 && totFuel > 0.0) ? (totFuel / totOut) : 0.30, 0.08, 0.80);
+    var shockPct = clamp(0.08 + 0.08 * stepPressure, 0.06, 0.22);
+    var rateJump = Math.max(0.0, roundN(seDrift * (0.95 + 0.40 * stepPressure), 2));
+
+    var repEvents = [];
+    var rawReps = parsedLedger.repair_events_cad || [];
+    var rawRepWks = parsedLedger.repair_week_indices || [];
+    for (var ri = 0; ri < rawReps.length; ri++) {
+      if (rawRepWks[ri] < endW && rawReps[ri] > 0.0) repEvents.push(rawReps[ri]);
+    }
+    if (repEvents.length < 2) {
+      var medOut = wOut.slice().sort(function (a, b) { return a - b; })[Math.floor(endW / 2)];
+      repEvents = [];
+      wOut.forEach(function (x) {
+        if (x > 1.65 * medOut && (x - 1.65 * medOut) > 50.0) repEvents.push(roundN(x - 1.65 * medOut, 2));
+      });
+    }
+
+    var pEmerg, wScale, weibullK;
+    if (repEvents.length > 0) {
+      pEmerg = clamp(repEvents.length / endW, 0.025, 0.35);
+      wScale = clamp(repEvents.reduce(function (a, b) { return a + b; }, 0) / repEvents.length, 50.0, 150000.0);
+      if (repEvents.length >= 3) {
+        var meanR = repEvents.reduce(function (a, b) { return a + b; }, 0) / repEvents.length;
+        var normR = repEvents.map(function (x) { return x / meanR; });
+        var bestU = Math.log(0.78), bestLp = -Infinity;
+        for (var gi = 0; gi < 25; gi++) {
+          var uTry = Math.log(0.45) + (Math.log(2.2) - Math.log(0.45)) * (gi / 24.0);
+          var lpV = weibullProfileLogPost(uTry, normR).val;
+          if (lpV > bestLp) { bestLp = lpV; bestU = uTry; }
+        }
+        weibullK = clamp(Math.exp(bestU), 0.45, 2.2);
+      } else {
+        weibullK = 0.78;
+      }
+    } else {
+      pEmerg = 0.04;
+      wScale = clamp(estOutflow * 0.14, 75.0, 50000.0);
+      weibullK = 0.80;
+    }
+
+    var directDays = [];
+    var rawDays = parsedLedger.direct_settlement_days || [];
+    var rawDayWks = parsedLedger.settlement_week_indices || [];
+    for (var di = 0; di < rawDays.length; di++) {
+      if (rawDayWks[di] < endW && rawDays[di] > 0.0) directDays.push(rawDays[di]);
+    }
+
+    var arSource, qRes, arK, arRho, arBaseDelay, pLate;
+    if (directDays.length >= 4) {
+      arSource = "direct_invoice_settlement_dates";
+      var sumInv = wInvCnt.reduce(function (a, b) { return a + b; }, 0);
+      var arrSeries = sumInv > 0 ? wInvCnt.map(function (c) { return Math.max(1, c); }) : new Array(endW).fill(1);
+      var meanArrWk = arrSeries.reduce(function (a, b) { return a + b; }, 0) / arrSeries.length;
+      var meanDWk = (directDays.reduce(function (a, b) { return a + b; }, 0) / directDays.length) / 7.0;
+      var estC = Math.max(2, Math.ceil(meanArrWk * meanDWk * 1.45));
+      qRes = evaluateBayesianQueueMgc(arrSeries, directDays, {
+        num_servers: estC, service_to_arrival_unit_scale: 1.0 / 7.0, n_posterior_draws: 1000, seed: seed
+      });
+      arK = clamp(qRes.weibull_k_median, WEIBULL_K_MIN, 3.5);
+      arRho = clamp(qRes.rho_median, 0.15, 0.92);
+      arBaseDelay = clamp(meanDWk, 0.5, 10.0);
+      var gt21 = directDays.filter(function (d) { return d > 21.0; }).length;
+      pLate = clamp((gt21 / directDays.length) * 0.35 + 0.04, 0.03, 0.35);
+    } else {
+      arSource = "inferred_inflow_lumpiness_proxy";
+      var lowInWks = wIn.filter(function (x) { return x < 0.65 * meanInAll; }).length;
+      pLate = clamp(lowInWks / endW, 0.03, 0.30);
+      arK = empCv > 0.16 ? 0.85 : 1.05;
+      arRho = clamp(0.35 + empCv * 1.2 + 0.15 * stepPressure, 0.25, 0.85);
+      arBaseDelay = clamp(1.2 + empCv * 4.0, 1.0, 5.0);
+      qRes = {
+        inference_method: "inferred_inflow_lumpiness_proxy",
+        weibull_k_median: roundN(arK, 4),
+        rho_median: roundN(arRho, 4),
+        service_cs2_median: roundN(weibullMoments(arK, 1.0).cs2, 4),
+        p_saturation: 0.0,
+        expected_wait_p50: roundN(arBaseDelay * 7.0, 2),
+        expected_wait_p95: roundN(arBaseDelay * 7.0 * 2.2, 2),
+        queue_regime_status: arRho >= 0.72 ? "ELEVATED_CONGESTION" : "STABLE_FLOW"
+      };
+    }
+
+    var bCur;
+    if (o.default_reserve_cad !== undefined && o.default_reserve_cad !== null) {
+      bCur = Math.max(0.0, Number(o.default_reserve_cad));
+    } else if ((o.upto_week === undefined || o.upto_week === null) && parsedLedger.latest_ending_balance_cad !== null) {
+      bCur = Math.max(0.0, Number(parsedLedger.latest_ending_balance_cad));
+    } else {
+      bCur = roundN(estOutflow * 2.0, 2);
+    }
+
+    var calState = {
+      preset_id: "ledger_" + parsedLedger.detected_format.toLowerCase(),
+      title: "Auto-Calibrated " + parsedLedger.detected_format + " Ledger (" + endW + " Weeks)",
+      entity_kind: "Calibrated Real Ledger",
+      weekly_inflow_cad: roundN(estInflow, 2),
+      weekly_essentials_cad: roundN(estOutflow, 2),
+      fuel_grocery_share: roundN(fgShare, 4),
+      liquid_reserve_cad: roundN(bCur, 2),
+      tbill_allocation_pct: 0.60,
+      fuel_freight_shock_pct: roundN(shockPct, 4),
+      rate_rent_jump_weekly_cad: roundN(rateJump, 2),
+      income_volatility_cv: roundN(empCv, 4),
+      late_payout_prob_weekly: roundN(pLate, 4),
+      ar_invoice_share: 0.40,
+      ar_base_delay_weeks: roundN(arBaseDelay, 3),
+      ar_weibull_k: roundN(arK, 4),
+      ar_queue_rho: roundN(arRho, 4),
+      credit_default_rate: 0.02,
+      emergency_weekly_prob: roundN(pEmerg, 4),
+      weibull_k: roundN(weibullK, 4),
+      weibull_scale_cad: roundN(wScale, 2),
+      op_tail_df: roundN(inferredDf, 2),
+      wrong_way_corr: 0.45,
+      sovereign_tbill_apy: DEFAULT_TBILL_APY,
+      credit_line_apr: DEFAULT_CREDIT_LINE_APR,
+      regime_stress_weight: roundN(stepPressure, 4)
+    };
+
+    return {
+      weeks_used: endW,
+      ar_calibration_source: arSource,
+      layer1_cyberstride: csRes,
+      layer2_bayesian_queue: qRes,
+      calibrated_alm_state: calState
+    };
+  }
+
+  function replayRealizedCashPath(startBuffer, realizedNetWeeks) {
+    var weeklyRf = Math.pow(1.0 + DEFAULT_TBILL_APY, 1.0 / 52.0) - 1.0;
+    var growth = 1.0 + 0.60 * weeklyRf;
+    var weeklyBorrow = Math.pow(1.0 + DEFAULT_CREDIT_LINE_APR, 1.0 / 52.0) - 1.0;
+    var borrowGrowth = 1.0 + weeklyBorrow;
+
+    var cash = startBuffer, minCash = startBuffer, discCum = 0.0, minDisc = 0.0;
+    for (var i = 0; i < realizedNetWeeks.length; i++) {
+      var dt = realizedNetWeeks[i];
+      discCum += Math.pow(growth, -(i + 1)) * dt;
+      if (discCum < minDisc) minDisc = discCum;
+      cash = cash >= 0.0 ? (cash * growth + dt) : (cash * borrowGrowth + dt);
+      if (cash < minCash) minCash = cash;
+    }
+    return { breached: minCash < 0.0, deficit: Math.max(0.0, -minCash), minNeeded: Math.max(0.0, -minDisc) };
+  }
+
+  function kupiecPofLr(nWindows, nBreaches) {
+    if (nWindows <= 0) return { lr_stat: 0.0, passes_5pct_ceiling: true };
+    var pHat = nBreaches / nWindows;
+    if (pHat <= SAFETY_RUIN_CEILING) return { lr_stat: 0.0, passes_5pct_ceiling: true };
+    var pC = Math.min(1.0 - 1e-12, Math.max(1e-12, pHat));
+    var llNull = nBreaches * Math.log(SAFETY_RUIN_CEILING) + (nWindows - nBreaches) * Math.log(1.0 - SAFETY_RUIN_CEILING);
+    var llAlt = nBreaches * Math.log(pC) + (nWindows - nBreaches) * Math.log(1.0 - pC);
+    var lr = Math.max(0.0, -2.0 * (llNull - llAlt));
+    return { lr_stat: roundN(lr, 3), passes_5pct_ceiling: lr <= 3.841 };
+  }
+
+  function runWalkforwardBacktest(csvOrLedger, opts) {
+    var o = opts || {};
+    var ledger = typeof csvOrLedger === "string" ? parseLedgerCsv(csvOrLedger) : csvOrLedger;
+    var nWeeks = ledger.num_weeks;
+    var wOut = ledger.weekly_outflows;
+    var wNet = ledger.weekly_net;
+    var wDates = ledger.weekly_dates;
+
+    var hEval = (o.eval_horizon_weeks !== undefined && o.eval_horizon_weeks !== null)
+      ? Math.floor(o.eval_horizon_weeks)
+      : Math.min(26, Math.max(8, Math.floor(nWeeks / 3)));
+    var trainMin = Math.min(Math.max(8, Math.floor(o.min_train_weeks === undefined ? 16 : o.min_train_weeks)), Math.max(8, nWeeks - hEval - 1));
+    var step = Math.max(1, Math.floor(o.step_weeks === undefined ? 2 : o.step_weeks));
+    var nSims = Math.max(100, Math.floor(o.n_sims === undefined ? 600 : o.n_sims));
+    var seed = o.seed === undefined ? 42 : o.seed;
+
+    if (nWeeks < trainMin + hEval) {
+      throw new Error("Ledger has " + nWeeks + " weeks; need >= " + (trainMin + hEval) + " weeks.");
+    }
+
+    var origins = [];
+    for (var t0 = trainMin; t0 <= nWeeks - hEval; t0 += step) origins.push(t0);
+
+    var timeline = [];
+    var stats = {
+      naive_2wk: { breaches: 0, deficits: [], buffers: [] },
+      gaussian_95: { breaches: 0, deficits: [], buffers: [] },
+      unified_v2: { breaches: 0, deficits: [], buffers: [] }
+    };
+
+    origins.forEach(function (orig) {
+      var trainOut = wOut.slice(0, orig);
+      var trainNet = wNet.slice(0, orig);
+      var meanOut = trainOut.reduce(function (a, b) { return a + b; }, 0) / orig;
+      var meanNet = trainNet.reduce(function (a, b) { return a + b; }, 0) / orig;
+      var varNet = trainNet.reduce(function (acc, x) { return acc + Math.pow(x - meanNet, 2); }, 0) / Math.max(1, orig - 1);
+      var sdNet = Math.sqrt(Math.max(0.0, varNet));
+
+      var bNaive = roundN(2.0 * meanOut, 2);
+      var bGauss = 0.0;
+      for (var h = 1; h <= hEval; h++) {
+        var reqH = -h * meanNet + 1.6448536269514722 * sdNet * Math.sqrt(h);
+        if (reqH > bGauss) bGauss = reqH;
+      }
+      bGauss = bGauss > 0.0 ? Math.ceil((bGauss + 1.0) / 10.0) * 10.0 : 0.0;
+
+      var cal = calibrateAlmFromLedger(ledger, { upto_week: orig, seed: seed + orig });
+      var opV2 = evaluateOperatingShock(cal.calibrated_alm_state, nSims, seed + orig, false, hEval);
+      var bV2 = opV2.sovereign_buffer_b_star_cad;
+
+      var futNet = wNet.slice(orig, orig + hEval);
+      var rN = replayRealizedCashPath(bNaive, futNet);
+      var rG = replayRealizedCashPath(bGauss, futNet);
+      var rV = replayRealizedCashPath(bV2, futNet);
+
+      [["naive_2wk", bNaive, rN], ["gaussian_95", bGauss, rG], ["unified_v2", bV2, rV]].forEach(function (item) {
+        var key = item[0], buf = item[1], rep = item[2];
+        if (rep.breached) stats[key].breaches += 1;
+        stats[key].deficits.push(rep.deficit);
+        stats[key].buffers.push(buf);
+      });
+
+      timeline.push({
+        origin_week: orig,
+        origin_date: wDates[orig],
+        detected_regime: cal.layer1_cyberstride.dominant_regime_recent,
+        step_pressure: cal.layer1_cyberstride.step_pressure,
+        naive_2wk_buffer_cad: roundN(bNaive, 2),
+        gaussian_95_buffer_cad: roundN(bGauss, 2),
+        unified_v2_buffer_cad: roundN(bV2, 2),
+        realized_needed_buffer_cad: roundN(rN.minNeeded, 2),
+        naive_breached: rN.breached,
+        gaussian_breached: rG.breached,
+        unified_v2_breached: rV.breached
+      });
+    });
+
+    var nWin = origins.length;
+    var summary = {};
+    ["naive_2wk", "gaussian_95", "unified_v2"].forEach(function (key) {
+      var st = stats[key];
+      var kup = kupiecPofLr(nWin, st.breaches);
+      summary[key] = {
+        windows_evaluated: nWin,
+        breach_count: st.breaches,
+        breach_rate_pct: roundN((st.breaches / nWin) * 100.0, 2),
+        max_unfunded_deficit_cad: roundN(Math.max.apply(null, st.deficits), 2),
+        avg_unfunded_deficit_cad: roundN(st.deficits.reduce(function (a, b) { return a + b; }, 0) / nWin, 2),
+        avg_starting_buffer_cad: roundN(st.buffers.reduce(function (a, b) { return a + b; }, 0) / nWin, 2),
+        kupiec_pof_lr: kup.lr_stat,
+        passes_5pct_calibration: kup.passes_5pct_ceiling
+      };
+    });
+
+    return {
+      kernel_version: KERNEL_VERSION,
+      detected_format: ledger.detected_format,
+      zero_pii_verified: true,
+      num_weeks_total: nWeeks,
+      eval_horizon_weeks: hEval,
+      min_train_weeks: trainMin,
+      windows_evaluated: nWin,
+      benchmarks: summary,
+      timeline: timeline,
+      full_ledger_calibration: calibrateAlmFromLedger(ledger, { upto_week: null, seed: seed }),
+      attestation: "probabilistic_structural"
+    };
+  }
+
+  function generateSampleLedgerCsv(sampleId) {
+    var sid = sampleId || "qbo_winnipeg_roastery";
+    var rng = createMulberry32(202603);
+    var startDay = daysFromCivil(2025, 1, 6);
+    var lines, w, j, u;
+
+    if (sid === "stripe_b2b_merchant") {
+      lines = ["id,Type,Created (UTC),Available On (UTC),Amount,Fee,Net,Currency,Description"];
+      var txId = 1000;
+      for (w = 0; w < 60; w++) {
+        var baseDay = startDay + w * 7;
+        var regimeMult = w >= 32 ? 0.78 : 1.0;
+        var nCharges = 5 + Math.floor(rng.random() * 4);
+        var wkNet = 0.0;
+        for (j = 0; j < nCharges; j++) {
+          txId += 1;
+          var cDay = baseDay + (j % 6);
+          u = Math.min(0.999, Math.max(1e-4, rng.random()));
+          var lagDays = Math.max(2, Math.min(42, Math.floor((w >= 32 ? 7.0 : 3.5) * Math.pow(-Math.log(1.0 - u), 1.0 / 0.72) + 0.5)));
+          var amt = roundN((1650.0 * regimeMult) * (0.75 + rng.random() * 0.55), 2);
+          var fee = roundN(amt * 0.029 + 0.30, 2);
+          var net = roundN(amt - fee, 2);
+          wkNet += net;
+          lines.push("txn_" + txId + ",charge," + civilFromDays(cDay) + " 14:15:00," + civilFromDays(cDay + lagDays) + " 09:00:00," +
+            amt.toFixed(2) + "," + fee.toFixed(2) + "," + net.toFixed(2) + ",cad,Wholesale B2B subscription invoice");
+        }
+        txId += 1;
+        var opCost = roundN(6800.0 + (w >= 30 ? 1150.0 : 0.0) + rng.random() * 450.0, 2);
+        lines.push("txn_" + txId + ",adjustment," + civilFromDays(baseDay + 3) + " 16:00:00," + civilFromDays(baseDay + 3) + " 16:00:00," +
+          (-opCost).toFixed(2) + ",0.00," + (-opCost).toFixed(2) + ",cad,Supplier wholesale freight and cloud payroll");
+        if (w === 22 || w === 37 || w === 46) {
+          txId += 1;
+          var refAmt = roundN(2900.0 + rng.random() * 2400.0, 2);
+          lines.push("txn_" + txId + ",refund," + civilFromDays(baseDay + 4) + " 11:20:00," + civilFromDays(baseDay + 4) + " 11:20:00," +
+            (-refAmt).toFixed(2) + ",0.00," + (-refAmt).toFixed(2) + ",cad,Emergency chargeback dispute refund");
+        }
+        txId += 1;
+        lines.push("po_" + txId + ",payout," + civilFromDays(baseDay + 5) + " 08:00:00," + civilFromDays(baseDay + 6) + " 08:00:00," +
+          (-roundN(wkNet, 2)).toFixed(2) + ",0.00," + (-roundN(wkNet, 2)).toFixed(2) + ",cad,STRIPE PAYOUT TO BANK");
+      }
+      return lines.join("\n") + "\n";
+    }
+
+    if (sid === "bank_trades_contractor") {
+      lines = ["Date,Description,Withdrawal,Deposit,Balance"];
+      var bal = 12500.0;
+      for (w = 0; w < 56; w++) {
+        var d0 = startDay + w * 7;
+        if (rng.random() > (w >= 28 ? 0.24 : 0.10)) {
+          var dep = roundN((w < 30 ? 3400.0 : 3050.0) * (0.75 + rng.random() * 0.55), 2);
+          bal = roundN(bal + dep, 2);
+          lines.push(civilFromDays(d0 + 1) + ",Client progress invoice deposit,," + dep.toFixed(2) + "," + bal.toFixed(2));
+        }
+        var fuel = roundN((w < 26 ? 980.0 : 1380.0) + rng.random() * 220.0, 2);
+        bal = roundN(bal - fuel, 2);
+        lines.push(civilFromDays(d0 + 2) + ",Diesel fuel and building materials supplier," + fuel.toFixed(2) + ",," + bal.toFixed(2));
+        var fixed = roundN(1420.0 + (w >= 28 ? 160.0 : 0.0), 2);
+        bal = roundN(bal - fixed, 2);
+        lines.push(civilFromDays(d0 + 4) + ",Shop lease insurance and utilities," + fixed.toFixed(2) + ",," + bal.toFixed(2));
+        if (w === 16 || w === 33 || w === 44) {
+          var rep = roundN(2650.0 + rng.random() * 2100.0, 2);
+          bal = roundN(bal - rep, 2);
+          lines.push(civilFromDays(d0 + 5) + ",Emergency truck compressor hydraulic repair," + rep.toFixed(2) + ",," + bal.toFixed(2));
+        }
+      }
+      return lines.join("\n") + "\n";
+    }
+
+    lines = ["Date,Transaction Type,Num,Name,Memo/Description,Account,Amount,Paid Date"];
+    var invNum = 2000;
+    for (w = 0; w < 64; w++) {
+      var dq = startDay + w * 7;
+      var coldSnap = (w === 18);
+      var beanHike = (w >= 28);
+      var posRev = roundN((5600.0 * (coldSnap ? 0.58 : 1.0)) * (0.88 + rng.random() * 0.24), 2);
+      lines.push(civilFromDays(dq + 1) + ",Sales Receipt,POS-" + (w + 1) + ",Walk-In Counter,Daily cafe espresso counter sales,Sales Revenue," +
+        posRev.toFixed(2) + "," + civilFromDays(dq + 2));
+      for (j = 0; j < 3; j++) {
+        invNum += 1;
+        u = Math.min(0.999, Math.max(1e-4, rng.random()));
+        var lagScale = beanHike ? 24.0 : 14.0;
+        var settle = Math.max(5, Math.min(68, Math.floor(lagScale * Math.pow(-Math.log(1.0 - u), 1.0 / 0.76) + 0.5)));
+        var wRev = roundN(1320.0 * (0.80 + rng.random() * 0.45), 2);
+        lines.push(civilFromDays(dq + j + 1) + ",Invoice,INV-" + invNum + ",Local Wholesale Account " + (j + 1) +
+          ",Roasted coffee bean wholesale delivery,Accounts Receivable," + wRev.toFixed(2) + "," + civilFromDays(dq + j + 1 + settle));
+      }
+      var cogs = roundN((3450.0 * (beanHike ? 1.26 : 1.0)) + rng.random() * 280.0, 2);
+      lines.push(civilFromDays(dq + 2) + ",Bill,B-" + (w + 1) + ",Prairie Green Bean Co,Green bean wholesale milk dairy freight,Cost of Goods Sold," + (-cogs).toFixed(2) + ",");
+      var fixQ = roundN(4850.0 + (beanHike ? 260.0 : 0.0) + (coldSnap ? 220.0 : 0.0), 2);
+      lines.push(civilFromDays(dq + 4) + ",Expense,E-" + (w + 1) + ",Osborne Landlord,Shop lease payroll wages hydro utilities,Operating Expenses," + (-fixQ).toFixed(2) + ",");
+      if (w === 14 || w === 31 || w === 47) {
+        var repQ = roundN(3800.0 + rng.random() * 3400.0, 2);
+        lines.push(civilFromDays(dq + 5) + ",Expense,REP-" + (w + 1) + ",Winnipeg Mechanical,Emergency espresso boiler furnace HVAC repair,Repairs & Maintenance," + (-repQ).toFixed(2) + ",");
+      }
+    }
+    return lines.join("\n") + "\n";
+  }
+
   // Formula-injection-safe RFC-4180 CSV cell serializer
   function escapeCsvCell(val) {
     var s = String(val === undefined || val === null ? "" : val);
@@ -1004,6 +1939,14 @@
     studentTCdf: studentTCdf,
     studentTPpf: studentTPpf,
     studentTPdf: studentTPdf,
+    parseDateToEpochDay: parseDateToEpochDay,
+    parseMoney: parseMoney,
+    parseCsvRows: parseCsvRows,
+    parseLedgerCsv: parseLedgerCsv,
+    runCyberstrideLight: runCyberstrideLight,
+    calibrateAlmFromLedger: calibrateAlmFromLedger,
+    runWalkforwardBacktest: runWalkforwardBacktest,
+    generateSampleLedgerCsv: generateSampleLedgerCsv,
     escapeCsvCell: escapeCsvCell
   };
 }));

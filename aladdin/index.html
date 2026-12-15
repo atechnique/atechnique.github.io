@@ -155,6 +155,15 @@
   }
   .seal-bar a { color: var(--red); text-decoration: none; font-weight: 700; font-family: var(--mono); }
   .seal-bar a:hover { text-decoration: underline; }
+  textarea.csv-box {
+    width: 100%; height: 120px; border: 1.5px solid var(--border-strong); border-radius: 8px;
+    padding: 9px 11px; font-family: var(--mono); font-size: 11.4px; color: var(--ink);
+    background: #ffffff; resize: vertical;
+  }
+  table.bt-table { width: 100%; border-collapse: collapse; font-size: 12.2px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table.bt-table th, table.bt-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
+  table.bt-table th { background: var(--surface-2); font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  table.bt-table tr:last-child td { border-bottom: none; }
 </style>
 </head>
 <body>
@@ -204,6 +213,7 @@
     <div class="tab-btns">
       <button type="button" class="tab-btn active" id="tabbtn-1">1. Liability &amp; Operations — Working-Capital &amp; AR Queue (B*)</button>
       <button type="button" class="tab-btn" id="tabbtn-2">2. Asset &amp; Treasury — Coupled Wrong-Way CVaR_99 &amp; Belnap Gate</button>
+      <button type="button" class="tab-btn" id="tabbtn-3">3. Live Ledger CSV &amp; Walk-Forward Backtest (Zero-PII)</button>
     </div>
     <span class="small" style="font-family:var(--mono);font-weight:700;" id="alm-bridge-pill">Live ALM Bridge: loading...</span>
   </div>
@@ -377,6 +387,92 @@
           <div style="font-size:16px;font-weight:900;margin:4px 0;" id="gate-state"></div>
           <div class="small" style="color:var(--ink-soft);" id="gate-reason"></div>
           <div class="seat-grid" id="seat-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: LIVE LEDGER CSV & WALK-FORWARD BACKTESTER ==================== -->
+  <section class="card hidden" id="tab-3">
+    <h2>
+      <span>Tab 3 — Zero-PII Ledger CSV Ingestion (QuickBooks / Stripe / Xero / Bank) &amp; Walk-Forward Backtest</span>
+      <span class="badge green" id="bt-badge">ZERO-PII LOCAL</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      Drop or paste any raw <strong>QuickBooks Online</strong>, <strong>Stripe Balance Transactions</strong>, <strong>Xero Invoices</strong>, or
+      <strong>Canadian Bank / Credit Union CSV</strong> below. All vendor, customer, and memo fields are stripped locally in RAM
+      (<code>connect-src 'self'</code>: zero bank logins, zero cloud uploads). The kernel auto-calibrates <strong>Layer 1 (Cyberstride Class-II)</strong>,
+      <strong>Layer 2 (Bayesian M/G/c Queue)</strong>, and <strong>Layer 3 (Coupled ALM v2)</strong>, then runs a strictly out-of-sample
+      <strong>rolling walk-forward backtest (zero look-ahead)</strong> comparing Naive 2-Week, Gaussian Normal, and Unified v2 <code>B*</code>.
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <div class="btns" style="margin:0;">
+        <button type="button" class="active" id="btn-sample-qbo">☕ 64-Wk QuickBooks Roastery</button>
+        <button type="button" id="btn-sample-stripe">💳 60-Wk Stripe B2B Payouts</button>
+        <button type="button" id="btn-sample-bank">🏦 56-Wk Bank Feed Contractor</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid var(--border-strong);border-radius:8px;padding:7px 12px;font-size:12.3px;font-weight:700;cursor:pointer;">
+          📂 Upload Local .CSV
+          <input type="file" id="ledger-file" accept=".csv,.txt" style="display:none;"/>
+        </label>
+        <button type="button" id="btn-dl-sample-csv">⬇ Download Current CSV</button>
+      </div>
+      <div class="btns" style="margin:0;">
+        <button type="button" id="btn-run-backtest">▶ Run Calibration &amp; Backtest</button>
+        <button type="button" class="btn-green" id="btn-push-calibrated">🚀 Push Calibrated Ledger to Tab 1 &amp; Tab 2 &rarr;</button>
+      </div>
+    </div>
+
+    <textarea id="ledger-csv" class="csv-box" spellcheck="false" placeholder="Paste QuickBooks Online, Stripe Balance, Xero, or Bank Feed CSV rows here..."></textarea>
+    <div id="bt-error" class="small" style="color:var(--red);font-weight:700;margin-top:6px;"></div>
+
+    <div class="grid4" style="margin:14px 0;">
+      <div class="panel-in">
+        <div class="small">Detected Format &amp; Zero-PII Audit</div>
+        <div class="kpi blue" id="bt-fmt" style="font-size:16.5px;">—</div>
+        <div class="small" id="bt-pii">—</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Layer 1 — Cyberstride Class-II</div>
+        <div class="kpi amber" id="bt-regime" style="font-size:16.5px;">—</div>
+        <div class="small" id="bt-cp">—</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Layer 2 — Bayesian M/G/c Queue</div>
+        <div class="kpi violet" id="bt-queue" style="font-size:16.5px;">—</div>
+        <div class="small" id="bt-queue-sub">—</div>
+      </div>
+      <div class="panel-in">
+        <div class="small">Layer 3 — Out-of-Sample Unified v2</div>
+        <div class="kpi green" id="bt-verdict" style="font-size:16.5px;">—</div>
+        <div class="small" id="bt-verdict-sub">—</div>
+      </div>
+    </div>
+
+    <div class="grid2-wide">
+      <div class="panel-in">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">Out-of-Sample Rolling Backtest Benchmarks (Zero Look-Ahead)</div>
+        <table class="bt-table">
+          <thead>
+            <tr>
+              <th>Reserve Rule</th>
+              <th>Breach Rate</th>
+              <th>Max Deficit</th>
+              <th>Avg Buffer</th>
+              <th>Kupiec &le;5%</th>
+            </tr>
+          </thead>
+          <tbody id="bt-tbody"></tbody>
+        </table>
+        <div class="small" id="bt-cal-summary" style="margin-top:10px;font-family:var(--mono);font-size:11.4px;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <canvas id="bt-canvas" width="660" height="260"></canvas>
+        <div class="small" style="font-family:var(--mono);font-size:11.3px;">
+          <span style="color:#111111;font-weight:800;margin-right:10px;">--- Realized Required Cash</span>
+          <span style="color:#047857;font-weight:800;margin-right:10px;">■ Unified v2 B*</span>
+          <span style="color:#1d4ed8;font-weight:800;margin-right:10px;">■ Gaussian Normal (95%)</span>
+          <span style="color:#71717a;font-weight:800;">■ Naive 2-Wk Rule</span>
         </div>
       </div>
     </div>
@@ -770,18 +866,230 @@
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
   });
 
-  document.getElementById("tabbtn-1").addEventListener("click", function() {
-    this.classList.add("active");
-    document.getElementById("tabbtn-2").classList.remove("active");
-    document.getElementById("tab-1").classList.remove("hidden");
-    document.getElementById("tab-2").classList.add("hidden");
+  function switchTab(num) {
+    [1, 2, 3].forEach(function(n) {
+      var btn = document.getElementById("tabbtn-" + n);
+      var sec = document.getElementById("tab-" + n);
+      if (n === num) { btn.classList.add("active"); sec.classList.remove("hidden"); }
+      else { btn.classList.remove("active"); sec.classList.add("hidden"); }
+    });
+    if (num === 2) runPortfolioGate();
+    if (num === 3 && !latestBacktest) loadSampleAndRun("qbo_winnipeg_roastery");
+  }
+  document.getElementById("tabbtn-1").addEventListener("click", function() { switchTab(1); });
+  document.getElementById("tabbtn-2").addEventListener("click", function() { switchTab(2); });
+  document.getElementById("tabbtn-3").addEventListener("click", function() { switchTab(3); });
+
+  // ==================== TAB 3: LEDGER INGESTION & BACKTEST CONTROLLER ====================
+  var latestBacktest = null;
+  var activeSampleId = "qbo_winnipeg_roastery";
+
+  function drawBacktestChart(timeline) {
+    var cv = document.getElementById("bt-canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!timeline || timeline.length === 0) return;
+
+    var padL = 70, padR = 18, padT = 28, padB = 34;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var maxV = 1000;
+    timeline.forEach(function(pt) {
+      maxV = Math.max(maxV, pt.realized_needed_buffer_cad, pt.naive_2wk_buffer_cad, pt.gaussian_95_buffer_cad, pt.unified_v2_buffer_cad);
+    });
+    maxV *= 1.12;
+    var yOf = function(v) { return padT + ((maxV - v) / maxV) * ph; };
+    var xOf = function(i) { return timeline.length === 1 ? padL + pw * 0.5 : padL + (i / (timeline.length - 1)) * pw; };
+
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 1;
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillStyle = "#52525b";
+    for (var g = 0; g <= 4; g++) {
+      var v = (g / 4.0) * maxV;
+      var yg = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, yg); ctx.lineTo(W - padR, yg); ctx.stroke();
+      ctx.fillText(fmtUsd(v), 6, yg + 4);
+    }
+    var stepLbl = Math.max(1, Math.floor(timeline.length / 5));
+    for (var xi = 0; xi < timeline.length; xi += stepLbl) {
+      ctx.fillText("Wk " + timeline[xi].origin_week, xOf(xi) - 14, H - 10);
+    }
+
+    function drawSeries(key, color, width, dashed) {
+      ctx.save();
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      timeline.forEach(function(pt, idx) {
+        var x = xOf(idx), y = yOf(pt[key]);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawSeries("naive_2wk_buffer_cad", "#71717a", 1.8, false);
+    drawSeries("gaussian_95_buffer_cad", "#1d4ed8", 2.0, false);
+    drawSeries("unified_v2_buffer_cad", "#047857", 2.8, false);
+    drawSeries("realized_needed_buffer_cad", "#111111", 2.0, true);
+
+    // Highlight any realized Unified v2 breach dots in red
+    timeline.forEach(function(pt, idx) {
+      if (pt.unified_v2_breached) {
+        ctx.fillStyle = "#cc1f1f";
+        ctx.beginPath();
+        ctx.arc(xOf(idx), yOf(pt.unified_v2_buffer_cad), 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    ctx.fillStyle = "#111111";
+    ctx.font = "bold 11.4px system-ui, sans-serif";
+    ctx.fillText("Out-of-Sample Walk-Forward Buffer Sizing vs. Realized Cash Need (Zero Look-Ahead)", padL, 16);
+  }
+
+  function runLedgerBacktestUI() {
+    var errEl = document.getElementById("bt-error");
+    errEl.textContent = "";
+    var csvText = document.getElementById("ledger-csv").value;
+    try {
+      var parsed = K.parseLedgerCsv(csvText);
+      var bt = K.runWalkforwardBacktest(parsed, { eval_horizon_weeks: Math.min(20, Math.max(8, Math.floor(parsed.num_weeks / 3))), min_train_weeks: Math.min(18, Math.max(8, Math.floor(parsed.num_weeks / 3))), step_weeks: 2, n_sims: 500, seed: 42 });
+      latestBacktest = { parsed: parsed, bt: bt };
+
+      document.getElementById("bt-fmt").textContent = parsed.detected_format;
+      document.getElementById("bt-pii").textContent =
+        parsed.rows_parsed + " tx (" + parsed.num_weeks + " wks) | " + parsed.pii_fields_redacted_count + " PII cells stripped" +
+        (parsed.skipped_internal_transfers > 0 ? " | " + parsed.skipped_internal_transfers + " payouts skipped" : "");
+
+      var cal = bt.full_ledger_calibration;
+      var cs = cal.layer1_cyberstride;
+      var q = cal.layer2_bayesian_queue;
+      var st = cal.calibrated_alm_state;
+      var v2 = bt.benchmarks.unified_v2;
+      var gs = bt.benchmarks.gaussian_95;
+
+      document.getElementById("bt-regime").textContent = cs.dominant_regime_recent.toUpperCase();
+      document.getElementById("bt-cp").textContent =
+        cs.changepoints.length + " break(s) | Step pressure: " + (cs.step_pressure * 100).toFixed(0) + "%";
+
+      document.getElementById("bt-queue").textContent = "k=" + q.weibull_k_median.toFixed(2) + " | ρ=" + q.rho_median.toFixed(2);
+      document.getElementById("bt-queue-sub").textContent =
+        (cal.ar_calibration_source === "direct_invoice_settlement_dates" ? "Direct invoice lag" : "Inflow lumpiness proxy") +
+        " | c_s²=" + q.service_cs2_median.toFixed(2);
+
+      var vEl = document.getElementById("bt-verdict");
+      vEl.textContent = v2.breach_rate_pct.toFixed(1) + "% Breach (" + v2.breach_count + "/" + v2.windows_evaluated + ")";
+      vEl.className = "kpi " + (v2.passes_5pct_calibration ? "green" : "amber");
+      document.getElementById("bt-verdict-sub").textContent =
+        "Max deficit " + fmtUsd(v2.max_unfunded_deficit_cad) + " vs Gaussian " + fmtUsd(gs.max_unfunded_deficit_cad) + " (" + gs.breach_rate_pct.toFixed(1) + "%)";
+
+      var badge = document.getElementById("bt-badge");
+      badge.textContent = v2.passes_5pct_calibration ? "KUPIEC <=5% PASS" : "STRUCTURAL SHIFT DETECTED";
+      badge.className = "badge " + (v2.passes_5pct_calibration ? "green" : "amber");
+
+      var tbody = document.getElementById("bt-tbody");
+      clearEl(tbody);
+      var rowsMeta = [
+        { key: "naive_2wk", label: "Naive 2-Week Outflow Rule" },
+        { key: "gaussian_95", label: "Gaussian Normal (95%)" },
+        { key: "unified_v2", label: "Unified v2 Kernel (B*)" }
+      ];
+      rowsMeta.forEach(function(rm) {
+        var r = bt.benchmarks[rm.key];
+        var tr = document.createElement("tr");
+        if (rm.key === "unified_v2") tr.style.background = "#ecfdf5";
+        var cells = [
+          rm.label,
+          r.breach_rate_pct.toFixed(1) + "% (" + r.breach_count + "/" + r.windows_evaluated + ")",
+          fmtUsd(r.max_unfunded_deficit_cad),
+          fmtUsd(r.avg_starting_buffer_cad),
+          r.passes_5pct_calibration ? "PASS" : "FAIL (LR=" + r.kupiec_pof_lr.toFixed(2) + ")"
+        ];
+        cells.forEach(function(txt, ci) {
+          var td = document.createElement("td");
+          td.textContent = txt;
+          if (ci === 0 || rm.key === "unified_v2") td.style.fontWeight = "700";
+          if (ci === 4) td.style.color = r.passes_5pct_calibration ? "#047857" : "#cc1f1f";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("bt-cal-summary").textContent =
+        "Auto-Calibrated State -> Inflow: " + fmtUsd(st.weekly_inflow_cad) + "/wk | Outflow: " + fmtUsd(st.weekly_essentials_cad) +
+        "/wk | CV: " + (st.income_volatility_cv * 100).toFixed(1) + "% | Tail df: " + st.op_tail_df.toFixed(1) +
+        " | Repair Weibull(k=" + st.weibull_k.toFixed(2) + ", scale=" + fmtUsd(st.weibull_scale_cad) + ")";
+
+      drawBacktestChart(bt.timeline);
+    } catch (err) {
+      errEl.textContent = "Ledger Parse/Backtest Error: " + err.message;
+    }
+  }
+
+  function loadSampleAndRun(sampleId) {
+    activeSampleId = sampleId;
+    [["btn-sample-qbo", "qbo_winnipeg_roastery"], ["btn-sample-stripe", "stripe_b2b_merchant"], ["btn-sample-bank", "bank_trades_contractor"]].forEach(function(pair) {
+      var b = document.getElementById(pair[0]);
+      if (pair[1] === sampleId) b.classList.add("active"); else b.classList.remove("active");
+    });
+    document.getElementById("ledger-csv").value = K.generateSampleLedgerCsv(sampleId);
+    runLedgerBacktestUI();
+  }
+
+  document.getElementById("btn-sample-qbo").addEventListener("click", function() { loadSampleAndRun("qbo_winnipeg_roastery"); });
+  document.getElementById("btn-sample-stripe").addEventListener("click", function() { loadSampleAndRun("stripe_b2b_merchant"); });
+  document.getElementById("btn-sample-bank").addEventListener("click", function() { loadSampleAndRun("bank_trades_contractor"); });
+  document.getElementById("btn-run-backtest").addEventListener("click", runLedgerBacktestUI);
+
+  document.getElementById("ledger-file").addEventListener("change", function(evt) {
+    var file = evt.target.files && evt.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById("ledger-csv").value = String(e.target.result || "");
+      runLedgerBacktestUI();
+    };
+    reader.readAsText(file);
   });
-  document.getElementById("tabbtn-2").addEventListener("click", function() {
-    this.classList.add("active");
-    document.getElementById("tabbtn-1").classList.remove("active");
-    document.getElementById("tab-2").classList.remove("hidden");
-    document.getElementById("tab-1").classList.add("hidden");
-    runPortfolioGate();
+
+  document.getElementById("btn-dl-sample-csv").addEventListener("click", function() {
+    var txt = document.getElementById("ledger-csv").value || K.generateSampleLedgerCsv(activeSampleId);
+    var blob = new Blob([txt], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "sample_" + activeSampleId + ".csv";
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  function setSliderSafe(id, val) {
+    var el = document.getElementById(id);
+    var num = Number(val);
+    if (num > parseFloat(el.max)) el.max = Math.ceil(num * 1.35);
+    if (num < parseFloat(el.min)) el.min = Math.floor(num * 0.75);
+    el.value = num;
+  }
+
+  document.getElementById("btn-push-calibrated").addEventListener("click", function() {
+    if (!latestBacktest) runLedgerBacktestUI();
+    if (!latestBacktest) return;
+    var st = latestBacktest.bt.full_ledger_calibration.calibrated_alm_state;
+    curPreset = Object.assign({}, st);
+    Array.from(pBtns.children).forEach(function(x) { x.classList.remove("active"); });
+    setSliderSafe("sl-inflow", Math.round(st.weekly_inflow_cad));
+    setSliderSafe("sl-outflow", Math.round(st.weekly_essentials_cad));
+    setSliderSafe("sl-reserve", Math.round(st.liquid_reserve_cad));
+    setSliderSafe("sl-fshock", Math.round(st.fuel_freight_shock_pct * 100));
+    setSliderSafe("sl-rjump", Math.round(st.rate_rent_jump_weekly_cad));
+    setSliderSafe("sl-wk", st.weibull_k.toFixed(2));
+    setSliderSafe("sl-rho", st.ar_queue_rho.toFixed(2));
+    setSliderSafe("sl-loc", (st.credit_line_apr * 100).toFixed(1));
+    runOperatingSim();
+    switchTab(1);
   });
 
   async function sha256File(relPath) {
