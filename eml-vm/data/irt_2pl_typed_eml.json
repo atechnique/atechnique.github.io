@@ -1,0 +1,56 @@
+{
+  "inputs": [
+    {
+      "name": "th",
+      "polarity": "SIGNED"
+    }
+  ],
+  "ops": [
+    {
+      "op": 0,
+      "u": {
+        "terms": [
+          {
+            "idx": 0,
+            "w": -1.167137073994455
+          }
+        ],
+        "b": -0.4173850449227753
+      },
+      "c": 0
+    },
+    {
+      "op": 0,
+      "u": {
+        "terms": [
+          {
+            "idx": 1,
+            "w": -0.47027962046859495
+          }
+        ],
+        "b": 0
+      },
+      "c": 0
+    }
+  ],
+  "readout": {
+    "terms": [
+      {
+        "idx": 2,
+        "w": 0.9531518983300576
+      }
+    ],
+    "b": 0.07508447124896774
+  },
+  "meta": {
+    "title": "Discovered 2PL IRT Curve (Python Typed-EML)",
+    "bounds": [
+      -5,
+      5
+    ],
+    "negated_for_energy": false,
+    "formula_py": "h0=exp(-1.167*th -0.4174) ; h2=exp(-0.4703*h0) ; y=0.9532*h2 +0.07508",
+    "attestation": "probabilistic_structural",
+    "sha256": "152155d509bcd6c2638f4459bb2ce1f6c56dd2cfe8bcde1f0acf3ff1bf9e831d"
+  }
+}

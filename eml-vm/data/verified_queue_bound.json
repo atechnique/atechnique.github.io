@@ -1,0 +1,92 @@
+{
+  "inputs": [
+    {
+      "name": "p95_rho",
+      "polarity": "POS"
+    },
+    {
+      "name": "std_rho",
+      "polarity": "POS"
+    }
+  ],
+  "ops": [
+    {
+      "op": 0,
+      "u": {
+        "terms": [
+          {
+            "idx": 0,
+            "w": 0.2
+          },
+          {
+            "idx": 1,
+            "w": 0.1
+          }
+        ],
+        "b": -1
+      },
+      "c": 0.05
+    }
+  ],
+  "readout": {
+    "terms": [
+      {
+        "idx": 0,
+        "w": 0.95
+      },
+      {
+        "idx": 2,
+        "w": 0.15
+      }
+    ],
+    "b": 0
+  },
+  "meta": {
+    "title": "Corrected Heavy-Tailed Weibull Queue Stability Bound",
+    "bounds": [
+      0.05,
+      1.8
+    ],
+    "attestation": "probabilistic_structural",
+    "sha256": "a64e3a0051531aa0c6dd11cc6dda494c2145b983dcf509de686c1bb6fdc58d1c",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "converged_iteration": 4,
+    "regimes_validated": [
+      "Stable Heavy-Tail (lambda=45, k=0.80)",
+      "Extreme-Tail Burst (lambda=46, k=0.65)",
+      "Saturated Spike   (lambda=60, k=0.80)"
+    ],
+    "decision_rule": "stable iff M(p95_rho, std_rho) < 1.0",
+    "verification_probes": [
+      {
+        "inputs": [
+          0.7,
+          0.05
+        ],
+        "py_output": 0.729167478662341
+      },
+      {
+        "inputs": [
+          0.85,
+          0.08
+        ],
+        "py_output": 0.8738077507210021
+      },
+      {
+        "inputs": [
+          0.95,
+          0.12
+        ],
+        "py_output": 0.9704092781954183
+      },
+      {
+        "inputs": [
+          1.15,
+          0.18
+        ],
+        "py_output": 1.1635884145608695
+      }
+    ]
+  }
+}

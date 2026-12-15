@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Polarity-Typed EML VM &amp; Latent Cobordism Graph | Rabbithole Digging Machine #017</title>
+<style>
+  :root {
+    --bg: #07090f;
+    --panel: #101522;
+    --panel2: #0b0e18;
+    --border: #24304c;
+    --gold: #f5b942;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 80% 0%, #1b1433 0%, var(--bg) 58%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 18px 48px; }
+  .hero {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+  h1 { margin: 4px 0 6px; font-size: 22px; color: var(--text); }
+  .lead { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 980px; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .kpi {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+  }
+  .kpi small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .kpi strong { font-family: var(--mono); font-size: 15px; color: var(--emerald); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn.active { background: var(--gold); color: #ffffff !important; border-color: var(--gold); }
+  .btn.danger { border-color: rgba(185, 28, 28, 0.45); color: var(--rose); }
+  .btn.danger:hover { background: rgba(185, 28, 28, 0.08); }
+  canvas {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 620px;
+    background: #060911;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+    cursor: crosshair;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .slider-row { margin-bottom: 10px; }
+  .slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: var(--mono);
+    margin-bottom: 2px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  .box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .code-scroll { max-height: 215px; overflow-y: auto; line-height: 1.45; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; }
+  th, td { text-align: left; padding: 6px 7px; border-bottom: 1px solid var(--border); }
+  th { color: var(--cyan); font-size: 10.5px; text-transform: uppercase; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .badge.ok { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
+  .badge.err { background: rgba(251, 113, 133, 0.16); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.45); }
+  .check-row { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 11.5px; margin: 8px 0; }
+  .check-row label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+</style>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a class="uhoh-nav-red" href="../delaware-aic/index.html">Delaware AIC Action Kit</a>
+      <a href="../lab/index.html">Rabbithole Digging Machine</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Rabbithole Digging Machine · Dossier #017 · Polarity-Typed EML VM (Lean 4 + Base R + Python + JS) &amp; Morse–Smale Cobordism Graph</div>
+    <h1>EML Bytecode VM as a Latent Cobordism Graph Extractor</h1>
+    <p class="lead">
+      Every energy surface <code>F(z₁, z₂)</code> below compiles into verifiable <strong>Polarity-Typed EML bytecode</strong>
+      (<code>EML_POS: exp(u)+c² &gt; 0</code>, <code>EML_SIGNED: exp(u)-ln(pos)</code>, <code>MUL</code>).
+      Exact reverse-mode AD extracts local minima (<strong>0-cell idea basins</strong>), index-1 Morse saddles (<strong>λ₁ &lt; 0 &lt; λ₂</strong>),
+      and unstable gradient-flow trajectories (<strong>1D cobordism corridors</strong>)—leaving empty regions sparse by relational topology.
+    </p>
+    <div style="margin-top:11px;display:flex;gap:7px;flex-wrap:wrap;">
+      <a class="btn" href="../lab/index.html" style="text-decoration:none;">← Rabbithole Lab</a>
+      <a class="btn" href="./scripts/PolarityTypedEML.lean" download style="text-decoration:none;border-color:var(--emerald);color:var(--emerald);">⬇ Lean 4.37 Proof (.lean)</a>
+      <a class="btn" href="./scripts/eml_vm.R" download style="text-decoration:none;border-color:var(--cyan);color:var(--cyan);">⬇ Base R VM (.R · 0 deps)</a>
+      <a class="btn" href="./scripts/eml_queue_vm.py" download style="text-decoration:none;">⬇ Python Gate (.py)</a>
+      <a class="btn" href="./scripts/eml_dag_exporter.py" download style="text-decoration:none;">⬇ PyTorch Exporter (.py)</a>
+      <a class="btn" href="./MANIFEST_SHA256.json" download style="text-decoration:none;border-color:var(--gold);color:var(--gold);">🔐 MANIFEST_SHA256.json</a>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><small>Polarity Type Gate</small><strong id="kpiType">—</strong></div>
+      <div class="kpi"><small>VM Bytecode / Ops</small><strong id="kpiOps" style="color:var(--cyan);">—</strong></div>
+      <div class="kpi"><small>Basins / Cobordisms</small><strong id="kpiGraph" style="color:var(--gold);">—</strong></div>
+      <div class="kpi"><small>VM Compute Time</small><strong id="kpiMs" style="color:var(--violet);">—</strong></div>
+      <div class="kpi"><small>SHA-256 Receipt</small><strong id="kpiHash" style="font-size:12px;color:var(--muted);">—</strong></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- Left Column: Interactive Latent Cobordism Canvas -->
+    <section class="card">
+      <h2>
+        <span>Latent Space &amp; Sparse Cobordism Graph</span>
+        <span id="hoverReadout" style="font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;">hover canvas for exact AD ∇F</span>
+      </h2>
+      <div class="toolbar">
+        <button class="btn active" data-preset="ideas">1. Latent Idea Basins (Click-to-Add)</button>
+        <button class="btn" data-preset="irt">2. Bayes IRT Bifurcation (Prior→Post)</button>
+        <button class="btn" data-preset="weibull">3. Weibull Log-Param Regime</button>
+        <button class="btn" id="btnLoadJson" style="border-color:var(--emerald);color:var(--emerald);">⬆ Load Python DAG JSON</button>
+        <input type="file" id="fileImport" accept=".json" style="display:none;"/>
+        <button class="btn" id="btnResetBasins">Reset Basins</button>
+        <button class="btn danger" id="btnBreakType">Inject Ill-Typed ln(SIGNED)</button>
+      </div>
+      <div class="toolbar" style="margin-top:-4px;">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--muted);align-self:center;">Verified Exports:</span>
+        <button class="btn" data-sample="./data/double_well_2d_typed_eml.json" style="border-color:var(--violet);color:var(--violet);">2D Double-Well (210B)</button>
+        <button class="btn" data-sample="./data/verified_queue_bound.json" style="border-color:var(--gold);color:var(--gold);">Live-LLM Queue Bound (54B)</button>
+        <button class="btn" data-sample="./data/irt_2pl_typed_eml.json">1D 2PL IRT (55B)</button>
+        <button class="btn" data-sample="./data/weibull_survival_lowered_eml.json">1D Weibull S(t) (92B)</button>
+        <button class="btn" data-sample="./data/bayes_1pl_neg_logpost_eml.json">2D Bayes 1PL (228B)</button>
+      </div>
+      <canvas id="fieldCanvas" width="640" height="640"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#10b981;"></i>0-Cell Basin (λ₁,λ₂ &gt; 0)</span>
+        <span><i class="dot" style="background:#fb7185;"></i>Index-1 Morse Saddle (λ₁ &lt; 0 &lt; λ₂)</span>
+        <span><i class="dot" style="background:#f5b942;"></i>1D Cobordism Corridor (Unstable Flow)</span>
+        <span><i class="dot" style="background:#38bdf8;"></i>Sparse View: Ambient Field Dimmed</span>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="chkSparse"/> Sparse Relation-Only Mode (hide ambient field)</label>
+        <label><input type="checkbox" id="chkContours" checked/> Iso-Energy Contours</label>
+        <label><input type="checkbox" id="chkVecField"/> Reverse-AD Gradient Arrows</label>
+        <label><input type="checkbox" id="chkFlipSign"/> Flip Sign (-F)</label>
+      </div>
+      <p class="sub" id="canvasHint" style="margin-top:4px;">
+        In Preset 1: <strong>Left-click</strong> to add a basin; <strong>Shift-click</strong> near a basin to delete it. Or <strong>click Load Python DAG JSON / drag-and-drop</strong> any custom 1D or 2D Polarity-Typed EML JSON (including private local files—100% in-browser, zero upload).
+      </p>
+    </section>
+
+    <!-- Right Column: Controls, Extracted Graph, Bytecode & Audit -->
+    <div>
+      <section class="card">
+        <h2>Homotopy &amp; Sparsity Controls</h2>
+        <div class="slider-row">
+          <label><span>Homotopy Deformation τ (handle morph)</span><span id="valTau">0.00</span></label>
+          <input type="range" id="slTau" min="0" max="1" step="0.01" value="0.00"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Temperature / Smoothing T (merges basins)</span><span id="valTemp">0.55</span></label>
+          <input type="range" id="slTemp" min="0.15" max="1.60" step="0.02" value="0.55"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Confining Prior κ (quadratic pull)</span><span id="valKappa">0.12</span></label>
+          <input type="range" id="slKappa" min="0.02" max="0.60" step="0.01" value="0.12"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Max Barrier Cutoff ΔF (prunes weak bridges)</span><span id="valCutoff">6.00</span></label>
+          <input type="range" id="slCutoff" min="0.20" max="10.00" step="0.10" value="6.00"/>
+        </div>
+        <div id="typeAuditBox" class="box" style="margin-top:8px;">Static Polarity Gate: ready.</div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Extracted Cobordism Graph G = (V, E)</span>
+          <button class="btn" id="btnExport">Export JSON</button>
+        </h2>
+        <div style="max-height:190px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Edge (Basin ↔ Basin)</th><th>Saddle z*</th><th>Barrier ΔF</th><th>λ₁ / λ₂</th></tr>
+            </thead>
+            <tbody id="edgeTableBody"></tbody>
+          </table>
+        </div>
+        <div id="basinSummary" class="box" style="margin-top:8px;">—</div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Compiled Polarity-Typed EML Bytecode</span>
+          <span class="badge ok" id="vmModeBadge">EML+MUL</span>
+        </h2>
+        <div id="bytecodeView" class="box code-scroll">—</div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script id="eml-cobordism-core">
+// ============================================================================
+// CORE ENGINE (Pure JS, Zero Dependencies, Node.js Testable via UMD-style hook)
+// ============================================================================
+(function (root) {
+  'use strict';
+
+  const OP_EML_POS = 0;     // exp(u) + c^2          -> output polarity: POS (R>0)
+  const OP_EML_SIGNED = 1;  // exp(u) - ln(v_pos)    -> output polarity: SIGNED (R)
+  const OP_MUL = 2;         // p * q                 -> output polarity: SIGNED (R)
+  const OP_NAMES = ['EML_POS', 'EML_SIGNED', 'MUL'];
+
+  /**
+   * Static Polarity Type Checker (Sweetbrier Node 1 Gate).
+   * Enforces:
+   *   - DAG acyclicity (every referenced register < current slot)
+   *   - Every EML_SIGNED right port (v) ONLY reads POS-typed slots with w >= 0, b >= 0,
+   *     and non-degenerate positivity (b > 0 or at least one w > 0).
+   */
+  function verifyProgram(prog) {
+    const errors = [];
+    if (!prog || !Array.isArray(prog.inputs) || !Array.isArray(prog.ops) || !prog.readout) {
+      return { ok: false, errors: ['Malformed program object'], polarities: [], hasMul: false, byteLength: 0 };
+    }
+    const polarities = prog.inputs.map((inp) => inp.polarity);
+    let hasMul = false;
+    let edgeCount = prog.readout.terms.length;
+
+    for (let k = 0; k < prog.ops.length; k++) {
+      const inst = prog.ops[k];
+      const curSlot = prog.inputs.length + k;
+      const checkLin = (lin, label, requirePos) => {
+        if (!lin || !Array.isArray(lin.terms)) {
+          errors.push(`op[${k}] (${label}): missing linear form`);
+          return;
+        }
+        edgeCount += lin.terms.length;
+        let anyPosWeight = false;
+        for (const t of lin.terms) {
+          if (!Number.isInteger(t.idx) || t.idx < 0 || t.idx >= curSlot) {
+            errors.push(`op[${k}] (${label}): illegal register idx ${t.idx} >= ${curSlot}`);
+            continue;
+          }
+          if (!Number.isFinite(t.w)) {
+            errors.push(`op[${k}] (${label}): non-finite weight`);
+          }
+          if (requirePos) {
+            if (polarities[t.idx] !== 'POS') {
+              errors.push(`POLARITY TYPE ERROR at op[${k}] (${label}): reg r${t.idx} is ${polarities[t.idx]}, expected POS (R>0) for ln()`);
+            }
+            if (t.w < 0) {
+              errors.push(`POLARITY TYPE ERROR at op[${k}] (${label}): negative weight ${t.w} into ln() port`);
+            }
+            if (t.w > 0) anyPosWeight = true;
+          }
+        }
+        if (requirePos) {
+          if (!(lin.b >= 0)) {
+            errors.push(`POLARITY TYPE ERROR at op[${k}] (${label}): negative bias ${lin.b} into ln() port`);
+          }
+          if (!(lin.b > 0 || anyPosWeight)) {
+            errors.push(`POLARITY TYPE ERROR at op[${k}] (${label}): degenerate zero ln(0) port`);
+          }
+        }
+      };
+
+      if (inst.op === OP_EML_POS) {
+        checkLin(inst.u, 'EML_POS.u', false);
+        if (!Number.isFinite(inst.c)) errors.push(`op[${k}]: non-finite c`);
+        polarities.push('POS');
+      } else if (inst.op === OP_EML_SIGNED) {
+        checkLin(inst.u, 'EML_SIGNED.u', false);
+        checkLin(inst.v, 'EML_SIGNED.v', true);
+        polarities.push('SIGNED');
+      } else if (inst.op === OP_MUL) {
+        hasMul = true;
+        checkLin(inst.p, 'MUL.p', false);
+        checkLin(inst.q, 'MUL.q', false);
+        polarities.push('SIGNED');
+      } else {
+        errors.push(`op[${k}]: unknown opcode ${inst.op}`);
+        polarities.push('SIGNED');
+      }
+    }
+
+    const totalRegs = prog.inputs.length + prog.ops.length;
+    for (const t of prog.readout.terms) {
+      if (!Number.isInteger(t.idx) || t.idx < 0 || t.idx >= totalRegs) {
+        errors.push(`readout: illegal register idx ${t.idx}`);
+      }
+    }
+
+    // Compact binary estimate: 2 bytes/op header + 9 bytes/edge (u8 idx + f64 weight) + 8 bytes/bias
+    const byteLength = prog.ops.length * 10 + edgeCount * 9 + 8;
+    return { ok: errors.length === 0, errors, polarities, hasMul, byteLength, totalRegs };
+  }
+
+  /**
+   * Forward + Exact Reverse-Mode AD on a verified Polarity-Typed EML program.
+   * Returns { f, grad: [df/dz1, df/dz2], ok } with ZERO hidden clamping on ln()!
+   */
+  function evalWithGrad(prog, z1, z2 = 0) {
+    const nIn = prog.inputs.length;
+    const nOps = prog.ops.length;
+    const vals = new Float64Array(nIn + nOps);
+    vals[0] = z1;
+    if (nIn > 1) vals[1] = z2;
+
+    const cacheA = new Float64Array(nOps); // eu for EML, p for MUL
+    const cacheB = new Float64Array(nOps); // v for EML_SIGNED, q for MUL
+
+    const evalLin = (lin) => {
+      let s = lin.b;
+      const terms = lin.terms;
+      for (let i = 0; i < terms.length; i++) {
+        s += terms[i].w * vals[terms[i].idx];
+      }
+      return s;
+    };
+
+    for (let k = 0; k < nOps; k++) {
+      const inst = prog.ops[k];
+      const dst = nIn + k;
+      if (inst.op === OP_EML_POS) {
+        const u = evalLin(inst.u);
+        const eu = Math.exp(u);
+        cacheA[k] = eu;
+        vals[dst] = eu + inst.c * inst.c;
+      } else if (inst.op === OP_EML_SIGNED) {
+        const u = evalLin(inst.u);
+        const v = evalLin(inst.v);
+        if (!(v > 0)) return { f: NaN, grad: [NaN, NaN], ok: false };
+        const eu = Math.exp(u);
+        cacheA[k] = eu;
+        cacheB[k] = v;
+        vals[dst] = eu - Math.log(v);
+      } else if (inst.op === OP_MUL) {
+        const p = evalLin(inst.p);
+        const q = evalLin(inst.q);
+        cacheA[k] = p;
+        cacheB[k] = q;
+        vals[dst] = p * q;
+      }
+      if (!Number.isFinite(vals[dst])) return { f: NaN, grad: [NaN, NaN], ok: false };
+    }
+
+    const f = evalLin(prog.readout);
+    if (!Number.isFinite(f)) return { f: NaN, grad: [NaN, NaN], ok: false };
+
+    // Reverse-mode AD
+    const adj = new Float64Array(nIn + nOps);
+    for (let i = 0; i < prog.readout.terms.length; i++) {
+      const t = prog.readout.terms[i];
+      adj[t.idx] += t.w;
+    }
+
+    for (let k = nOps - 1; k >= 0; k--) {
+      const g = adj[nIn + k];
+      if (g === 0) continue;
+      const inst = prog.ops[k];
+      if (inst.op === OP_EML_POS) {
+        const du = g * cacheA[k];
+        const terms = inst.u.terms;
+        for (let i = 0; i < terms.length; i++) adj[terms[i].idx] += du * terms[i].w;
+      } else if (inst.op === OP_EML_SIGNED) {
+        const du = g * cacheA[k];
+        const dv = -g / cacheB[k];
+        const ut = inst.u.terms;
+        const vt = inst.v.terms;
+        for (let i = 0; i < ut.length; i++) adj[ut[i].idx] += du * ut[i].w;
+        for (let i = 0; i < vt.length; i++) adj[vt[i].idx] += dv * vt[i].w;
+      } else if (inst.op === OP_MUL) {
+        const dp = g * cacheB[k];
+        const dq = g * cacheA[k];
+        const pt = inst.p.terms;
+        const qt = inst.q.terms;
+        for (let i = 0; i < pt.length; i++) adj[pt[i].idx] += dp * pt[i].w;
+        for (let i = 0; i < qt.length; i++) adj[qt[i].idx] += dq * qt[i].w;
+      }
+    }
+
+    return { f, grad: [adj[0], nIn > 1 ? adj[1] : 0], ok: true };
+  }
+
+  function negateProgram(prog) {
+    return {
+      inputs: prog.inputs,
+      ops: prog.ops,
+      readout: {
+        terms: prog.readout.terms.map((t) => ({ idx: t.idx, w: -t.w })),
+        b: -prog.readout.b,
+      },
+      meta: { ...(prog.meta || {}) },
+    };
+  }
+
+  function parseImportedJSON(raw) {
+    const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (obj && obj.program && Array.isArray(obj.program.ops)) return obj.program;
+    return obj;
+  }
+
+  function extract1DCurveStats(prog, bounds = null) {
+    const b = bounds || (prog.meta && prog.meta.bounds) || (prog.inputs[0].polarity === 'POS' ? [0.05, 7.5] : [-5.0, 5.0]);
+    const lo = b[0], hi = b[1];
+    const N = 260;
+    const xs = new Float64Array(N);
+    const fs = new Float64Array(N);
+    const dfs = new Float64Array(N);
+    let fMin = Infinity, fMax = -Infinity, dfMin = Infinity, dfMax = -Infinity;
+    for (let i = 0; i < N; i++) {
+      const x = lo + (hi - lo) * (i / (N - 1));
+      const ev = evalWithGrad(prog, x, 0);
+      xs[i] = x;
+      fs[i] = ev.ok ? ev.f : NaN;
+      dfs[i] = ev.ok ? ev.grad[0] : NaN;
+      if (Number.isFinite(fs[i])) {
+        if (fs[i] < fMin) fMin = fs[i];
+        if (fs[i] > fMax) fMax = fs[i];
+      }
+      if (Number.isFinite(dfs[i])) {
+        if (dfs[i] < dfMin) dfMin = dfs[i];
+        if (dfs[i] > dfMax) dfMax = dfs[i];
+      }
+    }
+    // Locate 1D stationary points (f'(x)=0) and inflection points (f''(x)=0 via sign change in delta f')
+    const extrema = [];
+    const inflections = [];
+    for (let i = 0; i < N - 1; i++) {
+      if (Number.isFinite(dfs[i]) && Number.isFinite(dfs[i + 1]) && dfs[i] * dfs[i + 1] <= 0 && dfs[i] !== dfs[i + 1]) {
+        const frac = Math.abs(dfs[i]) / (Math.abs(dfs[i]) + Math.abs(dfs[i + 1]));
+        const xc = xs[i] + frac * (xs[i + 1] - xs[i]);
+        const ev = evalWithGrad(prog, xc, 0);
+        if (ev.ok) extrema.push({ x: xc, f: ev.f, kind: dfs[i] < 0 ? 'min' : 'max' });
+      }
+      if (i > 0 && i < N - 1) {
+        const d2a = dfs[i] - dfs[i - 1];
+        const d2b = dfs[i + 1] - dfs[i];
+        if (d2a * d2b < 0 && Math.abs(dfs[i]) > 1e-3) {
+          inflections.push({ x: xs[i], f: fs[i], slope: dfs[i] });
+        }
+      }
+    }
+    return { bounds: [lo, hi], xs, fs, dfs, fMin, fMax, dfMin, dfMax, extrema, inflections };
+  }
+
+  /**
+   * 2x2 Hessian via central difference of exact analytic gradient (O(1e-10) precision)
+   * + exact symmetric eigen-decomposition (lam1 <= lam2, unit eigenvector v1 for lam1).
+   */
+  function evalHessian(prog, z1, z2, h = 1e-5) {
+    const xp = evalWithGrad(prog, z1 + h, z2);
+    const xm = evalWithGrad(prog, z1 - h, z2);
+    const yp = evalWithGrad(prog, z1, z2 + h);
+    const ym = evalWithGrad(prog, z1, z2 - h);
+    if (!xp.ok || !xm.ok || !yp.ok || !ym.ok) {
+      return { ok: false, hxx: NaN, hxy: NaN, hyy: NaN, lam1: NaN, lam2: NaN, v1: [1, 0] };
+    }
+    const hxx = (xp.grad[0] - xm.grad[0]) / (2 * h);
+    const hxy = 0.5 * ((xp.grad[1] - xm.grad[1]) / (2 * h) + (yp.grad[0] - ym.grad[0]) / (2 * h));
+    const hyy = (yp.grad[1] - ym.grad[1]) / (2 * h);
+    const tr = hxx + hyy;
+    const diff = hxx - hyy;
+    const disc = Math.sqrt(diff * diff + 4 * hxy * hxy);
+    const lam1 = 0.5 * (tr - disc);
+    const lam2 = 0.5 * (tr + disc);
+
+    // Eigenvector for lam1
+    let vx, vy;
+    if (Math.abs(hxy) > 1e-12) {
+      vx = lam1 - hyy;
+      vy = hxy;
+    } else if (hxx <= hyy) {
+      vx = 1; vy = 0;
+    } else {
+      vx = 0; vy = 1;
+    }
+    const norm = Math.hypot(vx, vy) || 1;
+    return { ok: true, hxx, hxy, hyy, lam1, lam2, v1: [vx / norm, vy / norm] };
+  }
+
+  // --------------------------------------------------------------------------
+  // Program Builder Helper (Clean Compiler -> Polarity-Typed EML Bytecode)
+  // --------------------------------------------------------------------------
+  function createBuilder(name1 = 'z1', pol1 = 'SIGNED', name2 = 'z2', pol2 = 'SIGNED') {
+    const inputs = [
+      { name: name1, polarity: pol1 },
+      { name: name2, polarity: pol2 },
+    ];
+    const ops = [];
+    const emit = (inst) => {
+      const slot = inputs.length + ops.length;
+      ops.push(inst);
+      return slot;
+    };
+    const lin = (terms, b = 0) => ({ terms: terms.filter((t) => t.w !== 0), b });
+    return {
+      r0: 0,
+      r1: 1,
+      emlPos: (uTerms, uB = 0, c = 0) => emit({ op: OP_EML_POS, u: lin(uTerms, uB), c }),
+      emlSigned: (uTerms, uB, vTerms, vB) => emit({ op: OP_EML_SIGNED, u: lin(uTerms, uB), v: lin(vTerms, vB) }),
+      mul: (pTerms, pB, qTerms, qB) => emit({ op: OP_MUL, p: lin(pTerms, pB), q: lin(qTerms, qB) }),
+      finish: (readoutTerms, readoutB = 0, meta = {}) => ({
+        inputs,
+        ops,
+        readout: lin(readoutTerms, readoutB),
+        meta,
+      }),
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // Three Built-In Presets Compiled Strictly into Polarity-Typed EML Bytecode
+  // --------------------------------------------------------------------------
+
+  /**
+   * Preset 1: Latent Idea Basins via Polarity-Typed Softmin / Log-Sum-Exp + Confining Prior.
+   * Homotopy tau translates basin 0 smoothly across latent space to trigger corridor rewiring.
+   */
+  function compileIdeaBasinsPreset(basins, params) {
+    const { tau, temp, kappa } = params;
+    const B = createBuilder('z1', 'SIGNED', 'z2', 'SIGNED');
+    const invT = 1.0 / temp;
+    const posTerms = [];
+
+    for (let i = 0; i < basins.length; i++) {
+      const bs = basins[i];
+      // Homotopy tau gently morphs basin 0 toward center-right and deepens basin 2
+      const cx = bs.x + (i === 0 ? tau * 2.1 : 0);
+      const cy = bs.y + (i === 0 ? tau * 0.9 : 0);
+      const depth = bs.depth * (i === 2 ? (1.0 + 0.35 * tau) : 1.0);
+      const dx2 = B.mul([{ idx: 0, w: 1 }], -cx, [{ idx: 0, w: 1 }], -cx);
+      const dy2 = B.mul([{ idx: 1, w: 1 }], -cy, [{ idx: 1, w: 1 }], -cy);
+      // p_i = exp((-scale*(dx^2 + dy^2) + depth)/T) > 0  [POS]
+      const pSlot = B.emlPos(
+        [{ idx: dx2, w: -bs.scale * invT }, { idx: dy2, w: -bs.scale * invT }],
+        depth * invT,
+        0
+      );
+      posTerms.push({ idx: pSlot, w: 1.0 });
+    }
+
+    // EML_SIGNED(0, eps + sum(p_i)) = 1 - ln(eps + sum(p_i))
+    // Wait: F(z) = -T * ln(eps + sum(p_i)) + 0.5*kappa*(z1^2 + z2^2)
+    //            = T * (EML_SIGNED(0, eps + sum p_i) - 1) + 0.5*kappa*(z1^2 + z2^2)
+    const lse = B.emlSigned([], 0, posTerms, 1e-4);
+    const z1sq = B.mul([{ idx: 0, w: 1 }], 0, [{ idx: 0, w: 1 }], 0);
+    const z2sq = B.mul([{ idx: 1, w: 1 }], 0, [{ idx: 1, w: 1 }], 0);
+
+    return B.finish(
+      [
+        { idx: lse, w: temp },
+        { idx: z1sq, w: 0.5 * kappa },
+        { idx: z2sq, w: 0.5 * kappa },
+      ],
+      -temp,
+      { title: 'Latent Idea Cobordism Basins (LSE EML)', bounds: [-3.8, 3.8] }
+    );
+  }
+
+  /**
+   * Preset 2: Bayesian 2PL IRT Mixture Negative Log-Posterior.
+   * Homotopy tau interpolates from Unimodal Gaussian Prior (tau=0) to Bimodal Strategy Posterior (tau=1),
+   * exhibiting a live Morse handle-attachment bifurcation!
+   */
+  function compileBayesIRTPreset(params) {
+    const { tau, temp, kappa } = params;
+    const B = createBuilder('th1', 'SIGNED', 'th2', 'SIGNED');
+    const ev = 0.25 + 2.8 * tau; // evidence weight controlled by homotopy tau
+    const invT = 1.0 / Math.max(temp, 0.25);
+
+    // Strategy A (high th1, low th2): softplus logistic likelihoods
+    const eA1 = B.emlPos([{ idx: 0, w: -1.6 }], 1.8, 0);
+    const spA1 = B.emlSigned([], 0, [{ idx: eA1, w: 1 }], 1.0); // 1 - ln(1 + e^(-1.6*th1 + 1.8))
+    const eA2 = B.emlPos([{ idx: 1, w: 1.5 }], 1.6, 0);
+    const spA2 = B.emlSigned([], 0, [{ idx: eA2, w: 1 }], 1.0);
+    // Mode A likelihood weight: exp(ev * (spA1 + spA2 - 2)) > 0
+    const modeA = B.emlPos(
+      [{ idx: spA1, w: ev * invT }, { idx: spA2, w: ev * invT }],
+      -2 * ev * invT,
+      0
+    );
+
+    // Strategy B (low th1, high th2)
+    const eB1 = B.emlPos([{ idx: 0, w: 1.5 }], 1.7, 0);
+    const spB1 = B.emlSigned([], 0, [{ idx: eB1, w: 1 }], 1.0);
+    const eB2 = B.emlPos([{ idx: 1, w: -1.6 }], 1.9, 0);
+    const spB2 = B.emlSigned([], 0, [{ idx: eB2, w: 1 }], 1.0);
+    const modeB = B.emlPos(
+      [{ idx: spB1, w: ev * invT }, { idx: spB2, w: ev * invT }],
+      -2 * ev * invT + 0.15 * invT,
+      0
+    );
+
+    // Strategy C (high th1, high th2 — mastery mode activated as tau grows)
+    const eC1 = B.emlPos([{ idx: 0, w: -1.4 }, { idx: 1, w: -1.4 }], 3.0, 0);
+    const spC1 = B.emlSigned([], 0, [{ idx: eC1, w: 1 }], 1.0);
+    const modeC = B.emlPos(
+      [{ idx: spC1, w: 1.35 * ev * invT }],
+      -1.35 * ev * invT - 0.2 * invT,
+      0
+    );
+
+    // Mixture negative log-likelihood via EML_SIGNED(0, modeA + modeB + modeC + eps)
+    const mixNll = B.emlSigned([], 0, [{ idx: modeA, w: 1 }, { idx: modeB, w: 1 }, { idx: modeC, w: 1 }], 1e-4);
+
+    // Gaussian prior 0.5*(0.35 + kappa)*(th1^2 + th2^2)
+    const p1 = B.mul([{ idx: 0, w: 1 }], 0, [{ idx: 0, w: 1 }], 0);
+    const p2 = B.mul([{ idx: 1, w: 1 }], 0, [{ idx: 1, w: 1 }], 0);
+    const priorW = 0.5 * (0.28 + 1.4 * kappa);
+
+    return B.finish(
+      [
+        { idx: mixNll, w: temp },
+        { idx: p1, w: priorW },
+        { idx: p2, w: priorW },
+      ],
+      -temp,
+      { title: 'Bayesian 2PL IRT Mixture Posterior (Prior -> Posterior)', bounds: [-3.8, 3.8] }
+    );
+  }
+
+  /**
+   * Preset 3: Weibull Log-Parameter Survival Landscape in (u1 = ln k, u2 = ln lam).
+   * Demonstrates positive survival parameters k=exp(u1), lam=exp(u2) natively as POS wires!
+   */
+  function compileWeibullPreset(params) {
+    const { tau, temp, kappa } = params;
+    const B = createBuilder('ln_k', 'SIGNED', 'ln_lam', 'SIGNED');
+    const invT = 1.0 / Math.max(temp, 0.25);
+
+    // Regime 1: Infant mortality (k < 1, small lam) vs Regime 2: Wear-out (k > 1, large lam)
+    // Built from exact Weibull hazard/survival energy terms in (ln_k, ln_lam):
+    // For observation t_obs: -ln f(t) = -ln_k + k*ln_lam - (k-1)*ln(t) + (t/lam)^k
+    // Using smooth log-domain EML composition around two distinct survival cohorts:
+    const c1_k = B.mul([{ idx: 0, w: 1 }], 1.35 - 0.5 * tau, [{ idx: 0, w: 1 }], 1.35 - 0.5 * tau);
+    const c1_l = B.mul([{ idx: 1, w: 1 }], 1.25, [{ idx: 1, w: 1 }], 1.25);
+    const reg1 = B.emlPos([{ idx: c1_k, w: -0.75 * invT }, { idx: c1_l, w: -0.55 * invT }], 2.2 * invT, 0);
+
+    // Curved ridge coupling ln_k and ln_lam (Weibull non-orthogonality banana!)
+    const coupled = B.mul([{ idx: 0, w: 1 }, { idx: 1, w: -0.55 }], -0.5, [{ idx: 0, w: 1 }, { idx: 1, w: -0.55 }], -0.5);
+    const c2_l = B.mul([{ idx: 1, w: 1 }], -1.35, [{ idx: 1, w: 1 }], -1.35);
+    const reg2 = B.emlPos([{ idx: coupled, w: -0.85 * invT }, { idx: c2_l, w: -0.45 * invT }], (2.1 + 0.6 * tau) * invT, 0);
+
+    // Third regime: exponential memoryless limit (ln_k ~ 0, ln_lam ~ -0.8 + tau)
+    const c3_k = B.mul([{ idx: 0, w: 1 }], 0.0, [{ idx: 0, w: 1 }], 0.0);
+    const c3_l = B.mul([{ idx: 1, w: 1 }], 1.4 - 1.5 * tau, [{ idx: 1, w: 1 }], 1.4 - 1.5 * tau);
+    const reg3 = B.emlPos([{ idx: c3_k, w: -0.95 * invT }, { idx: c3_l, w: -0.75 * invT }], 1.95 * invT, 0);
+
+    const mix = B.emlSigned([], 0, [{ idx: reg1, w: 1 }, { idx: reg2, w: 1 }, { idx: reg3, w: 1 }], 1e-4);
+    const q1 = B.mul([{ idx: 0, w: 1 }], 0, [{ idx: 0, w: 1 }], 0);
+    const q2 = B.mul([{ idx: 1, w: 1 }], 0, [{ idx: 1, w: 1 }], 0);
+
+    return B.finish(
+      [
+        { idx: mix, w: temp },
+        { idx: q1, w: 0.5 * kappa },
+        { idx: q2, w: 0.5 * kappa },
+      ],
+      -temp,
+      { title: 'Weibull Log-Parameter Survival Regimes (ln k, ln lam)', bounds: [-3.8, 3.8] }
+    );
+  }
+
+  /** Intentionally ill-typed program (SIGNED z1 directly inside ln()) to demonstrate static rejection. */
+  function createIllTypedExample() {
+    const B = createBuilder('z1', 'SIGNED', 'z2', 'SIGNED');
+    const bad = B.emlSigned([], 0, [{ idx: 0, w: -0.2555 }], 1.0); // VIOLATES POS RULE!
+    return B.finish([{ idx: bad, w: 1.0 }], 0, { title: 'Ill-Typed ln(1 - 0.2555*z1)' });
+  }
+
+  // --------------------------------------------------------------------------
+  // Morse-Smale Latent Cobordism Graph Extractor
+  // --------------------------------------------------------------------------
+
+  function descendToMinimum(prog, x0, y0, bounds, maxSteps = 220) {
+    let x = x0, y = y0;
+    let step = 0.08;
+    let cur = evalWithGrad(prog, x, y);
+    if (!cur.ok) return null;
+
+    for (let it = 0; it < maxSteps; it++) {
+      const gn = Math.hypot(cur.grad[0], cur.grad[1]);
+      if (gn < 1e-7) break;
+
+      // Near convergence, try exact Newton step if Hessian is positive-definite
+      let nx = x, ny = y, accepted = false;
+      if (gn < 0.15) {
+        const H = evalHessian(prog, x, y);
+        if (H.ok && H.lam1 > 1e-4) {
+          const det = H.hxx * H.hyy - H.hxy * H.hxy;
+          const dx = -(H.hyy * cur.grad[0] - H.hxy * cur.grad[1]) / det;
+          const dy = -(-H.hxy * cur.grad[0] + H.hxx * cur.grad[1]) / det;
+          if (Math.hypot(dx, dy) < 0.8) {
+            const cand = evalWithGrad(prog, x + dx, y + dy);
+            if (cand.ok && cand.f <= cur.f + 1e-12) {
+              x += dx; y += dy; cur = cand; accepted = true;
+            }
+          }
+        }
+      }
+
+      if (!accepted) {
+        const scale = Math.min(step, 0.35 / (gn + 1e-9));
+        let alpha = scale;
+        for (let ls = 0; ls < 8; ls++) {
+          nx = x - alpha * cur.grad[0];
+          ny = y - alpha * cur.grad[1];
+          const cand = evalWithGrad(prog, nx, ny);
+          if (cand.ok && cand.f < cur.f) {
+            x = nx; y = ny; cur = cand;
+            step = Math.min(0.22, alpha * 1.25);
+            accepted = true;
+            break;
+          }
+          alpha *= 0.5;
+        }
+        if (!accepted) break;
+      }
+
+      if (Math.abs(x) > bounds[1] * 1.4 || Math.abs(y) > bounds[1] * 1.4) return null;
+    }
+
+    const gn = Math.hypot(cur.grad[0], cur.grad[1]);
+    if (gn > 1e-4) return null;
+    const H = evalHessian(prog, x, y);
+    if (!H.ok || !(H.lam1 > 1e-5 && H.lam2 > 1e-5)) return null;
+    return { x, y, f: cur.f, lam1: H.lam1, lam2: H.lam2 };
+  }
+
+  /**
+   * Locate index-1 Morse saddle via damped Levenberg-Marquardt on 0.5*||grad F||^2
+   * followed by pure Newton polish on grad F = 0.
+   */
+  function findIndex1Saddle(prog, x0, y0, bounds, maxSteps = 55) {
+    let x = x0, y = y0;
+    let cur = evalWithGrad(prog, x, y);
+    if (!cur.ok) return null;
+    let mu = 1e-2;
+
+    for (let it = 0; it < maxSteps; it++) {
+      const gx = cur.grad[0], gy = cur.grad[1];
+      const gn2 = gx * gx + gy * gy;
+      if (gn2 < 1e-14) break;
+      const H = evalHessian(prog, x, y);
+      if (!H.ok) return null;
+
+      let dx = 0, dy = 0;
+      let triedNewton = false;
+      // Pure Newton once reasonably close to critical point
+      if (gn2 < 1e-2) {
+        const det = H.hxx * H.hyy - H.hxy * H.hxy;
+        if (Math.abs(det) > 1e-10) {
+          const ndx = -(H.hyy * gx - H.hxy * gy) / det;
+          const ndy = -(-H.hxy * gx + H.hxx * gy) / det;
+          if (Math.hypot(ndx, ndy) < 0.6) {
+            const cand = evalWithGrad(prog, x + ndx, y + ndy);
+            if (cand.ok && (cand.grad[0] ** 2 + cand.grad[1] ** 2) < gn2) {
+              x += ndx; y += ndy; cur = cand;
+              triedNewton = true;
+            }
+          }
+        }
+      }
+      if (triedNewton) continue;
+
+      // Damped Gauss-Newton / LM on 0.5*||grad F||^2: (H^2 + mu*I) d = -H*g
+      const a11 = H.hxx * H.hxx + H.hxy * H.hxy + mu;
+      const a12 = H.hxy * (H.hxx + H.hyy);
+      const a22 = H.hxy * H.hxy + H.hyy * H.hyy + mu;
+      const b1 = -(H.hxx * gx + H.hxy * gy);
+      const b2 = -(H.hxy * gx + H.hyy * gy);
+      const detA = a11 * a22 - a12 * a12;
+      if (Math.abs(detA) < 1e-14) break;
+      dx = (a22 * b1 - a12 * b2) / detA;
+      dy = (-a12 * b1 + a11 * b2) / detA;
+
+      const stepNorm = Math.hypot(dx, dy);
+      if (stepNorm > 0.45) {
+        dx *= 0.45 / stepNorm;
+        dy *= 0.45 / stepNorm;
+      }
+
+      const cand = evalWithGrad(prog, x + dx, y + dy);
+      if (cand.ok && (cand.grad[0] ** 2 + cand.grad[1] ** 2) < gn2) {
+        x += dx; y += dy; cur = cand;
+        mu = Math.max(1e-6, mu * 0.4);
+      } else {
+        mu = Math.min(1e3, mu * 4.0);
+        if (mu >= 1e3) break;
+      }
+      if (Math.abs(x) > bounds[1] * 1.2 || Math.abs(y) > bounds[1] * 1.2) return null;
+    }
+
+    const gn = Math.hypot(cur.grad[0], cur.grad[1]);
+    if (gn > 1e-5) return null;
+    const H = evalHessian(prog, x, y);
+    if (!H.ok) return null;
+    // Strict Index-1 Morse Saddle check: one negative eigenvalue, one positive eigenvalue
+    if (!(H.lam1 < -1e-4 && H.lam2 > 1e-4)) return null;
+    return { x, y, f: cur.f, lam1: H.lam1, lam2: H.lam2, v1: H.v1 };
+  }
+
+  /** Trace unstable gradient flow (arc-length normalized RK2) from saddle until it lands in a basin. */
+  function traceUnstableBranch(prog, saddle, sign, basins, bounds) {
+    const eps = 0.035;
+    let x = saddle.x + sign * eps * saddle.v1[0];
+    let y = saddle.y + sign * eps * saddle.v1[1];
+    const pts = [[x, y]];
+    const ds = 0.055;
+
+    for (let it = 0; it < 180; it++) {
+      for (let i = 0; i < basins.length; i++) {
+        if (Math.hypot(x - basins[i].x, y - basins[i].y) < 0.11) {
+          pts.push([basins[i].x, basins[i].y]);
+          return { basinIdx: i, path: pts };
+        }
+      }
+      const g1 = evalWithGrad(prog, x, y);
+      if (!g1.ok) break;
+      const n1 = Math.hypot(g1.grad[0], g1.grad[1]);
+      if (n1 < 1e-6) break;
+      const step = Math.min(ds, 0.5 * n1 + 0.02);
+      const u1x = -g1.grad[0] / n1, u1y = -g1.grad[1] / n1;
+      const mx = x + step * u1x, my = y + step * u1y;
+      const g2 = evalWithGrad(prog, mx, my);
+      if (!g2.ok) break;
+      const n2 = Math.hypot(g2.grad[0], g2.grad[1]);
+      if (n2 < 1e-6) { x = mx; y = my; pts.push([x, y]); break; }
+      const u2x = -g2.grad[0] / n2, u2y = -g2.grad[1] / n2;
+      const nx = x + 0.5 * step * (u1x + u2x);
+      const ny = y + 0.5 * step * (u1y + u2y);
+      const cand = evalWithGrad(prog, nx, ny);
+      if (!cand.ok) break;
+      // If arc step overshoots energy slightly near a sharp trough, shrink to steepest descent
+      if (cand.f > g1.f + 1e-6) {
+        x = x + 0.35 * step * u1x;
+        y = y + 0.35 * step * u1y;
+      } else {
+        x = nx; y = ny;
+      }
+      if (it % 2 === 0) pts.push([x, y]);
+      if (Math.abs(x) > bounds[1] * 1.4 || Math.abs(y) > bounds[1] * 1.4) break;
+    }
+
+    let bestI = -1, bestD = 0.25;
+    for (let i = 0; i < basins.length; i++) {
+      const d = Math.hypot(x - basins[i].x, y - basins[i].y);
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    if (bestI >= 0) {
+      pts.push([basins[bestI].x, basins[bestI].y]);
+      return { basinIdx: bestI, path: pts };
+    }
+    return { basinIdx: -1, path: pts };
+  }
+
+  function extractCobordismGraph(prog, extraSeeds = [], barrierCutoff = 10.0) {
+    const bounds = (prog.meta && prog.meta.bounds) || [-3.8, 3.8];
+    const lo = bounds[0], hi = bounds[1];
+
+    // 1. Discover 0-cell basins (local minima)
+    const rawMinima = [];
+    const gridN = 6;
+    for (let i = 0; i < gridN; i++) {
+      for (let j = 0; j < gridN; j++) {
+        const sx = lo + (hi - lo) * ((i + 0.5) / gridN);
+        const sy = lo + (hi - lo) * ((j + 0.5) / gridN);
+        const m = descendToMinimum(prog, sx, sy, bounds);
+        if (m) rawMinima.push(m);
+      }
+    }
+    for (const s of extraSeeds) {
+      const m = descendToMinimum(prog, s.x, s.y, bounds);
+      if (m) rawMinima.push(m);
+    }
+
+    const basins = [];
+    for (const m of rawMinima) {
+      const dup = basins.find((b) => Math.hypot(b.x - m.x, b.y - m.y) < 0.18);
+      if (!dup) basins.push(m);
+      else if (m.f < dup.f) Object.assign(dup, m);
+    }
+    basins.sort((a, b) => a.f - b.f);
+    basins.forEach((b, idx) => { b.id = idx; });
+
+    // 2. Discover Index-1 Morse saddles from pairwise basin bridges + coarse grid
+    const saddleSeeds = [];
+    for (let i = 0; i < basins.length; i++) {
+      for (let j = i + 1; j < basins.length; j++) {
+        for (const frac of [0.35, 0.5, 0.65]) {
+          saddleSeeds.push([
+            basins[i].x * (1 - frac) + basins[j].x * frac,
+            basins[i].y * (1 - frac) + basins[j].y * frac,
+          ]);
+        }
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      for (let j = 0; j < 5; j++) {
+        saddleSeeds.push([
+          lo + (hi - lo) * ((i + 0.5) / 5),
+          lo + (hi - lo) * ((j + 0.5) / 5),
+        ]);
+      }
+    }
+
+    const saddles = [];
+    for (const [sx, sy] of saddleSeeds) {
+      const sd = findIndex1Saddle(prog, sx, sy, bounds);
+      if (!sd) continue;
+      if (!saddles.some((e) => Math.hypot(e.x - sd.x, e.y - sd.y) < 0.18)) {
+        saddles.push(sd);
+      }
+    }
+
+    // 3. Trace unstable separatrices -> sparse cobordism edges
+    const edges = [];
+    const seenPairs = new Map();
+    for (const sd of saddles) {
+      const bPlus = traceUnstableBranch(prog, sd, +1, basins, bounds);
+      const bMinus = traceUnstableBranch(prog, sd, -1, basins, bounds);
+      if (bPlus.basinIdx >= 0 && bMinus.basinIdx >= 0 && bPlus.basinIdx !== bMinus.basinIdx) {
+        const u = Math.min(bPlus.basinIdx, bMinus.basinIdx);
+        const v = Math.max(bPlus.basinIdx, bMinus.basinIdx);
+        const barrier = sd.f - Math.max(basins[u].f, basins[v].f);
+        if (barrier > barrierCutoff) continue;
+        const path = bMinus.path.slice().reverse().concat([[sd.x, sd.y]], bPlus.path);
+        const key = `${u}-${v}`;
+        const prev = seenPairs.get(key);
+        if (!prev || barrier < prev.barrier) {
+          seenPairs.set(key, { u, v, saddle: sd, barrier, path });
+        }
+      }
+    }
+    for (const edge of seenPairs.values()) edges.push(edge);
+    edges.sort((a, b) => a.barrier - b.barrier);
+
+    return { basins, saddles, edges, bounds };
+  }
+
+  function formatBytecode(prog, verification) {
+    const lines = [];
+    lines.push(`// Inputs: ${prog.inputs.map((x, i) => `r${i}:${x.name}[${x.polarity}]`).join(', ')}`);
+    const fmtLin = (lin) => {
+      const parts = lin.terms.map((t) => `${t.w >= 0 ? '+' : ''}${t.w.toFixed(3)}*r${t.idx}`);
+      if (Math.abs(lin.b) > 1e-9 || parts.length === 0) parts.push(`${lin.b >= 0 ? '+' : ''}${lin.b.toFixed(3)}`);
+      const s = parts.join(' ');
+      return s.startsWith('+') ? s.slice(1) : s;
+    };
+    for (let k = 0; k < prog.ops.length; k++) {
+      const inst = prog.ops[k];
+      const dst = prog.inputs.length + k;
+      const pol = verification.polarities[dst] || '?';
+      if (inst.op === OP_EML_POS) {
+        const cStr = Math.abs(inst.c) > 1e-9 ? ` + ${(inst.c * inst.c).toFixed(3)}` : '';
+        lines.push(`r${dst}[${pol}] = EML_POS: exp(${fmtLin(inst.u)})${cStr}`);
+      } else if (inst.op === OP_EML_SIGNED) {
+        lines.push(`r${dst}[${pol}] = EML_SIGNED: exp(${fmtLin(inst.u)}) - ln(${fmtLin(inst.v)})`);
+      } else if (inst.op === OP_MUL) {
+        lines.push(`r${dst}[${pol}] = MUL: (${fmtLin(inst.p)}) * (${fmtLin(inst.q)})`);
+      }
+    }
+    lines.push(`F = ${fmtLin(prog.readout)}`);
+    return lines.join('\n');
+  }
+
+  const api = {
+    OP_EML_POS,
+    OP_EML_SIGNED,
+    OP_MUL,
+    OP_NAMES,
+    verifyProgram,
+    evalWithGrad,
+    evalHessian,
+    negateProgram,
+    parseImportedJSON,
+    extract1DCurveStats,
+    createBuilder,
+    compileIdeaBasinsPreset,
+    compileBayesIRTPreset,
+    compileWeibullPreset,
+    createIllTypedExample,
+    extractCobordismGraph,
+    formatBytecode,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.EMLCobordism = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+// ============================================================================
+// BROWSER UI & LIVE CANVAS RENDERER
+// ============================================================================
+(function () {
+  'use strict';
+  const EML = window.EMLCobordism;
+  if (!EML) return;
+
+  const DEFAULT_BASINS = [
+    { x: -2.1, y: -1.4, depth: 2.35, scale: 0.72 },
+    { x:  1.9, y: -1.3, depth: 2.20, scale: 0.70 },
+    { x:  0.1, y:  1.6, depth: 2.45, scale: 0.68 },
+    { x:  2.2, y:  1.9, depth: 2.05, scale: 0.78 },
+  ];
+
+  const state = {
+    preset: 'ideas',
+    importedProg: null,
+    importedLabel: '',
+    flipSign: false,
+    basins: DEFAULT_BASINS.map((b) => ({ ...b })),
+    tau: 0.0,
+    temp: 0.55,
+    kappa: 0.12,
+    cutoff: 6.0,
+    sparseOnly: false,
+    showContours: true,
+    showVecField: false,
+    lastProg: null,
+    lastGraph: null,
+    last1D: null,
+    lastVerify: null,
+  };
+
+  const canvas = document.getElementById('fieldCanvas');
+  const ctx = canvas.getContext('2d');
+
+  async function sha256Hex(text) {
+    if (!window.crypto || !window.crypto.subtle) return 'no-webcrypto';
+    const buf = new TextEncoder().encode(text);
+    const hash = await window.crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function buildCurrentProgram() {
+    let prog;
+    if (state.preset === 'imported' && state.importedProg) {
+      prog = state.importedProg;
+    } else {
+      const p = { tau: state.tau, temp: state.temp, kappa: state.kappa };
+      if (state.preset === 'ideas') prog = EML.compileIdeaBasinsPreset(state.basins, p);
+      else if (state.preset === 'irt') prog = EML.compileBayesIRTPreset(p);
+      else prog = EML.compileWeibullPreset(p);
+    }
+    return state.flipSign ? EML.negateProgram(prog) : prog;
+  }
+
+  function render1DField(prog, stats) {
+    const W = canvas.width, H = canvas.height;
+    const pad = 54;
+    ctx.fillStyle = '#060911';
+    ctx.fillRect(0, 0, W, H);
+
+    const [lo, hi] = stats.bounds;
+    const fSpan = Math.max(stats.fMax - stats.fMin, 1e-4);
+    const yLo = stats.fMin - 0.12 * fSpan;
+    const yHi = stats.fMax + 0.12 * fSpan;
+    const mapX = (x) => pad + ((x - lo) / (hi - lo)) * (W - 2 * pad);
+    const mapY = (y) => (H - pad) - ((y - yLo) / (yHi - yLo)) * (H - 2 * pad);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 5; k++) {
+      const gx = pad + (k / 5) * (W - 2 * pad);
+      const gy = pad + (k / 5) * (H - 2 * pad);
+      ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, H - pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(W - pad, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10.5px Consolas, monospace';
+      ctx.fillText((lo + (k / 5) * (hi - lo)).toFixed(2), gx - 14, H - pad + 18);
+      ctx.fillText((yHi - (k / 5) * (yHi - yLo)).toFixed(2), 6, gy + 4);
+    }
+
+    // Derivative f'(x) scaled into same frame (cyan dashed)
+    const dfAbs = Math.max(Math.abs(stats.dfMin), Math.abs(stats.dfMax), 1e-4);
+    const mapDf = (d) => (H - pad) - ((d / (2.4 * dfAbs)) + 0.5) * (H - 2 * pad);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < stats.xs.length; i++) {
+      const px = mapX(stats.xs[i]), py = mapDf(stats.dfs[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Main curve f(x) (bright gold)
+    ctx.strokeStyle = '#f5b942';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < stats.xs.length; i++) {
+      const px = mapX(stats.xs[i]), py = mapY(stats.fs[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Mark 1D extrema & inflections
+    for (const ex of stats.extrema) {
+      const px = mapX(ex.x), py = mapY(ex.f);
+      ctx.fillStyle = ex.kind === 'min' ? '#10b981' : '#fb7185';
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '700 10.5px Consolas, monospace';
+      ctx.fillText(`${ex.kind}(${ex.x.toFixed(2)})`, px + 8, py - 5);
+    }
+    for (const inf of stats.inflections.slice(0, 3)) {
+      const px = mapX(inf.x), py = mapY(inf.f);
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 12px Consolas, monospace';
+    ctx.fillText(`1D Polarity-Typed Curve: f(${prog.inputs[0].name}[${prog.inputs[0].polarity}])  [Gold=f, Cyan=AD f']`, pad, 26);
+  }
+
+  function worldToCanvas(x, y, bounds) {
+    const [lo, hi] = bounds;
+    return [
+      ((x - lo) / (hi - lo)) * canvas.width,
+      canvas.height - ((y - lo) / (hi - lo)) * canvas.height,
+    ];
+  }
+
+  function canvasToWorld(px, py, bounds) {
+    const [lo, hi] = bounds;
+    return [
+      lo + (px / canvas.width) * (hi - lo),
+      lo + ((canvas.height - py) / canvas.height) * (hi - lo),
+    ];
+  }
+
+  function renderField(prog, graph) {
+    const W = canvas.width, H = canvas.height;
+    const bounds = graph.bounds;
+    const [lo, hi] = bounds;
+
+    // 1. Sample scalar energy field on coarse pixel grid for smooth 60fps interaction
+    const res = 128;
+    const vals = new Float64Array(res * res);
+    let fMin = Infinity, fMax = -Infinity;
+    for (let j = 0; j < res; j++) {
+      const y = hi - (j / (res - 1)) * (hi - lo);
+      for (let i = 0; i < res; i++) {
+        const x = lo + (i / (res - 1)) * (hi - lo);
+        const ev = EML.evalWithGrad(prog, x, y);
+        const v = ev.ok ? ev.f : 0;
+        vals[j * res + i] = v;
+        if (v < fMin) fMin = v;
+        if (v > fMax) fMax = v;
+      }
+    }
+    const span = Math.max(fMax - fMin, 1e-6);
+
+    // Paint offscreen image then scale smoothly
+    const off = document.createElement('canvas');
+    off.width = res; off.height = res;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(res, res);
+    const alphaScale = state.sparseOnly ? 0.12 : 1.0;
+
+    for (let k = 0; k < res * res; k++) {
+      const t = Math.min(1, Math.max(0, (vals[k] - fMin) / span));
+      // Deep obsidian -> indigo -> cyan-teal -> warm amber ridge palette
+      let r, g, b;
+      if (state.sparseOnly) {
+        r = 8; g = 12; b = 22;
+      } else {
+        r = Math.round(9 + 34 * Math.pow(t, 1.5) + 38 * Math.pow(t, 3.0));
+        g = Math.round(18 + 52 * (1 - Math.abs(t - 0.35)) * 0.65 + 24 * t);
+        b = Math.round(44 + 78 * (1 - t) + 18 * Math.sin(t * Math.PI));
+      }
+      // Subtle iso-contour bands
+      if (state.showContours) {
+        const band = Math.abs(((vals[k] - fMin) / (span / 16)) % 1);
+        if (band < 0.065) {
+          r = Math.min(255, r + Math.round(28 * alphaScale));
+          g = Math.min(255, g + Math.round(38 * alphaScale));
+          b = Math.min(255, b + Math.round(52 * alphaScale));
+        }
+      }
+      img.data[4 * k] = r;
+      img.data[4 * k + 1] = g;
+      img.data[4 * k + 2] = b;
+      img.data[4 * k + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0, 0, W, H);
+
+    // Subtle axes
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1;
+    const [ax0, ay0] = worldToCanvas(0, 0, bounds);
+    ctx.beginPath();
+    ctx.moveTo(ax0, 0); ctx.lineTo(ax0, H);
+    ctx.moveTo(0, ay0); ctx.lineTo(W, ay0);
+    ctx.stroke();
+
+    // Optional reverse-AD gradient arrows
+    if (state.showVecField) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1;
+      const step = 16;
+      for (let i = 0; i < step; i++) {
+        for (let j = 0; j < step; j++) {
+          const x = lo + (hi - lo) * ((i + 0.5) / step);
+          const y = lo + (hi - lo) * ((j + 0.5) / step);
+          const ev = EML.evalWithGrad(prog, x, y);
+          if (!ev.ok) continue;
+          const gn = Math.hypot(ev.grad[0], ev.grad[1]) || 1;
+          const len = Math.min(18, 5 + 4 * Math.log1p(gn));
+          const [cx, cy] = worldToCanvas(x, y, bounds);
+          const dx = (-ev.grad[0] / gn) * len;
+          const dy = (ev.grad[1] / gn) * len; // canvas y inverted
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + dx, cy + dy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 2. Draw 1D Cobordism Corridors (Sparse Graph Edges)
+    for (const edge of graph.edges) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.28)';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      edge.path.forEach(([px, py], idx) => {
+        const [cx, cy] = worldToCanvas(px, py, bounds);
+        if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f5b942';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Draw Index-1 Morse Saddles
+    for (const edge of graph.edges) {
+      const sd = edge.saddle;
+      const [sx, sy] = worldToCanvas(sd.x, sd.y, bounds);
+      ctx.fillStyle = '#fb7185';
+      ctx.strokeStyle = '#07090f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 6.5);
+      ctx.lineTo(sx + 6.5, sy);
+      ctx.lineTo(sx, sy + 6.5);
+      ctx.lineTo(sx - 6.5, sy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '600 10.5px Consolas, monospace';
+      ctx.fillText(`ΔF=${edge.barrier.toFixed(2)}`, sx + 9, sy - 4);
+    }
+
+    // 4. Draw 0-Cell Idea Basins (Local Minima) + Optional Vault Cluster Labels
+    const labelHints = (prog.meta && Array.isArray(prog.meta.basin_labels)) ? prog.meta.basin_labels : [];
+    for (const b of graph.basins) {
+      const [bx, by] = worldToCanvas(b.x, b.y, bounds);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+      ctx.beginPath();
+      ctx.arc(bx, by, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#10b981';
+      ctx.strokeStyle = '#07090f';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      let tag = `B${b.id}`;
+      if (labelHints.length) {
+        let best = null, bestD = 1.2;
+        for (const h of labelHints) {
+          const d = Math.hypot(h.x - b.x, h.y - b.y);
+          if (d < bestD) { bestD = d; best = h; }
+        }
+        if (best) tag = `B${b.id}: ${best.label}`;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 11px Consolas, monospace';
+      ctx.fillText(tag, bx + 10, by + 4);
+    }
+
+    // Axis labels
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 11px Consolas, monospace';
+    ctx.fillText(prog.inputs[0].name, W - 46, ay0 - 6);
+    ctx.fillText(prog.inputs[1].name, ax0 + 6, 15);
+  }
+
+  async function recompute() {
+    const t0 = performance.now();
+    const prog = buildCurrentProgram();
+    const v = EML.verifyProgram(prog);
+    state.lastProg = prog;
+    state.lastVerify = v;
+
+    if (!v.ok) {
+      document.getElementById('kpiType').textContent = 'REJECTED';
+      document.getElementById('kpiType').style.color = '#fb7185';
+      document.getElementById('typeAuditBox').innerHTML =
+        `<span class="badge err">TYPE_ERROR</span>\n` + v.errors.join('\n');
+      return;
+    }
+
+    const is1D = prog.inputs.length === 1;
+    let dt = 0;
+    if (is1D) {
+      const stats = EML.extract1DCurveStats(prog);
+      state.last1D = stats;
+      state.lastGraph = null;
+      render1DField(prog, stats);
+      dt = performance.now() - t0;
+      document.getElementById('kpiGraph').textContent = `1D · ${stats.extrema.length} ext · ${stats.inflections.length} infl`;
+      const tbody = document.getElementById('edgeTableBody');
+      const rows = [
+        ...stats.extrema.map((e) => `<tr><td style="color:var(--emerald);">1D ${e.kind}</td><td>x=${e.x.toFixed(3)}</td><td>f=${e.f.toFixed(4)}</td><td>f'=0</td></tr>`),
+        ...stats.inflections.slice(0, 4).map((e) => `<tr><td style="color:var(--violet);">inflection</td><td>x=${e.x.toFixed(3)}</td><td>f=${e.f.toFixed(4)}</td><td>f'=${e.slope.toFixed(3)}</td></tr>`),
+      ];
+      tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="4" style="color:var(--muted);">Monotonic 1D curve (no stationary points in domain).</td></tr>';
+      document.getElementById('basinSummary').textContent =
+        `Domain [${stats.bounds[0]}, ${stats.bounds[1]}]  f ∈ [${stats.fMin.toFixed(4)}, ${stats.fMax.toFixed(4)}]  f' ∈ [${stats.dfMin.toFixed(4)}, ${stats.dfMax.toFixed(4)}]` +
+        (prog.meta && prog.meta.formula_py ? `\nPython formula: ${prog.meta.formula_py}` : '');
+    } else {
+      const extra = state.preset === 'ideas' ? state.basins : [];
+      const graph = EML.extractCobordismGraph(prog, extra, state.cutoff);
+      state.lastGraph = graph;
+      state.last1D = null;
+      renderField(prog, graph);
+      dt = performance.now() - t0;
+      const maxPairs = (graph.basins.length * (graph.basins.length - 1)) / 2;
+      document.getElementById('kpiGraph').textContent =
+        `${graph.basins.length} V · ${graph.edges.length}/${maxPairs} E`;
+
+      const tbody = document.getElementById('edgeTableBody');
+      if (graph.edges.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No index-1 cobordisms below barrier cutoff (unimodal or disconnected).</td></tr>';
+      } else {
+        tbody.innerHTML = graph.edges.map((e) =>
+          `<tr>` +
+          `<td style="color:var(--gold);font-weight:700;">B${e.u} ↔ B${e.v}</td>` +
+          `<td>(${e.saddle.x.toFixed(2)}, ${e.saddle.y.toFixed(2)})</td>` +
+          `<td style="color:var(--emerald);">${e.barrier.toFixed(3)}</td>` +
+          `<td>${e.saddle.lam1.toFixed(2)} / +${e.saddle.lam2.toFixed(2)}</td>` +
+          `</tr>`
+        ).join('');
+      }
+      const labelHints = (prog.meta && Array.isArray(prog.meta.basin_labels)) ? prog.meta.basin_labels : [];
+      const nearestLabel = (b) => {
+        let best = null, bestD = 1.2;
+        for (const h of labelHints) {
+          const d = Math.hypot(h.x - b.x, h.y - b.y);
+          if (d < bestD) { bestD = d; best = h; }
+        }
+        return best ? ` [${best.label} · n=${best.count}]` : '';
+      };
+      document.getElementById('basinSummary').textContent =
+        (graph.basins.map((b) => `B${b.id}: (${b.x.toFixed(2)}, ${b.y.toFixed(2)})  F=${b.f.toFixed(3)}  λ=[${b.lam1.toFixed(2)}, ${b.lam2.toFixed(2)}]${nearestLabel(b)}`).join('\n') || 'No local minima in bounds.') +
+        (prog.meta && prog.meta.formula_py ? `\nPython formula: ${prog.meta.formula_py}` : '');
+    }
+
+    document.getElementById('kpiType').textContent = 'POS-SAFE ✓';
+    document.getElementById('kpiType').style.color = '#10b981';
+    document.getElementById('kpiOps').textContent = `${prog.ops.length} ops · ${v.byteLength} B`;
+    document.getElementById('kpiMs').textContent = `${dt.toFixed(1)} ms`;
+    document.getElementById('vmModeBadge').textContent = v.hasMul ? 'Mode 2: EML+MUL' : 'Mode 1: Link-EML';
+
+    const bcText = EML.formatBytecode(prog, v);
+    document.getElementById('bytecodeView').textContent = bcText;
+    const digest = await sha256Hex(JSON.stringify({ inputs: prog.inputs, ops: prog.ops, readout: prog.readout }));
+    const shaExpected = prog.meta && prog.meta.sha256 && !state.flipSign ? prog.meta.sha256 : null;
+    const shaTag = shaExpected ? (digest === shaExpected ? ' · SHA-256 MATCH ✓' : ' · SHA-256 MISMATCH') : '';
+    document.getElementById('kpiHash').textContent = digest.slice(0, 14) + '…';
+    document.getElementById('typeAuditBox').innerHTML =
+      `<span class="badge ok">VERIFIED_POS_SAFE</span> ${(prog.meta && prog.meta.title) || state.importedLabel || 'Custom Program'}${shaTag}\n` +
+      `Polarity proof: all ${prog.ops.filter((o) => o.op === EML.OP_EML_SIGNED).length} ln() ports receive strictly POS (R>0) wires with w ≥ 0.`;
+  }
+
+  // Controls Wiring
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-preset], [data-sample]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.preset = btn.dataset.preset;
+      recompute();
+    });
+  });
+
+  const bindSlider = (id, key, labelId) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      state[key] = parseFloat(el.value);
+      document.getElementById(labelId).textContent = state[key].toFixed(2);
+      recompute();
+    });
+  };
+  bindSlider('slTau', 'tau', 'valTau');
+  bindSlider('slTemp', 'temp', 'valTemp');
+  bindSlider('slKappa', 'kappa', 'valKappa');
+  bindSlider('slCutoff', 'cutoff', 'valCutoff');
+
+  document.getElementById('chkSparse').addEventListener('change', (e) => { state.sparseOnly = e.target.checked; recompute(); });
+  document.getElementById('chkContours').addEventListener('change', (e) => { state.showContours = e.target.checked; recompute(); });
+  document.getElementById('chkVecField').addEventListener('change', (e) => { state.showVecField = e.target.checked; recompute(); });
+  document.getElementById('chkFlipSign').addEventListener('change', (e) => { state.flipSign = e.target.checked; recompute(); });
+
+  function loadImportedText(text, label) {
+    try {
+      const prog = EML.parseImportedJSON(text);
+      const check = EML.verifyProgram(prog);
+      if (!check.ok) {
+        document.getElementById('kpiType').textContent = 'REJECTED';
+        document.getElementById('kpiType').style.color = '#fb7185';
+        document.getElementById('typeAuditBox').innerHTML =
+          `<span class="badge err">IMPORT REJECTED BY POLARITY GATE (${label})</span>\n` + check.errors.join('\n');
+        return;
+      }
+      state.importedProg = prog;
+      state.importedLabel = label;
+      state.preset = 'imported';
+      state.flipSign = false;
+      document.getElementById('chkFlipSign').checked = false;
+      document.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('active'));
+      recompute();
+    } catch (err) {
+      document.getElementById('typeAuditBox').innerHTML =
+        `<span class="badge err">JSON PARSE ERROR</span>\n${err.message}`;
+    }
+  }
+
+  document.querySelectorAll("[data-sample]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const url = btn.dataset.sample;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${url}`);
+        const txt = await resp.text();
+        loadImportedText(txt, url.split("/").pop());
+        document.querySelectorAll("[data-sample]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      } catch (err) {
+        document.getElementById("typeAuditBox").innerHTML =
+          `<span class="badge err">FETCH ERROR</span>\n${err.message}`;
+      }
+    });
+  });
+
+  const fileInput = document.getElementById('fileImport');
+  document.getElementById('btnLoadJson').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    file.text().then((txt) => loadImportedText(txt, file.name));
+    fileInput.value = '';
+  });
+
+  canvas.addEventListener('dragover', (ev) => { ev.preventDefault(); canvas.style.borderColor = '#10b981'; });
+  canvas.addEventListener('dragleave', () => { canvas.style.borderColor = ''; });
+  canvas.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    canvas.style.borderColor = '';
+    const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (file) file.text().then((txt) => loadImportedText(txt, file.name));
+  });
+
+  document.getElementById('btnResetBasins').addEventListener('click', () => {
+    state.basins = DEFAULT_BASINS.map((b) => ({ ...b }));
+    recompute();
+  });
+
+  document.getElementById('btnBreakType').addEventListener('click', () => {
+    const bad = EML.createIllTypedExample();
+    const res = EML.verifyProgram(bad);
+    document.getElementById('typeAuditBox').innerHTML =
+      `<span class="badge err">STATIC TYPE CHECK CAUGHT ILL-TYPED BYTECODE</span>\n` +
+      res.errors.join('\n') + `\n(Execution blocked before VM forward pass.)`;
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    if (!state.lastProg || !state.lastGraph) return;
+    const payload = {
+      attestation: 'probabilistic_structural',
+      program: state.lastProg,
+      graph: {
+        basins: state.lastGraph.basins,
+        edges: state.lastGraph.edges.map((e) => ({
+          u: e.u, v: e.v, barrier: e.barrier,
+          saddle: { x: e.saddle.x, y: e.saddle.y, f: e.saddle.f, lam1: e.saddle.lam1, lam2: e.saddle.lam2 },
+        })),
+      },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `eml_cobordism_${state.preset}.json`;
+    a.click();
+  });
+
+  canvas.addEventListener('click', (ev) => {
+    if (state.preset !== 'ideas' || !state.lastGraph) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+    const py = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+    const [wx, wy] = canvasToWorld(px, py, state.lastGraph.bounds);
+    if (ev.shiftKey) {
+      if (state.basins.length <= 2) return;
+      let bestI = -1, bestD = 0.7;
+      state.basins.forEach((b, i) => {
+        const d = Math.hypot(b.x - wx, b.y - wy);
+        if (d < bestD) { bestD = d; bestI = i; }
+      });
+      if (bestI >= 0) state.basins.splice(bestI, 1);
+    } else if (state.basins.length < 10) {
+      state.basins.push({ x: wx, y: wy, depth: 2.25, scale: 0.72 });
+    }
+    recompute();
+  });
+
+  canvas.addEventListener('mousemove', (ev) => {
+    if (!state.lastProg) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+    const py = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+    if (state.last1D) {
+      const pad = 54;
+      const [lo, hi] = state.last1D.bounds;
+      const wx = lo + Math.min(1, Math.max(0, (px - pad) / (canvas.width - 2 * pad))) * (hi - lo);
+      const out = EML.evalWithGrad(state.lastProg, wx, 0);
+      if (out.ok) {
+        document.getElementById('hoverReadout').textContent =
+          `${state.lastProg.inputs[0].name}=${wx.toFixed(3)}  f=${out.f.toFixed(4)}  f'=${out.grad[0].toFixed(4)}`;
+      }
+      return;
+    }
+    if (!state.lastGraph) return;
+    const [wx, wy] = canvasToWorld(px, py, state.lastGraph.bounds);
+    const out = EML.evalWithGrad(state.lastProg, wx, wy);
+    if (out.ok) {
+      document.getElementById('hoverReadout').textContent =
+        `z=(${wx.toFixed(2)}, ${wy.toFixed(2)})  F=${out.f.toFixed(3)}  ∇F=(${out.grad[0].toFixed(2)}, ${out.grad[1].toFixed(2)})`;
+    }
+  });
+
+  recompute();
+})();
+</script>
+</body>
+</html>

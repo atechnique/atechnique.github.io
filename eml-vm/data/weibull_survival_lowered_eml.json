@@ -1,0 +1,77 @@
+{
+  "inputs": [
+    {
+      "name": "t",
+      "polarity": "POS"
+    }
+  ],
+  "ops": [
+    {
+      "op": 0,
+      "u": {
+        "terms": [
+          {
+            "idx": 0,
+            "w": -1.1382630166561698
+          }
+        ],
+        "b": 0
+      },
+      "c": 0
+    },
+    {
+      "op": 0,
+      "u": {
+        "terms": [
+          {
+            "idx": 0,
+            "w": -0.5301623354005722
+          },
+          {
+            "idx": 1,
+            "w": -0.6742571389614921
+          }
+        ],
+        "b": 0
+      },
+      "c": 0
+    },
+    {
+      "op": 0,
+      "u": {
+        "terms": [
+          {
+            "idx": 1,
+            "w": -1.1669561295910322
+          }
+        ],
+        "b": 0
+      },
+      "c": 0
+    }
+  ],
+  "readout": {
+    "terms": [
+      {
+        "idx": 2,
+        "w": 1.9856603413946154
+      },
+      {
+        "idx": 3,
+        "w": -0.1743891126329331
+      }
+    ],
+    "b": 0
+  },
+  "meta": {
+    "title": "Discovered Weibull Survival S(t) (Lowered {EXP,LN}->EML)",
+    "bounds": [
+      0.05,
+      7.5
+    ],
+    "negated_for_energy": false,
+    "formula_py": "h0=exp(-1.138*t) ; h2=exp(-0.5302*t -0.6743*h0) ; h4=exp(-1.167*h0) ; y=1.986*h2 -0.1744*h4",
+    "attestation": "probabilistic_structural",
+    "sha256": "ddeba5f8b05d891443102edb7c019ee9ad76ca45b7007e1c0f838100c28dcfb5"
+  }
+}

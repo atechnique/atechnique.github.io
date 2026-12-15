@@ -1,0 +1,18 @@
+{
+  "dossier": "PARHDM-017-eml-vm",
+  "attestation": "probabilistic_structural",
+  "lean4_soundness": "PolarityTypedEML.lean (Lean 4.37.0, 0 sorry, 0 Classical.choice)",
+  "cross_language_parity": "Python (PyTorch/JAX) <-> Base R 4.6.1 (0 deps) <-> Browser JS (< 1e-15)",
+  "files": {
+    "data/bayes_1pl_neg_logpost_eml.json": "bef2a621ef3c8bfd9348f3a160e34b8622b5a2fe0c2aa490956720d535134588",
+    "data/double_well_2d_typed_eml.json": "6cdde0439e76c68cd021eb907575a5c45ef729c53bfe571016484a64b55d5c6e",
+    "data/irt_2pl_typed_eml.json": "2ea4c514d2ecb219ffc4f871956a124d30ee6f37c11c35349c6074448ee18d2e",
+    "data/verified_queue_bound.json": "ff925a53dffcdd81ce7df067ccf1b5e45971ed51a8abcc0d0cc6fd6e4189ab63",
+    "data/weibull_survival_lowered_eml.json": "f7801a35176d46b7a07b184e06528bfb8ecb9b18550e653cd5c45aa01474da3f",
+    "index.html": "ed45d52f1855ade283052c43afdac251340a32db6be4d637fadaa46219cc1b0b",
+    "scripts/eml_dag_exporter.py": "848defe6fb67dada01bb69549113a7fa6a9a37461f47ec492e7c139baa99778d",
+    "scripts/eml_queue_vm.py": "68c4d0f37661a7a02bdfefb773311858130bcfd669d2d0c5ff093ff3de02d634",
+    "scripts/eml_vm.R": "a43930cfeb74e70bf249ec13a8959b7e3b7dab4d2d74f39c66772ed23f3e4866",
+    "scripts/PolarityTypedEML.lean": "037597a7f8f8de4f7c978024a8fe5dceda1d544d889fc8d2a1ece008385a548f"
+  }
+}
