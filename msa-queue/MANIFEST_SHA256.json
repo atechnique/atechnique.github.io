@@ -1,0 +1,12 @@
+{
+  "title": "Manitoba Student Aid Bayesian Queue-Front Tomography Audit Manifest",
+  "generated_utc": "2026-12-17T14:44:59Z",
+  "pii_status": "ZERO_PII_PUBLIC_CALENDAR_DATES_ONLY",
+  "files": {
+    "data/msa_2023_2026_clean.csv": "5455056b9bb135ed32e40cd4bd719524418e2895b2e042ecb6338079e57b6719",
+    "data/msa_2023_2026_clean.json": "8bb2acf42a535884647031aa726ca0220e16e3d5db6247b713e84995df0c68c5",
+    "scripts/msa_tomography_reproduce.py": "6dac5d3d6bcf6e6264a9c2e8fb4e683890beff0637ad602dd8a9866e211bd1a1",
+    "MSA_Executive_Pitch_Brief_1Page.pdf": "1702ea10afaf3406919327f288d12e50fc3e07df02109705c6f06542d83f4f6e",
+    "index.html": "86a46e8b8b11ecf07c798276a59202a0942bd2e5ef22954266a1c15dfc78ed2c"
+  }
+}

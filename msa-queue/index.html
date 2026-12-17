@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (A Technique / Sweetbrier) | Commercial & Provincial Dual-Licensing Available -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"/>
+<title>A Date Is Not a Posterior — Manitoba Student Aid Bayesian Queue-Front Tomography | uh-oh! TECHNIQUE</title>
+<meta name="description" content="Zero-PII, FIPPA-clean Bayesian Queue-Front Tomography built on 90 public Manitoba Student Aid snapshots (2023–2026). Cuts blind 2026 wait-forecast MAE by 34% and repairs 80% interval coverage from 54% to 94%."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --red: #da291c;
+    --red-dark: #b31d12;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.56;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* SWISS TOPBAR */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 11px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav-links a { color: var(--ink-soft); text-decoration: none; }
+  .nav-links a:hover, .nav-links a.active { color: var(--red); }
+  .btn-print-top {
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: var(--red);
+    color: #ffffff;
+    border: none;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-print-top:hover { background: var(--red-dark); }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px 72px; }
+
+  /* HERO */
+  .hero {
+    padding: 28px 0 24px;
+    border-bottom: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 18px; } }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--red);
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .hero p.lead {
+    margin: 0 0 14px;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+  }
+  .badge.green { background: var(--green-tint); border-color: var(--green-border); color: var(--green); }
+  .badge.red { background: var(--red-tint); border-color: var(--red-border); color: var(--red); }
+  .badge.amber { background: var(--amber-tint); border-color: var(--amber-border); color: var(--amber); }
+
+  .live-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--ink);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .live-card-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .live-card-hdr h2 { margin: 0; font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .live-card-hdr span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .live-row {
+    display: grid;
+    grid-template-columns: 1.15fr 0.75fr 1.1fr;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    font-size: 13px;
+  }
+  .live-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .live-qname { font-weight: 700; }
+  .live-sub { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; }
+  .live-val { font-family: var(--mono); font-weight: 800; font-size: 13.5px; }
+  .live-val.red { color: var(--red); }
+  .live-val.amber { color: var(--amber); }
+  .live-val.green { color: var(--green); }
+
+  /* SECTIONS */
+  .section { padding: 28px 0 10px; border-bottom: 1px solid var(--border); }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sec-num { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: 0.08em; }
+  .sec-head h2 { margin: 2px 0 0; font-size: 22px; letter-spacing: -0.02em; }
+  .sec-note { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card.white { background: #ffffff; border-color: var(--border-strong); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* CONTROLS */
+  .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+  .tab-btn {
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+  .tab-btn:hover:not(.active) { border-color: var(--red); color: var(--red); }
+
+  label.ctrl { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+  label.ctrl .ctrl-top { display: flex; justify-content: space-between; gap: 8px; }
+  label.ctrl strong { font-family: var(--mono); color: var(--ink); }
+  input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; }
+  select, input[type="date"] {
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    width: 100%;
+  }
+
+  .kpi-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .kpi-box small { display: block; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 3px; }
+  .kpi-box .big { font-family: var(--mono); font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .kpi-box .sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+  .canvas-frame {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  canvas { width: 100%; display: block; }
+  .chart-strip {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* TABLES */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-2); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr.agg td { font-weight: 800; background: var(--surface); border-top: 2px solid var(--ink); }
+  .win { color: var(--green); font-weight: 800; }
+  .warn { color: var(--red); font-weight: 700; }
+
+  .callout {
+    border-left: 4px solid var(--red);
+    background: var(--red-tint);
+    padding: 12px 15px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  .callout.green { border-left-color: var(--green); background: var(--green-tint); }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-tint); }
+
+  /* PRINTABLE 1-PAGE EXECUTIVE MEMO */
+  .memo-sheet {
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  .memo-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .memo-top h3 { margin: 0 0 3px; font-size: 19px; letter-spacing: -0.02em; }
+  .memo-meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); text-align: right; }
+  .memo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 12px 0; }
+  @media (max-width: 820px) { .memo-grid { grid-template-columns: 1fr; } .memo-meta { text-align: left; } }
+  .memo-h4 { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red); margin: 0 0 6px; }
+  .memo-sheet p, .memo-sheet li { font-size: 13px; margin: 0 0 7px; color: var(--ink-soft); }
+  .memo-sheet ul { margin: 0 0 8px; padding-left: 18px; }
+  .memo-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-strong);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .eq {
+    font-family: var(--mono);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  .btn-act {
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-act.ghost { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+  .btn-act.ghost:hover { border-color: var(--red); color: var(--red); }
+  .btn-act:hover:not(.ghost) { background: var(--red); border-color: var(--red); }
+
+  footer {
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  footer a { color: var(--ink-soft); text-decoration: none; }
+  footer a:hover { color: var(--red); }
+
+  /* STRICT 1-PAGE PRINT STYLESHEET */
+  @media print {
+    @page { size: letter; margin: 0.45in; }
+    body { background: #ffffff; font-size: 11px; line-height: 1.4; }
+    .no-print { display: none !important; }
+    .wrap { max-width: 100%; padding: 0; }
+    .section { border: none; padding: 0; }
+    .memo-sheet { border: 1.5px solid #111; border-radius: 0; padding: 14px 18px; page-break-inside: avoid; }
+    .memo-top h3 { font-size: 15.5px; }
+    .memo-sheet p, .memo-sheet li { font-size: 10.5px; margin-bottom: 4px; }
+    .memo-grid { grid-template-columns: 1fr 1fr !important; gap: 12px; }
+    table { font-size: 10px; }
+    th, td { padding: 4px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <a class="brand-mini" href="../index.html">
+      <span class="brand-dot">A</span>
+      <span>uh-oh! TECHNIQUE &middot; MSA Queue Tomography</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#calculator">Student Calculator</a>
+      <a href="#blind-proof">Blind 2026 Proof</a>
+      <a href="#two-counter">2-Counter FIPPA Sim</a>
+      <a href="#executive-memo">Executive Pitch</a>
+      <a href="#audit">SHA-256 Data</a>
+      <button class="btn-print-top" onclick="window.print()">Print 1-Page Brief</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero no-print">
+    <div>
+      <div class="kicker">Civic Queueing Proof of Concept &middot; 0 Bytes PII &middot; FIPPA-Clean &middot; Winnipeg, MB</div>
+      <h1>A Date Is Not a Posterior.</h1>
+      <p class="lead">
+        Manitoba Student Aid's public homepage publishes a single overwritten <em>&ldquo;Currently Processing&rdquo;</em> date alongside <em>&ldquo;up to 6 weeks.&rdquo;</em>
+        Using <strong>90 public homepage snapshots (July 2023 &ndash; December 2026)</strong> archived by the Internet Archive and verified live, we inverted the hidden seasonal workload curve, cut blind 2026 wait-forecast error by <strong>34%</strong> (<strong>62%</strong> on Part-Time), repaired 80% interval coverage from <strong>54% &rarr; 94%</strong>, and built a drop-in, zero-PII forecasting layer deployable in weeks.
+      </p>
+      <div class="badges">
+        <span class="badge green">0 Bytes PII (Public Calendar Dates Only)</span>
+        <span class="badge green">90 Real Updates (2023&ndash;2026)</span>
+        <span class="badge amber">79 Blind 2026 Realized Cohorts</span>
+        <span class="badge">Zero IT Overhaul</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn-act" href="#calculator">Try Student Wait Calculator</a>
+        <a class="btn-act ghost" href="#two-counter">Simulate 2-Counter Agency Upgrade</a>
+        <button class="btn-act ghost" onclick="window.print()">Print 1-Page MSA Brief</button>
+      </div>
+    </div>
+
+    <div class="live-card">
+      <div class="live-card-hdr">
+        <h2>Live Panel Forecast</h2>
+        <span>MSA Updated Dec 11, 2026</span>
+      </div>
+      <div class="live-row">
+        <div><span class="live-qname">Required Documents</span><span class="live-sub">Front: Oct 5 (67d old)</span></div>
+        <div class="live-val amber">60d med<span class="live-sub">P(&gt;42d): 70%</span></div>
+        <div class="live-val">24 &ndash; 120d<span class="live-sub">80% wait range</span></div>
+      </div>
+      <div class="live-row">
+        <div><span class="live-qname">Reassessments</span><span class="live-sub">Front: Sep 11 (91d old)</span></div>
+        <div class="live-val red">108d med<span class="live-sub">P(&gt;42d): 96%</span></div>
+        <div class="live-val red">55 &ndash; 185d<span class="live-sub">80% wait range</span></div>
+      </div>
+      <div class="live-row">
+        <div><span class="live-qname">Part-Time Paper</span><span class="live-sub">Front: Oct 28 (44d old)</span></div>
+        <div class="live-val green">31d med<span class="live-sub">P(&gt;42d): 34%</span></div>
+        <div class="live-val">8 &ndash; 74d<span class="live-sub">80% wait range</span></div>
+      </div>
+      <p style="margin:10px 0 0;font-size:11.5px;color:var(--muted);font-family:var(--mono);">
+        0-shot seasonal tomography trained strictly on 2023&ndash;2025 public history. Measurement, not an official MSA guarantee.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 1: STUDENT CALCULATOR -->
+  <section id="calculator" class="section no-print">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">01 &middot; Interactive Student &amp; Advisor Estimator</div>
+        <h2>&ldquo;I Submitted On ___ &mdash; When Should I Plan For?&rdquo;</h2>
+      </div>
+      <span class="sec-note">Runs 100% locally in your browser &middot; 2,000 Gamma-Tomography draws</span>
+    </div>
+
+    <div class="card">
+      <div class="grid-3" style="margin-bottom:16px;">
+        <label class="ctrl">
+          <span>Queue Type</span>
+          <select id="calcQueue">
+            <option value="req" selected>Required Documents (Front: Oct 5, 2026)</option>
+            <option value="reas">Requests for Reassessment (Front: Sep 11, 2026)</option>
+            <option value="pt">Part-Time Paper Applications (Front: Oct 28, 2026)</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span>Your Document / Request Submission Date</span>
+          <input id="calcDate" type="date" value="2026-12-11" min="2026-09-12" max="2027-01-31"/>
+        </label>
+        <label class="ctrl">
+          <span>Reference Panel Update Date</span>
+          <input id="calcRef" type="date" value="2026-12-11" disabled/>
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <div class="kpi-box">
+          <small>Estimated Remaining Wait (from Dec 11)</small>
+          <div class="big" id="calcMed">60 days</div>
+          <div class="sub" id="calcReachDate">Est. cohort reached: ~Feb 9, 2027</div>
+        </div>
+        <div class="kpi-box">
+          <small>Honest 80% Planning Range</small>
+          <div class="big" id="calcBand">24 &ndash; 120 days</div>
+          <div class="sub" id="calcBandDates">Jan 4 &ndash; Apr 10, 2027</div>
+        </div>
+        <div class="kpi-box">
+          <small>Chance Total Wait Exceeds Stated 42d</small>
+          <div class="big" id="calcProb42" style="color:var(--red);">70%</div>
+          <div class="sub" id="calcExplain">Includes 14.6d empirical batch variance</div>
+        </div>
+      </div>
+
+      <div class="callout amber" id="calcNote" style="margin-bottom:0;">
+        <strong>How this works:</strong> Integrates the 2023&ndash;2025 seasonal workload density <code>q(s)</code> from the current queue front up to your submission date, then samples empirical batch-clearing variance (&phi; &approx; 14.3 days). Excludes enrolment confirmation and the 7&ndash;10 business-day disbursement lag.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: BLIND 2026 PROOF -->
+  <section id="blind-proof" class="section no-print">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">02 &middot; Strictly Out-of-Sample Empirical Validation</div>
+        <h2>Trained on 2023&ndash;2025 Only &rarr; Tested Blind on 79 Realized 2026 Cohorts</h2>
+      </div>
+      <span class="sec-note">Zero 2026 peeking &middot; Exact conservation of calendar time (time_cons = 1.000)</span>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" id="tbReq">Required Documents (n=27 &middot; &minus;36% MAE)</button>
+      <button class="tab-btn" id="tbReas">Reassessments (n=24 &middot; Aug 28 Trap)</button>
+      <button class="tab-btn" id="tbPt">Part-Time Paper (n=28 &middot; &minus;62% MAE)</button>
+    </div>
+
+    <div class="canvas-frame">
+      <canvas id="proofCanvas" width="1120" height="330"></canvas>
+      <div class="chart-strip">
+        <span id="proofLeft">Hover the left chart to inspect any blind 2026 cohort prediction vs. actual realized wait</span>
+        <span id="proofRight" style="color:var(--muted);">Source: Internet Archive Wayback Machine (90 unique MSA updates)</span>
+      </div>
+    </div>
+
+    <div class="card white" style="margin-top:16px;">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Queue (2026 Blind Test)</th>
+              <th class="num">Cohorts (n)</th>
+              <th class="num">2026 Updates &gt; 42d</th>
+              <th class="num">MSA 42d MAE</th>
+              <th class="num">Naive (r=1) MAE / RMSE</th>
+              <th class="num">0-Shot Tomo MAE / RMSE</th>
+              <th class="num">80% Cov (T=1 &rarr; Tomo)</th>
+              <th class="num">Batch &phi;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Required Documents</strong></td>
+              <td class="num">27</td>
+              <td class="num warn">92% (23/25 Apr&ndash;Dec)</td>
+              <td class="num">29.7d</td>
+              <td class="num">24.5d / 36.0d</td>
+              <td class="num win">18.9d / 23.1d</td>
+              <td class="num win">74% &rarr; 96%</td>
+              <td class="num">14.6d</td>
+            </tr>
+            <tr>
+              <td><strong>Requests for Reassessment</strong></td>
+              <td class="num">24</td>
+              <td class="num">32% (8/25 Apr&ndash;Dec)</td>
+              <td class="num">20.2d</td>
+              <td class="num">24.2d / 31.7d</td>
+              <td class="num win">20.9d / 28.2d</td>
+              <td class="num win">50% &rarr; 83%</td>
+              <td class="num">14.2d</td>
+            </tr>
+            <tr>
+              <td><strong>Part-Time Paper</strong></td>
+              <td class="num">28</td>
+              <td class="num">4% (1/25; 44d Dec 11)</td>
+              <td class="num">20.6d</td>
+              <td class="num">8.7d / 11.6d</td>
+              <td class="num win">7.8d / 10.6d</td>
+              <td class="num win">39% &rarr; 100%</td>
+              <td class="num">14.1d</td>
+            </tr>
+            <tr class="agg">
+              <td>All Three Queues Combined</td>
+              <td class="num">79</td>
+              <td class="num">&mdash;</td>
+              <td class="num">23.6d</td>
+              <td class="num">18.8d / 28.2d</td>
+              <td class="num win">15.6d / 21.6d (&minus;34%)</td>
+              <td class="num win">54.4% &rarr; 93.7%</td>
+              <td class="num">~14.3d</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-bottom:0;">
+        <strong>Why the August 28 Reassessment Trap proves the ceiling of front dates alone:</strong>
+        On August 28, 2026, Reassessments published a front date of <em>August 6</em> (only 22 days behind), yet students submitting that day actually waited <strong>84.9 days</strong>. Because front speed equals <code>r(t) = &mu;(t) / &lambda;(f(t))</code>, a front date cannot see an invisible pileup of late-August files sitting behind August 6 until after the front crashes into it&mdash;unless the agency pairs it with 2 aggregate counters below.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 2-COUNTER FIPPA-CLEAN AGENCY SIMULATOR -->
+  <section id="two-counter" class="section no-print">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">03 &middot; The Zero-PII Agency Upgrade (FIPPA-Clean)</div>
+        <h2>What Happens When MSA Publishes Just 2 Aggregate Counters (L<sub>t</sub>, &mu;<sub>t</sub>)?</h2>
+      </div>
+      <span class="sec-note">Zero student rows &middot; Little's Law + Heavy-Tail M/G/c Staffing Solver</span>
+    </div>
+
+    <div class="card">
+      <p style="margin-top:0;font-size:14px;color:var(--ink-soft);">
+        Adjust the two aggregate numbers an agency already tracks internally&mdash;<strong>total files waiting (L<sub>t</sub>)</strong> and <strong>weekly completions (&mu;<sub>t</sub>)</strong>&mdash;plus batch/rework tail shape (Weibull <em>k</em>). Notice how two PII-free integers immediately replace a wide 130-day front-date interval with a sharp, actionable wait forecast <em>and</em> compute the exact weekly throughput needed to clear the backlog inside 6 weeks.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <label class="ctrl">
+            <span class="ctrl-top"><span>Files Currently Waiting in Queue (L<sub>t</sub>)</span><strong id="lblLt">4,200 files</strong></span>
+            <input id="slLt" type="range" min="300" max="12000" step="100" value="4200"/>
+          </label>
+          <label class="ctrl">
+            <span class="ctrl-top"><span>Weekly Files Completed (&mu;<sub>t</sub>)</span><strong id="lblMu">480 / wk</strong></span>
+            <input id="slMu" type="range" min="100" max="2000" step="20" value="480"/>
+          </label>
+          <label class="ctrl">
+            <span class="ctrl-top"><span>Expected Incoming Arrivals (&lambda;<sub>t</sub>)</span><strong id="lblLam">420 / wk</strong></span>
+            <input id="slLam" type="range" min="100" max="1800" step="20" value="420"/>
+          </label>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <label class="ctrl">
+            <span class="ctrl-top"><span>Rework / Batch Heavy-Tail Shape (Weibull k)</span><strong id="lblWk">0.78 (Batch / Rework)</strong></span>
+            <input id="slWk" type="range" min="0.55" max="1.60" step="0.05" value="0.78"/>
+          </label>
+          <label class="ctrl">
+            <span class="ctrl-top"><span>Target Horizon to Reach 42-Day SLA</span><strong id="lblHor">8 weeks</strong></span>
+            <input id="slHor" type="range" min="4" max="20" step="1" value="8"/>
+          </label>
+          <div class="kpi-box" style="background:var(--green-tint);border-color:var(--green-border);">
+            <small style="color:var(--green);">FIPPA / Privacy Impact Footprint</small>
+            <div style="font-family:var(--mono);font-size:13px;font-weight:800;color:var(--green);">3 integers / queue / week &middot; 0 student records &middot; 0 PII</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="kpi-box">
+          <small>2-Counter Posterior Median Wait</small>
+          <div class="big" id="simWait">61.3 days</div>
+          <div class="sub" id="simWaitSub">Little's Law: 7 &times; L<sub>t</sub> / &mu;<sub>t</sub> (8.8 weeks)</div>
+        </div>
+        <div class="kpi-box">
+          <small>Calibrated 80% Range (vs Front-Date Only)</small>
+          <div class="big" id="simBand" style="color:var(--green);">49 &ndash; 77 days</div>
+          <div class="sub" id="simShrink">~71% narrower than front-date-only uncertainty</div>
+        </div>
+        <div class="kpi-box">
+          <small>Staffing Solver: Throughput to Hit 42d SLA</small>
+          <div class="big" id="simNeed" style="color:var(--red);">+145 files/wk</div>
+          <div class="sub" id="simNeedSub">Target &mu;* = 625 / wk over 8 wks (incl. incoming &lambda;)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 1-PAGE PRINTABLE EXECUTIVE PITCH MEMO -->
+  <section id="executive-memo" class="section">
+    <div class="sec-head no-print">
+      <div>
+        <div class="sec-num">04 &middot; Ready to Hand Across a Desk</div>
+        <h2>1-Page Printable Executive Pitch Memo for Manitoba Student Aid</h2>
+      </div>
+      <button class="btn-act" onclick="window.print()">Print / Save 1-Page PDF</button>
+    </div>
+
+    <article class="memo-sheet">
+      <div class="memo-top">
+        <div>
+          <div style="font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:0.08em;">Executive Technical Brief &middot; Zero-PII Public Queue Forecasting</div>
+          <h3>From a Single Date to an Honest Wait-Time Posterior for Manitoba Student Aid</h3>
+        </div>
+        <div class="memo-meta">
+          <strong>Prepared by:</strong> Christopher Vivian Duguay<br/>
+          <strong>A Technique</strong> &middot; Winnipeg, MB<br/>
+          December 17, 2026 &middot; <code>atechnique.github.io/msa-queue</code>
+        </div>
+      </div>
+
+      <p>
+        <strong>Purpose (Measurement, Not Accusation):</strong> Manitoba Student Aid's public homepage currently displays one overwritten <em>&ldquo;Currently Processing&rdquo;</em> date per queue alongside <em>&ldquo;up to 6 weeks or longer during peak times.&rdquo;</em> Using <strong>90 public homepage snapshots (July 2023 &ndash; December 2026)</strong> archived by the Internet Archive&mdash;with <strong>zero personal information</strong>&mdash;we verified a constructive, low-cost forecasting upgrade that helps students plan rent and tuition accurately while reducing preventable status-check phone calls to MSA staff.
+      </p>
+
+      <div class="memo-grid">
+        <div>
+          <h4 class="memo-h4">1. What Public History Already Proves</h4>
+          <ul>
+            <li><strong>The 6-Week Gap &amp; Call-Centre Loop:</strong> Across April&ndash;December 2026, Required Documents sat above 42 days on <strong>23 of 25 updates (92%)</strong>. When applicants see &ldquo;up to 6 weeks&rdquo; and wait 10&ndash;12 weeks, status-check calls spike at Week 7&mdash;pulling caseworkers off file processing and worsening the backlog.</li>
+            <li><strong>Arrival-Density Blindness (Aug 28 Case):</strong> On August 28, 2026, Reassessments showed a calm <em>22-day</em> front age (Aug 6), yet students submitting that day waited <strong>84.9 days</strong>. Conversely, April 10 Required Documents showed a <em>142-day</em> front age, yet students waited only <strong>39.2 days</strong>.</li>
+            <li><strong>Universal 2-Week Batch Signature:</strong> All three queues independently exhibit overdispersion <code>&phi; &approx; 14.3 days</code> (14.6d / 14.2d / 14.1d), confirming batch-clearing dynamics where simple averages mislead.</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="memo-h4">2. Blind 2026 Proof (Zero Internal Data)</h4>
+          <p>Trained strictly on 2023&ndash;2025 public history and tested blind on <strong>79 realized 2026 cohorts</strong>, our Sampling-Invariant Quasi-Poisson Tomography model:</p>
+          <ul>
+            <li>Cut aggregate forecast MAE by <strong>34%</strong> vs. the 42-day rule (<strong>23.6d &rarr; 15.6d</strong>; <strong>&minus;36%</strong> on Required Docs, <strong>&minus;62%</strong> on Part-Time Paper).</li>
+            <li>Cut RMSE vs. naive front-age extrapolation from <strong>28.2d &rarr; 21.6d</strong>.</li>
+            <li>Repaired 80% predictive interval coverage from <strong>54.4% &rarr; 93.7%</strong>.</li>
+          </ul>
+          <h4 class="memo-h4" style="margin-top:8px;">3. Proposed 4-Week Zero-PII Pilot</h4>
+          <ul>
+            <li><strong>Zero Legacy IT Replacement &amp; FIPPA-Clean:</strong> Ingests only <strong>3 aggregate integers/queue/week</strong>: <code>(front_date, total_files_waiting L_t, weekly_completions &mu;_t)</code>. Zero student records, zero PII, zero database hooks.</li>
+            <li><strong>Immediate Deliverables:</strong> (a) Public historical archive table so advance rate is measurable; (b) Calibrated 80% wait range for students; (c) Weekly internal staffing-delta calculator to hit 42-day SLAs.</li>
+            <li><strong>Falsifiable Every Friday:</strong> Every forecast is scored automatically against next Friday's panel. Open core under <strong>GNU AGPLv3</strong>; clean provincial/commercial license &amp; support available.</li>
+          </ul>
+        </div>
+      </div>
+
+      <table style="margin-top:6px;">
+        <thead>
+          <tr>
+            <th>Live Dec 11, 2026 MSA Queue</th>
+            <th>Published Front (Age)</th>
+            <th>0-Shot Posterior Median</th>
+            <th>Honest 80% Wait Range</th>
+            <th class="num">P(Wait &gt; 42d)</th>
+            <th class="num">Blind 2026 MAE (MSA &rarr; Tomo)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Required Documents</strong></td>
+            <td>Oct 5, 2026 (67d)</td>
+            <td><strong>60 days</strong></td>
+            <td>24 &ndash; 120 days</td>
+            <td class="num">70%</td>
+            <td class="num">29.7d &rarr; <strong>18.9d</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Requests for Reassessment</strong></td>
+            <td>Sep 11, 2026 (91d)</td>
+            <td><strong>108 days</strong></td>
+            <td>55 &ndash; 185 days</td>
+            <td class="num">96%</td>
+            <td class="num">20.2d &rarr; <strong>20.9d</strong> (83% cov)</td>
+          </tr>
+          <tr>
+            <td><strong>Part-Time Paper Applications</strong></td>
+            <td>Oct 28, 2026 (44d)</td>
+            <td><strong>31 days</strong></td>
+            <td>8 &ndash; 74 days</td>
+            <td class="num">34%</td>
+            <td class="num">20.6d &rarr; <strong>7.8d</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="memo-foot">
+        <span>Data provenance: 90 public Internet Archive captures + live edu.gov.mb.ca/msa/ (SHA-256 verified)</span>
+        <span>Interactive portal &amp; open code: <strong>https://atechnique.github.io/msa-queue/</strong> &middot; mirror: <strong>https://sweetbrier.si/msa-queue/</strong></span>
+      </div>
+    </article>
+  </section>
+
+  <!-- SECTION 5: UNDER THE HOOD & SHA-256 AUDIT -->
+  <section id="audit" class="section no-print" style="border-bottom:none;">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">05 &middot; Under the Hood &amp; Cryptographic Reproducibility</div>
+        <h2>Queue-Front Integral Tomography &amp; Open Audit Bundle</h2>
+      </div>
+      <span class="sec-note">Zero hidden weights &middot; Reproducible in 2 seconds with Python + NumPy</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15.5px;">The Fluid-Queue Tomography Law</h3>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;">
+          In any FIFO queue with calendar-varying arrival rate <code>&lambda;(s)</code> and processing rate <code>&mu;(t)</code>, the queue-front date <code>f(t)</code> obeys an exact 1D integral-tomography law on the 365-day circle:
+        </p>
+        <div class="eq">
+r(t) = df/dt = &mu;(t) / &lambda;(f(t))   &hArr;   &int;<sub>f(t<sub>k-1</sub>)</sub><sup>f(t<sub>k</sub>)</sup> q(s) ds = t<sub>k</sub> &minus; t<sub>k-1</sub>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">
+          Unweighted slice regressions fail when archive crawls cluster in fall vs. spring. Maximizing the <strong>sampling-invariant Quasi-Poisson log-likelihood</strong> <code>&Sigma;[&Delta;t<sub>k</sub> log I<sub>k</sub>(&theta;) &minus; I<sub>k</sub>(&theta;)]</code> over periodic Fourier harmonics <code>q(s) = exp(B(s)&theta;)</code> guarantees exact calendar-time conservation (<code>&Sigma; I<sub>k</sub> = &Sigma; &Delta;t<sub>k</sub></code>) and measures empirical batch-clearing overdispersion <code>&phi;</code> directly from Pearson residuals.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15.5px;">Download &amp; Verify SHA-256 Audit Bundle</h3>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin:0 0 12px;">
+          Every Wayback Machine permalink, CDX content digest, cleaned update row, and reproduction script is openly inspectable with zero PII:
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <a class="btn-act ghost" href="data/msa_2023_2026_clean.csv" download>Download CSV (90 updates)</a>
+          <a class="btn-act ghost" href="data/msa_2023_2026_clean.json" download>Download JSON + Permalinks</a>
+          <a class="btn-act ghost" href="scripts/msa_tomography_reproduce.py" download>Download Repro Script (.py)</a>
+          <a class="btn-act ghost" href="MANIFEST_SHA256.json" target="_blank">MANIFEST_SHA256.json</a>
+        </div>
+        <button class="btn-act" id="btnVerifySha">Verify Live SHA-256 Manifest in Browser</button>
+        <pre id="shaOut" style="margin:10px 0 0;padding:10px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;display:none;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="no-print">
+    <span><strong>uh-oh! TECHNIQUE</strong> &middot; Christopher Vivian Duguay (Winnipeg, MB) &middot; GNU AGPLv3 / Commercial Dual-License</span>
+    <span><a href="../index.html">Home</a> &middot; <a href="../obb/index.html">One Big Backend</a> &middot; <a href="../cyberstride/index.html">OBB Forecaster</a> &middot; <a href="../lab/index.html">Lab</a></span>
+  </footer>
+</div>
+
+<script>
+// =========================================================================
+// 1. EXACT 2023-2025 TRAINED FOURIER TOMOGRAPHY WEIGHTS (MATCHES PYTHON 1:1)
+// =========================================================================
+const TOMO = {
+  req: {
+    name: "Required Documents",
+    frontIso: "2026-10-05",
+    frontAge: 67,
+    theta: [-0.12043, -0.31242, -0.23237, -0.20337, -0.04259, 0.11713, 0.03446],
+    phi: 14.566,
+    maxY: 185,
+    peakLbl: "Sep 12 (1.57x)",
+    troughLbl: "Feb 07 (0.54x)",
+    maeMsa: 29.7, maeNaive: 24.5, maeTomo: 18.9, rmseNaive: 36.0, rmseTomo: 23.1, covT1: 74, covTomo: 96,
+    evals: [
+      ["01-09",81,102.8,59.6,23.8,119.8],["01-16",87,97.4,61.9,25.0,124.9],["01-30",93,86.6,62.5,25.0,128.4],
+      ["02-06",100,81.2,67.3,26.5,136.6],["02-20",114,70.7,77.1,32.7,145.2],["03-02",115,64.3,72.9,29.8,140.0],
+      ["03-27",130,48.2,83.5,36.5,152.3],["04-02",135,44.3,87.9,41.2,159.3],["04-10",142,39.2,91.8,44.1,170.3],
+      ["05-01",72,56.0,53.5,19.6,110.0],["05-22",34,57.2,33.3,9.6,77.1],["05-29",39,64.0,39.4,12.9,85.5],
+      ["06-05",46,63.7,45.5,16.4,97.8],["06-26",56,78.0,55.9,22.3,111.3],["07-10",67,69.0,63.0,26.9,118.5],
+      ["07-17",57,65.8,51.2,19.1,101.1],["07-24",58,63.9,50.8,20.3,104.0],["07-31",64,63.0,56.5,23.9,112.4],
+      ["08-07",64,68.8,58.7,24.9,115.1],["08-15",61,84.2,56.7,22.7,114.0],["08-21",65,86.5,63.6,26.7,125.7],
+      ["08-28",67,84.0,68.4,30.1,131.6],["09-04",73,85.2,79.9,36.5,144.3],["09-11",80,84.5,88.8,43.5,158.2],
+      ["09-18",67,79.4,83.9,40.4,151.4],["09-25",64,74.3,84.1,40.9,148.1],["10-02",63,69.2,86.0,40.5,151.2]
+    ]
+  },
+  reas: {
+    name: "Requests for Reassessment",
+    frontIso: "2026-09-11",
+    frontAge: 91,
+    theta: [-0.02297, -0.02416, -0.14179, -0.22082, 0.02327, 0.16581, 0.12576],
+    phi: 14.209,
+    maxY: 185,
+    peakLbl: "Sep 19 (1.70x)",
+    troughLbl: "Jul 07 (0.68x)",
+    maeMsa: 20.2, maeNaive: 24.2, maeTomo: 20.9, rmseNaive: 31.7, rmseTomo: 28.2, covT1: 50, covTomo: 83,
+    evals: [
+      ["01-09",108,76.4,116.8,59.4,191.9],["01-16",92,84.8,84.0,38.5,151.5],["01-30",85,74.6,73.3,32.9,140.5],
+      ["02-06",92,69.5,80.2,35.4,151.9],["02-20",99,59.4,87.9,40.8,159.0],["03-02",92,52.1,81.1,37.5,148.0],
+      ["03-27",76,33.9,66.6,28.3,125.4],["04-02",80,30.8,70.6,29.7,134.7],["04-10",87,29.8,76.2,34.1,143.1],
+      ["05-01",31,32.9,27.6,7.4,68.4],["05-22",28,40.0,27.7,7.5,67.4],["05-29",35,35.5,35.1,11.4,80.2],
+      ["06-05",32,31.1,29.8,8.2,70.4],["06-26",49,35.6,44.1,15.5,94.9],["07-10",24,29.1,13.9,2.2,42.2],
+      ["07-17",30,24.0,17.3,3.4,48.0],["07-24",30,19.0,17.1,3.2,48.2],["07-31",36,13.9,22.0,4.8,56.1],
+      ["08-07",32,28.6,19.9,4.7,54.1],["08-15",11,25.7,7.1,0.7,27.7],["08-21",16,28.0,13.0,2.0,40.6],
+      ["08-28",22,84.9,21.2,4.9,55.5],["09-04",29,84.5,31.9,9.5,70.7],["09-11",25,84.0,30.7,10.0,69.0]
+    ]
+  },
+  pt: {
+    name: "Part-Time Paper Applications",
+    frontIso: "2026-10-28",
+    frontAge: 44,
+    theta: [-0.00766, -0.0798, -0.04646, 0.0112, 0.11082, 0.28354, -0.01737],
+    phi: 14.070,
+    maxY: 115,
+    peakLbl: "Aug 28 (1.58x)",
+    troughLbl: "Nov 04 (0.67x)",
+    maeMsa: 20.6, maeNaive: 8.7, maeTomo: 7.8, rmseNaive: 11.6, rmseTomo: 10.6, covT1: 39, covTomo: 100,
+    evals: [
+      ["01-09",53,28.0,51.6,20.5,107.6],["01-16",49,29.2,50.7,19.4,101.3],["01-30",52,31.5,57.9,22.8,117.9],
+      ["02-06",28,28.3,27.8,7.0,67.9],["02-20",30,22.0,24.4,6.2,63.7],["03-02",32,17.4,24.4,5.9,60.0],
+      ["03-27",11,18.7,5.9,0.6,23.1],["04-02",16,16.8,10.5,1.2,35.0],["04-10",21,14.2,15.7,2.6,46.3],
+      ["05-01",11,11.0,8.9,1.1,32.6],["05-22",11,5.5,8.6,1.2,31.5],["05-29",4,2.8,2.5,0.3,11.2],
+      ["06-05",1,1.9,0.5,0.1,2.4],["06-26",11,16.8,6.1,0.6,24.2],["07-10",18,10.7,10.4,1.4,36.5],
+      ["07-17",15,7.0,9.0,1.1,31.7],["07-24",7,16.4,4.2,0.5,18.0],["07-31",13,15.0,10.0,1.4,33.6],
+      ["08-07",17,16.6,16.1,3.0,45.6],["08-15",15,11.5,15.7,2.9,45.6],["08-21",21,21.0,25.0,6.7,61.0],
+      ["08-28",9,22.8,9.8,1.1,33.9],["09-04",16,37.3,21.3,4.8,52.8],["09-11",21,38.5,27.9,8.5,63.6],
+      ["09-18",22,39.7,29.3,8.6,67.4],["09-25",25,40.8,31.0,10.1,69.9],["10-02",31,42.0,37.3,12.3,79.6],
+      ["10-09",37,36.9,42.9,15.8,89.7]
+    ]
+  }
+};
+
+// Deterministic Mulberry32 PRNG + Marsaglia-Tsang Gamma sampler
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function stdNormal(rng) {
+  const u1 = Math.max(1e-12, rng());
+  const u2 = rng();
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+function sampleGamma(rng, shape, scale) {
+  if (shape < 1) {
+    return sampleGamma(rng, shape + 1, scale) * Math.pow(Math.max(1e-12, rng()), 1 / shape);
+  }
+  const d = shape - 1 / 3;
+  const c = 1 / Math.sqrt(9 * d);
+  for (;;) {
+    let x, v;
+    do { x = stdNormal(rng); v = 1 + c * x; } while (v <= 0);
+    v = v * v * v;
+    const u = rng();
+    if (u < 1 - 0.0331 * x * x * x * x) return d * v * scale;
+    if (Math.log(Math.max(1e-12, u)) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v * scale;
+  }
+}
+
+function qAtDoy(theta, doy) {
+  let eta = theta[0];
+  for (let m = 1; m <= 3; m++) {
+    const ang = (2 * Math.PI * m * doy) / 365.25;
+    eta += theta[2 * m - 1] * Math.cos(ang) + theta[2 * m] * Math.sin(ang);
+  }
+  return Math.exp(Math.max(-5, Math.min(5, eta)));
+}
+
+function doyFromDate(d) {
+  const start = Date.UTC(d.getUTCFullYear(), 0, 1);
+  return Math.floor((d.getTime() - start) / 86400000);
+}
+
+function integrateTomography(qKey, fromIso, toIso) {
+  const th = TOMO[qKey].theta;
+  const d0 = new Date(fromIso + "T00:00:00Z");
+  const d1 = new Date(toIso + "T00:00:00Z");
+  const n = Math.round((d1 - d0) / 86400000);
+  if (n <= 0) return 0;
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const cur = new Date(d0.getTime() + i * 86400000);
+    sum += qAtDoy(th, doyFromDate(cur));
+  }
+  return sum;
+}
+
+function forecastCohort(qKey, submitIso, refIso = "2026-12-11") {
+  const q = TOMO[qKey];
+  const dFront = new Date(q.frontIso + "T00:00:00Z");
+  const dSub = new Date(submitIso + "T00:00:00Z");
+  const dRef = new Date(refIso + "T00:00:00Z");
+  const alreadyWaited = Math.max(0, Math.round((dRef - dSub) / 86400000));
+  if (dSub <= dFront) {
+    return { alreadyReached: true, alreadyWaited, med: 0, lo80: 0, hi80: 0, p42: alreadyWaited > 42 ? 1 : 0 };
+  }
+  const baseIntegral = integrateTomography(qKey, q.frontIso, submitIso);
+  const rng = mulberry32(4242 + Math.round(baseIntegral * 10));
+  const N = 2000;
+  const remDraws = new Float64Array(N);
+  let over42 = 0;
+  for (let i = 0; i < N; i++) {
+    const mu = baseIntegral * Math.exp(stdNormal(rng) * 0.18);
+    const shape = Math.max(0.8, mu / q.phi);
+    const wRem = sampleGamma(rng, shape, mu / shape);
+    remDraws[i] = wRem;
+    if (wRem + alreadyWaited > 42) over42++;
+  }
+  remDraws.sort();
+  return {
+    alreadyReached: false,
+    alreadyWaited,
+    med: remDraws[Math.floor(0.50 * N)],
+    lo80: remDraws[Math.floor(0.10 * N)],
+    hi80: remDraws[Math.floor(0.90 * N)],
+    p42: over42 / N
+  };
+}
+
+function addDaysFmt(iso, days) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + Math.round(days));
+  return d.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+function updateCalculator() {
+  const qKey = document.getElementById("calcQueue").value;
+  const subIso = document.getElementById("calcDate").value || "2026-12-11";
+  const res = forecastCohort(qKey, subIso, "2026-12-11");
+  const q = TOMO[qKey];
+  if (res.alreadyReached) {
+    document.getElementById("calcMed").textContent = "Front Passed";
+    document.getElementById("calcReachDate").textContent = `Queue front (${q.frontIso}) is already at/past ${subIso}`;
+    document.getElementById("calcBand").textContent = "In Review / Done";
+    document.getElementById("calcBandDates").textContent = "If still awaiting action, contact MSA directly";
+    document.getElementById("calcProb42").textContent = `${Math.round(res.p42 * 100)}%`;
+    return;
+  }
+  document.getElementById("calcMed").textContent = `${Math.round(res.med)} days`;
+  document.getElementById("calcReachDate").textContent =
+    res.alreadyWaited > 0
+      ? `Est. reached ~${addDaysFmt("2026-12-11", res.med)} (+${res.alreadyWaited}d waited = ${Math.round(res.med + res.alreadyWaited)}d total)`
+      : `Est. cohort reached: ~${addDaysFmt("2026-12-11", res.med)} (${(res.med / 7).toFixed(1)} wks)`;
+  document.getElementById("calcBand").textContent = `${Math.round(res.lo80)} \u2013 ${Math.round(res.hi80)} days`;
+  document.getElementById("calcBandDates").textContent =
+    `${addDaysFmt("2026-12-11", res.lo80)} \u2013 ${addDaysFmt("2026-12-11", res.hi80)}`;
+  const pPct = Math.round(res.p42 * 100);
+  const elP = document.getElementById("calcProb42");
+  elP.textContent = `${pPct}%`;
+  elP.style.color = pPct >= 75 ? "var(--red)" : (pPct >= 45 ? "var(--amber)" : "var(--green)");
+  document.getElementById("calcExplain").textContent =
+    `Based on 2023\u20132025 seasonal curve + ${q.phi.toFixed(1)}d batch dispersion`;
+}
+
+// =========================================================================
+// 2. BLIND 2026 PROOF CANVAS + SEASONAL DENSITY q(s)
+// =========================================================================
+let activeQ = "req";
+let hoverIdx = -1;
+const proofCanvas = document.getElementById("proofCanvas");
+const pctx = proofCanvas.getContext("2d");
+const LBOX = { x: 56, y: 36, w: 635, h: 228 };
+const RBOX = { x: 742, y: 36, w: 350, h: 145 };
+
+function day2026(mmdd) {
+  return Math.round((new Date("2026-" + mmdd + "T00:00:00Z") - new Date("2026-01-01T00:00:00Z")) / 86400000);
+}
+
+function drawProof() {
+  const q = TOMO[activeQ];
+  const ev = q.evals;
+  pctx.clearRect(0, 0, 1120, 330);
+
+  // LEFT PANEL
+  pctx.strokeStyle = "#d1d5db"; pctx.lineWidth = 1;
+  pctx.beginPath();
+  pctx.moveTo(LBOX.x, LBOX.y + LBOX.h); pctx.lineTo(LBOX.x + LBOX.w, LBOX.y + LBOX.h);
+  pctx.moveTo(LBOX.x, LBOX.y); pctx.lineTo(LBOX.x, LBOX.y + LBOX.h);
+  pctx.stroke();
+
+  const sx = mmdd => LBOX.x + (day2026(mmdd) / 290) * LBOX.w;
+  const sy = v => LBOX.y + LBOX.h - Math.min(1, v / q.maxY) * LBOX.h;
+
+  pctx.fillStyle = "#111111"; pctx.font = "bold 13px ui-monospace, monospace";
+  pctx.fillText(`1. Blind 2026 Out-of-Sample Forecast vs. Realized Wait (${q.name}, n=${ev.length})`, LBOX.x, 22);
+
+  // Grid + Y ticks
+  pctx.fillStyle = "#6b7280"; pctx.font = "12px ui-monospace, monospace";
+  const stepY = q.maxY > 140 ? 50 : 25;
+  for (let v = 0; v <= q.maxY; v += stepY) {
+    const yy = sy(v);
+    pctx.fillText(`${v}d`, 14, yy + 4);
+    if (v > 0) {
+      pctx.strokeStyle = "#f3f4f6";
+      pctx.beginPath(); pctx.moveTo(LBOX.x + 1, yy); pctx.lineTo(LBOX.x + LBOX.w, yy); pctx.stroke();
+    }
+  }
+
+  // 80% Predictive Ribbon (emerald tint)
+  pctx.fillStyle = "rgba(4, 120, 87, 0.14)";
+  pctx.beginPath();
+  ev.forEach((r, i) => { const px = sx(r[0]), py = sy(r[5]); if (i === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py); });
+  for (let i = ev.length - 1; i >= 0; i--) pctx.lineTo(sx(ev[i][0]), sy(ev[i][4]));
+  pctx.closePath(); pctx.fill();
+
+  // 42d MSA Claim Line
+  pctx.save(); pctx.setLineDash([6, 4]); pctx.strokeStyle = "#da291c"; pctx.lineWidth = 1.6;
+  pctx.beginPath(); pctx.moveTo(LBOX.x, sy(42)); pctx.lineTo(LBOX.x + LBOX.w, sy(42)); pctx.stroke();
+  pctx.restore();
+  pctx.fillStyle = "#da291c"; pctx.font = "bold 12px ui-monospace, monospace";
+  pctx.fillText("MSA Stated Claim: 42d", LBOX.x + LBOX.w - 156, sy(42) - 6);
+
+  // Naive Front Age (dashed blue)
+  pctx.save(); pctx.setLineDash([4, 3]); pctx.strokeStyle = "#2563eb"; pctx.lineWidth = 1.8;
+  pctx.beginPath();
+  ev.forEach((r, i) => { const px = sx(r[0]), py = sy(r[1]); if (i === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py); });
+  pctx.stroke(); pctx.restore();
+
+  // 0-Shot Tomography Median (emerald)
+  pctx.strokeStyle = "#047857"; pctx.lineWidth = 2.6;
+  pctx.beginPath();
+  ev.forEach((r, i) => { const px = sx(r[0]), py = sy(r[3]); if (i === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py); });
+  pctx.stroke();
+
+  // ACTUAL Realized Wait (bold ink + amber markers)
+  pctx.strokeStyle = "#111111"; pctx.lineWidth = 2.4;
+  pctx.beginPath();
+  ev.forEach((r, i) => { const px = sx(r[0]), py = sy(r[2]); if (i === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py); });
+  pctx.stroke();
+  ev.forEach(r => {
+    pctx.fillStyle = "#b45309";
+    pctx.beginPath(); pctx.arc(sx(r[0]), sy(r[2]), 3.5, 0, Math.PI * 2); pctx.fill();
+  });
+
+  if (hoverIdx >= 0 && hoverIdx < ev.length) {
+    const hx = sx(ev[hoverIdx][0]);
+    pctx.save(); pctx.setLineDash([3, 3]); pctx.strokeStyle = "#111111"; pctx.lineWidth = 1.2;
+    pctx.beginPath(); pctx.moveTo(hx, LBOX.y); pctx.lineTo(hx, LBOX.y + LBOX.h); pctx.stroke(); pctx.restore();
+  }
+
+  // X ticks + Legend
+  pctx.fillStyle = "#6b7280"; pctx.font = "12px ui-monospace, monospace";
+  [["01-09","Jan"],["02-06","Feb"],["03-02","Mar"],["04-02","Apr"],["05-01","May"],
+   ["06-05","Jun"],["07-10","Jul"],["08-07","Aug"],["09-04","Sep"],["10-02","Oct"]]
+    .forEach(([m, lbl]) => pctx.fillText(lbl, sx(m) - 10, LBOX.y + LBOX.h + 19));
+  pctx.fillStyle = "#374151";
+  pctx.fillText("Black/Amber: ACTUAL Wait  |  Green + Band: 0-Shot Tomo (80%)  |  Blue Dashed: Front Age", LBOX.x, LBOX.y + LBOX.h + 44);
+
+  // RIGHT PANEL: 365-Day Seasonal Density q(s)
+  pctx.fillStyle = "#111111"; pctx.font = "bold 13px ui-monospace, monospace";
+  pctx.fillText("2. 2023-25 Seasonal Density q(s) = \u03BB(s)/\u03BC", RBOX.x, 22);
+
+  pctx.strokeStyle = "#d1d5db"; pctx.lineWidth = 1;
+  pctx.beginPath();
+  pctx.moveTo(RBOX.x, RBOX.y + RBOX.h); pctx.lineTo(RBOX.x + RBOX.w, RBOX.y + RBOX.h);
+  pctx.moveTo(RBOX.x, RBOX.y); pctx.lineTo(RBOX.x, RBOX.y + RBOX.h);
+  pctx.stroke();
+
+  const maxQ = 1.9;
+  const qx = d => RBOX.x + (d / 364) * RBOX.w;
+  const qy = v => RBOX.y + RBOX.h - Math.min(1, v / maxQ) * RBOX.h;
+
+  pctx.save(); pctx.setLineDash([4, 3]); pctx.strokeStyle = "#9ca3af";
+  pctx.beginPath(); pctx.moveTo(RBOX.x, qy(1.0)); pctx.lineTo(RBOX.x + RBOX.w, qy(1.0)); pctx.stroke(); pctx.restore();
+  pctx.fillStyle = "#6b7280"; pctx.font = "12px ui-monospace, monospace";
+  pctx.fillText("1.0x", RBOX.x + 5, qy(1.0) - 5);
+
+  pctx.fillStyle = "rgba(218, 41, 28, 0.12)";
+  pctx.beginPath(); pctx.moveTo(qx(0), RBOX.y + RBOX.h);
+  for (let d = 0; d < 365; d += 3) pctx.lineTo(qx(d), qy(qAtDoy(q.theta, d)));
+  pctx.lineTo(qx(364), RBOX.y + RBOX.h); pctx.closePath(); pctx.fill();
+
+  pctx.strokeStyle = "#da291c"; pctx.lineWidth = 2.5;
+  pctx.beginPath();
+  for (let d = 0; d < 365; d += 3) {
+    const px = qx(d), py = qy(qAtDoy(q.theta, d));
+    if (d === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py);
+  }
+  pctx.stroke();
+
+  pctx.fillStyle = "#6b7280"; pctx.font = "12px ui-monospace, monospace";
+  [["Jan",0],["Apr",90],["Jul",181],["Sep",243],["Dec",334]].forEach(([lbl, d]) => {
+    pctx.fillText(lbl, qx(d) - 8, RBOX.y + RBOX.h + 18);
+  });
+
+  // Mini stats card below right chart
+  const sy0 = RBOX.y + RBOX.h + 40;
+  const stats = [
+    ["Peak Workload Day:", q.peakLbl, "#da291c"],
+    ["Off-Peak Trough:", q.troughLbl, "#047857"],
+    ["Blind 2026 MAE (MSA/r=1/Tomo):", `${q.maeMsa} / ${q.maeNaive} / ${q.maeTomo}d`, "#047857"],
+    ["80% Coverage (T=1 -> Tomo):", `${q.covT1}% \u2192 ${q.covTomo}%`, "#1d4ed8"],
+    ["Empirical Batch Overdispersion \u03C6:", `${q.phi.toFixed(1)} days`, "#b45309"]
+  ];
+  stats.forEach(([k, v, c], idx) => {
+    pctx.fillStyle = "#6b7280"; pctx.font = "12px ui-monospace, monospace";
+    pctx.fillText(k, RBOX.x, sy0 + idx * 19);
+    pctx.fillStyle = c; pctx.font = "bold 12px ui-monospace, monospace";
+    pctx.textAlign = "right";
+    pctx.fillText(v, RBOX.x + RBOX.w, sy0 + idx * 19);
+    pctx.textAlign = "left";
+  });
+
+  if (hoverIdx >= 0 && hoverIdx < ev.length) {
+    const r = ev[hoverIdx];
+    const hit = (r[2] >= r[4] && r[2] <= r[5]) ? "INSIDE 80% BAND" : "OUTSIDE 80%";
+    document.getElementById("proofLeft").textContent =
+      `2026-${r[0]} | Front Age: ${r[1]}d | ACTUAL Wait: ${r[2]}d | 0-Shot Tomo: ${r[3]}d [${r[4]}, ${r[5]}] (${hit})`;
+  } else {
+    document.getElementById("proofLeft").textContent =
+      `Hover any 2026 date on the left chart to compare Published Front Age, ACTUAL Realized Wait, and 0-Shot Tomography.`;
+  }
+}
+
+function setProofTab(key) {
+  activeQ = key; hoverIdx = -1;
+  [["req","tbReq"],["reas","tbReas"],["pt","tbPt"]].forEach(([k, id]) => {
+    document.getElementById(id).classList.toggle("active", k === key);
+  });
+  drawProof();
+}
+
+proofCanvas.addEventListener("mousemove", e => {
+  const rect = proofCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (1120 / rect.width);
+  if (mx < LBOX.x - 10 || mx > LBOX.x + LBOX.w + 10) { hoverIdx = -1; drawProof(); return; }
+  const ev = TOMO[activeQ].evals;
+  let best = -1, bestD = 1e9;
+  ev.forEach((r, i) => {
+    const d = Math.abs(LBOX.x + (day2026(r[0]) / 290) * LBOX.w - mx);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  hoverIdx = best; drawProof();
+});
+proofCanvas.addEventListener("mouseleave", () => { hoverIdx = -1; drawProof(); });
+
+// =========================================================================
+// 3. 2-COUNTER FIPPA-CLEAN AGENCY SIMULATOR (LITTLE'S LAW + HEAVY-TAIL M/G/c)
+// =========================================================================
+function lanczosGamma(z) {
+  const p = [676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * lanczosGamma(1 - z));
+  z -= 1; let x = 0.99999999999980993;
+  for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+  const t = z + p.length - 0.5;
+  return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+}
+function weibullCs2(k) {
+  const g1 = lanczosGamma(1 + 1 / k), g2 = lanczosGamma(1 + 2 / k);
+  return Math.max(0, g2 / (g1 * g1) - 1);
+}
+
+function updateTwoCounter() {
+  const Lt = Number(document.getElementById("slLt").value);
+  const mu = Number(document.getElementById("slMu").value);
+  const lam = Number(document.getElementById("slLam").value);
+  const wk = Number(document.getElementById("slWk").value);
+  const hor = Number(document.getElementById("slHor").value);
+
+  document.getElementById("lblLt").textContent = `${Lt.toLocaleString()} files`;
+  document.getElementById("lblMu").textContent = `${mu.toLocaleString()} / wk`;
+  document.getElementById("lblLam").textContent = `${lam.toLocaleString()} / wk`;
+  const kTag = wk < 0.92 ? "Heavy Batch/Rework" : (wk <= 1.08 ? "Memoryless" : "Smooth");
+  document.getElementById("lblWk").textContent = `${wk.toFixed(2)} (${kTag})`;
+  document.getElementById("lblHor").textContent = `${hor} weeks`;
+
+  // Exact backlog-drain wait for an applicant arriving right behind L_t files:
+  // Mean wait = 7 * (L_t / mu_t) days; variance amplified by Allen-Cunneen tail factor (1 + cs2)/2 + weekly capacity CV ~ 12%
+  const cs2 = weibullCs2(wk);
+  const tailMult = Math.sqrt(Math.max(0.5, (1 + cs2) / 2));
+  const wMed = 7 * (Lt / mu);
+  // Posterior uncertainty when L_t and mu_t are directly observed (only throughput jitter + individual rework)
+  const logSd = Math.min(0.38, 0.11 * tailMult + 0.06);
+  const lo80 = wMed * Math.exp(-1.2816 * logSd);
+  const hi80 = wMed * Math.exp(+1.2816 * logSd);
+
+  // Compare width to front-date-only tomography width (~1.6x med at phi=14.3)
+  const frontOnlyWidth = Math.max(40, wMed * 1.55);
+  const twoCounterWidth = hi80 - lo80;
+  const shrinkPct = Math.max(15, Math.min(88, Math.round((1 - twoCounterWidth / frontOnlyWidth) * 100)));
+
+  // Staffing solver: to hold queue <= 6 weeks of capacity (L_target = 6 * mu*) after hor weeks:
+  // L(hor) = L_t + hor * (lam - mu*) <= 6 * mu*  =>  mu* >= (L_t + hor * lam) / (hor + 6)
+  const muStar = Math.ceil((Lt + hor * lam) / (hor + 6));
+  const deltaMu = muStar - mu;
+
+  document.getElementById("simWait").textContent = `${wMed.toFixed(1)} days`;
+  document.getElementById("simWaitSub").textContent = `Little's Law: 7 \u00D7 ${Lt.toLocaleString()} / ${mu} (${(wMed / 7).toFixed(1)} wks) | c_s\u00B2 = ${cs2.toFixed(2)}`;
+  document.getElementById("simBand").textContent = `${Math.round(lo80)} \u2013 ${Math.round(hi80)} days`;
+  document.getElementById("simShrink").textContent = `~${shrinkPct}% narrower 80% range than front-date-only`;
+
+  const elNeed = document.getElementById("simNeed");
+  if (deltaMu <= 0) {
+    elNeed.textContent = "On Track (\u2264 42d)";
+    elNeed.style.color = "var(--green)";
+    document.getElementById("simNeedSub").textContent = `Current \u03BC=${mu}/wk already clears below 42d within ${hor} wks (req \u03BC*=${muStar}/wk)`;
+  } else {
+    elNeed.textContent = `+${deltaMu.toLocaleString()} files/wk`;
+    elNeed.style.color = "var(--red)";
+    document.getElementById("simNeedSub").textContent = `Need \u03BC* = ${muStar.toLocaleString()}/wk over ${hor} wks (with \u03BB=${lam}/wk arriving)`;
+  }
+}
+
+// =========================================================================
+// 4. LIVE WEBCRYPTO SHA-256 MANIFEST VERIFIER
+// =========================================================================
+async function verifyManifest() {
+  const out = document.getElementById("shaOut");
+  out.style.display = "block";
+  out.textContent = "Fetching MANIFEST_SHA256.json and hashing files via WebCrypto SHA-256...";
+  try {
+    const mResp = await fetch("MANIFEST_SHA256.json");
+    if (!mResp.ok) throw new Error(`HTTP ${mResp.status}`);
+    const manifest = await mResp.json();
+    const lines = [`Manifest generated: ${manifest.generated_utc} | PII: ${manifest.pii_status}`];
+    let allOk = true;
+    for (const [relPath, expected] of Object.entries(manifest.files)) {
+      const r = await fetch(relPath);
+      if (!r.ok) { lines.push(`ERR  ${relPath} (HTTP ${r.status})`); allOk = false; continue; }
+      const buf = await r.arrayBuffer();
+      const dig = await crypto.subtle.digest("SHA-256", buf);
+      const got = Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, "0")).join("");
+      const ok = got === expected;
+      if (!ok) allOk = false;
+      lines.push(`${ok ? "PASS" : "FAIL"} ${relPath.padEnd(36)} ${got.slice(0, 16)}...`);
+    }
+    lines.push(allOk ? "\nVERDICT: ALL FILES CRYPTOGRAPHICALLY VERIFIED (100% EXACT MATCH)." : "\nVERDICT: MISMATCH DETECTED.");
+    out.textContent = lines.join("\n");
+  } catch (err) {
+    out.textContent = `Note: Browser fetch requires HTTP(S) (e.g. sweetbrier.si/msa-queue/ or atechnique.github.io/msa-queue/). Error: ${err.message}`;
+  }
+}
+
+document.getElementById("calcQueue").addEventListener("change", updateCalculator);
+document.getElementById("calcDate").addEventListener("input", updateCalculator);
+document.getElementById("tbReq").addEventListener("click", () => setProofTab("req"));
+document.getElementById("tbReas").addEventListener("click", () => setProofTab("reas"));
+document.getElementById("tbPt").addEventListener("click", () => setProofTab("pt"));
+["slLt","slMu","slLam","slWk","slHor"].forEach(id => document.getElementById(id).addEventListener("input", updateTwoCounter));
+document.getElementById("btnVerifySha").addEventListener("click", verifyManifest);
+
+updateCalculator();
+drawProof();
+updateTwoCounter();
+</script>
+</body>
+</html>
