@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#ffffff"/>
+  <text x="80" y="240" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="150" font-weight="700" fill="#111111" letter-spacing="-4">one</text>
+  <rect x="70" y="280" width="660" height="230" fill="#da291c"/>
+  <text x="400" y="465" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="210" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="-6">BIG!</text>
+  <text x="80" y="660" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="130" font-weight="700" fill="#111111" letter-spacing="-4">backend</text>
+  <rect x="80" y="700" width="640" height="14" fill="#111111"/>
+</svg>

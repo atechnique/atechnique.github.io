@@ -138,8 +138,8 @@
     </summary>
     <div class="grid3" style="margin-top:12px">
       <div style="background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 14px">
-        <div style="font-weight:700;font-size:13px;margin-bottom:4px;color:var(--txt)">1. Harrison &amp; Stevens (1976) 5-Regime Filter</div>
-        <div class="small">Runs five parallel Bayesian Dynamic Linear Models (<code>steady</code>, <code>linear_trend</code>, <code>exponential</code> with scale-invariant Lebesgue log-Jacobian <code>-&ln; y</code>, <code>step_change</code>, and high-variance <code>transient</code>) with a 12-day rolling evidence memory (<code>0.92</code>).</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;color:var(--txt)">1. Harrison &amp; Stevens (1971 / 1976) 5-Regime Filter</div>
+        <div class="small">Runs five parallel Bayesian Dynamic Linear Models (<code>steady</code>, <code>linear_trend</code>, <code>exponential</code> with scale-invariant Lebesgue log-Jacobian <code>-ln(y)</code>, <code>step_change</code>, and high-variance <code>transient</code>) with a 12-day rolling evidence memory (<code>0.92</code>).</div>
       </div>
       <div style="background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 14px">
         <div style="font-weight:700;font-size:13px;margin-bottom:4px;color:var(--txt)">2. Max-Plus (Viterbi) Changepoints</div>
@@ -149,6 +149,36 @@
         <div style="font-weight:700;font-size:13px;margin-bottom:4px;color:var(--txt)">3. Stafford Beer&rsquo;s 1972 Shopfloor Ethos</div>
         <div class="small">Inspired by the 1972 <em>Cyberstride</em> statistical suite built by British statisticians and Stafford Beer: give local operators immediate private early warnings (<em>algedonic</em> 3-day self-solve window) instead of cloud surveillance.</div>
       </div>
+    </div>
+
+    <div style="margin-top:12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:var(--accent)">Primary Literature &amp; Mathematical Provenance</div>
+      <ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+        <li>
+          <strong>Original 1971 Paper (Adapted by the 1972 Cyberstride Team):</strong>
+          Harrison, P. J., &amp; Stevens, C. F. (1971). <em>A Bayesian Approach to Short-term Forecasting.</em>
+          <strong>Operational Research Quarterly</strong>, 22(4), 341&ndash;362.
+          <a href="https://doi.org/10.1057/jors.1971.78" target="_blank" rel="noopener" style="color:var(--cyan)">DOI: 10.1057/jors.1971.78</a>
+          &mdash; discovered during Project Cybersyn&rsquo;s late-1971 literature review and adapted directly into Cyberstride&rsquo;s multi-state filter.
+        </li>
+        <li>
+          <strong>1976 Formal Multi-Process DLM Framework:</strong>
+          Harrison, P. J., &amp; Stevens, C. F. (1976). <em>Bayesian Forecasting (with discussion).</em>
+          <strong>Journal of the Royal Statistical Society: Series B (Methodological)</strong>, 38(3), 205&ndash;247.
+          <a href="https://academic.oup.com/jrsssb/article/38/3/205/7027485" target="_blank" rel="noopener" style="color:var(--cyan)">Oxford Academic (DOI: 10.1111/j.2517-6161.1976.tb01586.x)</a>
+          &mdash; generalizes the 1971 algorithm into the full multi-process Dynamic Linear Model formulation used above.
+        </li>
+        <li>
+          <strong>Primary Cybernetic Source:</strong>
+          Beer, S. (1973). <em>Fanfare for Effective Freedom: Cybernetic Praxis in Government</em> (Richard Goodman Memorial Lecture, Brighton Polytechnic, Feb 14, 1973)
+          &mdash; explicitly cites Harrison &amp; Stevens (1971) alongside the Triple Index (<em>Actuality / Capability / Potentiality</em>) as the engine behind Cyberstride&rsquo;s local-autonomy alerts.
+        </li>
+        <li>
+          <strong>Historical Account:</strong>
+          Medina, E. (2011). <em>Cybernetic Revolutionaries: Technology and Politics in Allende&rsquo;s Chile.</em> MIT Press
+          &mdash; Chapter 3 documents how Alan Dunsmuir and the British/Chilean team built Cyberstride directly from the Dec 1971 paper.
+        </li>
+      </ul>
     </div>
   </details>
 </div>

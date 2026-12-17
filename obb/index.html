@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (A Technique / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>one BIG! backend — Shared Co-op, Civic &amp; Independent Shop Infrastructure | uh-oh! TECHNIQUE</title>
+<meta name="description" content="The chains have backends. Now the little guys do too. Member-owned GNU AGPLv3 operational infrastructure for co-ops, food hubs, small shops, parishes, and civic leaders—with Eleven-Entry Bookkeeping, NIIS X-Road 7.8.3, and 1-Click Semantic Git Undo."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --red: #da291c;
+    --red-dark: #b31d12;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* TOP SWISS BAR (MATCHING A TECHNIQUE ROOT) */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .brand-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    font-size: 13.2px;
+    font-weight: 600;
+  }
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--red); }
+  .nav-cta {
+    padding: 7px 13px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+  .nav-cta:hover { background: var(--red); }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px 76px; }
+
+  /* LOGO-FIRST SWISS HERO */
+  .hero {
+    padding: 34px 0 32px;
+    border-bottom: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 32px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; }
+  }
+  .hero-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .obb-logo-frame {
+    width: 132px;
+    height: 132px;
+    flex-shrink: 0;
+    border: 2px solid var(--ink);
+    background: #ffffff;
+    display: block;
+    transition: transform 0.12s;
+  }
+  .obb-logo-frame:hover { transform: translateY(-2px); }
+  .obb-logo-frame img { width: 100%; height: 100%; display: block; }
+  .motto-kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--red);
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 33px;
+    line-height: 1.13;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+  }
+  .hero h1 em { font-style: normal; color: var(--red); }
+  .byline {
+    font-family: var(--mono);
+    font-size: 12.2px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .byline strong { color: var(--ink); }
+  .lead {
+    margin: 0 0 18px;
+    font-size: 15.2px;
+    color: var(--ink-soft);
+    max-width: 640px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 13px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 12.8px;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: background 0.14s, border-color 0.14s, transform 0.1s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-red { background: var(--red); color: #ffffff; }
+  .btn-red:hover { background: var(--red-dark); }
+  .btn-ink { background: var(--ink); color: #ffffff; }
+  .btn-ink:hover { background: #262626; }
+  .btn-green { background: var(--green); color: #ffffff; }
+  .btn-green:hover { background: #065f46; }
+  .btn-outline { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+  .btn-outline:hover { border-color: var(--ink); }
+
+  .hero-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+  .hero-box-q {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .hero-box h2 {
+    margin: 0 0 8px;
+    font-size: 19.5px;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+  .hero-box p {
+    margin: 0 0 10px;
+    font-size: 13.8px;
+    color: var(--ink-soft);
+  }
+  .facts-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-soft);
+  }
+  .pill strong { color: var(--ink); }
+
+  /* KPI RIBBON */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 26px 0;
+  }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ink);
+    border-radius: 9px;
+    padding: 15px 17px;
+  }
+  .kpi-card.red-top { border-top-color: var(--red); }
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 10.8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin: 4px 0 5px;
+    color: var(--ink);
+  }
+  .kpi-val.red { color: var(--red); }
+  .kpi-val.green { color: var(--green); }
+  .kpi-desc { font-size: 12.6px; color: var(--ink-soft); line-height: 1.45; }
+
+  /* SECTION HEADERS */
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+    margin: 34px 0 18px;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .sec-head span {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* STUDIO VIDEO + ARCHITECTURE GRID */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 18px;
+    margin-bottom: 26px;
+  }
+  @media (max-width: 900px) { .studio-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .panel-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  .panel h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink); letter-spacing: -0.01em; }
+  .panel p { margin: 0 0 12px; font-size: 13.6px; color: var(--ink-soft); }
+  .lens-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* 6 LIVE MODULES GRID */
+  .mod-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  @media (max-width: 980px) { .mod-grid { grid-template-columns: 1fr; } }
+  .mod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ink);
+    border-radius: 11px;
+    padding: 20px 21px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mod-card.red-top { border-top-color: var(--red); }
+  .mod-card.green-top { border-top-color: var(--green); }
+  .mod-tag {
+    font-family: var(--mono);
+    font-size: 10.8px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  .mod-tag.green { color: var(--green); }
+  .mod-tag.ink { color: var(--ink); }
+  .mod-card h3 { margin: 0 0 8px; font-size: 17.5px; color: var(--ink); line-height: 1.25; }
+  .mod-card p { margin: 0 0 11px; font-size: 13.5px; color: var(--ink-soft); }
+  .mod-card ul { margin: 0 0 15px 18px; padding: 0; font-size: 12.8px; color: var(--ink-soft); }
+  .mod-card li { margin-bottom: 5px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .alert-strip {
+    margin: 24px 0;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--red-tint);
+    border: 1.5px solid var(--red-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .alert-strip h3 { margin: 0 0 5px; font-size: 18px; color: var(--ink); }
+  .alert-strip p { margin: 0; font-size: 13.8px; color: var(--ink-soft); max-width: 720px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 11.8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  footer a { color: var(--ink); text-decoration: none; font-weight: 700; }
+  footer a:hover { color: var(--red); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-mini" href="../index.html">
+      <span class="brand-dot">A</span>
+      <span>uh-oh! <span style="color:#6b7280;font-weight:600;letter-spacing:0.12em;">TECHNIQUE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a class="active" href="./index.html">One Big Backend</a>
+      <a href="../cyberstride/index.html">Cyberstride</a>
+      <a href="../consortium/index.html">Consortium</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="https://sweetbrier.si/xroad/">X-Road 7.8.3</a>
+      <a class="nav-cta" href="https://sweetbrier.si/directory">Master Directory</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGO-FIRST SWISS HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-brand-row">
+        <a class="obb-logo-frame" href="./media/one-big-backend-logo.png" target="_blank" title="Download 1600x1600 PNG logo">
+          <img src="./media/one-big-backend-logo.svg" alt="one BIG! backend logo"/>
+        </a>
+        <div style="flex:1;min-width:240px;">
+          <div class="motto-kicker">One Big Backend &times; Eleven-Entry Bookkeeping &bull; GNU AGPLv3</div>
+          <h1>The Chains Have Backends. <em>Now the Little Guys Do Too.</em></h1>
+          <p class="byline">
+            Architect: <strong>Christopher Duguay</strong> &bull; Winnipeg, Manitoba &bull;
+            <a href="./media/one-big-backend-logo.svg" download style="color:var(--red);font-weight:700;text-decoration:none;">SVG</a> /
+            <a href="./media/one-big-backend-logo.png" download style="color:var(--ink);font-weight:700;text-decoration:none;">1600px PNG</a>
+          </p>
+        </div>
+      </div>
+
+      <p class="lead">
+        A tailor spends hours chasing grant paperwork instead of cutting cloth. A community kitchen has 40 surplus loaves while another kitchen eight blocks away buys bread at retail. Independent shops, co-ops, and nonprofits get bled dry renting disconnected foreign SaaS subscriptions with no Undo button. <strong>One Big Backend (OBB)</strong> is shared, member-owned operational infrastructure anchored by <strong>Eleven-Entry Bookkeeping (<code>/11d</code>)</strong>, <strong>NIIS X-Road 7.8.3</strong>, and <strong>1-Click Semantic Git Undo</strong> on everything.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-red" href="https://obb.sweetbrier.si/tour?lens=civic">Launch 6-Min Civic Tour &rarr;</a>
+        <a class="btn btn-ink" href="https://sweetbrier.si/obb/foodbank/">18-Org Winnipeg Food Hub &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/xroad/">Live X-Road 7.8.3 Sandbox</a>
+        <a class="btn btn-outline" href="../cyberstride/index.html">1972 Cyberstride Radar</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/11d">Eleven-Entry (/11d)</a>
+      </div>
+    </div>
+
+    <aside class="hero-box">
+      <div class="hero-box-q">Core Invariant</div>
+      <h2>&ldquo;Every Mistake Is a Commit Away From Gone.&rdquo;</h2>
+      <p>
+        Zero central cloud honeypot. Zero resident PII. Every shop, kitchen, or parish owns its own SQLite WAL ledger, can undo accidental overwrites in one click, and exchanges signed records peer-to-peer over X-Road.
+      </p>
+      <div class="facts-mini">
+        <span class="pill"><strong>10</strong> Live Modules</span>
+        <span class="pill"><strong>18</strong> Winnipeg Orgs</span>
+        <span class="pill"><strong>0 B</strong> Resident PII</span>
+        <span class="pill"><strong>GNU AGPLv3</strong> Public Good</span>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 4-STAT SWISS KPI RIBBON -->
+  <section class="kpi-grid">
+    <div class="kpi-card red-top">
+      <div class="kpi-label">Live Interactive Suite</div>
+      <div class="kpi-val red">10 MODULES</div>
+      <div class="kpi-desc">Food Bank, Grants, Scheduler, Universal Undo, Parish Library, K–8 Safety Floor, TWIFT, 7D Escrow, Bayesian Queue &amp; People&rsquo;s Aladdin.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Winnipeg Food Network</div>
+      <div class="kpi-val">18 ORGS</div>
+      <div class="kpi-desc">8 meal programs (103 services/wk), Harvest Manitoba hub, and 9 gurdwara langar kitchens with counts-only privacy.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Accounting &amp; Protocol Spine</div>
+      <div class="kpi-val">11 ENTRIES</div>
+      <div class="kpi-desc">Every entry locks Magnitude, Provenance, Author, Reason, Consent, Pinned Definitions, and Axis 3 Forgiveness—ready for X-Road + FIPS 205.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Zero-Lock-In Storage</div>
+      <div class="kpi-val green">SQLITE WAL</div>
+      <div class="kpi-desc">Write-Ahead Logging (<code>WAL</code>) + 30s busy timeout across all 6 multi-tenant SQLite databases—single-file backups, instant local ownership.</div>
+    </div>
+  </section>
+
+  <!-- STUDIO EXPLAINER VIDEO + ARCHITECTURE DIAGRAM -->
+  <div class="sec-head">
+    <h2>1. Watch First (79s) &amp; System Architecture</h2>
+    <span>Static CDN Media &bull; Works 24/7 on atechnique.github.io/obb/ &amp; sweetbrier.si/obb</span>
+  </div>
+
+  <section class="studio-grid">
+    <div class="panel">
+      <div class="panel-kicker">Pre-Flight &bull; 79-Second Studio Explainer Video</div>
+      <h3>&ldquo;Every Mistake Is a Commit Away From Gone&rdquo;</h3>
+      <p>
+        Quick walkthrough showing how One Big Backend replaces fragmented SaaS bloat with shared Winnipeg co-op infrastructure, 11-Entry Bookkeeping, and 1-Click Semantic Undo.
+      </p>
+      <video controls preload="metadata" poster="./media/one-big-backend-architecture.jpg" style="width:100%;max-height:390px;border-radius:8px;background:#111;border:1.5px solid var(--ink);">
+        <source src="./media/one-big-backend-explained.mp4" type="video/mp4"/>
+        Direct MP4 stream: <a href="./media/one-big-backend-explained.mp4">Download 79-second explainer (.mp4)</a>.
+      </video>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div class="panel-kicker">Full System Architecture &bull; 4 Guided Presenter Lenses</div>
+        <h3>Architecture Poster &amp; Audience Tours</h3>
+        <p>
+          Click the poster to open full-screen, or launch any of the 4 guided lenses on <code>obb.sweetbrier.si/tour</code>:
+        </p>
+        <a href="./media/one-big-backend-architecture.jpg" target="_blank">
+          <img src="./media/one-big-backend-architecture.jpg" alt="One Big Backend System Architecture Diagram" style="width:100%;border-radius:8px;border:1.5px solid var(--border-strong);display:block;"/>
+        </a>
+      </div>
+      <div class="lens-grid">
+        <a class="btn btn-red" style="justify-content:center;font-size:11.8px;" href="https://obb.sweetbrier.si/tour?lens=civic">1. Civic &amp; Mayor</a>
+        <a class="btn btn-ink" style="justify-content:center;font-size:11.8px;" href="https://obb.sweetbrier.si/tour?lens=planner">2. Financial Planner</a>
+        <a class="btn btn-green" style="justify-content:center;font-size:11.8px;" href="https://obb.sweetbrier.si/tour?lens=food">3. Food &amp; Langar</a>
+        <a class="btn btn-outline" style="justify-content:center;font-size:11.8px;" href="https://obb.sweetbrier.si/tour?lens=walkin">4. 90s Shop Walk-In</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 LIVE INTERACTIVE MULTI-TENANT MODULES -->
+  <div class="sec-head">
+    <h2>2. Six Live Multi-Tenant Co-op &amp; Civic Modules</h2>
+    <span>Hosted live on sweetbrier.si/obb/* (SQLite WAL + 1-Click Git Undo)</span>
+  </div>
+
+  <section class="mod-grid">
+    <!-- MODULE 1 -->
+    <div class="mod-card green-top">
+      <div>
+        <div class="mod-tag green">Module 1 &bull; Surplus Routing &amp; Gap Matrix</div>
+        <h3>Winnipeg 18-Org Food-Bank &amp; Langar Hub</h3>
+        <p>
+          Winnipeg doesn&rsquo;t have a charity food shortage&mdash;it has a <strong>coordination gap</strong>. Connects 18 organizations on one shared calendar and same-day surplus/needs board with 1-Click Git Undo.
+        </p>
+        <ul>
+          <li><strong>18 Seeded Orgs:</strong> Harvest Manitoba, Agape Table, Oak Table, Siloam, Main Street Project, UGM, Salvation Army, NorWest &amp; 9 Gurdwara Langar kitchens.</li>
+          <li><strong>Epistemic Honesty:</strong> Surfaces Tue/Thu hamper bottlenecks and <code>confirmed=0</code> schedules without fabricating hours.</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-green" href="https://sweetbrier.si/obb/foodbank/">Open Food Hub &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/foodbank/gaps">Gap Matrix</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/foodbank/board">Surplus Board</a>
+      </div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div class="mod-card red-top">
+      <div>
+        <div class="mod-tag">Module 2 &bull; Trades &amp; Kitchen Grant Pipeline</div>
+        <h3>Co-op Grant Pipeline &amp; Section Undo</h3>
+        <p>
+          Built for independent trades, tailors, unions (CUPE 3909), and community kitchens so small shops never miss a grant deadline or lose a draft the night before submission.
+        </p>
+        <ul>
+          <li><strong>Seeded Tenants:</strong> Portage / Academy Tailor Co-op (apprenticeships, industrial steam-press grants) &amp; Community Kitchen.</li>
+          <li><strong>30 / 7 / 1-Day Deadline Radar</strong> + reusable boilerplates + 1-Click Git Undo on every section edit.</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-red" href="https://sweetbrier.si/obb/grants/t/1/opps">Tailor Grant Pipeline &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/grants/t/1/apps/1">Drafter + Undo</a>
+      </div>
+    </div>
+
+    <!-- MODULE 3 -->
+    <div class="mod-card">
+      <div>
+        <div class="mod-tag ink">Module 3 &bull; Bill 56 &amp; Bayesian M/G/c Scheduler</div>
+        <h3>Co-op Shift Scheduler &amp; Rush Forecaster</h3>
+        <p>
+          The 10-second walk-in demo for coffee shops and diners: wipe the week&rsquo;s shifts, watch Bill 56 &amp; rush alarms trigger, and snap every shift back in 1 click.
+        </p>
+        <ul>
+          <li><strong>Demo Logins (<code>demo-pass</code>):</strong> <code>littlesister</code> (Little Sister Coffee), <code>degrees</code> (UMSU Degrees Diner), <code>marleen</code> (Big Buds).</li>
+          <li><strong>Bayesian M/G/c Auto-Staffing (<code>c*</code>)</strong> for heavy-tailed espresso and lunch rushes.</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-ink" href="https://sweetbrier.si/obb/scheduling/shop/3/schedule">Little Sister Scheduler &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/scheduling/shop/3/forecast">Bayesian Forecast</a>
+      </div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div class="mod-card red-top">
+      <div>
+        <div class="mod-tag">Module 4 &bull; Spreadsheet &amp; Ontology Time Machine</div>
+        <h3>The Universal Undo Button</h3>
+        <p>
+          <em>&ldquo;Everyone gets an ontology. Everyone gets an undo button for their ontology.&rdquo;</em> Catches when an AI agent or late-night edit clobbers <code>=Qty*UnitCost</code> or an LGCA/OBO invariant.
+        </p>
+        <ul>
+          <li><strong>6 Live Workspaces:</strong> Portage Tailor Formulas, Co-op 3-Way Merge, Weed Store LGCA Ontology, Palantir AIP, Winnipeg NML (GenEpiO/FoodOn), and KùzuDB Cypher Rollback.</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-red" href="https://sweetbrier.si/obb/undo/ds/1">Tailor Formula Undo &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/undo/ds/3">Ontology Demo</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/undo/canadian-ontologies">Canadian Ontologies</a>
+      </div>
+    </div>
+
+    <!-- MODULE 5 -->
+    <div class="mod-card green-top">
+      <div>
+        <div class="mod-tag green">Module 5 &bull; Jesuit &amp; Parish Corridor</div>
+        <h3>St. Ignatius &amp; St. Paul&rsquo;s Lending Library</h3>
+        <p>
+          <em>&ldquo;Software should work a little more like Catholic Grace and a little less like Calvinism.&rdquo;</em> Rescues parish catalogs from legacy CMS HTTP 500 bit-rot with single-file SQLite + Git Undo.
+        </p>
+        <ul>
+          <li><strong>3 Seeded Libraries:</strong> St. Ignatius Spiritual Education Centre (925 Jessie Ave), Holy Rosary (510 River Ave), and St. Paul&rsquo;s College (U of M).</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-green" href="https://sweetbrier.si/obb/library/lib/1">St. Ignatius Library &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/library/lib/1/embed">Bit-Rot Rescue</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/library/lib/3">St. Paul&rsquo;s</a>
+      </div>
+    </div>
+
+    <!-- MODULE 6 -->
+    <div class="mod-card">
+      <div>
+        <div class="mod-tag ink">Module 6 &bull; Zero-PII K–8 Safety Floor</div>
+        <h3>K–8 Threat Recognition &amp; Family Floor</h3>
+        <p>
+          100% parent-auditable behavioural threat recognition (Safe Surprises vs. Unsafe Secrets, Manipulation Traps) + Parent Dinner-Table Scripts with zero student PII.
+        </p>
+        <ul>
+          <li><strong>Manitoba Catholic Schools &amp; Winnipeg Public School Divisions</strong> boards with SHA-256 curriculum seals and 1-Click Parent/Trustee Undo.</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-ink" href="https://sweetbrier.si/obb/safety/board/1">Catholic Schools Floor &rarr;</a>
+        <a class="btn btn-outline" href="https://sweetbrier.si/obb/safety/board/2">Public Divisions</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROTOCOL, CYBERSTRIDE & CIVIC FINTECH RUNWAY -->
+  <div class="sec-head">
+    <h2>3. Protocol Spine, Cyberstride Radar &amp; Civic Runway</h2>
+    <span>Browser-Local Sandboxes + Peer-to-Peer X-Road 7.8.3 Exchange</span>
+  </div>
+
+  <div class="alert-strip">
+    <div>
+      <h3>Zero-Cloud Shop Radar &amp; Peer-to-Peer X-Road Exchange</h3>
+      <p>
+        Run Allende&rsquo;s 1972 <strong>Semiring-Cyberstride</strong> margin radar completely inside your browser tab (<code>connect-src 'none'</code>), or fire live requests through our <strong>NIIS X-Road 7.8.3</strong> sandbox with pre-signing PII/LLM gating and real <strong>NIST FIPS 205 (SLH-DSA)</strong> archival sealing.
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-red" href="../cyberstride/index.html">Open Cyberstride Radar &rarr;</a>
+      <a class="btn btn-ink" href="https://sweetbrier.si/xroad/">Live X-Road 7.8.3 Gateway &rarr;</a>
+      <a class="btn btn-outline" href="../honesty-layer/index.html">Honesty Layer v2</a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-kicker">Extended Civic, Housing &amp; Quantitative Engines (obb.sweetbrier.si)</div>
+    <h3>Additional Live Co-op &amp; Financial Engines</h3>
+    <p>
+      Alongside the 6 multi-tenant SQLite WAL apps above, the One Big Backend hub runs live zero-login civic, escrow, and household shock-absorber tools:
+    </p>
+    <div class="btn-row">
+      <a class="btn btn-ink" href="https://obb.sweetbrier.si/escrow">11D Housing &amp; Credit Union Escrow (/escrow)</a>
+      <a class="btn btn-outline" href="https://obb.sweetbrier.si/twift">TWIFT ISO 20022 Contractor Bus (/twift)</a>
+      <a class="btn btn-outline" href="https://obb.sweetbrier.si/aladdin">People&rsquo;s Aladdin Shock Absorber (/aladdin)</a>
+      <a class="btn btn-outline" href="https://obb.sweetbrier.si/queue">Bayesian M/G/c Queue Verifier (/queue)</a>
+      <a class="btn btn-outline" href="../consortium/index.html">One Big Consortium Split Studio</a>
+      <a class="btn btn-outline" href="https://orange-mode-4be2.jorgescuderomedina.workers.dev/#world/undo" target="_blank" rel="noopener">Playable Living World (@shiitakekimono) &nearr;</a>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      <strong>one BIG! backend</strong> &middot; <a href="../index.html">uh-oh! TECHNIQUE</a> &times; Sweetbrier General Intellect (Winnipeg, MB)
+    </div>
+    <div>
+      License: <a href="../LICENSE">GNU AGPLv3</a> (Free &amp; Open &middot; Commercial / Co-Op Dual-Licensing Available) &middot; Attestation: <code>probabilistic_structural</code>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
