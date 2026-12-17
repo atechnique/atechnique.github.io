@@ -20,10 +20,12 @@ v2 Security & Complexity Fixes (vs. v1):
          pOV(U, V) = Sum_{S subset [d]} (-1)^|S| (Sum_i Prod_{l in S} U_{i,l}) (Sum_j Prod_{l in S} V_{j,l})
      Production issuers therefore enforce `d >= max(16, 2 * ceil(log2(n)))` so 2^d >= n^2
      (with explicit `allow_toy_params=True` required for small fast unit-test/UI parameters).
-  2. UNAUTHENTICATED EPOCH-ROTATION DoS FIX: `issue_challenge()` NEVER triggers O(d * n^2)
-     epoch rotation on raw unauthenticated requests. Rotation occurs only via explicit
-     operator/scheduler `rotate_epoch()` or after `epoch_max_verified` *verified* solves,
-     and `_pending` enforces strict TTL expiration + bounded max capacity.
+  2. UNAUTHENTICATED EPOCH-ROTATION DoS & SINGLE-USE EPOCH GUARD: `issue_challenge()` NEVER
+     triggers O(d * n^2) epoch rotation on raw unauthenticated requests. Rotation occurs only via
+     explicit operator/scheduler `rotate_epoch()` or after `epoch_max_verified` *verified* solves,
+     while `epoch_max_issued = 1` (default) enforces strict K = 1 single-challenge issuance per
+     epoch (blocking multi-challenge pencil reuse without server CPU DoS), and `_pending` enforces
+     strict TTL expiration + bounded max capacity.
   3. HONEST `P = NP` / SETH COMPLEXITY SCOPE: `P = NP` refutes SETH. Shield 1 survives
      `P = NP` ONLY CONDITIONALLY on the weaker in-P fine-grained #OV lower bound
      (Omega(n^{2-o(1)})), providing a polynomial anti-Sybil speed bump rather than
@@ -255,7 +257,8 @@ class FineGrainedOvIssuer:
         self,
         n: int = 256,
         d: int = 16,
-        epoch_max_verified: int = 64,
+        epoch_max_verified: int = 1,
+        epoch_max_issued: Optional[int] = 1,
         max_pending: int = 1024,
         challenge_ttl_seconds: float = 120.0,
         allow_toy_params: bool = False,
@@ -271,16 +274,20 @@ class FineGrainedOvIssuer:
             )
         if epoch_max_verified < 1 or max_pending < 1 or challenge_ttl_seconds <= 0:
             raise ValueError("Invalid issuer operational bounds.")
+        if epoch_max_issued is not None and epoch_max_issued < 1:
+            raise ValueError("epoch_max_issued must be >= 1 or None.")
 
         self.n = n
         self.d = d
         self.allow_toy_params = allow_toy_params
         self.epoch_max_verified = epoch_max_verified
+        self.epoch_max_issued = epoch_max_issued
         self.max_pending = max_pending
         self.challenge_ttl_seconds = challenge_ttl_seconds
 
         self._epoch_id = 0
         self._epoch_verified_solves = 0
+        self._epoch_issued_count = 0
         self._u_star: Matrix = ()
         self._v_star: Matrix = ()
         self._y_star: int = 0
@@ -303,7 +310,7 @@ class FineGrainedOvIssuer:
 
     @property
     def soundness_error_bound(self) -> float:
-        return (2 * self.d) / float(MERSENNE_P - self.num_eval_points)
+        return (2 * self.d) / float(MERSENNE_P - (self.num_eval_points + 1))
 
     def _evict_expired(self, now: float) -> None:
         while self._pending:
@@ -327,6 +334,7 @@ class FineGrainedOvIssuer:
         """
         self._epoch_id += 1
         self._epoch_verified_solves = 0
+        self._epoch_issued_count = 0
         self._u_star = _rand_matrix(self.n, self.d)
         self._v_star = _rand_matrix(self.n, self.d)
         self._y_star = evaluate_pov(self._u_star, self._v_star)
@@ -334,12 +342,20 @@ class FineGrainedOvIssuer:
     def issue_challenge(self) -> FineGrainedChallenge:
         """
         Issue a fresh automorphism-randomized, double-blinded #OV curve challenge in O(n*d).
-        Zero quadratic server work on unauthenticated requests.
+        Zero quadratic server work on unauthenticated requests. When `epoch_max_issued == 1`
+        and `epoch_max_verified == 1` (the defaults), at most K = 1 challenge is issued per
+        epoch so `(U_0, R_U, V_0, R_V)` reveals zero multi-challenge information about `r*`.
         """
         now = time.monotonic()
         self._evict_expired(now)
+        if self.epoch_max_issued is not None and self._epoch_issued_count >= self.epoch_max_issued:
+            raise FineGrainedPowError(
+                "Epoch issuance limit reached (K=1 single-challenge default); awaiting verified solve or scheduled rotate_epoch()."
+            )
         if len(self._pending) >= self.max_pending:
             self._pending.popitem(last=False)
+
+        self._epoch_issued_count += 1
 
         p = MERSENNE_P
         u_tilde, v_tilde = apply_pov_automorphism(self._u_star, self._v_star)
@@ -414,7 +430,7 @@ class FineGrainedOvIssuer:
 
 
 class ObbSanctuaryPowGate:
-    """Zero-CAPTCHA, Zero-PII public civic admission gate combining Shield 1 + Layer 0."""
+    """Zero-CAPTCHA, PII-denylist public civic admission gate combining Shield 1 + Layer 0."""
 
     def __init__(
         self,

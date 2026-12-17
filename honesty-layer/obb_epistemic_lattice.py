@@ -12,12 +12,14 @@ for deterministic AI-agent commit gating:
   - CONTRADICTORY ({T, F} / TOP)  : conflicting observations quarantined for human review
 
 Key invariants:
-  1. Node 0 Zero-PII Floor (`ObbSafetyFloor`) blocks forbidden PII before state or wire egress.
-  2. LLM Source Clamp: any claim with `source_kind == LLM_SYNTHESIS` attempting `VERIFIED` is
+  1. Node 0 PII Denylist Tripwire (`ObbSafetyFloor`) blocks common PII keys/patterns before state or wire egress.
+  2. LLM Source Clamp (under trusted-labelling): when `source_kind` is assigned by a trusted host
+     harness outside the agent's control, any `LLM_SYNTHESIS` claim attempting `VERIFIED` is
      deterministically clamped to `UNKNOWN` (`staged_unconfirmed`).
-  3. Belnap Knowledge Join (`v_k` = set union on P({T, F})): conflicting observations join to
-     `CONTRADICTORY` and quarantine both versions rather than silently overwriting last-write-wins.
-  4. 1-Click Atomic Rollback (`ObbUndoEngine`) restores prior state while keeping full audit logs.
+  3. Belnap Knowledge Join (`v_k` = set union on P({T, F})): conflicting observations or incoming
+     `CONTRADICTORY` (TOP) claims quarantine into `quarantined_conflicts` rather than silently overwriting.
+  4. In-Process 1-Click Atomic Rollback (`ObbUndoEngine`) restores prior state in memory while keeping
+     in-memory ledger records.
 """
 
 from __future__ import annotations
@@ -163,7 +165,19 @@ class EpistemicClaim:
 
 
 class SweetbrierEpistemicGate:
-    """Belnap B4 commit firewall with LLM Source Clamp, Zero-PII floor, and 1-Click Undo."""
+    """
+    Belnap B4 commit firewall with LLM Source Clamp, PII denylist tripwire, and in-process undo.
+    Threat-model assumption: callers assign `source_kind` from a trusted host/harness boundary
+    (or via authenticated sidecar/channel policy); unauthenticated self-asserted `source_kind`
+    labels are not a cryptographic barrier on their own.
+    """
+
+    ALL_LANES: Tuple[str, ...] = (
+        "verified_state",
+        "staged_unconfirmed",
+        "falsified_state",
+        "quarantined_conflicts",
+    )
 
     def __init__(
         self,
@@ -179,6 +193,7 @@ class SweetbrierEpistemicGate:
                 "node_id": node_id,
                 "verified_state": {},
                 "staged_unconfirmed": {},
+                "falsified_state": {},
                 "quarantined_conflicts": {},
             },
             ledger=self.ledger,
@@ -236,7 +251,7 @@ class SweetbrierEpistemicGate:
         physics_verifier: Optional[Callable[[Mapping[str, Any]], None]] = None,
         note: str = "",
     ) -> EpistemicClaim:
-        # Gate 1: Node 0 Zero-PII Floor
+        # Gate 1: Node 0 PII Denylist Tripwire
         self.safety_floor.assert_clean(payload)
         frozen_payload = deep_freeze(payload)
 
@@ -301,30 +316,71 @@ class SweetbrierEpistemicGate:
         )
         return promoted
 
+    def _clear_subject_lanes(self, state: Dict[str, Any], subj: str) -> None:
+        for lane in self.ALL_LANES:
+            state.setdefault(lane, {}).pop(subj, None)
+
     def merge_into_subject(self, incoming: EpistemicClaim) -> StateSnapshot:
         """
-        Gate 4: Belnap Knowledge Join merge into partitioned production state.
-        If a VERIFIED subject receives a conflicting VERIFIED payload with a different
-        payload_hash, both claims are quarantined in `quarantined_conflicts` (Belnap TOP).
+        Gate 4: Exact Belnap Knowledge Join (v_k = evidence-set union on P({T, F})) merge into
+        partitioned single-lane production state.
+          - Records FALSIFIED claims in `falsified_state` so subsequent joins cannot drop evidence.
+          - If existing is VERIFIED and incoming is conflicting VERIFIED (payload_hash mismatch),
+            joined truth becomes CONTRADICTORY (TOP).
+          - Enforces strict single-lane membership across ALL_LANES.
         """
         state = self.undo_engine.current_state
         subj = incoming.subject
         existing = self._claims_by_subject.get(subj)
 
-        if incoming.truth_value is EpistemicTruth.UNKNOWN:
-            state["staged_unconfirmed"][subj] = incoming.to_wire_dict()
-            self._claims_by_subject.setdefault(subj, incoming)
-            return self.undo_engine.commit(f"STAGE:{subj}", state)
-
-        if incoming.truth_value is EpistemicTruth.FALSIFIED:
-            return self.undo_engine.commit(f"FALSIFIED_BLOCKED:{subj}", state)
-
-        if (
-            existing is not None
-            and existing.truth_value is EpistemicTruth.VERIFIED
+        if existing is None:
+            joined = incoming.truth_value
+        elif (
+            existing.truth_value is EpistemicTruth.VERIFIED
             and incoming.truth_value is EpistemicTruth.VERIFIED
             and existing.payload_hash != incoming.payload_hash
         ):
+            joined = EpistemicTruth.CONTRADICTORY
+        else:
+            joined = knowledge_join(existing.truth_value, incoming.truth_value)
+
+        self._clear_subject_lanes(state, subj)
+
+        if joined is EpistemicTruth.UNKNOWN:
+            state["staged_unconfirmed"][subj] = incoming.to_wire_dict()
+            self._claims_by_subject[subj] = incoming
+            return self.undo_engine.commit(f"STAGE:{subj}", state)
+
+        if joined is EpistemicTruth.VERIFIED:
+            winner = (
+                existing
+                if (
+                    existing is not None
+                    and existing.truth_value is EpistemicTruth.VERIFIED
+                    and incoming.truth_value is EpistemicTruth.UNKNOWN
+                )
+                else incoming
+            )
+            state["verified_state"][subj] = winner.to_wire_dict()
+            self._claims_by_subject[subj] = winner
+            return self.undo_engine.commit(f"VERIFY:{subj}", state)
+
+        if joined is EpistemicTruth.FALSIFIED:
+            winner = (
+                existing
+                if (
+                    existing is not None
+                    and existing.truth_value is EpistemicTruth.FALSIFIED
+                    and incoming.truth_value is EpistemicTruth.UNKNOWN
+                )
+                else incoming
+            )
+            state["falsified_state"][subj] = winner.to_wire_dict()
+            self._claims_by_subject[subj] = winner
+            return self.undo_engine.commit(f"FALSIFIED:{subj}", state)
+
+        conflict_claim = incoming
+        if existing is not None:
             conflict_payload = deep_freeze(
                 {
                     "existing": existing.to_wire_dict(),
@@ -339,28 +395,11 @@ class SweetbrierEpistemicGate:
                 source_kind=SourceKind.DETERMINISTIC_MEASUREMENT,
                 source_id=self.node_id,
                 llm_clamped=False,
-                note="Conflicting verified observations quarantined as Belnap TOP.",
+                note="Conflicting observations quarantined as Belnap TOP.",
             )
-            state["verified_state"].pop(subj, None)
-            state["quarantined_conflicts"][subj] = conflict_claim.to_wire_dict()
-            self._claims_by_subject[subj] = conflict_claim
-            return self.undo_engine.commit(f"QUARANTINE_TOP:{subj}", state)
-
-        if existing is not None:
-            joined = knowledge_join(existing.truth_value, incoming.truth_value)
-            if joined is EpistemicTruth.CONTRADICTORY:
-                state["verified_state"].pop(subj, None)
-                state["quarantined_conflicts"][subj] = {
-                    "existing": existing.to_wire_dict(),
-                    "incoming": incoming.to_wire_dict(),
-                }
-                self._claims_by_subject[subj] = incoming
-                return self.undo_engine.commit(f"QUARANTINE_JOIN_TOP:{subj}", state)
-
-        state["staged_unconfirmed"].pop(subj, None)
-        state["verified_state"][subj] = incoming.to_wire_dict()
-        self._claims_by_subject[subj] = incoming
-        return self.undo_engine.commit(f"VERIFY:{subj}", state)
+        state["quarantined_conflicts"][subj] = conflict_claim.to_wire_dict()
+        self._claims_by_subject[subj] = conflict_claim
+        return self.undo_engine.commit(f"QUARANTINE_TOP:{subj}", state)
 
     def resolve_contradiction(
         self,
@@ -370,6 +409,10 @@ class SweetbrierEpistemicGate:
         resolution_verdict: EpistemicTruth = EpistemicTruth.VERIFIED,
         resolution_reason: str = "",
     ) -> StateSnapshot:
+        if resolution_verdict not in (EpistemicTruth.VERIFIED, EpistemicTruth.FALSIFIED):
+            raise ValueError(
+                f"resolve_contradiction requires VERIFIED or FALSIFIED verdict, got {resolution_verdict.value}."
+            )
         self.safety_floor.assert_clean(resolved_payload)
         frozen = deep_freeze(resolved_payload)
         resolved = self._build_claim(
@@ -383,10 +426,11 @@ class SweetbrierEpistemicGate:
             note=resolution_reason,
         )
         state = self.undo_engine.current_state
-        state["quarantined_conflicts"].pop(subject, None)
-        state["staged_unconfirmed"].pop(subject, None)
+        self._clear_subject_lanes(state, subject)
         if resolution_verdict is EpistemicTruth.VERIFIED:
             state["verified_state"][subject] = resolved.to_wire_dict()
+        else:
+            state["falsified_state"][subject] = resolved.to_wire_dict()
         self._claims_by_subject[subject] = resolved
         return self.undo_engine.commit(f"RESOLVE:{subject}", state)
 
@@ -403,25 +447,44 @@ class SweetbrierEpistemicGate:
 
     def commit_verified(self, label: str, claim: EpistemicClaim) -> StateSnapshot:
         self.assert_commit_ready(claim)
+        existing = self._claims_by_subject.get(claim.subject)
+        if existing is not None and (
+            existing.truth_value in (EpistemicTruth.FALSIFIED, EpistemicTruth.CONTRADICTORY)
+            or (
+                existing.truth_value is EpistemicTruth.VERIFIED
+                and existing.payload_hash != claim.payload_hash
+            )
+        ):
+            return self.merge_into_subject(claim)
         state = self.undo_engine.current_state
-        state["staged_unconfirmed"].pop(claim.subject, None)
+        self._clear_subject_lanes(state, claim.subject)
         state["verified_state"][claim.subject] = claim.to_wire_dict()
         self._claims_by_subject[claim.subject] = claim
         return self.undo_engine.commit(label, state)
 
     def stage_unconfirmed(self, label: str, claim: EpistemicClaim) -> StateSnapshot:
+        if claim.truth_value is not EpistemicTruth.UNKNOWN:
+            raise EpistemicBoundaryError(
+                f"stage_unconfirmed accepts UNKNOWN claims only (got {claim.truth_value.value})."
+            )
+        existing = self._claims_by_subject.get(claim.subject)
+        if existing is not None and existing.truth_value is not EpistemicTruth.UNKNOWN:
+            return self.merge_into_subject(claim)
         state = self.undo_engine.current_state
+        self._clear_subject_lanes(state, claim.subject)
         state["staged_unconfirmed"][claim.subject] = claim.to_wire_dict()
-        self._claims_by_subject.setdefault(claim.subject, claim)
+        self._claims_by_subject[claim.subject] = claim
         return self.undo_engine.commit(label, state)
 
     def undo_last_commit(self) -> StateSnapshot:
         snap = self.undo_engine.undo()
         state = self.undo_engine.current_state
-        # Resync claims map from restored verified_state
+        # Resync claims map across all 4 production/quarantine lanes
         self._claims_by_subject.clear()
-        for lane_key in ("verified_state", "staged_unconfirmed"):
+        for lane_key in self.ALL_LANES:
             for subj, raw in state.get(lane_key, {}).items():
+                if not isinstance(raw, Mapping) or "claim_id" not in raw or "truth_value" not in raw:
+                    continue
                 self._claims_by_subject[subj] = self._build_claim(
                     claim_id=raw["claim_id"],
                     subject=raw["subject"],

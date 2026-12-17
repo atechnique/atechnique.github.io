@@ -5,12 +5,12 @@ License: GNU AGPLv3
 External Dependencies: 0 (100% Python Standard Library)
 
 Provides the shared zero-dependency primitives required by the Honesty Layer suite:
-  - `canonical_sha256`: deterministic canonical JSON SHA-256 digest
+  - `canonical_sha256`: deterministic canonical JSON SHA-256 digest over JSON-shaped payloads
   - `deep_freeze` / `deep_thaw`: recursive immutable snapshots for audit safety
   - `PhysicsConservationFraudError`: raised when physical/accounting invariants fail
-  - `ObbSafetyFloor`: Node 0 deterministic Zero-PII egress/ingress boundary
-  - `ObbLibraryLedger` & `LedgerEntry`: append-only SHA-256 hash-chained local audit log
-  - `ObbUndoEngine` & `StateSnapshot`: 1-Click atomic rollback engine
+  - `ObbSafetyFloor`: Node 0 deterministic PII denylist tripwire for egress/ingress boundaries
+  - `ObbLibraryLedger` & `LedgerEntry`: in-process, in-memory SHA-256 hash-chained audit log
+  - `ObbUndoEngine` & `StateSnapshot`: in-process, in-memory 1-Click atomic rollback engine
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ class PhysicsConservationFraudError(ValueError):
 
 
 class SafetyFloorViolationError(PermissionError):
-    """Raised when a payload violates the Node 0 Zero-PII floor."""
+    """Raised when a payload triggers the Node 0 PII denylist tripwire."""
 
 
 def deep_freeze(obj: Any) -> Any:
@@ -58,17 +58,29 @@ def deep_thaw(obj: Any) -> Any:
 
 
 def canonical_sha256(obj: Any) -> str:
-    """Compute a deterministic SHA-256 hex digest over canonical UTF-8 JSON."""
+    """
+    Compute a deterministic SHA-256 hex digest over canonical UTF-8 JSON for JSON-shaped
+    payloads. Non-JSON Python distinctions (e.g., tuple vs. list or int vs. str dict keys)
+    normalize under JSON serialization; NaN and Infinity are explicitly rejected.
+    """
     thawed = deep_thaw(obj)
-    encoded = json.dumps(thawed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    encoded = json.dumps(
+        thawed,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
 
 class ObbSafetyFloor:
     """
-    Node 0 Deterministic Zero-PII Floor.
-    Rejects payloads containing forbidden PII keys (SSN, SIN, phone, raw email, street
-    address, HMIS client IDs) or string values matching SSN/phone/email patterns.
+    Node 0 Deterministic PII Denylist Tripwire.
+    Rejects payloads containing forbidden PII keys (with camelCase/separator normalization and
+    compound token matching) or string/bytes values matching SSN, SIN, phone, or email patterns.
+    Scope notice: denylist heuristics catch common leakage classes in demos and local checks;
+    high-assurance production endpoints should pair this with strict per-service allowlist schemas.
     """
 
     FORBIDDEN_KEYS = frozenset(
@@ -95,31 +107,62 @@ class ObbSafetyFloor:
         }
     )
 
+    FORBIDDEN_KEY_TOKENS = frozenset(
+        {
+            "ssn",
+            "sin",
+            "phone",
+            "telephone",
+            "mobile",
+            "email",
+            "dob",
+            "hmis",
+        }
+    )
+
     PII_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
-        ("SSN_PATTERN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
+        ("SSN_PATTERN", re.compile(r"\b\d{3}[-\s]\d{2}[-\s]\d{4}\b")),
+        ("SIN_PATTERN", re.compile(r"\b\d{3}[-\s]\d{3}[-\s]\d{3}\b")),
         ("PHONE_PATTERN", re.compile(r"(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?!\d)")),
         ("EMAIL_PATTERN", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
+        ("SHORT_EMAIL_PATTERN", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]\b")),
     )
+
+    @staticmethod
+    def _normalize_key(key: Any) -> str:
+        split_camel = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(key).strip())
+        return re.sub(r"[-.\s]+", "_", split_camel).lower()
+
+    def _scan_text(self, text: str, path: str) -> None:
+        for pat_name, pat in self.PII_PATTERNS:
+            if pat.search(text):
+                raise SafetyFloorViolationError(
+                    f"Node 0 PII denylist HALT: matched {pat_name} inside value at {path}"
+                )
 
     def _scan(self, obj: Any, path: str = "$") -> None:
         if isinstance(obj, Mapping):
             for k, v in obj.items():
-                key_norm = str(k).strip().lower()
-                if key_norm in self.FORBIDDEN_KEYS:
-                    # Allow explicit zero-byte counters like pii_bytes=0, never actual PII fields
+                key_norm = self._normalize_key(k)
+                if key_norm == "pii_bytes":
+                    if v != 0:
+                        raise SafetyFloorViolationError(
+                            f"Node 0 PII denylist HALT: non-zero pii_bytes at {path}.{k}"
+                        )
+                    continue
+                tokens = set(t for t in key_norm.split("_") if t)
+                if key_norm in self.FORBIDDEN_KEYS or (tokens & self.FORBIDDEN_KEY_TOKENS):
                     raise SafetyFloorViolationError(
-                        f"Node 0 Zero-PII HALT: forbidden key '{k}' at {path}.{k}"
+                        f"Node 0 PII denylist HALT: forbidden key '{k}' at {path}.{k}"
                     )
                 self._scan(v, f"{path}.{k}")
         elif isinstance(obj, (list, tuple, set, frozenset)):
             for idx, item in enumerate(obj):
                 self._scan(item, f"{path}[{idx}]")
+        elif isinstance(obj, (bytes, bytearray)):
+            self._scan_text(bytes(obj).decode("utf-8", errors="replace"), path)
         elif isinstance(obj, str):
-            for pat_name, pat in self.PII_PATTERNS:
-                if pat.search(obj):
-                    raise SafetyFloorViolationError(
-                        f"Node 0 Zero-PII HALT: matched {pat_name} inside value at {path}"
-                    )
+            self._scan_text(obj, path)
 
     def assert_clean(self, payload: Any) -> None:
         """Raise SafetyFloorViolationError if any forbidden PII key or pattern is found."""
@@ -142,10 +185,10 @@ class LedgerEntry:
 
 class ObbLibraryLedger:
     """
-    Append-only local SHA-256 audit ledger.
-    Note on threat model: SHA-256 hash chaining enforces tamper-evident local integrity under
-    standard cryptographic assumptions; see `obb_info_theoretic_channel.py` for Algorithmica
-    (zero-computational-hardness) wire authentication.
+    In-process, in-memory append-only SHA-256 audit ledger.
+    Scope notice: entries and hash chain exist strictly in process memory (lost on restart
+    unless flushed to durable external storage); `obb_info_theoretic_channel.py` covers
+    persistent write-ahead OTP/MAC state and wire authentication.
     """
 
     GENESIS_HASH: str = "0" * 64
@@ -236,9 +279,9 @@ class StateSnapshot:
 
 class ObbUndoEngine:
     """
-    Deterministic snapshot stack for 1-Click Atomic Rollback.
-    Every commit pushes a deep-frozen copy; undo restores the prior state while
-    preserving an immutable audit record in the attached `ObbLibraryLedger`.
+    In-process, in-memory snapshot stack for 1-Click Atomic Rollback.
+    Every commit pushes a deep-frozen copy; undo restores the prior state in memory while
+    recording an audit entry in the attached in-memory `ObbLibraryLedger`.
     """
 
     def __init__(

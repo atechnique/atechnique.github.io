@@ -123,15 +123,15 @@
         A zero-dependency Python 3 reference architecture pairing (1) an information-theoretic
         transport tier for fixed-topology municipal dark-fiber rings (e.g., Roanoke Valley Broadband Authority),
         (2) Ball&ndash;Rosen&ndash;Sabin&ndash;Vasudevan fine-grained <code>#OV</code> anti-Sybil rate limiting
-        with explicit <code>d &ge; 2&lceil;log<sub>2</sub> n&rceil;</code> hardening, (3) an exploratory
+        with explicit <code>d &ge; max(16, 2&lceil;log<sub>2</sub> n&rceil;)</code> hardening, (3) an exploratory
         lumped-element physical capacitive tamper model, and (4) a Belnap four-valued (<code>B<sub>4</sub></code>)
-        AI-agent epistemic REST sidecar for authentic NIIS X-Road Security Servers.
+        AI-agent epistemic policy library for a NIIS X-Road Security Server sidecar.
       </p>
       <div class="meta-bar">
-        <span class="pill">Author: Christopher Vivian Duguay (U. of Manitoba)</span>
-        <span class="pill">Physical Cell Collaborator: Roanoke, VA</span>
+        <span class="pill">Author: Christopher Duguay (U. of Manitoba)</span>
+        <span class="pill">Shield 2 Status: Exploratory Simulation (Hardware Review Sought)</span>
         <span class="pill"><code>CSP: connect-src 'none'</code></span>
-        <span class="pill">Updated: Nov 30, 2026</span>
+        <span class="pill">Updated: Dec 14, 2026</span>
       </div>
     </header>
 
@@ -158,17 +158,17 @@
       <tbody>
         <tr>
           <td><strong>Layer 0</strong><br/><code>obb_epistemic_lattice.py</code></td>
-          <td>Belnap <code>B<sub>4</sub></code> lattice, LLM Source Clamp, Node 0 Zero-PII floor, 1-Click atomic undo</td>
-          <td>Deterministic policy invariants (non-cryptographic; local receipts use SHA-256 in standard mode)</td>
+          <td>Belnap <code>B<sub>4</sub></code> lattice, LLM Source Clamp (trusted-labelling assumption), PII denylist tripwire, in-process 1-Click atomic undo</td>
+          <td>Deterministic policy invariants (<code>source_kind</code> assigned by trusted host harness outside agent control; in-process SHA-256 ledger)</td>
           <td><strong>Yes</strong> (policy logic is structural)</td>
-          <td>Prevents AI agents from self-certifying guesses, clobbering locked cells, or leaking PII</td>
+          <td>Prevents AI agents from self-certifying guesses, clobbering locked cells, or pushing denylisted PII</td>
         </tr>
         <tr>
           <td><strong>Layer 1</strong><br/><code>obb_xroad_epistemic_sidecar.py</code></td>
-          <td>Zero-dependency REST sidecar (<code>X-Road-Client</code>, <code>/r1/...</code>) in front of a real NIIS X-Road Security Server</td>
+          <td>Zero-dependency policy library (<code>X-Road-Client</code>, <code>X-Road-Service</code>, <code>/r1/...</code>) for a sidecar ahead of a NIIS X-Road Security Server</td>
           <td>Classical or NIST PQC hardness (X.509 / PKCS#11 HSM / ASiC-E / RFC-3161 TSA)</td>
           <td><strong>No</strong> (PKI, PQC, and SHA-256 break under practical <code>P = NP</code>)</td>
-          <td>Production cross-org interoperability today; enforces Layer 0 before NIIS signing</td>
+          <td>Production cross-org interoperability today; enforces Layer 0 before NIIS signing proxy forward</td>
         </tr>
         <tr>
           <td><strong>Shield 1</strong><br/><code>obb_fine_grained_pow.py</code></td>
@@ -180,14 +180,14 @@
         <tr>
           <td><strong>Shield 3</strong><br/><code>obb_info_theoretic_channel.py</code></td>
           <td>In-person pre-shared TRNG SSDs + directional Vernam OTP + Wegman&ndash;Carter MAC over <code>F<sub>2^127-1</sub></code> + Shamir</td>
-          <td><strong>Zero computational assumptions</strong> (physical custody of pre-shared drives + crash-safe monotonic burn)</td>
-          <td><strong>Yes (Unconditional)</strong></td>
+          <td><strong>Unconditional wire confidentiality/integrity</strong> given physical custody of pre-shared drives + HMAC-SHA256 crash-safe state integrity</td>
+          <td><strong>Yes (Wire Unconditional)</strong></td>
           <td>Extreme-resilience transport for fixed-topology municipal dark-fiber rings (5&ndash;20 hubs)</td>
         </tr>
         <tr>
           <td><strong>Shield 2</strong><br/><code>obb_coupled_tile_sim.py</code></td>
           <td>Lumped-element 3&times;3 <code>&nu;MOS</code> capacitive tamper cell + ratiometric differential pair + <code>M</code>-tile array</td>
-          <td>Physical microprobe / decapsulation capacitance perturbation (exploratory simulation)</td>
+          <td>Physical microprobe / decapsulation capacitance perturbation (exploratory simulation; hardware review sought)</td>
           <td><strong>Yes</strong> (physical layer)</td>
           <td>Pre-silicon / pre-PCB research model seeking hardware &amp; side-channel review</td>
         </tr>
@@ -202,8 +202,9 @@
       expanding the product over subsets <code>S &sube; [d]</code> allows exact evaluation in
       <code>O(2<sup>d</sup> n)</code> linear time. Any small constant dimension (e.g., <code>d = 3, 4</code>)
       completely destroys quadratic hardness. Production <code>FineGrainedOvIssuer</code> therefore enforces
-      <code>d &ge; max(16, 2&lceil;log<sub>2</sub> n&rceil;)</code> by default (throwing <code>ValueError</code>
-      otherwise), decouples epoch rotation from unauthenticated <code>issue_challenge()</code> requests to
+      <code>d &ge; max(16, 2&lceil;log<sub>2</sub> n&rceil;)</code> and <code>epoch_max_issued = 1</code>
+      (single-challenge epoch reuse cap) by default (throwing <code>ValueError</code> on sub-threshold <code>d</code>),
+      decouples epoch rotation from unauthenticated <code>issue_challenge()</code> requests to
       prevent server-CPU DoS, and bounds pending challenges with strict TTL eviction.
     </p>
 
@@ -211,20 +212,22 @@
     <p>
       Pre-shared One-Time Pads do not scale to the open dynamic internet, but fit fixed-topology municipal
       dark-fiber meshes such as the <strong>Roanoke Valley Broadband Authority (RVBA)</strong> (100&ndash;120+ miles
-      of open-access middle-mile fiber linking fixed regional anchor institutions). A 1 TB directional hardware-TRNG
-      drive sustains <code>500 msgs/day &times; (512 B + 32 B MAC key)</code> for <strong>10,065.6 years</strong>.
+      of open-access middle-mile fiber linking fixed regional anchor institutions). A 1 TB decimal directional hardware-TRNG
+      drive (<code>32 B</code> tail reserved for state HMAC-SHA256; remaining capacity partitioned <code>87.5%</code> OTP / <code>12.5%</code> MAC)
+      sustains <code>500 msgs/day &times; 512 B</code> OTP burn for <strong>9,357.9 years</strong>
+      (single-direction; excludes envelope framing and <code>32 B</code> MAC tape charge; bidirectional pairing halves per-SSD life).
     </p>
     <ul>
-      <li><strong>Pre-MAC Pad-Wipe DoS Fix:</strong> Disjoint OTP and MAC-key sub-tapes, strict <code>32 &le; mac_pad_len &le; 64</code> and sliding-window offset checks, and peek-then-verify MAC before zeroization (quarantining a 32 B MAC slot only after <code>q<sub>max</sub> = 3</code> failures, keeping forgery probability <code>&le; 3k/(2<sup>127</sup>&minus;2)</code> while neutralizing single-packet pad-wipe and offset-desync DoS).</li>
-      <li><strong>Crash-Safe Write-Ahead Burn-Before-Send (WABBS):</strong> <code>FileBackedPadStore</code> atomically commits + <code>fsync()</code>s monotonic cursors before emitting ciphertext, preventing reboot two-time-pad failures.</li>
-      <li><strong>Active-Cheater Detection &amp; Non-Repudiation Scope:</strong> <code>ShamirQuorum</code> verifies polynomial consistency across all extra shares when <code>len(shares) &gt; t</code> (Reed&ndash;Solomon check; Rabin&ndash;Ben-Or IT-VSS for exact-<code>t</code> active resilience). Wegman&ndash;Carter provides <em>bilateral authenticity</em>, not third-party non-repudiation (which in Algorithmica requires Unconditionally Secure Signatures, e.g. Chaum&ndash;Roijakkers / Hanaoka et al.).</li>
+      <li><strong>Pre-MAC Pad-Wipe &amp; Desync DoS Fix:</strong> Disjoint OTP <code>[0, M<sub>otp</sub>)</code> and MAC-key <code>[M<sub>otp</sub>, M<sub>total</sub>-32)</code> sub-tapes, strict <code>32 &le; mac_pad_len &le; 64</code>, monotonic <code>seq_no</code> with bounded forward gap (<code>max_seq_gap = 1024</code>), full pre-burn decryption/JSON/truth/source-policy/PII validation (<code>peek_otp_slice</code>), and a global persistent per-pad MAC failure budget locking the pad after <code>q<sub>max</sub> = 3</code> failures across restarts (neutralizing both single-packet pad-wipe DoS and slot-shifted MAC oracle attacks).</li>
+      <li><strong>Fail-Closed Crash-Safe Persistence:</strong> <code>FileBackedPadStore</code> reserves the final <code>32 B</code> of pad tail <code>[M<sub>total</sub>-32, M<sub>total</sub>)</code> for HMAC-SHA256 state authentication + a companion <code>.monotonic</code> rollback counter and directory <code>fsync()</code>, raising <code>PadStateTamperError</code> instead of resetting cursors to 0 on missing/corrupt/rolled-back files. Same-directory counter placement protects against single-file tamper/delete/rollback (whole-directory or VM-snapshot rollback is out of model unless <code>counter_path</code> resides on a separate trust domain); <code>initialize=True</code> is operator-only.</li>
+      <li><strong>Active-Cheater Detection &amp; Non-Repudiation Scope:</strong> <code>ShamirQuorum</code> verifies polynomial consistency across all extra shares when <code>len(shares) &gt; t</code> (Reed&ndash;Solomon check; cheaters inside exact <code>t</code> shares require Rabin&ndash;Ben-Or IT-VSS). Wegman&ndash;Carter provides <em>bilateral authenticity</em>, not third-party non-repudiation (which in Algorithmica requires Unconditionally Secure Signatures, e.g. Chaum&ndash;Roijakkers / Hanaoka et al.).</li>
     </ul>
 
     <h3>2.3 Physical Tamper Model: Honest Lumped-Element Scope &amp; Ratiometric Sensing</h3>
     <p>
-      A single 3&times;3 unit cell comparing 4 cardinal edges and 4 corners pairwise yields at most
-      <code>log<sub>2</sub>(4!<sup>2</sup>) &approx; 9.17 bits</code> of true order min-entropy (576 valid rankings),
-      so a hardware root requires tiling <code>M &ge; 16</code> independent cells (~146.7 raw bits) plus fuzzy extraction.
+      A single 3&times;3 unit cell comparing 4 cardinal edges and 4 corners pairwise has a combinatorial upper bound of
+      <code>log<sub>2</sub>(4!<sup>2</sup>) &approx; 9.17 bits</code> (576 valid rankings; actual min-entropy depends on variation, ties, and edge/corner correlation),
+      so a hardware root requires tiling <code>M &ge; 16</code> cells (&le;146.72 raw ordering ceiling) plus fuzzy extraction.
       Because 28nm comparator offset mismatch (5&ndash;20 mV), reset charge injection, and FR-4 ambient humidity
       <code>&epsilon;<sub>r</sub></code> drift (2&ndash;5%+) dwarf thermal <code>k<sub>B</sub>T/C</code> noise,
       <code>DifferentialTilePair</code> compares an exposed top-layer tile against a buried reference tile
@@ -232,18 +235,17 @@
       localized probe <code>&Delta;C<sub>probe</sub></code> loading.
     </p>
 
-    <h3>2.4 NIIS X-Road Integration: REST Policy Sidecar, Not a Custom Security Server</h3>
+    <h3>2.4 NIIS X-Road Integration: Policy Library for a REST Sidecar</h3>
     <p>
       <code>obb_xroad_epistemic_sidecar.py</code> leaves cryptographic non-repudiation (<code>PKCS#11</code> HSM,
       <code>X.509</code>/<code>mTLS</code>, <code>ASiC-E</code>, <code>RFC-3161</code> TSA, and NIIS PQC) entirely
-      to the authentic MIT-licensed NIIS Security Server. The sidecar inspects <code>X-Road-Client</code> and
-      <code>/r1/...</code> REST calls upstream to stop AI agents from pushing unconfirmed hallucinations or PII
-      into validly signed X-Road transactions.
+      to the authentic MIT-licensed NIIS Security Server. As a policy-decision library ahead of a proxy forwarder, it inspects HTTP methods, <code>X-Road-Client</code>, <code>X-Road-Service</code>,
+      <code>/r1/...</code> calls (with query strings), and optional caller-identity bindings to hard-block falsified/contradictory claims and denylisted PII before signing.
     </p>
 
     <h2>3. Specific Open Questions for Cryptographic &amp; Hardware Review</h2>
     <ol>
-      <li><strong>Fine-Grained <code>#OV</code> Multi-Challenge Reuse (CIRG / Complexity):</strong> Sharing an epoch base answer <code>y*</code> across <code>K</code> clients via row/column permutation + reciprocal diagonal scaling + uniform blinding hides <code>(&Utilde;, r*)</code> perfectly for <code>K = 1</code>. Across <code>K &ge; 2</code> challenges in one epoch, does the monomial automorphism group expose any sub-<code>O(n<sup>2</sup>)</code> pencil invariant, or should production strictly eliminate epoch reuse via CRYPTO 2018 planted/batch instances?</li>
+      <li><strong>Fine-Grained <code>#OV</code> Multi-Challenge Reuse (CIRG / Complexity):</strong> Sharing an epoch base answer <code>y*</code> across <code>K</code> clients via row/column permutation + reciprocal diagonal scaling + uniform blinding hides <code>(&Utilde;, r*)</code> perfectly for <code>K = 1</code>, and production <code>FineGrainedOvIssuer</code> enforces <code>epoch_max_issued = 1</code> by default. Across <code>K &ge; 2</code> (if explicitly enabled via <code>epoch_max_issued=None</code>), does the monomial automorphism group expose any sub-<code>O(n<sup>2</sup>)</code> pencil invariant, or should multi-client epochs strictly use CRYPTO 2018 planted/batch instances?</li>
       <li><strong>IT-Channel DoS vs. Unconditional Signatures (CIRG / Weis / NIIS):</strong> On dedicated municipal dark fiber where link-layer MAC failures trigger immediate out-of-band alerts, is a bounded <code>q<sub>max</sub> = 3</code> peek-then-burn slot policy the right operational point, and are correlated-key Unconditionally Secure Signatures practical for 5&ndash;20 civic anchor hubs requiring third-party non-repudiation?</li>
       <li><strong>Ratiometric Capacitive Tamper Validation (Hardware / Side-Channel):</strong> On a 4-layer FR-4 PCB test coupon (buried reference tile vs. top-layer guard tile), what minimum invasive microprobe <code>&Delta;C<sub>probe</sub></code> remains cleanly separable above seasonal humidity/temperature drift, and how does this compare to conventional active serpentine tamper meshes?</li>
     </ol>
@@ -253,13 +255,14 @@
 cd atechnique.github.io/honesty-layer
 python3 -m unittest discover -s . -p "test_*.py" -v</code></pre>
     <ul>
+      <li><a href="../LICENSE"><code>LICENSE</code></a> &mdash; GNU AGPLv3 license text (Python modules); documentation/specs <code>CC-BY-4.0</code></li>
       <li><a href="../ALGORITHM_AND_PROTOCOL_SPEC.md"><code>ALGORITHM_AND_PROTOCOL_SPEC.md</code></a> &mdash; Full mathematical specification &amp; threat model</li>
-      <li><a href="../obb_primitives.py"><code>obb_primitives.py</code></a> &mdash; Zero-dependency core primitives (Node 0 Zero-PII, hash-chained ledger, 1-Click undo)</li>
+      <li><a href="../obb_primitives.py"><code>obb_primitives.py</code></a> &mdash; Zero-dependency core primitives (PII denylist tripwire, in-process hash-chained ledger, in-process 1-Click undo)</li>
       <li><a href="../obb_epistemic_lattice.py"><code>obb_epistemic_lattice.py</code></a> &mdash; Belnap <code>B<sub>4</sub></code> epistemic firewall &amp; LLM Source Clamp</li>
       <li><a href="../obb_fine_grained_pow.py"><code>obb_fine_grained_pow.py</code></a> &mdash; Hardened <code>#OV</code> PoW with <code>O(2<sup>d</sup> n)</code> monomial-attack guard</li>
-      <li><a href="../obb_info_theoretic_channel.py"><code>obb_info_theoretic_channel.py</code></a> &mdash; Disjoint OTP/Wegman&ndash;Carter channel + crash-safe store + Shamir cheater detection</li>
+      <li><a href="../obb_info_theoretic_channel.py"><code>obb_info_theoretic_channel.py</code></a> &mdash; Disjoint OTP/Wegman&ndash;Carter channel + fail-closed authenticated store + Shamir check</li>
       <li><a href="../obb_coupled_tile_sim.py"><code>obb_coupled_tile_sim.py</code></a> &mdash; Lumped-element capacitive tamper cell + ratiometric differential pair</li>
-      <li><a href="../obb_xroad_epistemic_sidecar.py"><code>obb_xroad_epistemic_sidecar.py</code></a> &mdash; NIIS X-Road REST epistemic &amp; Zero-PII sidecar</li>
+      <li><a href="../obb_xroad_epistemic_sidecar.py"><code>obb_xroad_epistemic_sidecar.py</code></a> &mdash; NIIS X-Road REST policy library for a sidecar</li>
       <li><a href="../test_honesty_layer_v2.py"><code>test_honesty_layer_v2.py</code></a> &mdash; Automated regression &amp; security test suite</li>
       <li><a href="../MANIFEST_SHA256.json"><code>MANIFEST_SHA256.json</code></a> &mdash; SHA-256 verification manifest</li>
     </ul>

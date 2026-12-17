@@ -14,15 +14,16 @@ ARCHITECTURAL DESIGN (v2 — Retiring the v1 Symmetric-HMAC Central-Directory Mo
   unconfirmed hallucination (`confirmed=1`) or leak forbidden resident PII inside a validly
   signed X-Road REST request.
 
-  This zero-dependency sidecar sits directly between an organization's internal app/agent
-  and its local NIIS X-Road Security Server REST proxy:
-      [AI Agent / App] -> [XRoadEpistemicSidecar (Layer 0)] -> [Real NIIS Security Server /r1/...]
+  This zero-dependency policy library for an X-Road REST sidecar sits conceptually between an
+  organization's internal app/agent and its local NIIS X-Road Security Server REST proxy:
+      [AI Agent / App] -> [XRoadEpistemicSidecar policy library] -> [Caller HTTP forwarder] -> [NIIS Security Server /r1/...]
 
-  It NEVER stores or handles member signing keys (zero weakening of X-Road non-repudiation).
+  It is a policy-decision library (returning a `SidecarDecision`, not a standalone HTTP server) and
+  NEVER stores or handles member signing keys (zero weakening of X-Road non-repudiation).
   Instead, it validates authentic NIIS REST headers (`X-Road-Client`, `X-Road-Service`,
-  `X-Road-Id`), enforces Node 0 Zero-PII + Belnap B4 + LLM Source Clamp, stamps explicit
-  epistemic provenance headers (`X-Sweetbrier-Truth`, `X-Sweetbrier-Claim-Hash`), and logs
-  local 1-Click atomic rollback snapshots.
+  `X-Road-Id`), HTTP methods, and optional caller-identity source bindings, enforces the Node 0 PII
+  denylist + Belnap B4 + LLM Source Clamp, stamps explicit epistemic provenance headers
+  (`X-Sweetbrier-Truth`, `X-Sweetbrier-Claim-Hash`), and logs in-process 1-Click rollback snapshots.
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ from obb_epistemic_lattice import (
 )
 from obb_primitives import ObbSafetyFloor, SafetyFloorViolationError, StateSnapshot
 
+VALID_HTTP_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
 # Authentic NIIS X-Road 4-part subsystem identifier: INSTANCE/CLASS/MEMBER_CODE/SUBSYSTEM
 XROAD_SUBSYSTEM_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 # Authentic NIIS X-Road REST path: /r1/{instance}/{class}/{member}/{subsystem}/{serviceCode}[/...]
@@ -76,7 +78,7 @@ class SidecarDecision:
 
 class XRoadEpistemicSidecar:
     """
-    Zero-dependency epistemic & Zero-PII policy sidecar sitting in front of a real
+    Zero-dependency epistemic & PII-denylist policy library for a sidecar sitting ahead of a
     NIIS X-Road Security Server REST endpoint (`http://localhost:8080/r1/...`).
     """
 
@@ -84,6 +86,7 @@ class XRoadEpistemicSidecar:
         self,
         local_client_subsystem: str,
         allow_staged_egress: bool = True,
+        caller_source_policy: Optional[Mapping[str, SourceKind]] = None,
     ) -> None:
         if not XROAD_SUBSYSTEM_RE.match(local_client_subsystem):
             raise ValueError(
@@ -92,6 +95,9 @@ class XRoadEpistemicSidecar:
             )
         self.local_client_subsystem = local_client_subsystem
         self.allow_staged_egress = allow_staged_egress
+        self.caller_source_policy: Optional[Dict[str, SourceKind]] = (
+            dict(caller_source_policy) if caller_source_policy is not None else None
+        )
         self.safety_floor = ObbSafetyFloor()
         self.epistemic_gate = SweetbrierEpistemicGate(
             node_id=local_client_subsystem,
@@ -100,8 +106,13 @@ class XRoadEpistemicSidecar:
 
     @staticmethod
     def parse_rest_target(path: str) -> Tuple[str, str]:
-        """Extract `(provider_subsystem, service_code)` from an authentic NIIS `/r1/...` path."""
-        m = XROAD_REST_PATH_RE.match(path)
+        """Extract `(provider_subsystem, service_code)` from an authentic NIIS `/r1/...` path (ignoring `?query`)."""
+        path_only = path.split("?", 1)[0]
+        if ".." in path_only.split("/"):
+            raise XRoadSidecarPolicyError(
+                f"Path '{path}' contains forbidden '..' traversal segment."
+            )
+        m = XROAD_REST_PATH_RE.match(path_only)
         if not m:
             raise XRoadSidecarPolicyError(
                 f"Path '{path}' does not conform to NIIS X-Road REST format "
@@ -121,15 +132,24 @@ class XRoadEpistemicSidecar:
         require_verified: bool = True,
     ) -> SidecarDecision:
         """
-        Gate an outbound REST call BEFORE it reaches the local NIIS X-Road Security Server:
-          1. Validates `X-Road-Client` matches `local_client_subsystem` and path is valid `/r1/...`.
-          2. Enforces Node 0 Zero-PII Floor on `req.json_body`.
-          3. Runs Layer 0 Belnap B4 + LLM Source Clamp (clamping LLM self-certified VERIFIED -> UNKNOWN).
-          4. Blocks unverified writes if `require_verified=True`; otherwise explicitly tags
-             the forwarded REST headers with `X-Sweetbrier-Truth: UNKNOWN` so the receiving
-             Security Server / subsystem knows the draft is unconfirmed.
+        Gate an outbound REST call BEFORE a sidecar proxy forwards it to NIIS X-Road Security Server:
+          1. Validates HTTP method, `X-Road-Client`, optional `X-Road-Service`, and `/r1/...` path.
+          2. Enforces optional `caller_source_policy` binding (`source_id -> permitted SourceKind`).
+          3. Enforces Node 0 PII denylist + Belnap B4 + LLM Source Clamp.
+          4. Unconditionally hard-blocks `FALSIFIED` and `CONTRADICTORY` under ALL flag settings.
+          5. Blocks `UNKNOWN` if `require_verified=True` (or `allow_staged_egress=False`), OR if the
+             target `subject` is already in `quarantined_conflicts` or `falsified_state`; otherwise
+             tags forwarded headers with `X-Sweetbrier-Truth: UNKNOWN` so receivers know it is unconfirmed.
         """
-        headers_ci = {k.lower(): v for k, v in req.headers.items()}
+        if req.method.upper() not in VALID_HTTP_METHODS:
+            raise XRoadSidecarPolicyError(f"Unsupported HTTP method '{req.method}'.")
+
+        headers_ci: Dict[str, str] = {}
+        for k, v in req.headers.items():
+            kl = k.lower()
+            if kl in headers_ci:
+                raise XRoadSidecarPolicyError(f"Duplicate case-variant header '{k}'.")
+            headers_ci[kl] = v
         xroad_client = headers_ci.get("x-road-client", "")
         if xroad_client != self.local_client_subsystem:
             raise XRoadSidecarPolicyError(
@@ -137,6 +157,19 @@ class XRoadEpistemicSidecar:
                 f"'{self.local_client_subsystem}'."
             )
         provider_subsystem, service_code = self.parse_rest_target(req.path)
+        expected_service = f"{provider_subsystem}/{service_code}"
+        xroad_service = headers_ci.get("x-road-service")
+        if xroad_service is not None and xroad_service != expected_service:
+            raise XRoadSidecarPolicyError(
+                f"X-Road-Service header '{xroad_service}' does not match REST target '{expected_service}'."
+            )
+        if self.caller_source_policy is not None:
+            allowed_kind = self.caller_source_policy.get(source_id, SourceKind.LLM_SYNTHESIS)
+            if source_kind is not allowed_kind:
+                raise XRoadSidecarPolicyError(
+                    f"Caller '{source_id}' is bound to {allowed_kind.value} by sidecar policy "
+                    f"and cannot assert {source_kind.value}."
+                )
         xroad_id = headers_ci.get("x-road-id") or str(uuid.uuid4())
 
         # Node 0 + Layer 0 ingestion
@@ -158,6 +191,19 @@ class XRoadEpistemicSidecar:
                 forwarded_request=None,
                 snapshot=None,
                 reason=str(exc),
+            )
+
+        # Unconditionally hard-block FALSIFIED and CONTRADICTORY regardless of flags
+        if claim.truth_value in (EpistemicTruth.FALSIFIED, EpistemicTruth.CONTRADICTORY):
+            return SidecarDecision(
+                allowed=False,
+                lane="BLOCKED",
+                claim=claim,
+                forwarded_request=None,
+                snapshot=None,
+                reason=(
+                    f"Unconditionally blocked from X-Road egress: truth={claim.truth_value.value}."
+                ),
             )
 
         # If caller requires VERIFIED (production write endpoint), block anything else
@@ -191,6 +237,44 @@ class XRoadEpistemicSidecar:
             if lane == "FINALIZED"
             else self.epistemic_gate.stage_unconfirmed(f"XROAD_OUT_STAGED:{service_code}", claim)
         )
+        if lane == "FINALIZED":
+            cur = self.epistemic_gate.undo_engine.current_state
+            verified_entry = cur.get("verified_state", {}).get(subject)
+            if (
+                subject in cur.get("quarantined_conflicts", {})
+                or verified_entry is None
+                or verified_entry.get("claim_hash") != claim.claim_hash
+            ):
+                return SidecarDecision(
+                    allowed=False,
+                    lane="BLOCKED",
+                    claim=claim,
+                    forwarded_request=None,
+                    snapshot=snap,
+                    reason=(
+                        f"Blocked from FINALIZED X-Road egress: subject '{subject}' was quarantined "
+                        f"as Belnap CONTRADICTORY (TOP) or rejected on conflict."
+                    ),
+                )
+        else:
+            cur = self.epistemic_gate.undo_engine.current_state
+            if subject in cur.get("quarantined_conflicts", {}) or subject in cur.get("falsified_state", {}):
+                state_kind = (
+                    "Belnap CONTRADICTORY (TOP) quarantine"
+                    if subject in cur.get("quarantined_conflicts", {})
+                    else "FALSIFIED state"
+                )
+                return SidecarDecision(
+                    allowed=False,
+                    lane="BLOCKED",
+                    claim=claim,
+                    forwarded_request=None,
+                    snapshot=snap,
+                    reason=(
+                        f"Blocked from STAGED_UNCONFIRMED X-Road egress: subject '{subject}' is held in "
+                        f"{state_kind}."
+                    ),
+                )
 
         # Preserve authentic NIIS headers and append explicit epistemic provenance metadata
         out_headers: Dict[str, str] = dict(req.headers)

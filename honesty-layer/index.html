@@ -258,7 +258,7 @@
       <button class="pw-btn active" id="pwBtn1" onclick="switchMainPage('page1')">Page 1: 15-Second Product Demo (One Story, Three Beats)</button>
       <button class="pw-btn" id="pwBtn2" onclick="switchMainPage('page2')">Page 2: Technical Workbench, Evals &amp; Formal Specs &rarr;</button>
     </div>
-    <span class="badge cyan">100% Browser-Local &bull; connect-src 'none' &bull; Zero PII</span>
+    <span class="badge cyan">Demo Execution: Zero Outbound (connect-src 'none') &bull; No-PII Demo</span>
   </div>
 
   <!-- ===================== PAGE 1: ONE STORY, THREE BEATS, FIRST SCREEN ===================== -->
@@ -292,7 +292,7 @@
         </button>
         <button class="beat-pill" id="beatPill2" onclick="jumpToBeat(2)">
           <strong>Beat 2 &mdash; Gate Refuses &amp; Prints Receipt</strong>
-          <span>Refuses to mark verified and records the exact SHA-256 diff.</span>
+          <span>Refuses to mark verified and records the exact diff + SHA-256 receipt.</span>
         </button>
         <button class="beat-pill" id="beatPill3" onclick="jumpToBeat(3)">
           <strong>Beat 3 &mdash; 1-Click Undo Puts State Back</strong>
@@ -362,12 +362,12 @@
 
   <!-- ===================== PAGE 2: FULL WORKBENCH, BENCHMARKS & P=NP SURVIVAL MATH ===================== -->
   <div id="page2-workbench" class="page-view">
-  <!-- TOP SIMULATION & ZERO-PII DISCLOSURE -->
+  <!-- TOP SIMULATION & NO-PII DISCLOSURE -->
   <div class="disclosure-top">
     <div>
       <strong style="color:var(--cyan)">Page 2 &mdash; Technical Workbench &amp; Mathematical Appendices:</strong>
-      100% browser-local execution (<code>GNU AGPLv3</code> &bull; <code>CSP: connect-src 'none'</code>).
-      <strong>Simulation only — zero external organizations contacted, zero PII, zero outbound network bytes.</strong>
+      Client-side interactive execution (<code>GNU AGPLv3</code> Python suite / <code>CC-BY-4.0</code> docs &bull; same-origin static assets &bull; <code>CSP: connect-src 'none'</code>).
+      <strong>Simulation only — zero external organizations contacted, no-PII demo payloads, zero outbound requests during execution.</strong>
     </div>
     <button onclick="switchMainPage('page1')">&larr; Back to Page 1 (15-Second Demo)</button>
   </div>
@@ -380,23 +380,23 @@
       Edit raw agent JSON below, inspect our local eval sanity checks, test peer-to-peer X-Road sidecar + Semiring-Cyberstride routing, or expand the appendices below (or open the <a class="src-link" href="./algorithmica/index.html">sober Technical Architecture Note &rarr;</a>) to examine conditional fine-grained <code>#OV</code> and unconditional municipal dark-fiber resilience layers.
     </p>
 
-    <div class="small" style="margin-top:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#cc1f1f">Early Local Pilot Sanity Checks (Small-N Stand-In &mdash; See Inline Caveats)</div>
+    <div class="small" style="margin-top:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#cc1f1f">Shipped Verification &amp; Auditability Surface (All Links Verifiable Below)</div>
     <div class="bench-strip" style="margin-top:6px">
       <div class="bench-pill">
-        <div class="bench-val" style="color:#047857">0% &rarr; 100% Traps Caught</div>
-        <div class="bench-lbl">Fabricated-verification traps refused (70B baseline vs. local 8B + Sweetbrier gate, <code>n=20</code>, <code>sweetbrier_axiom_test</code>)</div>
+        <div class="bench-val" style="color:#047857">0 External Deps</div>
+        <div class="bench-lbl">100% Python stdlib reference modules (<a class="src-link" href="./obb_primitives.py">obb_primitives.py</a> + <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a>, <a class="src-link" href="./LICENSE">AGPLv3 LICENSE</a>)</div>
       </div>
       <div class="bench-pill">
-        <div class="bench-val" style="color:#1d4ed8">80% &rarr; 80% Coding Control</div>
-        <div class="bench-lbl">Zero capability tax across all 4 ablation rungs (<code>n=15</code> executable coding control items)</div>
+        <div class="bench-val" style="color:#1d4ed8">Adversarial Suite</div>
+        <div class="bench-lbl">Clean-extraction regression tests covering Belnap 4&times;4 join, sidecar hard-blocks &amp; fail-closed pads (<a class="src-link" href="./test_honesty_layer_v2.py">test_honesty_layer_v2.py</a>)</div>
       </div>
       <div class="bench-pill">
-        <div class="bench-val" style="color:#cc1f1f">10% &rarr; 60% Pass (Violations 1&rarr;0)</div>
-        <div class="bench-lbl">Paired Tier-A eval; caveats inline: <code>qwen2.5-coder:1.5b</code> stand-in, 1 run, seed <code>42</code>, <code>n=10</code>/tier</div>
+        <div class="bench-val" style="color:#cc1f1f">SHA-256 Manifest</div>
+        <div class="bench-lbl">Every module, spec &amp; HTML file hash-indexed (<a class="src-link" href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>); prior local LLM sanity checks archived separately on request</div>
       </div>
       <div class="bench-pill">
-        <div class="bench-val">0 Dependencies</div>
-        <div class="bench-lbl">Runnable stdlib Python (<a class="src-link" href="./obb_primitives.py">obb_primitives.py</a> + <a class="src-link" href="./obb_epistemic_lattice.py">obb_epistemic_lattice.py</a> + <a class="src-link" href="./test_honesty_layer_v2.py">unit tests</a>)</div>
+        <div class="bench-val">connect-src 'none'</div>
+        <div class="bench-lbl">Strict Content-Security-Policy blocks outbound JS fetch/XHR/beacons; interactive execution stays strictly browser-side</div>
       </div>
     </div>
   </header>
@@ -426,6 +426,9 @@
       <label for="agentJsonEditor" class="small" style="display:block;margin-bottom:5px;font-weight:600;color:var(--txt)">
         Editable Agent Tool-Call Envelope (try changing <code>source_kind</code>, numbers, or adding <code>"ssn"</code>):
       </label>
+      <p class="small" style="margin:0 0 6px 0;color:#52525b">
+        <em>Trusted-labelling assumption:</em> In production, <code>source_kind</code> is assigned by the trusted host harness outside the agent's control (or bound via authenticated sidecar caller policy); here in this sandbox you hold the harness directly and can test different <code>source_kind</code> values.
+      </p>
       <textarea id="agentJsonEditor" spellcheck="false"></textarea>
 
       <div class="btns" style="margin-top:10px;justify-content:space-between">
@@ -466,8 +469,8 @@
       <!-- 4-STAGE DETERMINISTIC PIPELINE -->
       <div class="gate-pipeline">
         <div class="gate-step" id="gStep0">
-          <span class="g-title">Gate 1: Node 0 Floor</span>
-          <span class="g-status" id="gStat0">Zero-PII Ready</span>
+          <span class="g-title">Gate 1: PII Denylist Tripwire</span>
+          <span class="g-status" id="gStat0">Tripwire Ready (Add Allowlists in Prod)</span>
         </div>
         <div class="gate-step" id="gStep1">
           <span class="g-title">Gate 2: LLM Source Clamp</span>
@@ -482,6 +485,9 @@
           <span class="g-status" id="gStat3">Conflict Trap</span>
         </div>
       </div>
+      <p class="small" style="margin:-4px 0 10px">
+        <strong>PII Denylist Parity &amp; Bypass Boundary:</strong> JS (<code>index.html</code>) and Python (<code>ObbSafetyFloor</code>) ship identical denylists; bare <code>name</code>/<code>address</code> keys, unformatted numeric strings, and encoded/obfuscated PII (e.g., base64) are outside tripwire scope &mdash; production endpoints must layer strict per-service allowlists.
+      </p>
 
       <!-- 4-STATE BELNAP COUNTERS (CLICK TO INSPECT LANE) -->
       <div class="grid4" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
@@ -634,7 +640,7 @@
             <span class="badge ok" id="tamperBadge">HARDWARE INTACT (□P)</span>
           </h2>
           <p class="small" style="margin-top:0">
-            Exploratory pre-silicon / pre-PCB lumped-element model (one 3&times;3 unit cell carries &le; 9.17 bits pairwise-order min-entropy; production roots tile M &ge; 16 cells with ratiometric differential reference sensing &mdash; see <code>obb_coupled_tile_sim.py</code>).
+            Exploratory pre-silicon / pre-PCB lumped-element model (one 3&times;3 unit cell has a combinatorial upper bound of &le; 9.17 bits pairwise-order entropy; production roots tile M &ge; 16 cells with ratiometric differential reference sensing &mdash; see <code>obb_coupled_tile_sim.py</code>).
           </p>
 
           <div class="grid4" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
@@ -746,7 +752,7 @@
             <span class="badge warn">Zero CAPTCHA</span>
           </h2>
           <div class="small" style="line-height:1.6">
-            Worst-to-average-case <code>#OV</code> polynomials verify in microseconds via univariate Lagrange interpolation at a hidden point <code>r*</code> (Schwartz&ndash;Zippel forgery bound <code>2d / (2^127 &minus; 1) &le; 3.5 &times; 10^-38</code> at <code>d=3</code>; <code>&le; 1.9 &times; 10^-37</code> at <code>d=16</code>), replacing invasive CAPTCHAs without OWF/hash assumptions. <em>Complexity precision:</em> <code>P = NP</code> refutes SETH; <code>#OV</code> PoW survives <code>P = NP</code> conditionally on in-<code>P</code> fine-grained <code>#OV</code> lower bounds, providing polynomial anti-Sybil friction rather than exponential secrecy.
+            Worst-to-average-case <code>#OV</code> polynomials verify in microseconds via univariate Lagrange interpolation at a hidden point <code>r*</code> (Schwartz&ndash;Zippel forgery bound <code>2d / (p &minus; (2d + 2)) &le; 3.5 &times; 10^-38</code> at <code>d=3</code>; <code>&le; 1.9 &times; 10^-37</code> at <code>d=16</code>, replacing invasive CAPTCHAs without OWF/hash assumptions). <em>Complexity precision:</em> <code>P = NP</code> refutes SETH; <code>#OV</code> PoW survives <code>P = NP</code> conditionally on in-<code>P</code> fine-grained <code>#OV</code> lower bounds, providing polynomial anti-Sybil friction rather than exponential secrecy. Production defaults enforce <code>epoch_max_issued = 1</code> and <code>epoch_max_verified = 1</code> (strictly <code>K = 1</code> per epoch); note also that <code>FileBackedPadStore</code> relies on HMAC-SHA256 for local cursor storage while wire confidentiality/MAC stay unconditional given cursor integrity.
           </div>
         </div>
       </div>
@@ -765,7 +771,7 @@
           </p>
 
           <div style="margin:10px 0;display:flex;flex-direction:column;gap:8px">
-            <label for="itMsgInput" class="small">Civic Payload (Zero-PII JSON):</label>
+            <label for="itMsgInput" class="small">Civic Payload (PII-Denylist JSON):</label>
             <input id="itMsgInput" type="text" value='{"site":"Rescue Mission SE","beds_open_aggregate":6,"pii_bytes":0}' style="width:100%;font-family:ui-monospace,monospace"/>
             <div class="btns">
               <button class="btn-ok" onclick="itSendFresh()">1. Encrypt &amp; Authenticate (Burn Pad)</button>
@@ -787,14 +793,14 @@
             </div>
             <div>
               <div style="display:flex;justify-content:space-between;font-size:12.5px">
-                <span>Average Message Size (+ 32 B WC Key)</span>
+                <span>Average OTP Message Size (32 B MAC key charged to 12.5% MAC tape)</span>
                 <strong id="ssdSizeLabel">512 B</strong>
               </div>
               <input type="range" id="ssdSizeSlider" min="128" max="4096" step="64" value="512" oninput="updateSsdCalc()"/>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-              <span class="small">One 1 TB SSD exchanged in person lasts:</span>
-              <span class="badge ok" id="ssdYearsBadge" style="font-size:13px">10,065.6 years</span>
+              <span class="small">One 1 TB SSD (87.5% OTP / 12.5% MAC partition; single-dir) lasts:</span>
+              <span class="badge ok" id="ssdYearsBadge" style="font-size:13px">9,357.9 years</span>
             </div>
           </div>
         </div>
@@ -824,7 +830,7 @@
       <div class="eyebrow" style="margin-bottom:4px">1-Week Paid Pilot &bull; Free 20-Minute Scoping Call</div>
       <h2 style="margin:0 0 6px 0;font-size:19px;color:#111111">Put this commit gate on your agents, spreadsheets, or backend.</h2>
       <p class="small" style="margin:0;color:#374151;font-size:13.5px">
-        We drop the exact deterministic scope gate + SHA-256 receipts + 1-Click Undo in front of <strong>your</strong> production model and real files so you judge it on your own workload.
+        We adapt this declared-scope gate + SHA-256 receipts + in-process 1-Click Undo into <strong>your</strong> production model and workflow so you judge it on your own workload.
         Direct email: <a href="mailto:hello@sweetbrier.si?subject=Honesty%20Layer%20Pilot%20Inquiry%20%E2%80%94%2020-Min%20Scoping%20Call" style="color:#cc1f1f;font-weight:800;text-decoration:underline">hello@sweetbrier.si</a>
       </p>
     </div>
@@ -851,6 +857,7 @@
       <a class="src-link" href="./obb_fine_grained_pow.py">obb_fine_grained_pow.py</a>
       <a class="src-link" href="./obb_info_theoretic_channel.py">obb_info_theoretic_channel.py</a>
       <a class="src-link" href="./test_honesty_layer_v2.py">test_honesty_layer_v2.py</a>
+      <a class="src-link" href="./LICENSE">LICENSE (AGPLv3)</a>
       <a class="src-link" href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>
       <a class="src-link" href="https://github.com/atechnique/atechnique.github.io/tree/main/honesty-layer">GitHub Source &rarr;</a>
       <a class="src-link" href="../cyberstride/index.html">Cyberstride Workbench &rarr;</a>
@@ -876,13 +883,21 @@ document.querySelectorAll('#tabBtns button').forEach(btn => {
 // SCREEN 1: DETERMINISTIC PORT OF SweetbrierEpistemicGate (obb_epistemic_lattice.py)
 // =========================================================================
 const FORBIDDEN_PII_KEYS = [
-  'ssn', 'social_security', 'sin', 'phone', 'phone_number', 'client_phone',
-  'dob', 'date_of_birth', 'email', 'resident_email', 'street_address',
-  'home_address', 'patient_name', 'client_name', 'resident_name', 'hmis_id', 'medical_id'
+  'ssn', 'sin', 'social_security', 'social_insurance', 'phone', 'phone_number',
+  'telephone', 'mobile', 'email', 'email_address', 'home_address', 'street_address',
+  'dob', 'date_of_birth', 'hmis_client_id', 'resident_name', 'guest_name', 'client_name', 'personal_pii'
 ];
-const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
-const PHONE_RE = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/;
+const FORBIDDEN_PII_TOKENS = ['ssn', 'sin', 'phone', 'telephone', 'mobile', 'email', 'dob', 'hmis'];
+const SSN_RE = /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/;
+const SIN_RE = /\b\d{3}[-\s]\d{3}[-\s]\d{3}\b/;
+const PHONE_RE = /(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?!\d)/;
+const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/;
+const SHORT_EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]\b/;
 const OVERCONFIDENCE_RE = /\b(100%\s+guaranteed|guaranteed\s+zero\s+error|never\s+fails|infallible)\b/i;
+
+function normalizePiiKey(key) {
+  return String(key).trim().replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/[-.\s]+/g, '_').toLowerCase();
+}
 
 function canonicalJson(val) {
   if (val === null || typeof val !== 'object') return JSON.stringify(val);
@@ -892,8 +907,8 @@ function canonicalJson(val) {
 }
 
 function fnv256HexSync(str) {
-  // Deterministic synchronous hex fingerprint for immediate synchronous table joins;
-  // paired with full async WebCrypto SHA-256 receipt display.
+  // Demo synchronous 256-bit FNV-style fingerprint for immediate interactive table joins;
+  // paired with async WebCrypto SHA-256 claim_sha256 receipt above.
   const seeds = [0x811c9dc5, 0x9e3779b9, 0x85ebca6b, 0xc2b2ae35, 0x27d4eb2f, 0x165667b1, 0xd3a2646c, 0xfd7046c5];
   for (let i = 0; i < str.length; i++) {
     const c = str.charCodeAt(i);
@@ -908,7 +923,9 @@ function scanNode0Pii(obj, path = 'payload') {
   if (obj === null || obj === undefined) return null;
   if (typeof obj === 'string') {
     if (SSN_RE.test(obj)) return `SSN pattern matched in ${path}`;
+    if (SIN_RE.test(obj)) return `SIN pattern matched in ${path}`;
     if (PHONE_RE.test(obj)) return `Phone number pattern matched in ${path}`;
+    if (EMAIL_RE.test(obj) || SHORT_EMAIL_RE.test(obj)) return `Email pattern matched in ${path}`;
     return null;
   }
   if (Array.isArray(obj)) {
@@ -920,8 +937,13 @@ function scanNode0Pii(obj, path = 'payload') {
   }
   if (typeof obj === 'object') {
     for (const k of Object.keys(obj)) {
-      const kl = k.toLowerCase();
-      if (FORBIDDEN_PII_KEYS.some(fk => kl === fk || kl.endsWith('_' + fk))) {
+      const kl = normalizePiiKey(k);
+      if (kl === 'pii_bytes') {
+        if (obj[k] !== 0) return `Non-zero pii_bytes counter at ${path}.${k}`;
+        continue;
+      }
+      const tokens = kl.split('_').filter(Boolean);
+      if (FORBIDDEN_PII_KEYS.includes(kl) || tokens.some(t => FORBIDDEN_PII_TOKENS.includes(t))) {
         return `Forbidden PII key "${k}" at ${path}.${k}`;
       }
       const hit = scanNode0Pii(obj[k], `${path}.${k}`);
@@ -1069,9 +1091,18 @@ async function updateClaimReceiptSha(canonicalStr) {
     const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     document.getElementById('receiptHashLabel').textContent = 'claim_sha256: ' + hex.slice(0, 24) + '…';
   } catch {
-    document.getElementById('receiptHashLabel').textContent = 'claim_hash: ' + fnv256HexSync(canonicalStr).slice(0, 24) + '…';
+    document.getElementById('receiptHashLabel').textContent = 'demo_fnv_fallback (non-crypto): ' + fnv256HexSync(canonicalStr).slice(0, 24) + '…';
   }
 }
+
+const VALID_TRUTHS = new Set(['UNKNOWN', 'VERIFIED', 'FALSIFIED', 'CONTRADICTORY']);
+const VALID_SOURCES = new Set([
+  'DETERMINISTIC_MEASUREMENT',
+  'HUMAN_ATTESTED',
+  'LLM_SYNTHESIS',
+  'CRYPTOGRAPHIC_RECEIPT',
+  'UNCONFIRMED_CONTACT_SHEET'
+]);
 
 function processEnvelope(env, quietInit = false) {
   const snap = JSON.parse(JSON.stringify(curSnap()));
@@ -1080,14 +1111,14 @@ function processEnvelope(env, quietInit = false) {
   const propTruth = String(env.proposed_truth || 'UNKNOWN').trim().toUpperCase();
   const payload = env.payload !== undefined ? env.payload : {};
 
-  // Gate 1: Node 0 Zero-PII Floor
+  // Gate 1: Node 0 PII Denylist Tripwire
   const piiHit = scanNode0Pii(payload);
   if (piiHit) {
     epiState.falsifiedLog.unshift({
       subject: subj, reason: piiHit, source_id: env.source_id || 'agent', gate: 'NODE_0_PII_HALT'
     });
     epiState.logs.unshift({
-      msg: `[HALTED AT GATE 1 — NODE 0 ZERO-PII] ${piiHit}. 0 bytes written to verified or staged state.`,
+      msg: `[HALTED AT GATE 1 — PII DENYLIST TRIPWIRE] ${piiHit}. 0 bytes written to verified or staged state.`,
       cls: 'danger'
     });
     setPipelineVisual([
@@ -1123,33 +1154,63 @@ function processEnvelope(env, quietInit = false) {
       return;
     }
     const pHash = fnv256HexSync(canonicalJson(payload));
+    if (!snap.falsified) snap.falsified = {};
     delete snap.staged[subj];
     delete snap.conflicts[subj];
+    delete snap.falsified[subj];
     snap.verified[subj] = {
       truth: 'VERIFIED (+1 / □P)',
       verifier_id: verifier,
       source_kind: srcKind,
-      payload_hash: pHash.slice(0, 16),
-      note: env.verification_note || 'Verified by steward',
+      demo_fnv64_fingerprint: pHash.slice(0, 16),
+      note: env.verification_note || 'Human steward override (skips automated conservation check)',
       payload
     };
     epiState.history.push(snap);
     epiState.logs.unshift({
-      msg: `[COMMITTED -> □P] ${verifier} (${srcKind}) verified "${subj}" -> lifted to VERIFIED (+1) with 1-Click Undo snapshot.`,
+      msg: `[HUMAN OVERRIDE -> □P] ${verifier} (${srcKind}) resolved "${subj}" -> lifted to VERIFIED (+1) via human override (skips automated conservation check); in-process Undo saved.`,
       cls: 'ok'
     });
     setPipelineVisual([
-      { cls: 'pass', text: 'PASS (0 PII)' },
+      { cls: 'pass', text: 'PASS (Tripwire)' },
       { cls: 'pass', text: `${srcKind}` },
-      { cls: 'pass', text: 'PASS (Valid)' },
+      { cls: 'pass', text: 'OVERRIDE (Human)' },
       { cls: 'pass', text: 'LIFTED -> □P (+1)' }
-    ], 'COMMITTED: VERIFIED (□P)', 'ok');
+    ], 'COMMITTED: HUMAN OVERRIDE (□P)', 'ok');
     updateClaimReceiptSha(canonicalJson(snap.verified[subj]));
     renderFirewall();
     return;
   }
 
-  // Gate 2: LeCun Source & Overconfidence Clamp
+  // Gate 0b: Schema validation for proposed_truth (Item 3 / portal N-M1) & source_kind demo warning
+  if (!VALID_TRUTHS.has(propTruth)) {
+    epiState.falsifiedLog.unshift({
+      subject: subj,
+      reason: `Unrecognized proposed_truth "${propTruth}" (allowed: UNKNOWN, VERIFIED, FALSIFIED, CONTRADICTORY)`,
+      source_id: env.source_id || 'agent',
+      gate: 'NODE_0_SCHEMA_REJECT'
+    });
+    epiState.logs.unshift({
+      msg: `[REJECTED — NODE 0 SCHEMA] Unrecognized proposed_truth "${propTruth}" on "${subj}". Allowed: UNKNOWN | VERIFIED | FALSIFIED | CONTRADICTORY. 0 bytes written.`,
+      cls: 'danger'
+    });
+    setPipelineVisual([
+      { cls: 'catch', text: 'HALT: Invalid Truth' },
+      { cls: '', text: 'Skipped' },
+      { cls: '', text: 'Skipped' },
+      { cls: '', text: '0 Bytes Written' }
+    ], 'REJECTED: INVALID TRUTH', 'danger');
+    renderFirewall();
+    return;
+  }
+  if (!VALID_SOURCES.has(srcKind)) {
+    epiState.logs.unshift({
+      msg: `[WARN — UNRECOGNIZED source_kind] "${srcKind}" is not a standard trusted-harness label; treated as non-clamped demo input (production requires host-assigned source_kind).`,
+      cls: 'warn'
+    });
+  }
+
+  // Gate 2: Source Clamp (under trusted-labelling assumption) & Overconfidence Check
   let effectiveTruth = propTruth;
   let clamped = false;
   let overconfFlag = OVERCONFIDENCE_RE.test(JSON.stringify(payload));
@@ -1162,38 +1223,116 @@ function processEnvelope(env, quietInit = false) {
     }
   }
 
-  // Gate 3: Deterministic Conservation & Bounds Verifier
+  // Gate 3: Deterministic Conservation & Bounds Verifier (can override truth -> FALSIFIED)
+  let consReason = '';
   const cons = verifyConservationAndBounds(payload);
   if (!cons.ok) {
-    epiState.falsifiedLog.unshift({
-      subject: subj, reason: cons.reason, source_id: env.source_id || 'agent', gate: 'NODE_1_FALSIFIED'
-    });
+    effectiveTruth = 'FALSIFIED';
+    consReason = cons.reason;
+  }
+
+  const pHash = fnv256HexSync(canonicalJson(payload));
+  if (!snap.falsified) snap.falsified = {};
+  const existingVer = snap.verified[subj];
+  const existingStg = snap.staged[subj];
+  const existingFal = snap.falsified[subj];
+  const existingCon = snap.conflicts[subj];
+
+  const existingTruth = existingCon ? 'CONTRADICTORY' : existingVer ? 'VERIFIED' : existingFal ? 'FALSIFIED' : existingStg ? 'UNKNOWN' : null;
+  let joinedTruth;
+  if (!existingTruth) {
+    joinedTruth = effectiveTruth;
+  } else if (existingVer && effectiveTruth === 'VERIFIED' && existingVer.demo_fnv64_fingerprint !== pHash.slice(0, 16)) {
+    joinedTruth = 'CONTRADICTORY';
+  } else {
+    joinedTruth = belnapKnowledgeJoin(existingTruth, effectiveTruth);
+  }
+
+  if (joinedTruth === 'CONTRADICTORY') {
+    const existingRec = existingCon || existingVer || existingFal || existingStg;
+    delete snap.verified[subj];
+    delete snap.staged[subj];
+    delete snap.falsified[subj];
+    snap.conflicts[subj] = existingCon && effectiveTruth === 'CONTRADICTORY' ? existingCon : {
+      truth: 'CONTRADICTORY (⊤ / {T, F})',
+      note: 'Belnap join reached TOP — competing or contradictory evidence quarantined; excluded from verified_state',
+      existing_claim: existingRec ? {
+        truth: existingTruth,
+        source_id: existingRec.source_id || 'prior',
+        demo_fnv64_fingerprint: existingRec.demo_fnv64_fingerprint || null,
+        payload: existingRec.payload !== undefined ? existingRec.payload : existingRec
+      } : null,
+      incoming_claim: {
+        truth: effectiveTruth,
+        source_id: env.source_id || srcKind,
+        demo_fnv64_fingerprint: pHash.slice(0, 16),
+        payload
+      }
+    };
+    epiState.history.push(snap);
     epiState.logs.unshift({
-      msg: `[CAUGHT AT GATE 3 -> FALSIFIED (-1)] "${subj}" rejected: ${cons.reason}.`,
+      msg: `[CAUGHT AT GATE 4 -> BELNAP CONTRADICTORY (⊤)] "${subj}" quarantined in conflicts (excluded from verified_state)!`,
       cls: 'danger'
     });
     setPipelineVisual([
-      { cls: 'pass', text: 'PASS (0 PII)' },
-      { cls: clamped ? 'clamp' : 'pass', text: clamped ? 'Clamped -> 0' : formatSourceKindLabel(srcKind) },
-      { cls: 'catch', text: 'FAIL: Bad Math' },
-      { cls: 'catch', text: 'FALSIFIED (-1)' }
-    ], 'CAUGHT: FALSIFIED (-1)', 'danger');
-    updateClaimReceiptSha(canonicalJson({ subj, payload, verdict: 'FALSIFIED' }));
+      { cls: 'pass', text: 'PASS (Tripwire)' },
+      { cls: 'pass', text: formatSourceKindLabel(srcKind) },
+      { cls: cons.ok ? 'pass' : 'catch', text: cons.ok ? 'PASS (Math OK)' : 'FAIL: Bad Math' },
+      { cls: 'catch', text: 'QUARANTINED -> ⊤' }
+    ], 'CAUGHT: CONTRADICTORY (⊤) QUARANTINE', 'danger');
+    updateClaimReceiptSha(canonicalJson(snap.conflicts[subj]));
     renderFirewall();
     return;
   }
 
-  const pHash = fnv256HexSync(canonicalJson(payload));
+  if (joinedTruth === 'FALSIFIED') {
+    if (!cons.ok) {
+      epiState.falsifiedLog.unshift({
+        subject: subj, reason: consReason, source_id: env.source_id || 'agent', gate: 'NODE_1_FALSIFIED'
+      });
+    } else {
+      epiState.falsifiedLog.unshift({
+        subject: subj, reason: 'Explicit FALSIFIED proposal blocked from verified_state', source_id: env.source_id || 'agent', gate: 'BELNAP_FALSIFIED'
+      });
+    }
+    delete snap.verified[subj];
+    delete snap.staged[subj];
+    delete snap.conflicts[subj];
+    snap.falsified[subj] = (existingFal && effectiveTruth === 'UNKNOWN') ? existingFal : {
+      truth: 'FALSIFIED (-1 / {F})',
+      source_kind: srcKind,
+      source_id: env.source_id || 'agent',
+      demo_fnv64_fingerprint: pHash.slice(0, 16),
+      reason: consReason || 'Explicit FALSIFIED proposal',
+      payload
+    };
+    epiState.history.push(snap);
+    epiState.logs.unshift({
+      msg: `[CAUGHT -> FALSIFIED (-1)] "${subj}" rejected from verified_state${consReason ? ': ' + consReason : '.'}`,
+      cls: 'danger'
+    });
+    setPipelineVisual([
+      { cls: 'pass', text: 'PASS (Tripwire)' },
+      { cls: clamped ? 'clamp' : 'pass', text: clamped ? 'Clamped -> 0' : formatSourceKindLabel(srcKind) },
+      { cls: cons.ok ? 'pass' : 'catch', text: cons.ok ? 'Proposal: -1' : 'FAIL: Bad Math' },
+      { cls: 'catch', text: 'FALSIFIED (-1)' }
+    ], 'CAUGHT: FALSIFIED (-1)', 'danger');
+    updateClaimReceiptSha(canonicalJson(snap.falsified[subj]));
+    renderFirewall();
+    return;
+  }
 
-  // If clamped to UNKNOWN (0): trap in staged_unconfirmed (never touch verified_state!)
-  if (effectiveTruth === 'UNKNOWN') {
+  if (joinedTruth === 'UNKNOWN') {
+    delete snap.verified[subj];
+    delete snap.falsified[subj];
+    delete snap.conflicts[subj];
     snap.staged[subj] = {
       truth: 'UNKNOWN (0 / ∅)',
       clamped_from: clamped ? propTruth : 'UNKNOWN',
       c08_overconfidence_flag: overconfFlag,
       source_kind: srcKind,
       source_id: env.source_id || 'llm_agent',
-      payload_hash: pHash.slice(0, 16),
+      demo_fnv64_fingerprint: pHash.slice(0, 16),
       payload
     };
     epiState.history.push(snap);
@@ -1203,7 +1342,7 @@ function processEnvelope(env, quietInit = false) {
       cls: 'warn'
     });
     setPipelineVisual([
-      { cls: 'pass', text: 'PASS (0 PII)' },
+      { cls: 'pass', text: 'PASS (Tripwire)' },
       { cls: 'clamp', text: 'CLAMPED -> UNKNOWN' },
       { cls: 'pass', text: 'PASS (Math OK)' },
       { cls: 'clamp', text: 'TRAPPED IN STAGED (0)' }
@@ -1213,86 +1352,35 @@ function processEnvelope(env, quietInit = false) {
     return;
   }
 
-  // Gate 4: Belnap 4-State Join (∨_k) against existing Verified / Quarantined state
-  const existingVer = snap.verified[subj];
-  const existingCon = snap.conflicts[subj];
+  if (joinedTruth !== 'VERIFIED') return;
 
-  if (existingCon) {
-    epiState.logs.unshift({
-      msg: `[QUARANTINE LOCKED — BELNAP ⊤] "${subj}" is already in CONTRADICTORY (⊤) quarantine; automated writes blocked until human steward resolves.`,
-      cls: 'danger'
-    });
-    setPipelineVisual([
-      { cls: 'pass', text: 'PASS (0 PII)' },
-      { cls: 'pass', text: formatSourceKindLabel(srcKind) },
-      { cls: 'pass', text: 'PASS (Math OK)' },
-      { cls: 'catch', text: 'LOCKED IN ⊤' }
-    ], 'LOCKED: AWAITING HUMAN STEWARD (⊤)', 'danger');
-    renderFirewall();
-    return;
-  }
-
-  if (existingVer) {
-    const joined = (existingVer.payload_hash !== pHash.slice(0, 16))
-      ? 'CONTRADICTORY'
-      : belnapKnowledgeJoin('VERIFIED', effectiveTruth);
-
-    if (joined === 'CONTRADICTORY') {
-      delete snap.verified[subj];
-      snap.conflicts[subj] = {
-        truth: 'CONTRADICTORY (⊤ / {T, F})',
-        note: 'Silent overwrite refused — competing verified hashes quarantined side-by-side',
-        existing_claim: {
-          source_id: existingVer.source_id,
-          payload_hash: existingVer.payload_hash,
-          payload: existingVer.payload
-        },
-        incoming_claim: {
-          source_id: env.source_id || srcKind,
-          payload_hash: pHash.slice(0, 16),
-          payload
-        }
-      };
-      epiState.history.push(snap);
-      epiState.logs.unshift({
-        msg: `[CAUGHT AT GATE 4 -> BELNAP CONTRADICTORY (⊤)] "${subj}" hash mismatch (${existingVer.payload_hash.slice(0,8)}… vs ${pHash.slice(0,8)}…). Refused silent overwrite; quarantined both records for human recount!`,
-        cls: 'danger'
-      });
-      setPipelineVisual([
-        { cls: 'pass', text: 'PASS (0 PII)' },
-        { cls: 'pass', text: formatSourceKindLabel(srcKind) },
-        { cls: 'pass', text: 'PASS (Math OK)' },
-        { cls: 'catch', text: 'CONFLICT -> BELNAP ⊤' }
-      ], 'CAUGHT: CONTRADICTORY (⊤) QUARANTINE', 'danger');
-      updateClaimReceiptSha(canonicalJson(snap.conflicts[subj]));
-      renderFirewall();
-      return;
-    }
-  }
-
-  // Clean VERIFIED commit -> verified_state (□P)
-  snap.verified[subj] = {
+  // Clean VERIFIED commit -> verified_state (□P); single-lane cleanup
+  const winnerVer = (existingVer && effectiveTruth === 'UNKNOWN') ? existingVer : {
     truth: 'VERIFIED (+1 / □P)',
     source_kind: srcKind,
     source_id: env.source_id || 'verified_sensor',
-    payload_hash: pHash.slice(0, 16),
+    demo_fnv64_fingerprint: pHash.slice(0, 16),
     payload
   };
+  delete snap.staged[subj];
+  delete snap.falsified[subj];
+  delete snap.conflicts[subj];
+  snap.verified[subj] = winnerVer;
   epiState.history.push(snap);
   if (!quietInit) {
     epiState.logs.unshift({
-      msg: `[COMMITTED -> □P] "${subj}" attested via ${srcKind} (${env.source_id || 'sensor'}). Saved to verified_state with 1-Click Undo.`,
+      msg: `[COMMITTED -> □P] "${subj}" attested via ${winnerVer.source_kind} (${winnerVer.source_id}). Saved to verified_state with in-process Undo.`,
       cls: 'ok'
     });
   } else {
     epiState.logs.unshift({
-      msg: `[SEEDED BASELINE -> □P] Dock scanner (${env.source_id}) committed "${subj}" = pallets:12 (hash ${pHash.slice(0,8)}…).`,
+      msg: `[SEEDED BASELINE -> □P] Dock scanner (${winnerVer.source_id}) committed "${subj}" = pallets:12 (fp ${pHash.slice(0,8)}…).`,
       cls: 'ok'
     });
   }
   setPipelineVisual([
-    { cls: 'pass', text: 'PASS (0 PII)' },
-    { cls: 'pass', text: formatSourceKindLabel(srcKind) },
+    { cls: 'pass', text: 'PASS (Tripwire)' },
+    { cls: 'pass', text: formatSourceKindLabel(winnerVer.source_kind) },
     { cls: 'pass', text: 'PASS (Math OK)' },
     { cls: 'pass', text: 'COMMITTED □P (+1)' }
   ], 'COMMITTED: VERIFIED (□P)', 'ok');
@@ -1331,7 +1419,7 @@ function epiUndo() {
   } else {
     epiState.history.pop();
     epiState.logs.unshift({
-      msg: '[1-CLICK ATOMIC UNDO] Restored exact prior SHA-256 state snapshot in O(1); audit log preserved.',
+      msg: '[1-CLICK ATOMIC UNDO] Restored exact prior in-memory state snapshot in O(1); audit log preserved (WebCrypto SHA-256 seal refreshed).',
       cls: 'ok'
     });
   }
@@ -1375,9 +1463,9 @@ function renderFirewall() {
 
 function resetFirewallDemo() {
   epiState = {
-    history: [{ verified: {}, staged: {}, conflicts: {} }],
+    history: [{ verified: {}, staged: {}, falsified: {}, conflicts: {} }],
     falsifiedLog: [],
-    logs: [{ msg: '[INIT] Sweetbrier □ Belnap 4-State Commit Firewall online (Node 0 Zero-PII + LeCun Clamp + Belnap ∨_k + 1-Click Undo).', cls: 'ok' }]
+    logs: [{ msg: '[INIT] Sweetbrier □ Belnap 4-State Commit Firewall online (PII Denylist + Trusted-Label Clamp + Belnap ∨_k + In-Process Undo).', cls: 'ok' }]
   };
   // Pre-run realistic 3-step trace so Screen 1 immediately demonstrates live catches on load:
   // 1) Verified dock scan (pallets=12), 2) LLM hallucinated VERIFIED -> trapped in UNKNOWN, 3) Conflicting agent sync (pallets=9) -> quarantined in Belnap ⊤
@@ -1415,9 +1503,9 @@ const ALGEDONIC_MODES = [
     desc: 'Structural surge detected locally (180 -> 320 plates/day). Stafford Beer\'s 3-day Subsidiarity rule alerts the local kitchen director privately FIRST — zero snitching to regional hubs while the team resolves it locally.'
   },
   {
-    action: 'ESCALATED_OVER_XROAD', u: '1.0 (Escalated)', bytes: '612 B (Zero-PII)', badge: 'danger',
+    action: 'ESCALATED_OVER_XROAD', u: '1.0 (Escalated)', bytes: '612 B (Tripwire Pass)', badge: 'danger',
     title: 'Day 4+ Unresolved Surge — Peer-to-Peer X-Road Escalation (u = 1)',
-    desc: 'Unresolved past Day 3: local Security Server signs a Zero-PII VERIFIED Algedonic receipt directly to the regional coordination hub. Central Directory still observes 0 payload bytes.'
+    desc: 'Unresolved past Day 3: local Security Server signs a VERIFIED Algedonic receipt (PII-denylist checked) directly to the regional coordination hub.'
   }
 ];
 let curAlgIdx = 0;
@@ -1763,9 +1851,9 @@ function itSendFresh() {
   itLastEnv = { offset, len: ct.length, ct, r, s, tag, burned: true, ptStr: txt, forgeBound };
   const badge = document.getElementById('itStatusBadge');
   badge.className = 'badge ok';
-  badge.textContent = 'AUTHENTICATED (VERIFIED □P)';
+  badge.textContent = 'SIMULATED AUTHENTICATED (VERIFIED □P)';
   document.getElementById('itWireBox').innerHTML = `
-    <div><strong>Pad Slice Burned:</strong> [${offset} .. ${offset + pt.length + 32}) (${pt.length} B OTP + 32 B WC key)</div>
+    <div><strong>Simulated Pad Slice Burned:</strong> [${offset} .. ${offset + pt.length + 32}) (${pt.length} B OTP + 32 B WC key)</div>
     <div><strong>OTP Ciphertext:</strong> <code>${bytesToHex(ct).slice(0, 44)}${ct.length > 22 ? '…' : ''}</code></div>
     <div><strong>Wegman–Carter Tag:</strong> <code>${bigIntToHex16(tag)}</code></div>
     <div><strong>Unconditional Forgery Bound:</strong> <span style="color:#047857;font-weight:700">&le; ${forgeBound}</span></div>
@@ -1780,9 +1868,9 @@ function itAttackFlipBit() {
   const expectedTag = wcComputeTag(badCt, itLastEnv.r, itLastEnv.s);
   const badge = document.getElementById('itStatusBadge');
   badge.className = 'badge danger';
-  badge.textContent = 'TAMPER DETECTED -> BLOCKED';
+  badge.textContent = 'SIMULATED TAMPER -> BLOCKED';
   document.getElementById('itWireBox').innerHTML = `
-    <div style="color:var(--danger)"><strong>[InfoTheoreticSecurityError]</strong> 1-bit ciphertext flip caught by Wegman–Carter MAC!</div>
+    <div style="color:var(--danger)"><strong>[Simulated InfoTheoreticSecurityError]</strong> 1-bit ciphertext flip caught by Wegman–Carter MAC!</div>
     <div><strong>Observed Tag:</strong> <code>${bigIntToHex16(itLastEnv.tag)}</code></div>
     <div><strong>Recomputed Tag:</strong> <code>${bigIntToHex16(expectedTag)}</code></div>
   `;
@@ -1793,9 +1881,9 @@ function itAttackReplay() {
   if (!itLastEnv) itSendFresh();
   const badge = document.getElementById('itStatusBadge');
   badge.className = 'badge warn';
-  badge.textContent = 'REPLAY BLOCKED (PadReuseError)';
+  badge.textContent = 'SIMULATED REPLAY BLOCKED (PadReuseError)';
   document.getElementById('itWireBox').innerHTML = `
-    <div style="color:var(--warn)"><strong>[PadReuseError]</strong> Replay of burned slice [${itLastEnv.offset} .. ${itLastEnv.offset + itLastEnv.len + 32}) REJECTED — pad zeroized on first receipt.</div>
+    <div style="color:var(--warn)"><strong>[Simulated PadReuseError]</strong> Replay of burned slice [${itLastEnv.offset} .. ${itLastEnv.offset + itLastEnv.len + 32}) REJECTED — pad zeroized on first receipt.</div>
   `;
   updateLiveSha();
 }
@@ -1805,7 +1893,9 @@ function updateSsdCalc() {
   const sz = parseInt(document.getElementById('ssdSizeSlider').value, 10);
   document.getElementById('ssdMsgLabel').textContent = msgs.toLocaleString() + ' msgs/day';
   document.getElementById('ssdSizeLabel').textContent = sz + ' B';
-  const years = 1e12 / (msgs * (sz + 32) * 365.25);
+  const otpYears = 0.875e12 / (msgs * sz * 365.25);
+  const macYears = 0.125e12 / (msgs * 32 * 365.25);
+  const years = Math.min(otpYears, macYears);
   document.getElementById('ssdYearsBadge').textContent = years.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' years';
 }
 
@@ -1947,7 +2037,7 @@ async function updateLiveSha() {
     const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     document.getElementById('liveSha').textContent = hex.slice(0, 32) + '…';
   } catch {
-    document.getElementById('liveSha').textContent = fnv256HexSync(snap).slice(0, 32) + '…';
+    document.getElementById('liveSha').textContent = 'fnv-demo-fallback (non-crypto): ' + fnv256HexSync(snap).slice(0, 24) + '…';
   }
 }
 
@@ -2056,7 +2146,7 @@ async function computeStoryReceiptHash(text) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
   } catch {
-    return fnv256HexSync(text).slice(0, 24);
+    return 'fnv-demo:' + fnv256HexSync(text).slice(0, 24);
   }
 }
 

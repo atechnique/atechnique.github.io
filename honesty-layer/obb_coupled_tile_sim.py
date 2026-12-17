@@ -10,11 +10,12 @@ SCOPE & HONESTY NOTICE:
   simulation) — NOT a 3D electromagnetic field solver or tapeout-verified silicon PUF.
 
 v2 Physics & Entropy Corrections (vs. v1):
-  1. EXACT ORDER-ENTROPY ACCOUNTING: Comparing 4 cardinal edges pairwise yields 6 bits,
+  1. PAIRWISE-ORDER ENTROPY UPPER BOUND: Comparing 4 cardinal edges pairwise yields 6 bits,
      but transitivity restricts valid rankings to 4! = 24 (log2(24) = 4.585 bits). Across
-     4 edges + 4 corners, one 3x3 unit cell provides AT MOST log2(24^2) = 9.17 bits of
-     pairwise-order min-entropy (576 valid rankings, NOT 4,096). `CoupledTileArray` models
-     tiling M >= 16 independent cells (~146.7 bits raw order entropy) for a hardware root.
+     4 edges + 4 corners, one 3x3 unit cell has a combinatorial upper bound of AT MOST
+     log2(24^2) = 9.17 bits of pairwise-order entropy (576 valid rankings, NOT 4,096; actual
+     min-entropy depends on variation distribution, ties, and edge/corner correlation).
+     `CoupledTileArray` models tiling M >= 16 cells (<= 146.7 bits combinatorial ceiling).
   2. RATIOMETRIC DIFFERENTIAL SENSING (`DifferentialTilePair`): Absolute mV thresholds
      derived from kT/C alone ignore 28nm comparator offset mismatch (5-20 mV pre-trim),
      reset-switch charge injection, V_DD ripple, and FR-4 PCB ambient humidity/temperature
@@ -221,10 +222,13 @@ class CoupledTile3x3:
             conservation_ok = True
 
         v_noise = self.thermal_noise_rms_v
+        # Envelope peak V_total_peak over theoretical kT/C thermal RMS floor only
+        # (excludes 5-20 mV comparator offset and PVT drift).
         snr_db = 20.0 * math.log10(v_total_peak / v_noise) if v_total_peak > 0.0 else float("-inf")
 
         v_il = self.spec.v_il_frac * v_dd
         v_ih = self.spec.v_ih_frac * v_dd
+        # Simulation threshold convention: low/failing readout maps to FALSIFIED for gate testing.
         if not conservation_ok:
             carrier_state, epistemic = "LOW", EpistemicTruth.FALSIFIED
         elif v_total_peak >= v_ih:
@@ -250,8 +254,8 @@ class CoupledTile3x3:
 
     def pairwise_order_bits(self) -> str:
         """
-        12 pairwise comparisons (6 edge pairs + 6 corner pairs) carrying at most
-        log2(4! * 4!) = 9.17 bits of true order min-entropy per unit cell.
+        12 pairwise comparisons (6 edge pairs + 6 corner pairs) carrying a combinatorial
+        upper bound of log2(4! * 4!) = 9.17 bits per cell (actual min-entropy may be lower).
         """
         single_v = [self.evaluate_byte(1 << i).v_total_peak_v for i in range(8)]
         bits: List[str] = []
@@ -357,8 +361,8 @@ class DifferentialTilePair:
 
 class CoupledTileArray:
     """
-    Array of M independent 3x3 unit cells (each contributing <= 9.17 bits of order entropy).
-    Example: M = 16 tiles => <= 146.7 bits raw pairwise-order entropy (pre-fuzzy-extractor).
+    Array of M 3x3 unit cells (each contributing a combinatorial upper bound of <= 9.17 bits).
+    Example: M = 16 tiles => <= 146.72 bits combinatorial raw ordering ceiling (pre-fuzzy-extractor).
     """
 
     def __init__(
