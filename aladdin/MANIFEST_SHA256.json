@@ -1,11 +1,12 @@
 {
   "dossier": "011-aladdin-alm-v2",
-  "kernel_version": "2.0.0",
+  "kernel_version": "2.1.1",
   "attestation": "probabilistic_structural",
   "license": "AGPL-3.0-or-later",
   "files": {
-    "index.html": "4b47bbc310fd24bd930a8a40be617ae788bf39095ea61d9e650f1b9be1619937",
-    "aladdin_alm_engine.py": "ad6fb41fe1037b8a30c04c63fada25743b023a5e6883229f5b2b6b2bafe77ce8",
-    "aladdin_kernel.js": "778edd034755df1d8ceebc7e5a74d112a0ecf55c4443418e03bfbb2f110b5514"
+    "index.html": "49bfb3c67f8776bff7518940d26798aef16adcf393f4c4dd950fa7daa62f1168",
+    "aladdin_alm_engine.py": "281fca4b0caf88d01d2c820ca5f28b256e5f1348207730ca8bfb4b3772031871",
+    "aladdin_kernel.js": "e7d5a48662f9cda5906eb65277a4154cdf3f26f17209ac7a677140aad64948ea",
+    "test_aladdin_bayesian_phase1.py": "da903d4744fb5fc00e1f03ada951aa9d732bf0d48bb813fb84113d220c798cc4"
   }
 }

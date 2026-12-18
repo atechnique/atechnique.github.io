@@ -49,7 +49,7 @@ from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-KERNEL_VERSION: str = "2.0.0"
+KERNEL_VERSION: str = "2.1.1"
 HORIZON_WEEKS: int = 26
 DEFAULT_N_SIMS: int = 2500
 DEFAULT_TBILL_APY: float = 0.0425
@@ -57,6 +57,10 @@ DEFAULT_CREDIT_LINE_APR: float = 0.12
 SAFETY_RUIN_CEILING: float = 0.05
 WEIBULL_K_MIN: float = 0.30
 WEIBULL_K_MAX: float = 8.00
+DEFAULT_PRIOR_STRENGTH_WEEKS: float = 20.0
+DEFAULT_FORGETTING_FACTOR: float = 1.0
+BAYESIAN_LATE_SEED_XOR: int = 0x9E3779B9
+BAYESIAN_EMERG_SEED_XOR: int = 0x85EBCA6B
 
 
 # ==============================================================================
@@ -103,6 +107,15 @@ class Mulberry32:
                 return d * v * scale
             if math.log(u) < 0.5 * x2 + d * (1.0 - v + math.log(v)):
                 return d * v * scale
+
+    def beta(self, alpha: float, beta: float) -> float:
+        """Exact Beta(alpha, beta) draw via two Mulberry32 Gamma draws (bit-exact with JS)."""
+        if alpha <= 0.0 or beta <= 0.0:
+            raise ValueError("Beta alpha and beta must be > 0.")
+        g1 = self.gamma(alpha, 1.0)
+        g2 = self.gamma(beta, 1.0)
+        tot = g1 + g2
+        return (g1 / tot) if tot > 0.0 else (alpha / (alpha + beta))
 
     def unit_student_t(self, df: float) -> float:
         """Variance-matched Student-t(df) with E[X]=0, Var(X)=1 for df > 2."""
@@ -649,17 +662,20 @@ def evaluate_operating_shock(
     seed: int = 42,
     return_world_state: bool = False,
     horizon_weeks: int = HORIZON_WEEKS,
+    bayesian_updates: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    v2.0 Coupled Heavy-Tailed Operating Cashflow & Sovereign Buffer Solver (`B*`).
+    v2.1 Coupled Heavy-Tailed Operating Cashflow & Sovereign Buffer Solver (`B*`).
 
-    Remediations verified vs. v1:
-      - Exact bit-level parity with `aladdin_kernel.js` (no hidden w_scale drift, exact top_k rounding).
-      - Revenue-conserving heavy-tailed AR settlement queue + explicit `credit_default_rate`
-        and `ending_ar_pipeline_cad` (zero phantom 50% late-invoice deletion).
-      - Unclipped Student-t(op_tail_df) revenue shocks + shared systematic macro shock `Z_macro`.
-      - Asymmetric financing: positive balances earn `sovereign_tbill_apy`, negative cash pays
-        `credit_line_apr` (captured directly in `cvar_95_shortfall_cad` and `overdraft_interest_cvar95_cad`).
+    Phase 1 Bayesian Layer 3 Upgrade:
+      - Optional conjugate Beta-Bernoulli updating on `late_payout_prob_weekly` and
+        `emergency_weekly_prob` with power-prior forgetting factor `gamma` and exact
+        analytical 90% credible intervals via `_betainc_reg`.
+      - When `observed_weeks > 0`, draws world-level `(p_late_s, p_emerg_s)` from their
+        Beta posteriors via dedicated CRN-coupled secondary PRNG streams so parameter
+        uncertainty sits INSIDE the 5% ruin ceiling without perturbing macro/shock RNG.
+      - Bit-exact cold-start invariant: when `bayesian_updates` is None or `observed_weeks == 0`,
+        zero extra PRNG calls occur and all numeric outputs match v2.0.0 bit-for-bit.
     """
     if isinstance(n_sims, bool) or not isinstance(n_sims, int) or n_sims < 50:
         raise ValueError("n_sims must be an integer >= 50.")
@@ -687,6 +703,34 @@ def evaluate_operating_shock(
     tbill_apy = _clamp(raw_state.get("sovereign_tbill_apy", DEFAULT_TBILL_APY), 0.0, 0.25)
     credit_apr = _clamp(raw_state.get("credit_line_apr", DEFAULT_CREDIT_LINE_APR), 0.0, 0.45)
     regime_stress = _clamp(raw_state.get("regime_stress_weight", 0.0), 0.0, 1.0)
+
+    bayes_cfg = bayesian_updates if bayesian_updates is not None else raw_state.get("bayesian_updates")
+    bayes_info: Optional[Dict[str, Any]] = None
+    late_bayes_active = False
+    emerg_bayes_active = False
+    sample_posterior = True
+    late_a = late_b = emerg_a = emerg_b = 1.0
+    late_post_mean = p_late
+    emerg_post_mean = p_emerg
+    param_rng_late: Optional[Mulberry32] = None
+    param_rng_emerg: Optional[Mulberry32] = None
+    if bayes_cfg is not None:
+        bayes_info = _resolve_layer3_beta_posteriors(p_late, p_emerg, bayes_cfg)
+        sample_posterior = bool(bayes_info["sample_posterior"])
+        late_ch = bayes_info["channels"]["late_payout_prob_weekly"]
+        emerg_ch = bayes_info["channels"]["emergency_weekly_prob"]
+        late_bayes_active = bool(late_ch["channel_active"])
+        emerg_bayes_active = bool(emerg_ch["channel_active"])
+        late_a = float(late_ch["alpha_post"])
+        late_b = float(late_ch["beta_post"])
+        late_post_mean = float(late_ch["posterior_mean"])
+        emerg_a = float(emerg_ch["alpha_post"])
+        emerg_b = float(emerg_ch["beta_post"])
+        emerg_post_mean = float(emerg_ch["posterior_mean"])
+        if late_bayes_active and sample_posterior:
+            param_rng_late = Mulberry32((seed ^ BAYESIAN_LATE_SEED_XOR) & 0xFFFFFFFF)
+        if emerg_bayes_active and sample_posterior:
+            param_rng_emerg = Mulberry32((seed ^ BAYESIAN_EMERG_SEED_XOR) & 0xFFFFFFFF)
 
     rng = Mulberry32(seed)
     base_margin = inflow0 - outflow0
@@ -724,12 +768,19 @@ def evaluate_operating_shock(
     req_buffers: List[float] = []
     overdraft_interests: List[float] = []
     world_macros: List[float] = []
+    world_macros_gauss: List[float] = []
     week_matrix: List[List[float]] = [[] for _ in range(h_weeks + 1)]
 
     for _ in range(n_sims):
-        # Shared Student-t systematic macro shock Z_macro (negative = macro/demand crisis!)
-        z_macro = rng.unit_student_t(op_tail_df)
+        # Shared Student-t systematic macro shock Z_macro + exact unit-normal latent (zero RNG order drift!)
+        z_macro_gauss = rng.std_normal()
+        if op_tail_df >= 100.0:
+            z_macro = z_macro_gauss
+        else:
+            chi2_m = rng.gamma(0.5 * op_tail_df, 2.0)
+            z_macro = (z_macro_gauss / math.sqrt(max(1e-12, chi2_m / op_tail_df))) * math.sqrt((op_tail_df - 2.0) / op_tail_df)
         world_macros.append(z_macro)
+        world_macros_gauss.append(z_macro_gauss)
 
         # In negative macro crises (z_macro < 0), freight/energy pressure rises smoothly (no 0.75 floor)
         world_mult = math.exp(max(-0.60, min(1.50, -0.14 * z_macro + 0.08 * rng.std_normal())))
@@ -742,7 +793,17 @@ def evaluate_operating_shock(
         week_matrix[0].append(b_cur)
 
         # Macro stress modestly lifts weekly late-payout probability (wrong-way AR contagion)
-        world_p_late = min(0.65, p_late * (1.0 + max(0.0, -z_macro) * 0.25))
+        if late_bayes_active:
+            p_late_world = param_rng_late.beta(late_a, late_b) if param_rng_late is not None else late_post_mean
+            late_cap = max(0.65, p_late_world)
+            world_p_late = min(late_cap, p_late_world * (1.0 + max(0.0, -z_macro) * 0.25))
+        else:
+            world_p_late = min(0.65, p_late * (1.0 + max(0.0, -z_macro) * 0.25))
+
+        if emerg_bayes_active:
+            world_p_emerg = param_rng_emerg.beta(emerg_a, emerg_b) if param_rng_emerg is not None else emerg_post_mean
+        else:
+            world_p_emerg = p_emerg
 
         for t in range(h_weeks):
             pump_noise = (rng.random() + rng.random()) * 0.02
@@ -777,7 +838,7 @@ def evaluate_operating_shock(
             i_drag = max(0.0, -net_inc)
 
             w_drag = 0.0
-            if rng.random() < p_emerg:
+            if rng.random() < world_p_emerg:
                 u = min(0.99998, max(1e-6, rng.random()))
                 w_drag = min(w_cap, w_scale * ((-math.log(1.0 - u)) ** inv_k))
 
@@ -890,9 +951,12 @@ def evaluate_operating_shock(
         "attribution_cad_6m": avg_drags,
         "fan_chart_26w": {"p05": fan_p05, "p50": fan_p50, "p95": fan_p95},
     }
+    if bayes_info is not None:
+        result["bayesian_ledger"] = bayes_info
     if return_world_state:
         result["_world_state"] = {
             "world_macros": world_macros,
+            "world_macros_gauss": world_macros_gauss,
             "operating_shortfalls": shortfalls,
             "op_tail_df": op_tail_df,
             "wrong_way_corr": rho_ww,
@@ -949,6 +1013,401 @@ def _betainc_reg(a: float, b: float, x: float) -> float:
     if x < (a + 1.0) / (a + b + 2.0):
         return bt * _betacf(a, b, x) / a
     return 1.0 - bt * _betacf(b, a, 1.0 - x) / b
+
+
+def beta_ppf(q: float, alpha: float, beta: float) -> float:
+    """Exact analytical Beta(alpha, beta) quantile via 64-step bisection on `_betainc_reg`."""
+    if isinstance(q, bool) or not isinstance(q, (int, float)) or not math.isfinite(float(q)):
+        raise ValueError("q must be a finite number in [0, 1].")
+    if alpha <= 0.0 or beta <= 0.0:
+        raise ValueError("Beta alpha and beta must be > 0.")
+    if q <= 0.0:
+        return 0.0
+    if q >= 1.0:
+        return 1.0
+    lo, hi = 0.0, 1.0
+    for _ in range(64):
+        mid = 0.5 * (lo + hi)
+        if _betainc_reg(alpha, beta, mid) < q:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def compute_beta_conjugate_posterior(
+    prior_mean: float,
+    prior_strength_weeks: float = DEFAULT_PRIOR_STRENGTH_WEEKS,
+    observed_weeks: int = 0,
+    observed_events: float = 0.0,
+    event_history: Optional[Sequence[Any]] = None,
+    discount_factor: float = DEFAULT_FORGETTING_FACTOR,
+) -> Dict[str, Any]:
+    """
+    Exact conjugate Beta-Bernoulli posterior with optional power-prior forgetting factor `gamma`.
+    Supports either aggregate `(observed_weeks, observed_events)` OR weekly binary `event_history`.
+    Zero silent coercion: raises explicit ValueError on invalid counts or out-of-range parameters.
+    """
+    if isinstance(prior_mean, bool) or not isinstance(prior_mean, (int, float)) or not math.isfinite(float(prior_mean)):
+        raise ValueError("prior_mean must be a finite number in [0, 1].")
+    p_in = float(prior_mean)
+    if p_in < 0.0 or p_in > 1.0:
+        raise ValueError(f"prior_mean must lie in [0, 1], got {p_in}")
+
+    if isinstance(prior_strength_weeks, bool) or not isinstance(prior_strength_weeks, (int, float)) or not math.isfinite(float(prior_strength_weeks)):
+        raise ValueError("prior_strength_weeks must be a finite number in [2, 500].")
+    n0 = float(prior_strength_weeks)
+    if n0 < 2.0 or n0 > 500.0:
+        raise ValueError(f"prior_strength_weeks must lie in [2, 500], got {n0}")
+
+    if isinstance(discount_factor, bool) or not isinstance(discount_factor, (int, float)) or not math.isfinite(float(discount_factor)):
+        raise ValueError("discount_factor must be a finite number in (0.5, 1.0].")
+    gamma = float(discount_factor)
+    if gamma <= 0.50 or gamma > 1.0:
+        raise ValueError(f"discount_factor must lie in (0.5, 1.0], got {gamma}")
+
+    p0 = max(1e-4, min(1.0 - 1e-4, p_in))
+    alpha_0 = max(1e-3, p0 * n0)
+    beta_0 = max(1e-3, (1.0 - p0) * n0)
+
+    if event_history is not None:
+        n_obs_raw = len(event_history)
+        k_obs_raw = 0.0
+        n_eff = 0.0
+        k_eff = 0.0
+        for idx, raw_y in enumerate(event_history):
+            if isinstance(raw_y, bool):
+                y = 1 if raw_y else 0
+            elif isinstance(raw_y, (int, float)) and not isinstance(raw_y, bool) and raw_y in (0, 1):
+                y = int(raw_y)
+            else:
+                raise ValueError(f"event_history entries must be binary (0 or 1), got {raw_y!r}")
+            age = (n_obs_raw - 1) - idx
+            w = (gamma ** age) if gamma < 1.0 else 1.0
+            n_eff += w
+            if y == 1:
+                k_obs_raw += 1.0
+                k_eff += w
+        source_kind = "weekly_binary_history"
+    else:
+        if isinstance(observed_weeks, bool) or not isinstance(observed_weeks, int) or observed_weeks < 0:
+            raise ValueError(f"observed_weeks must be a non-negative integer, got {observed_weeks!r}")
+        if isinstance(observed_events, bool) or not isinstance(observed_events, (int, float)) or not math.isfinite(float(observed_events)):
+            raise ValueError(f"observed_events must be a finite number, got {observed_events!r}")
+        k_in = float(observed_events)
+        if k_in < 0.0 or k_in > float(observed_weeks) + 1e-9:
+            raise ValueError(f"observed_events ({k_in}) must satisfy 0 <= events <= observed_weeks ({observed_weeks}).")
+        k_in = min(float(observed_weeks), k_in)
+        n_obs_raw = observed_weeks
+        k_obs_raw = k_in
+        if n_obs_raw == 0:
+            n_eff = 0.0
+            k_eff = 0.0
+        elif gamma >= 1.0 - 1e-12:
+            n_eff = float(n_obs_raw)
+            k_eff = k_in
+        else:
+            n_eff = (1.0 - (gamma ** n_obs_raw)) / (1.0 - gamma)
+            k_eff = n_eff * (k_in / float(n_obs_raw))
+        source_kind = "aggregate_counts"
+
+    alpha_post = alpha_0 + k_eff
+    beta_post = beta_0 + max(0.0, n_eff - k_eff)
+    denom = alpha_post + beta_post
+    post_mean = alpha_post / denom
+    post_sd = math.sqrt((alpha_post * beta_post) / (denom * denom * (denom + 1.0)))
+    ci90_lo = beta_ppf(0.05, alpha_post, beta_post)
+    ci90_hi = beta_ppf(0.95, alpha_post, beta_post)
+    prior_weight_share = (alpha_0 + beta_0) / denom
+    empirical_rate = (k_eff / n_eff) if n_eff > 0.0 else None
+
+    return {
+        "source_kind": source_kind,
+        "observed_weeks": n_obs_raw,
+        "observed_events": round(k_obs_raw, 4),
+        "effective_weeks": round(n_eff, 4),
+        "effective_events": round(k_eff, 4),
+        "discount_factor": round(gamma, 4),
+        "prior_mean": round(p_in, 6),
+        "prior_strength_weeks": round(n0, 2),
+        "alpha_0": round(alpha_0, 6),
+        "beta_0": round(beta_0, 6),
+        "alpha_post": round(alpha_post, 6),
+        "beta_post": round(beta_post, 6),
+        "posterior_mean": round(post_mean, 6),
+        "posterior_sd": round(post_sd, 6),
+        "ci90_low": round(ci90_lo, 6),
+        "ci90_high": round(ci90_hi, 6),
+        "posterior_shift": round(post_mean - p_in, 6),
+        "prior_weight_share": round(prior_weight_share, 4),
+        "empirical_rate": round(empirical_rate, 6) if empirical_rate is not None else None,
+        "channel_active": n_obs_raw > 0,
+    }
+
+
+def _resolve_layer3_beta_posteriors(
+    p_late_prior: float,
+    p_emerg_prior: float,
+    bayesian_updates: Dict[str, Any],
+) -> Dict[str, Any]:
+    if not isinstance(bayesian_updates, dict):
+        raise ValueError("bayesian_updates must be a dictionary.")
+
+    base_n0 = float(bayesian_updates.get("prior_strength_weeks", DEFAULT_PRIOR_STRENGTH_WEEKS))
+    late_n0 = float(bayesian_updates.get("late_prior_strength_weeks", base_n0))
+    emerg_n0 = float(bayesian_updates.get("emergency_prior_strength_weeks", base_n0))
+    gamma = float(bayesian_updates.get("discount_factor", DEFAULT_FORGETTING_FACTOR))
+    sample_post = bool(bayesian_updates.get("sample_posterior", True))
+    upd_late = bool(bayesian_updates.get("update_late_payout", True))
+    upd_emerg = bool(bayesian_updates.get("update_emergency", True))
+
+    obs_wks_global = bayesian_updates.get("observed_weeks", 0)
+    if isinstance(obs_wks_global, bool) or not isinstance(obs_wks_global, int) or obs_wks_global < 0:
+        raise ValueError(f"observed_weeks must be a non-negative integer, got {obs_wks_global!r}")
+
+    late_hist = bayesian_updates.get("late_payout_history")
+    late_cnt = bayesian_updates.get("late_payout_weeks")
+    late_has_obs = upd_late and ((late_hist is not None and len(late_hist) > 0) or (late_cnt is not None and obs_wks_global > 0))
+    if upd_late and late_hist is not None:
+        post_late = compute_beta_conjugate_posterior(
+            prior_mean=p_late_prior,
+            prior_strength_weeks=late_n0,
+            event_history=late_hist,
+            discount_factor=gamma,
+        )
+    elif late_has_obs:
+        post_late = compute_beta_conjugate_posterior(
+            prior_mean=p_late_prior,
+            prior_strength_weeks=late_n0,
+            observed_weeks=obs_wks_global,
+            observed_events=float(late_cnt),
+            discount_factor=gamma,
+        )
+    else:
+        post_late = compute_beta_conjugate_posterior(
+            prior_mean=p_late_prior,
+            prior_strength_weeks=late_n0,
+            observed_weeks=0,
+            observed_events=0.0,
+            discount_factor=gamma,
+        )
+
+    emerg_hist = bayesian_updates.get("emergency_history")
+    emerg_cnt = bayesian_updates.get("emergency_weeks")
+    emerg_has_obs = upd_emerg and ((emerg_hist is not None and len(emerg_hist) > 0) or (emerg_cnt is not None and obs_wks_global > 0))
+    if upd_emerg and emerg_hist is not None:
+        post_emerg = compute_beta_conjugate_posterior(
+            prior_mean=p_emerg_prior,
+            prior_strength_weeks=emerg_n0,
+            event_history=emerg_hist,
+            discount_factor=gamma,
+        )
+    elif emerg_has_obs:
+        post_emerg = compute_beta_conjugate_posterior(
+            prior_mean=p_emerg_prior,
+            prior_strength_weeks=emerg_n0,
+            observed_weeks=obs_wks_global,
+            observed_events=float(emerg_cnt),
+            discount_factor=gamma,
+        )
+    else:
+        post_emerg = compute_beta_conjugate_posterior(
+            prior_mean=p_emerg_prior,
+            prior_strength_weeks=emerg_n0,
+            observed_weeks=0,
+            observed_events=0.0,
+            discount_factor=gamma,
+        )
+
+    any_active = bool(post_late["channel_active"] or post_emerg["channel_active"])
+    max_obs_wks = max(int(post_late["observed_weeks"]), int(post_emerg["observed_weeks"]))
+    if not any_active:
+        mode = "cold_start_exact"
+    elif sample_post:
+        mode = "posterior_predictive_beta"
+    else:
+        mode = "plug_in_posterior_mean_beta"
+
+    return {
+        "phase": "layer3_phase1_conjugate_beta",
+        "mode": mode,
+        "sample_posterior": sample_post,
+        "observed_weeks": max_obs_wks,
+        "prior_strength_weeks": round(base_n0, 2),
+        "discount_factor": round(gamma, 4),
+        "cold_start_identical_to_fixed_engine": not any_active,
+        "channels": {
+            "late_payout_prob_weekly": post_late,
+            "emergency_weekly_prob": post_emerg,
+        },
+    }
+
+
+def evaluate_posterior_predictive_b_star(
+    raw_state: Dict[str, Any],
+    bayesian_updates: Dict[str, Any],
+    n_sims: int = DEFAULT_N_SIMS,
+    seed: int = 42,
+    horizon_weeks: int = HORIZON_WEEKS,
+) -> Dict[str, Any]:
+    """
+    Phase 1 Posterior-Predictive Sovereign Buffer (`B*`) Solver with Learning Channel Attribution.
+    Compares cold-start baseline, late-payout-only, emergency-only, plug-in posterior mean,
+    and full posterior-predictive `B*` using CRN-coupled Mulberry32 streams.
+    """
+    clean_state = {k: v for k, v in raw_state.items() if k != "bayesian_updates"}
+    cold_rep = evaluate_operating_shock(
+        clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=None
+    )
+    full_cfg = dict(bayesian_updates)
+    full_cfg["sample_posterior"] = True
+    full_rep = evaluate_operating_shock(
+        clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=full_cfg
+    )
+    ledger = full_rep["bayesian_ledger"]
+
+    b_cold = float(cold_rep["sovereign_buffer_b_star_cad"])
+    b_post = float(full_rep["sovereign_buffer_b_star_cad"])
+
+    if ledger["mode"] == "cold_start_exact":
+        learning_attr = {
+            "b_star_cold_start_cad": round(b_cold, 2),
+            "b_star_plug_in_mean_cad": round(b_cold, 2),
+            "b_star_posterior_predictive_cad": round(b_post, 2),
+            "total_b_star_shift_cad": 0.0,
+            "late_payout_channel_delta_cad": 0.0,
+            "emergency_channel_delta_cad": 0.0,
+            "interaction_residual_cad": 0.0,
+            "parameter_uncertainty_surcharge_cad": 0.0,
+            "dominant_learning_channel": "none_cold_start",
+        }
+    else:
+        plug_cfg = dict(full_cfg)
+        plug_cfg["sample_posterior"] = False
+        plug_rep = evaluate_operating_shock(
+            clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=plug_cfg
+        )
+        b_plug = float(plug_rep["sovereign_buffer_b_star_cad"])
+
+        late_cfg = dict(full_cfg)
+        late_cfg["update_late_payout"] = True
+        late_cfg["update_emergency"] = False
+        late_rep = evaluate_operating_shock(
+            clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=late_cfg
+        )
+        b_late = float(late_rep["sovereign_buffer_b_star_cad"])
+
+        emerg_cfg = dict(full_cfg)
+        emerg_cfg["update_late_payout"] = False
+        emerg_cfg["update_emergency"] = True
+        emerg_rep = evaluate_operating_shock(
+            clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=emerg_cfg
+        )
+        b_emerg = float(emerg_rep["sovereign_buffer_b_star_cad"])
+
+        tot_shift = round(b_post - b_cold, 2)
+        d_late = round(b_late - b_cold, 2)
+        d_emerg = round(b_emerg - b_cold, 2)
+        inter = round(tot_shift - (d_late + d_emerg), 2)
+        unc_surcharge = round(b_post - b_plug, 2)
+
+        if abs(d_emerg) > abs(d_late):
+            dom = "emergency_weekly_prob"
+        elif abs(d_late) > abs(d_emerg):
+            dom = "late_payout_prob_weekly"
+        elif abs(d_late) > 0.0:
+            dom = "tied_late_and_emergency"
+        else:
+            dom = "no_net_buffer_change"
+
+        learning_attr = {
+            "b_star_cold_start_cad": round(b_cold, 2),
+            "b_star_plug_in_mean_cad": round(b_plug, 2),
+            "b_star_posterior_predictive_cad": round(b_post, 2),
+            "total_b_star_shift_cad": tot_shift,
+            "late_payout_channel_delta_cad": d_late,
+            "emergency_channel_delta_cad": d_emerg,
+            "interaction_residual_cad": inter,
+            "parameter_uncertainty_surcharge_cad": unc_surcharge,
+            "dominant_learning_channel": dom,
+        }
+
+    out = dict(full_rep)
+    out["learning_attribution"] = learning_attr
+    out["attestation"] = "probabilistic_structural"
+    return out
+
+
+def evaluate_bayesian_sensitivity_panel(
+    raw_state: Dict[str, Any],
+    bayesian_updates: Dict[str, Any],
+    prior_strengths: Sequence[Tuple[str, float]] = (("weak", 6.0), ("preset", 20.0), ("strong", 52.0)),
+    n_sims: int = DEFAULT_N_SIMS,
+    seed: int = 42,
+    horizon_weeks: int = HORIZON_WEEKS,
+) -> Dict[str, Any]:
+    """
+    Honest Prior-Sensitivity Panel: evaluates posterior-predictive `B*` side-by-side
+    under weak, preset, and strong prior strengths. Surfaces prior dominance openly.
+    """
+    clean_state = {k: v for k, v in raw_state.items() if k != "bayesian_updates"}
+    rows: List[Dict[str, Any]] = []
+    b_vals: List[float] = []
+    preset_b = 0.0
+    preset_pw = 1.0
+
+    obs_wks_resolved = 0
+    for label, n0 in prior_strengths:
+        cfg = dict(bayesian_updates)
+        cfg["prior_strength_weeks"] = float(n0)
+        cfg.pop("late_prior_strength_weeks", None)
+        cfg.pop("emergency_prior_strength_weeks", None)
+        rep = evaluate_operating_shock(
+            clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=cfg
+        )
+        led = rep["bayesian_ledger"]
+        obs_wks_resolved = max(obs_wks_resolved, int(led["observed_weeks"]))
+        ch_l = led["channels"]["late_payout_prob_weekly"]
+        ch_e = led["channels"]["emergency_weekly_prob"]
+        b_val = float(rep["sovereign_buffer_b_star_cad"])
+        b_vals.append(b_val)
+        max_pw = max(float(ch_l["prior_weight_share"]), float(ch_e["prior_weight_share"]))
+        if label == "preset":
+            preset_b = b_val
+            preset_pw = max_pw
+        rows.append({
+            "prior_label": label,
+            "prior_strength_weeks": round(float(n0), 2),
+            "sovereign_buffer_b_star_cad": round(b_val, 2),
+            "p_shortfall_pct": rep["p_shortfall_pct"],
+            "cvar_95_shortfall_cad": rep["cvar_95_shortfall_cad"],
+            "late_payout_posterior_mean": ch_l["posterior_mean"],
+            "late_payout_ci90": [ch_l["ci90_low"], ch_l["ci90_high"]],
+            "emergency_posterior_mean": ch_e["posterior_mean"],
+            "emergency_ci90": [ch_e["ci90_low"], ch_e["ci90_high"]],
+            "max_prior_weight_share": round(max_pw, 4),
+        })
+
+    if preset_b <= 0.0 and b_vals:
+        preset_b = b_vals[len(b_vals) // 2]
+        preset_pw = rows[len(rows) // 2]["max_prior_weight_share"]
+    spread = round(max(b_vals) - min(b_vals), 2) if b_vals else 0.0
+    rel_spread = round(spread / max(1.0, preset_b), 4)
+    if preset_pw >= 0.50 or rel_spread >= 0.10:
+        flag = "PRIOR_DOMINATED_OR_SENSITIVE"
+    else:
+        flag = "DATA_ANCHORED"
+
+    return {
+        "kernel_version": KERNEL_VERSION,
+        "observed_weeks": obs_wks_resolved,
+        "discount_factor": round(float(bayesian_updates.get("discount_factor", DEFAULT_FORGETTING_FACTOR)), 4),
+        "scenarios": rows,
+        "b_star_spread_cad": spread,
+        "relative_spread": rel_spread,
+        "sensitivity_flag": flag,
+        "attestation": "probabilistic_structural",
+    }
 
 
 def student_t_cdf(t_val: float, df: float) -> float:
@@ -1069,6 +1528,7 @@ def evaluate_portfolio_alm_gate(
     joint_stress: Optional[Dict[str, Any]] = None
     if coupled_world_state and coupled_world_state.get("world_macros"):
         macros: List[float] = coupled_world_state["world_macros"]
+        macros_gauss: Optional[List[float]] = coupled_world_state.get("world_macros_gauss")
         op_sfs: List[float] = coupled_world_state["operating_shortfalls"]
         n_w = len(macros)
         rho_ww = _clamp(coupled_world_state.get("wrong_way_corr", 0.45), 0.0, 0.90)
@@ -1086,27 +1546,30 @@ def evaluate_portfolio_alm_gate(
 
         for idx in range(n_w):
             zm = macros[idx]
-            # Heavy-tail Student-t common mixing scale for the portfolio sleeves
+            # Use unit-normal latent when available so risky sleeves form a true elliptical Student-t(df)
+            # (eliminates compound t * t double-tail distortion vs. analytical Student-t CVaR_99)
+            zm_norm = macros_gauss[idx] if (macros_gauss is not None and idx < len(macros_gauss)) else zm
             chi2_p = rng_p.gamma(0.5 * df, 2.0)
             t_mix = math.sqrt((df - 2.0) / max(1e-12, chi2_p))
             # Crisis contagion triggers when macro factor enters left tail (< -1.5) or Cyberstride flags step
             in_crisis = (zm < -1.5) or (regime_stress >= 0.60)
             L = chol_crisis if in_crisis else chol_base
-            # Couple risky sleeves' first principal factor directly to Tab 1 systematic Z_macro
+            # Couple risky sleeves' first Gaussian factor directly to Tab 1 latent normal macro factor
             idio_0 = rng_p.std_normal()
             z_raw = [
-                rho_ww * zm + math.sqrt(max(0.0, 1.0 - rho_ww * rho_ww)) * idio_0,
+                rho_ww * zm_norm + math.sqrt(max(0.0, 1.0 - rho_ww * rho_ww)) * idio_0,
                 rng_p.std_normal(),
                 rng_p.std_normal(),
                 rng_p.std_normal(),
             ]
-            # Correlate via Cholesky and scale risky sleeves by common Student-t mixing factor
+            # Correlate via Cholesky, apply single elliptical Student-t mixer, and enforce limited-liability floor (-100%)
             port_ret = 0.0
             for i in range(4):
                 corr_z = sum(L[i][j] * z_raw[j] for j in range(i + 1))
                 shock_i = (corr_z * t_mix) if i < 3 else corr_z
-                port_ret += w[i] * (mus_6m[i] + vols_6m[i] * shock_i)
-            p_loss = max(0.0, -port_ret * cap)
+                sleeve_ret = max(-1.0, mus_6m[i] + vols_6m[i] * shock_i)
+                port_ret += w[i] * sleeve_ret
+            p_loss = min(cap, max(0.0, -port_ret * cap))
             port_losses.append(p_loss)
             joint_losses.append(p_loss + op_sfs[idx])
             indep_joint_losses.append(p_loss + op_sfs[(idx + shift) % n_w])
@@ -1123,11 +1586,13 @@ def evaluate_portfolio_alm_gate(
         joint_cvar95 = sum(jl_s[tail_95_idx:]) / max(1, n_w - tail_95_idx)
         ww_surcharge = max(0.0, joint_cvar99 - indep_cvar99)
         joint_stress = {
+            "copula_model": "elliptical_student_t_limited_liability",
             "n_coupled_worlds": n_w,
             "wrong_way_corr": round(rho_ww, 3),
             "crisis_corr_target": round(c_rho, 3),
             "crisis_analytical_cvar99_pct": round(crisis_cvar99_pct * 100.0, 2),
             "mc_portfolio_cvar99_cad": round(mc_port_cvar99, 2),
+            "max_single_world_portfolio_loss_cad": round(pl_s[-1], 2),
             "coupled_joint_cvar95_cad": round(joint_cvar95, 2),
             "coupled_joint_cvar99_cad": round(joint_cvar99, 2),
             "independent_joint_cvar99_cad": round(indep_cvar99, 2),
@@ -1565,17 +2030,27 @@ def parse_csv_rows(csv_text: str) -> List[List[str]]:
     return rows
 
 
+_RECURRING_NON_REPAIR_KEYS: Tuple[str, ...] = (
+    "software", "saas", "subscription", "cloud", "hosting", "license", "licence",
+    "membership", "retainer", "payroll", "insurance", "lease", "rent", "accounting",
+)
+_HARD_EMERGENCY_KEYS: Tuple[str, ...] = (
+    "emergency", "hvac", "boiler", "furnace", "compressor", "hydraulic",
+    "plumbing", "roof", "breakdown", "chargeback", "dispute", "water damage",
+)
+
+
 def _classify_outflow_bucket(desc_lower: str) -> str:
     """Zero-PII deterministic outflow bucket classifier (never stores raw text)."""
-    for kw in _REPAIR_CAPEX_KEYS:
-        if kw in desc_lower:
-            return "repair"
+    is_recurring_non_repair = any(kw in desc_lower for kw in _RECURRING_NON_REPAIR_KEYS)
+    is_hard_emergency = any(kw in desc_lower for kw in _HARD_EMERGENCY_KEYS)
+    if is_hard_emergency or (not is_recurring_non_repair and any(kw in desc_lower for kw in _REPAIR_CAPEX_KEYS)):
+        return "repair"
     for kw in _FUEL_COGS_KEYS:
         if kw in desc_lower:
             return "fuel_cogs"
-    for kw in _FIXED_DEBT_KEYS:
-        if kw in desc_lower:
-            return "fixed"
+    if is_recurring_non_repair or any(kw in desc_lower for kw in _FIXED_DEBT_KEYS):
+        return "fixed"
     return "other"
 
 
@@ -1662,7 +2137,9 @@ def parse_ledger_csv(csv_text: str) -> Dict[str, Any]:
     parsed_tx: List[Tuple[int, float, float, str, Optional[float], Optional[float]]] = []
     # Tuple: (epoch_day, inflow, outflow, bucket, settlement_days, balance)
     skipped_transfers = 0
+    duplicate_rows_skipped = 0
     pii_redacted = 0
+    seen_row_sigs: set = set()
 
     for r in data_rows:
         if col_date >= len(r):
@@ -1670,6 +2147,11 @@ def parse_ledger_csv(csv_text: str) -> Dict[str, Any]:
         day = parse_date_to_epoch_day(r[col_date])
         if day is None:
             continue
+        row_sig = "|".join(c.strip().lower() for c in r)
+        if row_sig in seen_row_sigs:
+            duplicate_rows_skipped += 1
+            continue
+        seen_row_sigs.add(row_sig)
         pii_redacted += sum(1 for pi in pii_cols if pi < len(r) and r[pi] != "")
 
         tx_type = r[col_type].lower() if (col_type is not None and col_type < len(r)) else ""
@@ -1719,11 +2201,34 @@ def parse_ledger_csv(csv_text: str) -> Dict[str, Any]:
         raise ValueError(f"Only {len(parsed_tx)} valid dated transactions parsed; need at least 4.")
 
     parsed_tx.sort(key=lambda x: x[0])
+    # Date-span outlier quarantine: trim isolated stale/future typo rows separated by >365d from core cluster
+    outlier_date_rows_quarantined = 0
+    if parsed_tx[-1][0] - parsed_tx[0][0] > 365:
+        mid_i = len(parsed_tx) // 2
+        left_cut = 0
+        for idx in range(mid_i - 1, -1, -1):
+            if parsed_tx[idx + 1][0] - parsed_tx[idx][0] > 365:
+                left_cut = idx + 1
+                break
+        right_cut = len(parsed_tx)
+        for idx in range(mid_i + 1, len(parsed_tx)):
+            if parsed_tx[idx][0] - parsed_tx[idx - 1][0] > 365:
+                right_cut = idx
+                break
+        if left_cut > 0 or right_cut < len(parsed_tx):
+            outlier_date_rows_quarantined = left_cut + (len(parsed_tx) - right_cut)
+            parsed_tx = parsed_tx[left_cut:right_cut]
+
+    if len(parsed_tx) < 4:
+        raise ValueError(f"Only {len(parsed_tx)} valid transactions remain after date-outlier quarantine; need >= 4.")
+
     min_day = parsed_tx[0][0]
     max_day = parsed_tx[-1][0]
     num_weeks = ((max_day - min_day) // 7) + 1
     if num_weeks < 6:
         raise ValueError(f"Ledger spans only {num_weeks} weeks; need >= 6 calendar weeks for calibration.")
+    if num_weeks > 520:
+        raise ValueError(f"Ledger spans {num_weeks} weeks (>10 years); trim export to <= 520 weeks.")
 
     w_in = [0.0] * num_weeks
     w_out = [0.0] * num_weeks
@@ -1766,6 +2271,8 @@ def parse_ledger_csv(csv_text: str) -> Dict[str, Any]:
         "pii_fields_redacted_count": pii_redacted,
         "rows_parsed": len(parsed_tx),
         "skipped_internal_transfers": skipped_transfers,
+        "duplicate_rows_skipped": duplicate_rows_skipped,
+        "outlier_date_rows_quarantined": outlier_date_rows_quarantined,
         "start_date": _civil_from_days(min_day),
         "end_date": _civil_from_days(max_day),
         "num_weeks": num_weeks,
@@ -2142,11 +2649,43 @@ def calibrate_alm_from_ledger(
         "regime_stress_weight": round(step_pressure, 4),
     }
 
+    # Exact past-only weekly event counts for Layer 3 Phase 1 Bayesian updating (zero double-counting!)
+    rep_wk_set = {
+        int(wk)
+        for v, wk in zip(parsed_ledger.get("repair_events_cad", []), parsed_ledger.get("repair_week_indices", []))
+        if wk < end_w and v > 0.0
+    }
+    if not rep_wk_set and rep_events:
+        med_out_ref = sorted(w_out)[end_w // 2]
+        rep_wk_set = {i for i, x in enumerate(w_out) if x > 1.65 * med_out_ref and (x - 1.65 * med_out_ref) > 50.0}
+    emerg_wks_cnt = min(end_w, len(rep_wk_set))
+
+    if len(direct_days) >= 4:
+        late_wk_set = {
+            int(wk)
+            for d, wk in zip(parsed_ledger.get("direct_settlement_days", []), parsed_ledger.get("settlement_week_indices", []))
+            if wk < end_w and d > 21.0
+        }
+        late_wks_cnt = min(end_w, len(late_wk_set))
+    else:
+        late_wks_cnt = min(end_w, sum(1 for x in w_in if x < 0.65 * mean_in_all))
+
+    bayes_counts = {
+        "observed_weeks": end_w,
+        "late_payout_weeks": late_wks_cnt,
+        "emergency_weeks": emerg_wks_cnt,
+        "prior_strength_weeks": DEFAULT_PRIOR_STRENGTH_WEEKS,
+        "discount_factor": 0.94 if step_pressure >= 0.35 else 1.0,
+        "neutral_prior_late_payout_prob": 0.07,
+        "neutral_prior_emergency_prob": 0.05,
+    }
+
     return {
         "weeks_used": end_w,
         "ar_calibration_source": ar_source,
         "layer1_cyberstride": cs_res,
         "layer2_bayesian_queue": q_res,
+        "bayesian_observed_counts": bayes_counts,
         "calibrated_alm_state": cal_state,
     }
 
@@ -2240,6 +2779,7 @@ def run_walkforward_backtest(
         "naive_2wk": {"breaches": 0, "deficits": [], "buffers": []},
         "gaussian_95": {"breaches": 0, "deficits": [], "buffers": []},
         "unified_v2": {"breaches": 0, "deficits": [], "buffers": []},
+        "unified_v21_bayes": {"breaches": 0, "deficits": [], "buffers": []},
     }
 
     for t0 in origins:
@@ -2272,16 +2812,32 @@ def run_walkforward_backtest(
         )
         b_v2 = float(op_v2["sovereign_buffer_b_star_cad"])
 
+        # Rule 4: Unified v2.1 Posterior-Predictive Beta B* (neutral prior + past-only counts, zero peeking!)
+        bc = cal["bayesian_observed_counts"]
+        bayes_state = dict(cal["calibrated_alm_state"])
+        bayes_state["late_payout_prob_weekly"] = float(bc["neutral_prior_late_payout_prob"])
+        bayes_state["emergency_weekly_prob"] = float(bc["neutral_prior_emergency_prob"])
+        op_v21 = evaluate_operating_shock(
+            bayes_state,
+            n_sims=n_sims,
+            seed=seed + t0,
+            horizon_weeks=h_eval,
+            bayesian_updates=bc,
+        )
+        b_v21 = float(op_v21["sovereign_buffer_b_star_cad"])
+
         # Out-of-sample realized future cashflow slice `t0 .. t0 + h_eval - 1`
         fut_net = w_net[t0: t0 + h_eval]
         br_n, def_n, min_need = _replay_realized_cash_path(b_naive, fut_net)
         br_g, def_g, _ = _replay_realized_cash_path(b_gauss, fut_net)
         br_v, def_v, _ = _replay_realized_cash_path(b_v2, fut_net)
+        br_b, def_b, _ = _replay_realized_cash_path(b_v21, fut_net)
 
         for key, buf, br, dfc in (
             ("naive_2wk", b_naive, br_n, def_n),
             ("gaussian_95", b_gauss, br_g, def_g),
             ("unified_v2", b_v2, br_v, def_v),
+            ("unified_v21_bayes", b_v21, br_b, def_b),
         ):
             if br:
                 stats[key]["breaches"] += 1
@@ -2296,15 +2852,17 @@ def run_walkforward_backtest(
             "naive_2wk_buffer_cad": round(b_naive, 2),
             "gaussian_95_buffer_cad": round(b_gauss, 2),
             "unified_v2_buffer_cad": round(b_v2, 2),
+            "unified_v21_bayes_buffer_cad": round(b_v21, 2),
             "realized_needed_buffer_cad": round(min_need, 2),
             "naive_breached": br_n,
             "gaussian_breached": br_g,
             "unified_v2_breached": br_v,
+            "unified_v21_bayes_breached": br_b,
         })
 
     n_win = len(origins)
     summary: Dict[str, Any] = {}
-    for key in ("naive_2wk", "gaussian_95", "unified_v2"):
+    for key in ("naive_2wk", "gaussian_95", "unified_v2", "unified_v21_bayes"):
         st = stats[key]
         br_cnt = st["breaches"]
         kup = _kupiec_pof_lr(n_win, br_cnt)
@@ -2453,6 +3011,45 @@ def generate_sample_ledger_csv(sample_id: str = "qbo_winnipeg_roastery") -> str:
 
 
 def main() -> None:
+    if "--bayesian-demo" in sys.argv:
+        preset = dict(ALADDIN_PRESETS["osborne_coffee_shop"])
+        cold = evaluate_operating_shock(preset, n_sims=DEFAULT_N_SIMS, seed=42, bayesian_updates={"observed_weeks": 0})
+        obs_cfg = {
+            "observed_weeks": 24,
+            "late_payout_weeks": 5,
+            "emergency_weeks": 3,
+            "prior_strength_weeks": DEFAULT_PRIOR_STRENGTH_WEEKS,
+            "discount_factor": 1.0,
+        }
+        pp = evaluate_posterior_predictive_b_star(preset, obs_cfg, n_sims=DEFAULT_N_SIMS, seed=42)
+        sens = evaluate_bayesian_sensitivity_panel(preset, obs_cfg, n_sims=DEFAULT_N_SIMS, seed=42)
+        payload = {
+            "cold_start_0wk": {
+                "sovereign_buffer_b_star_cad": cold["sovereign_buffer_b_star_cad"],
+                "p_shortfall_pct": cold["p_shortfall_pct"],
+                "mode": cold["bayesian_ledger"]["mode"],
+            },
+            "posterior_predictive_24wk": pp,
+            "prior_sensitivity_panel": sens,
+        }
+        if "--json" in sys.argv:
+            print(json.dumps(payload, indent=2))
+            return
+        la = pp["learning_attribution"]
+        ch_l = pp["bayesian_ledger"]["channels"]["late_payout_prob_weekly"]
+        ch_e = pp["bayesian_ledger"]["channels"]["emergency_weekly_prob"]
+        print(f"=== ALADDIN LAYER 3 PHASE 1: POSTERIOR-PREDICTIVE B* DEMO (v{KERNEL_VERSION}) ===")
+        print(f"    Cold Start (0 wk)     : B* = ${la['b_star_cold_start_cad']:,.2f} | Mode = {cold['bayesian_ledger']['mode']}")
+        print(f"    Plug-In Mean (24 wk)  : B* = ${la['b_star_plug_in_mean_cad']:,.2f}")
+        print(f"    Posterior-Pred (24 wk): B* = ${la['b_star_posterior_predictive_cad']:,.2f} (Shift = ${la['total_b_star_shift_cad']:+,.2f} | Uncertainty Surcharge = ${la['parameter_uncertainty_surcharge_cad']:+,.2f})")
+        print(f"    Late Payout Beta      : prior={ch_l['prior_mean']:.3f} -> post={ch_l['posterior_mean']:.3f} 90% CI [{ch_l['ci90_low']:.3f}, {ch_l['ci90_high']:.3f}] | delta B* = ${la['late_payout_channel_delta_cad']:+,.2f}")
+        print(f"    Emergency Beta        : prior={ch_e['prior_mean']:.3f} -> post={ch_e['posterior_mean']:.3f} 90% CI [{ch_e['ci90_low']:.3f}, {ch_e['ci90_high']:.3f}] | delta B* = ${la['emergency_channel_delta_cad']:+,.2f}")
+        print(f"    Dominant Channel      : {la['dominant_learning_channel']}")
+        print(f"    Prior Sensitivity     : spread=${sens['b_star_spread_cad']:,.2f} ({sens['sensitivity_flag']})")
+        for row in sens["scenarios"]:
+            print(f"      - {row['prior_label']:6s} (N0={row['prior_strength_weeks']:4.0f}w): B*=${row['sovereign_buffer_b_star_cad']:,.2f} | prior_wt={row['max_prior_weight_share']*100:.1f}%")
+        return
+
     if "--backtest-demo" in sys.argv:
         sample = "qbo_winnipeg_roastery"
         for sid in ("qbo_winnipeg_roastery", "stripe_b2b_merchant", "bank_trades_contractor"):
