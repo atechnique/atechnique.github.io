@@ -4,7 +4,7 @@
   "attestation": "probabilistic_structural",
   "license": "GNU AGPLv3 (Commercial / Co-Op Dual-Licensing Available)",
   "files": {
-    "index.html": "69dab5980591d02ddcbc148fc9f043cfeb105bb6cb98d521475c987853a82bc9",
+    "index.html": "33f9f0e2831ca5b9ea3fa7157e56de6592ffdf1c83a76c4bfc4c675a180ec46c",
     "obb_semiring_cyberstride.py": "ba18250d43f70ac7611b7dff09e3a3a57523c534bcd1d229c41c9458e597fc36"
   },
   "title": "OBB Bayesian Forecaster"
