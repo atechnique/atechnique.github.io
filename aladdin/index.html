@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
-<title>Math For Not Running Out Of Cash — Unified ALM Workbench v2.1 (/aladdin/) | uh-oh! TECHNIQUE</title>
-<meta name="description" content="Zero-PII, zero-AI-cloud Asset-Liability Management (ALM) v2.1 kernel: 2,500-world coupled Student-t + Weibull 26-week shock absorber, conjugate Beta posterior-predictive B* with prior-sensitivity audit, revenue-conserving M/G/c AR settlement queue, and coupled wrong-way Student-t CVaR_99 Belnap gate."/>
+<title>Math For Not Running Out Of Cash — Unified ALM Workbench v2.2 (/aladdin/) | uh-oh! TECHNIQUE</title>
+<meta name="description" content="Zero-PII, zero-AI-cloud Asset-Liability Management (ALM) v2.2 kernel: 2,500-world coupled Student-t + Weibull 26-week shock absorber, full Layer 3 Phase 2 Bayesian updating (Beta + Normal-Inverse-Gamma + 2D Weibull Repair Grid + Cyberstride BMA), revenue-conserving M/G/c AR queue, and coupled wrong-way Student-t CVaR_99 Belnap gate."/>
 <link rel="stylesheet" href="../uhoh-theme.css"/>
 <style>
   :root {
@@ -311,21 +311,22 @@
       </div>
     </div>
 
-    <!-- BAYESIAN LAYER 3 PHASE 1 PANEL -->
+    <!-- BAYESIAN LAYER 3 PHASE 2 PANEL -->
     <div class="panel-in" style="margin-top:16px;border-left:4px solid var(--violet);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
         <div>
-          <strong style="font-size:14.5px;color:var(--ink);">Bayesian Layer 3 (Phase 1) — Conjugate Beta Posterior-Predictive <code>B*</code> &amp; Prior-Sensitivity Audit</strong>
-          <div class="small">Updates <code>p_late</code> &amp; <code>p_emerg</code> from observed weeks via conjugate Beta-Bernoulli + CRN-coupled draws inside the 5% ruin ceiling. At <code>T = 0</code> weeks, reproduces fixed <code>v2.0</code> bit-for-bit.</div>
+          <strong style="font-size:14.5px;color:var(--ink);">Bayesian Layer 3 (Phase 2 · v2.2) — Full Posterior-Predictive <code>B*</code> (Beta + NIG + 2D Weibull Grid + Cyberstride BMA)</strong>
+          <div class="small">Updates <code>p_late</code>, <code>p_emerg</code>, weekly net cashflow <code>NIG(&mu;, &sigma;)</code>, 17&times;19 2D <code>Weibull(k, scale)</code> repair tail (exact + right-censored), and Harrison&ndash;Stevens <code>Cyberstride BMA</code> regime mixture inside the 5% ruin ceiling. At <code>T = 0</code> with no Phase 2 data, reproduces fixed <code>v2.0</code> bit-for-bit.</div>
         </div>
         <span class="badge blue" id="bayes-mode-badge">COLD_START_EXACT (0 WK)</span>
       </div>
 
       <div class="btns" style="margin:6px 0 12px;">
         <button type="button" class="active" id="btn-bayes-cold">Cold Start (0w · Exact v2.0)</button>
-        <button type="button" id="btn-bayes-stressed">24w Stressed (5 Late · 3 Repairs)</button>
-        <button type="button" id="btn-bayes-calm">40w Calm (1 Late · 0 Repairs)</button>
-        <button type="button" id="btn-bayes-match">100w Exact Prior Match (Uncertainty Surcharge)</button>
+        <button type="button" id="btn-bayes-stressed">24w Beta Stressed (5 Late · 3 Repairs)</button>
+        <button type="button" id="btn-bayes-calm">40w Beta Calm (1 Late · 0 Repairs)</button>
+        <button type="button" id="btn-bayes-match">100w Exact Prior Match (Surcharge)</button>
+        <button type="button" id="btn-bayes-phase2">⚡ Phase 2 Full (NIG + Heavy Repairs + 45% Step BMA)</button>
       </div>
 
       <div class="grid2-wide">
@@ -346,9 +347,35 @@
             <label><span>Preset Prior Strength (<code>N_0</code> Effective Weeks)</span><span id="lbl-b-n0">20w (Preset)</span></label>
             <input type="range" id="sl-b-n0" min="6" max="60" step="1" value="20"/>
           </div>
-          <div class="slider-row" style="margin-bottom:0;">
+          <div class="slider-row">
             <label><span>Power-Prior Forgetting Factor (<code>&gamma;</code>)</span><span id="lbl-b-gamma">1.00 (Unweighted)</span></label>
             <input type="range" id="sl-b-gamma" min="0.85" max="1.00" step="0.01" value="1.00"/>
+          </div>
+
+          <div style="border-top:1px solid var(--border);margin:10px 0 8px;padding-top:8px;">
+            <div class="small" style="font-weight:800;color:var(--violet);margin-bottom:6px;">Phase 2 Controls: NIG Volatility · 2D Weibull Repair Grid · Cyberstride BMA</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <div>
+                <div class="small" style="font-size:11px;font-weight:700;">Obs. Weekly Net Mean (CAD, optional)</div>
+                <input type="number" id="in-b-nig-mean" placeholder="auto / prior" step="50" style="width:100%;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--mono);font-size:12px;"/>
+              </div>
+              <div>
+                <div class="small" style="font-size:11px;font-weight:700;">Obs. Weekly Net SD (CAD, optional)</div>
+                <input type="number" id="in-b-nig-sd" placeholder="auto / prior" min="0" step="50" style="width:100%;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--mono);font-size:12px;"/>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div class="small" style="font-size:11px;font-weight:700;">Observed Repair Amounts CAD (comma-sep; prefix <code>&gt;</code> for right-censored)</div>
+              <input type="text" id="in-b-repairs" placeholder="e.g. 1400, 3800, 6200, >4500" style="width:100%;padding:5px 7px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--mono);font-size:12px;"/>
+            </div>
+            <div class="slider-row">
+              <label><span>Cyberstride BMA <code>P(Step Change)</code></span><span id="lbl-b-step">0% (Off)</span></label>
+              <input type="range" id="sl-b-step" min="0" max="90" step="5" value="0"/>
+            </div>
+            <div class="slider-row" style="margin-bottom:0;">
+              <label><span>Cyberstride BMA <code>P(Transient Shock)</code></span><span id="lbl-b-trans">0% (Off)</span></label>
+              <input type="range" id="sl-b-trans" min="0" max="60" step="5" value="0"/>
+            </div>
           </div>
         </div>
 
@@ -356,22 +383,35 @@
           <div class="grid2" style="gap:10px;">
             <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
               <div class="small" style="font-weight:800;color:var(--ink);">Late-Payout Posterior <code>Beta(&alpha;, &beta;)</code></div>
-              <div id="bayes-late-post" style="font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--blue);margin-top:3px;">—</div>
-              <div id="bayes-late-ci" class="small" style="font-family:var(--mono);font-size:11.4px;">—</div>
+              <div id="bayes-late-post" style="font-family:var(--mono);font-size:12.3px;font-weight:800;color:var(--blue);margin-top:3px;">—</div>
+              <div id="bayes-late-ci" class="small" style="font-family:var(--mono);font-size:11.2px;">—</div>
             </div>
             <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
               <div class="small" style="font-weight:800;color:var(--ink);">Emergency Repair Posterior <code>Beta(&alpha;, &beta;)</code></div>
-              <div id="bayes-emerg-post" style="font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--violet);margin-top:3px;">—</div>
-              <div id="bayes-emerg-ci" class="small" style="font-family:var(--mono);font-size:11.4px;">—</div>
+              <div id="bayes-emerg-post" style="font-family:var(--mono);font-size:12.3px;font-weight:800;color:var(--violet);margin-top:3px;">—</div>
+              <div id="bayes-emerg-ci" class="small" style="font-family:var(--mono);font-size:11.2px;">—</div>
+            </div>
+          </div>
+
+          <div class="grid2" style="gap:10px;">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div class="small" style="font-weight:800;color:var(--ink);">Cashflow <code>NIG(&mu;, &sigma;)</code> Posterior</div>
+              <div id="bayes-nig-post" style="font-family:var(--mono);font-size:12.3px;font-weight:800;color:var(--green);margin-top:3px;">Prior-Only (Inactive)</div>
+              <div id="bayes-nig-ci" class="small" style="font-family:var(--mono);font-size:11.2px;">Enter net mean/SD or push CSV from Tab 3.</div>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div class="small" style="font-weight:800;color:var(--ink);">2D <code>Weibull(k, scale)</code> Grid &amp; Cyberstride BMA</div>
+              <div id="bayes-weib-post" style="font-family:var(--mono);font-size:12.3px;font-weight:800;color:var(--red);margin-top:3px;">Prior-Only (323-Cell Grid Ready)</div>
+              <div id="bayes-bma-line" class="small" style="font-family:var(--mono);font-size:11.2px;">BMA Regime: 100% Steady (Inactive)</div>
             </div>
           </div>
 
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-              <strong style="font-size:12px;">Booked Delegation Learning Attribution (CRN-Coupled)</strong>
+              <strong style="font-size:12px;">Booked Delegation Learning Attribution (5-Channel CRN)</strong>
               <span id="bayes-dom-ch" style="font-family:var(--mono);font-size:11.4px;font-weight:800;color:var(--violet);">—</span>
             </div>
-            <div id="bayes-attr-line" class="small" style="font-family:var(--mono);font-size:11.6px;margin-top:4px;">—</div>
+            <div id="bayes-attr-line" class="small" style="font-family:var(--mono);font-size:11.4px;margin-top:4px;">—</div>
           </div>
 
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
@@ -379,7 +419,7 @@
               <strong style="font-size:12px;">Prior-Sensitivity Panel (Weak 6w vs. Preset 20w vs. Strong 52w)</strong>
               <span id="bayes-sens-flag" class="badge blue" style="font-size:10.5px;">COLD_START</span>
             </div>
-            <div id="bayes-sens-line" class="small" style="font-family:var(--mono);font-size:11.5px;margin-top:4px;">—</div>
+            <div id="bayes-sens-line" class="small" style="font-family:var(--mono);font-size:11.4px;margin-top:4px;">—</div>
           </div>
         </div>
       </div>
@@ -581,6 +621,7 @@
   var latestWorldState = null;
   var latestBayesAttr = null;
   var latestBayesSens = null;
+  var pushedPhase2Ledger = null;
   var opSimTimer = null;
 
   function scheduleOperatingSim() {
@@ -617,12 +658,30 @@
     while (el.firstChild) el.removeChild(el.firstChild);
   }
 
+  function parseRepairsField(rawStr) {
+    var exact = [], cens = [];
+    if (!rawStr) return { exact: exact, cens: cens };
+    String(rawStr).split(",").forEach(function(tok) {
+      var s = tok.trim();
+      if (!s) return;
+      var isCens = s.charAt(0) === ">" || s.charAt(s.length - 1) === "+";
+      var clean = s.replace(/[>$+,\s]/g, "");
+      var v = parseFloat(clean);
+      if (Number.isFinite(v) && v > 0) {
+        if (isCens) cens.push(v); else exact.push(v);
+      }
+    });
+    return { exact: exact, cens: cens };
+  }
+
   function buildBayesianUpdates() {
     var slW = document.getElementById("sl-b-weeks");
     var slL = document.getElementById("sl-b-late");
     var slE = document.getElementById("sl-b-emerg");
     var slN0 = document.getElementById("sl-b-n0");
     var slG = document.getElementById("sl-b-gamma");
+    var slStep = document.getElementById("sl-b-step");
+    var slTrans = document.getElementById("sl-b-trans");
     var T = Math.max(0, Math.round(parseFloat(slW.value)));
     if (parseInt(slL.value, 10) > T) slL.value = String(T);
     if (parseInt(slE.value, 10) > T) slE.value = String(T);
@@ -630,21 +689,56 @@
     var kE = Math.max(0, Math.min(T, Math.round(parseFloat(slE.value))));
     var n0 = parseFloat(slN0.value);
     var gamma = parseFloat(slG.value);
+    var pStepPct = parseFloat(slStep.value);
+    var pTransPct = parseFloat(slTrans.value);
+    if (pStepPct + pTransPct > 95) {
+      pTransPct = Math.max(0, 95 - pStepPct);
+      slTrans.value = String(pTransPct);
+    }
 
     document.getElementById("lbl-b-weeks").textContent = T === 0 ? "0 wks (Cold Start)" : T + " wks observed";
     document.getElementById("lbl-b-late").textContent = kL + " / " + T + (T > 0 ? " (" + ((kL / T) * 100).toFixed(1) + "%)" : "");
     document.getElementById("lbl-b-emerg").textContent = kE + " / " + T + (T > 0 ? " (" + ((kE / T) * 100).toFixed(1) + "%)" : "");
     document.getElementById("lbl-b-n0").textContent = n0.toFixed(0) + "w (" + (n0 <= 10 ? "Weak" : n0 >= 40 ? "Strong" : "Preset") + ")";
     document.getElementById("lbl-b-gamma").textContent = gamma.toFixed(2) + (gamma >= 0.999 ? " (Unweighted)" : " (Half-life ~" + Math.round(Math.log(0.5) / Math.log(gamma)) + "w)");
+    document.getElementById("lbl-b-step").textContent = pStepPct > 0 ? (pStepPct.toFixed(0) + "% Step Weight") : "0% (Off)";
+    document.getElementById("lbl-b-trans").textContent = pTransPct > 0 ? (pTransPct.toFixed(0) + "% Transient") : "0% (Off)";
 
-    if (T === 0) return null;
-    return {
+    var nigMeanRaw = document.getElementById("in-b-nig-mean").value.trim();
+    var nigSdRaw = document.getElementById("in-b-nig-sd").value.trim();
+    var repParsed = parseRepairsField(document.getElementById("in-b-repairs").value);
+    var hasNig = (pushedPhase2Ledger && pushedPhase2Ledger.weekly_net_history && pushedPhase2Ledger.weekly_net_history.length > 0) ||
+      (T > 0 && nigMeanRaw !== "" && nigSdRaw !== "" && Number.isFinite(parseFloat(nigMeanRaw)) && Number.isFinite(parseFloat(nigSdRaw)) && parseFloat(nigSdRaw) >= 0);
+    var hasWeib = repParsed.exact.length > 0 || repParsed.cens.length > 0;
+    var hasBma = pStepPct > 0 || pTransPct > 0 || (pushedPhase2Ledger && pushedPhase2Ledger.cyberstride_regime_probs);
+
+    if (T === 0 && !hasNig && !hasWeib && !hasBma) return null;
+    var cfg = {
       observed_weeks: T,
       late_payout_weeks: kL,
       emergency_weeks: kE,
       prior_strength_weeks: n0,
       discount_factor: gamma
     };
+    if (pushedPhase2Ledger && pushedPhase2Ledger.weekly_net_history && pushedPhase2Ledger.weekly_net_history.length > 0) {
+      cfg.weekly_net_history = pushedPhase2Ledger.weekly_net_history;
+    } else if (T > 0 && nigMeanRaw !== "" && nigSdRaw !== "") {
+      cfg.observed_net_mean_cad = parseFloat(nigMeanRaw);
+      cfg.observed_net_sd_cad = Math.max(0.0, parseFloat(nigSdRaw));
+    }
+    if (repParsed.exact.length > 0) cfg.repair_events_cad = repParsed.exact;
+    if (repParsed.cens.length > 0) cfg.censored_repair_floors_cad = repParsed.cens;
+    if (pStepPct > 0 || pTransPct > 0) {
+      var pSteady = Math.max(0.0, 100.0 - pStepPct - pTransPct) / 100.0;
+      cfg.cyberstride_regime_probs = { steady: pSteady, step_change: pStepPct / 100.0, transient: pTransPct / 100.0 };
+      if (pushedPhase2Ledger && typeof pushedPhase2Ledger.cyberstride_step_shift_cad === "number") {
+        cfg.cyberstride_step_shift_cad = pushedPhase2Ledger.cyberstride_step_shift_cad;
+      }
+    } else if (pushedPhase2Ledger && pushedPhase2Ledger.cyberstride_regime_probs) {
+      cfg.cyberstride_regime_probs = pushedPhase2Ledger.cyberstride_regime_probs;
+      cfg.cyberstride_step_shift_cad = pushedPhase2Ledger.cyberstride_step_shift_cad;
+    }
+    return cfg;
   }
 
   function renderBayesianPanel(st, bayesCfg, rep) {
@@ -668,13 +762,19 @@
         "Prior = " + (pE0 * 100).toFixed(1) + "% (Beta " + postE0.alpha_0.toFixed(2) + ", " + postE0.beta_0.toFixed(2) + ")";
       document.getElementById("bayes-emerg-ci").textContent =
         "90% Prior CI [" + (postE0.ci90_low * 100).toFixed(1) + "%, " + (postE0.ci90_high * 100).toFixed(1) + "%] | Prior wt: 100%";
+      document.getElementById("bayes-nig-post").textContent =
+        "Prior μ=" + fmtUsd(st.weekly_inflow_cad - st.weekly_essentials_cad) + "/wk | σ=" + fmtUsd(st.weekly_inflow_cad * st.income_volatility_cv);
+      document.getElementById("bayes-nig-ci").textContent = "Prior-Only (Inactive) — enter net mean/SD or click Phase 2 Full.";
+      document.getElementById("bayes-weib-post").textContent =
+        "Prior k=" + st.weibull_k.toFixed(2) + " | scale=" + fmtUsd(st.weibull_scale_cad) + " (323-cell grid idle)";
+      document.getElementById("bayes-bma-line").textContent = "Cyberstride BMA: 100% Steady (Inactive)";
       document.getElementById("bayes-dom-ch").textContent = "Cold Start (Bit-Exact v2.0 Parity)";
       document.getElementById("bayes-attr-line").textContent =
         "Cold-Start B* = " + fmtUsd(rep.sovereign_buffer_b_star_cad) + " | Shift = $0 | Pure Uncertainty Surcharge = $0 (Zero observed weeks)";
       sensFlag.textContent = "COLD_START";
       sensFlag.className = "badge blue";
       document.getElementById("bayes-sens-line").textContent =
-        "Slide Observed Weeks > 0 or click a scenario button above to activate posterior-predictive B* and 3-prior sensitivity.";
+        "Slide Observed Weeks > 0 or click a Phase 1 / Phase 2 scenario button above to activate posterior-predictive B* and 3-prior sensitivity.";
       return;
     }
 
@@ -683,29 +783,53 @@
     latestBayesAttr = pp.learning_attribution;
     latestBayesSens = sens;
 
-    var chL = pp.bayesian_ledger.channels.late_payout_prob_weekly;
-    var chE = pp.bayesian_ledger.channels.emergency_weekly_prob;
+    var led = pp.bayesian_ledger;
+    var chL = led.channels.late_payout_prob_weekly;
+    var chE = led.channels.emergency_weekly_prob;
     var la = pp.learning_attribution;
+    var isP2 = led.phase === "layer3_phase2_full_bayesian";
 
-    modeBadge.textContent = "POSTERIOR_PREDICTIVE_BETA (" + bayesCfg.observed_weeks + " WK)";
+    modeBadge.textContent = (isP2 ? "PHASE2_FULL_BAYES (" : "POSTERIOR_PRED_BETA (") + led.observed_weeks + " WK)";
     modeBadge.className = "badge violet";
 
     document.getElementById("bayes-late-post").textContent =
       (chL.prior_mean * 100).toFixed(1) + "% -> " + (chL.posterior_mean * 100).toFixed(1) + "%  (" + fmtSignedUsd(la.late_payout_channel_delta_cad) + " B*)";
     document.getElementById("bayes-late-ci").textContent =
-      "90% CI [" + (chL.ci90_low * 100).toFixed(1) + "%, " + (chL.ci90_high * 100).toFixed(1) + "%] | Beta(" +
-      chL.alpha_post.toFixed(1) + ", " + chL.beta_post.toFixed(1) + ") | Prior wt: " + (chL.prior_weight_share * 100).toFixed(0) + "%";
+      "90% CI [" + (chL.ci90_low * 100).toFixed(1) + "%, " + (chL.ci90_high * 100).toFixed(1) + "%] | Prior wt: " + (chL.prior_weight_share * 100).toFixed(0) + "%";
 
     document.getElementById("bayes-emerg-post").textContent =
       (chE.prior_mean * 100).toFixed(1) + "% -> " + (chE.posterior_mean * 100).toFixed(1) + "%  (" + fmtSignedUsd(la.emergency_channel_delta_cad) + " B*)";
     document.getElementById("bayes-emerg-ci").textContent =
-      "90% CI [" + (chE.ci90_low * 100).toFixed(1) + "%, " + (chE.ci90_high * 100).toFixed(1) + "%] | Beta(" +
-      chE.alpha_post.toFixed(1) + ", " + chE.beta_post.toFixed(1) + ") | Prior wt: " + (chE.prior_weight_share * 100).toFixed(0) + "%";
+      "90% CI [" + (chE.ci90_low * 100).toFixed(1) + "%, " + (chE.ci90_high * 100).toFixed(1) + "%] | Prior wt: " + (chE.prior_weight_share * 100).toFixed(0) + "%";
+
+    if (isP2) {
+      var chN = led.channels.cashflow_nig;
+      var chW = led.channels.weibull_repair_grid;
+      var chB = led.channels.cyberstride_bma;
+      document.getElementById("bayes-nig-post").textContent = chN.channel_active
+        ? ("μ=" + fmtUsd(chN.posterior_mean_cad) + "/wk | σ=" + fmtUsd(chN.posterior_sigma_rms_cad) + " (" + fmtSignedUsd(la.nig_cashflow_channel_delta_cad) + " B*)")
+        : "Prior-Only (Inactive)";
+      document.getElementById("bayes-nig-ci").textContent = chN.channel_active
+        ? ("σ 90% CI [" + fmtUsd(chN.sigma_ci90_low_cad) + ", " + fmtUsd(chN.sigma_ci90_high_cad) + "] | CV=" + (chN.implied_cv_posterior * 100).toFixed(1) + "% | Prior wt: " + (chN.prior_weight_share * 100).toFixed(0) + "%")
+        : "No weekly net observations supplied.";
+
+      document.getElementById("bayes-weib-post").textContent = chW.channel_active
+        ? ("k=" + chW.k_posterior_mean.toFixed(2) + " | scale=" + fmtUsd(chW.scale_posterior_mean_cad) + " | P(k<1)=" + (chW.p_heavy_tail_k_lt_1 * 100).toFixed(0) + "% (" + fmtSignedUsd(la.weibull_grid_channel_delta_cad) + " B*)")
+        : "2D Weibull Grid Idle (No repair amounts)";
+      document.getElementById("bayes-bma-line").textContent = chB.channel_active
+        ? ("BMA: Step " + (chB.weights.step_change * 100).toFixed(0) + "% · Trans " + (chB.weights.transient * 100).toFixed(0) + "% · Steady " + (chB.weights.steady * 100).toFixed(0) + "% (" + fmtSignedUsd(la.cyberstride_bma_channel_delta_cad) + " B*)")
+        : "Cyberstride BMA: 100% Steady (Inactive)";
+    } else {
+      document.getElementById("bayes-nig-post").textContent = "Phase 1 Beta-Only Mode";
+      document.getElementById("bayes-nig-ci").textContent = "Add NIG net mean/SD, repair CAD amounts, or Step BMA % to activate Phase 2.";
+      document.getElementById("bayes-weib-post").textContent = "2D Weibull Grid Ready";
+      document.getElementById("bayes-bma-line").textContent = "Cyberstride BMA: 100% Steady (Inactive)";
+    }
 
     document.getElementById("bayes-dom-ch").textContent = "Dominant: " + la.dominant_learning_channel;
     document.getElementById("bayes-attr-line").textContent =
       "Cold B*: " + fmtUsd(la.b_star_cold_start_cad) +
-      " | Plug-In Mean B*: " + fmtUsd(la.b_star_plug_in_mean_cad) +
+      " | Plug-In B*: " + fmtUsd(la.b_star_plug_in_mean_cad) +
       " | Post-Pred B*: " + fmtUsd(la.b_star_posterior_predictive_cad) +
       " (" + fmtSignedUsd(la.total_b_star_shift_cad) + ") | Uncertainty Surcharge: " + fmtSignedUsd(la.parameter_uncertainty_surcharge_cad);
 
@@ -1027,10 +1151,12 @@
   });
 
   ["sl-inflow", "sl-outflow", "sl-reserve", "sl-fshock", "sl-rjump", "sl-wk", "sl-rho", "sl-loc",
-   "sl-b-weeks", "sl-b-late", "sl-b-emerg", "sl-b-n0", "sl-b-gamma"].forEach(function(id) {
+   "sl-b-weeks", "sl-b-late", "sl-b-emerg", "sl-b-n0", "sl-b-gamma", "sl-b-step", "sl-b-trans",
+   "in-b-nig-mean", "in-b-nig-sd", "in-b-repairs"].forEach(function(id) {
     document.getElementById(id).addEventListener("input", function() {
-      if (id.indexOf("sl-b-") === 0) {
-        ["btn-bayes-cold", "btn-bayes-stressed", "btn-bayes-calm", "btn-bayes-match"].forEach(function(bid) {
+      if (id.indexOf("sl-b-") === 0 || id.indexOf("in-b-") === 0) {
+        pushedPhase2Ledger = null;
+        ["btn-bayes-cold", "btn-bayes-stressed", "btn-bayes-calm", "btn-bayes-match", "btn-bayes-phase2"].forEach(function(bid) {
           document.getElementById(bid).classList.remove("active");
         });
       }
@@ -1038,8 +1164,9 @@
     });
   });
 
-  function applyBayesPreset(btnId, T, kL, kE, n0, gamma) {
-    ["btn-bayes-cold", "btn-bayes-stressed", "btn-bayes-calm", "btn-bayes-match"].forEach(function(bid) {
+  function applyBayesPreset(btnId, T, kL, kE, n0, gamma, nigMean, nigSd, repairsStr, pStep, pTrans) {
+    pushedPhase2Ledger = null;
+    ["btn-bayes-cold", "btn-bayes-stressed", "btn-bayes-calm", "btn-bayes-match", "btn-bayes-phase2"].forEach(function(bid) {
       var el = document.getElementById(bid);
       if (bid === btnId) el.classList.add("active"); else el.classList.remove("active");
     });
@@ -1048,6 +1175,11 @@
     document.getElementById("sl-b-emerg").value = String(kE);
     document.getElementById("sl-b-n0").value = String(n0);
     document.getElementById("sl-b-gamma").value = gamma.toFixed(2);
+    document.getElementById("in-b-nig-mean").value = nigMean === undefined ? "" : String(nigMean);
+    document.getElementById("in-b-nig-sd").value = nigSd === undefined ? "" : String(nigSd);
+    document.getElementById("in-b-repairs").value = repairsStr === undefined ? "" : String(repairsStr);
+    document.getElementById("sl-b-step").value = String(pStep === undefined ? 0 : pStep);
+    document.getElementById("sl-b-trans").value = String(pTrans === undefined ? 0 : pTrans);
     runOperatingSim();
   }
 
@@ -1064,6 +1196,13 @@
     var kL = Math.round(curPreset.late_payout_prob_weekly * 100);
     var kE = Math.round(curPreset.emergency_weekly_prob * 100);
     applyBayesPreset("btn-bayes-match", 100, kL, kE, 20, 1.00);
+  });
+  document.getElementById("btn-bayes-phase2").addEventListener("click", function() {
+    var baseM = Math.round((curPreset.weekly_inflow_cad - curPreset.weekly_essentials_cad) * 0.65);
+    var highSd = Math.round(curPreset.weekly_inflow_cad * curPreset.income_volatility_cv * 1.45);
+    var s0 = curPreset.weibull_scale_cad;
+    var reps = [Math.round(s0 * 0.9), Math.round(s0 * 2.2), Math.round(s0 * 3.8), ">" + Math.round(s0 * 2.8)].join(", ");
+    applyBayesPreset("btn-bayes-phase2", 24, 5, 3, 20, 0.94, baseM, highSd, reps, 45, 15);
   });
   ["sl-pcap", "sl-w0", "sl-w1", "sl-w2", "sl-w3", "sl-df", "sl-lcap"].forEach(function(id) {
     document.getElementById(id).addEventListener("input", runPortfolioGate);
@@ -1251,13 +1390,15 @@
         { key: "naive_2wk", label: "Naive 2-Week Outflow Rule" },
         { key: "gaussian_95", label: "Gaussian Normal (95%)" },
         { key: "unified_v2", label: "Unified v2 Kernel (Fixed B*)" },
-        { key: "unified_v21_bayes", label: "Unified v2.1 Bayesian Post-Pred B*" }
+        { key: "unified_v21_bayes", label: "Unified v2.1 Phase 1 (Beta Post-Pred B*)" },
+        { key: "unified_v22_phase2", label: "Unified v2.2 Phase 2 (NIG + Weibull Grid + BMA)" }
       ];
       rowsMeta.forEach(function(rm) {
         var r = bt.benchmarks[rm.key];
         var tr = document.createElement("tr");
         if (rm.key === "unified_v2") tr.style.background = "#ecfdf5";
         if (rm.key === "unified_v21_bayes") tr.style.background = "#f5f3ff";
+        if (rm.key === "unified_v22_phase2") tr.style.background = "#eff6ff";
         var cells = [
           rm.label,
           r.breach_rate_pct.toFixed(1) + "% (" + r.breach_count + "/" + r.windows_evaluated + ")",
@@ -1268,7 +1409,7 @@
         cells.forEach(function(txt, ci) {
           var td = document.createElement("td");
           td.textContent = txt;
-          if (ci === 0 || rm.key === "unified_v2" || rm.key === "unified_v21_bayes") td.style.fontWeight = "700";
+          if (ci === 0 || rm.key === "unified_v2" || rm.key === "unified_v21_bayes" || rm.key === "unified_v22_phase2") td.style.fontWeight = "700";
           if (ci === 4) td.style.color = r.passes_5pct_calibration ? "#047857" : "#cc1f1f";
           tr.appendChild(td);
         });
@@ -1340,28 +1481,41 @@
     if (!latestBacktest) return;
     var fullCal = latestBacktest.bt.full_ledger_calibration;
     var st = fullCal.calibrated_alm_state;
-    var bc = fullCal.bayesian_observed_counts;
+    var bp2 = fullCal.bayesian_phase2_updates;
     curPreset = Object.assign({}, st, {
-      late_payout_prob_weekly: bc.neutral_prior_late_payout_prob,
-      emergency_weekly_prob: bc.neutral_prior_emergency_prob
+      late_payout_prob_weekly: bp2.neutral_prior_late_payout_prob,
+      emergency_weekly_prob: bp2.neutral_prior_emergency_prob,
+      income_volatility_cv: bp2.neutral_prior_income_cv,
+      weibull_k: bp2.neutral_prior_weibull_k,
+      weibull_scale_cad: bp2.neutral_prior_weibull_scale_cad,
+      fuel_freight_shock_pct: 0.08,
+      rate_rent_jump_weekly_cad: 0.0
     });
+    pushedPhase2Ledger = bp2;
     Array.from(pBtns.children).forEach(function(x) { x.classList.remove("active"); });
-    ["btn-bayes-cold", "btn-bayes-stressed", "btn-bayes-calm", "btn-bayes-match"].forEach(function(bid) {
+    ["btn-bayes-cold", "btn-bayes-stressed", "btn-bayes-calm", "btn-bayes-match", "btn-bayes-phase2"].forEach(function(bid) {
       document.getElementById(bid).classList.remove("active");
     });
     setSliderSafe("sl-inflow", Math.round(st.weekly_inflow_cad));
     setSliderSafe("sl-outflow", Math.round(st.weekly_essentials_cad));
     setSliderSafe("sl-reserve", Math.round(st.liquid_reserve_cad));
-    setSliderSafe("sl-fshock", Math.round(st.fuel_freight_shock_pct * 100));
-    setSliderSafe("sl-rjump", Math.round(st.rate_rent_jump_weekly_cad));
-    setSliderSafe("sl-wk", st.weibull_k.toFixed(2));
+    setSliderSafe("sl-fshock", 8);
+    setSliderSafe("sl-rjump", 0);
+    setSliderSafe("sl-wk", bp2.neutral_prior_weibull_k.toFixed(2));
     setSliderSafe("sl-rho", st.ar_queue_rho.toFixed(2));
     setSliderSafe("sl-loc", (st.credit_line_apr * 100).toFixed(1));
-    setSliderSafe("sl-b-weeks", bc.observed_weeks);
-    setSliderSafe("sl-b-late", bc.late_payout_weeks);
-    setSliderSafe("sl-b-emerg", bc.emergency_weeks);
-    setSliderSafe("sl-b-n0", bc.prior_strength_weeks);
-    document.getElementById("sl-b-gamma").value = bc.discount_factor.toFixed(2);
+    setSliderSafe("sl-b-weeks", bp2.observed_weeks);
+    setSliderSafe("sl-b-late", bp2.late_payout_weeks);
+    setSliderSafe("sl-b-emerg", bp2.emergency_weeks);
+    setSliderSafe("sl-b-n0", bp2.prior_strength_weeks);
+    document.getElementById("sl-b-gamma").value = bp2.discount_factor.toFixed(2);
+    document.getElementById("in-b-nig-mean").value = "";
+    document.getElementById("in-b-nig-sd").value = "";
+    document.getElementById("in-b-repairs").value = (bp2.repair_events_cad || []).join(", ");
+    var stepPct = Math.round(((bp2.cyberstride_regime_probs && bp2.cyberstride_regime_probs.step_change) || 0) * 100 / 5) * 5;
+    var transPct = Math.round(((bp2.cyberstride_regime_probs && bp2.cyberstride_regime_probs.transient) || 0) * 100 / 5) * 5;
+    document.getElementById("sl-b-step").value = String(Math.min(90, stepPct));
+    document.getElementById("sl-b-trans").value = String(Math.min(60, transPct));
     runOperatingSim();
     switchTab(1);
   });
@@ -1376,12 +1530,12 @@
 
   document.getElementById("btn-verify-sha").addEventListener("click", async function() {
     var out = document.getElementById("sha-status");
-    out.textContent = "Hashing aladdin_alm_engine.py, aladdin_kernel.js, and test_aladdin_bayesian_phase1.py via WebCrypto SHA-256...";
+    out.textContent = "Hashing aladdin_alm_engine.py, aladdin_kernel.js, and Phase 1+2 test suites via WebCrypto SHA-256...";
     try {
       var mRes = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
       if (!mRes.ok) throw new Error("MANIFEST_SHA256.json HTTP " + mRes.status);
       var manifest = await mRes.json();
-      var targets = ["aladdin_alm_engine.py", "aladdin_kernel.js", "test_aladdin_bayesian_phase1.py"];
+      var targets = ["aladdin_alm_engine.py", "aladdin_kernel.js", "test_aladdin_bayesian_phase1.py", "test_aladdin_bayesian_phase2.py"];
       var mismatches = [];
       var okParts = [];
       for (var i = 0; i < targets.length; i++) {
@@ -1393,7 +1547,7 @@
       }
       if (mismatches.length === 0) {
         out.style.color = "#047857";
-        out.textContent = "PASS (TRIPLE SHA-256 MATCH): " + okParts.join(" | ");
+        out.textContent = "PASS (4-FILE SHA-256 MATCH): " + okParts.join(" | ");
       } else {
         out.style.color = "#cc1f1f";
         out.textContent = "MISMATCH: " + mismatches.join(", ");

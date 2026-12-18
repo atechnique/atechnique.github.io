@@ -17,7 +17,7 @@
 }(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var KERNEL_VERSION = "2.1.1";
+  var KERNEL_VERSION = "2.2.0";
   var HORIZON_WEEKS = 26;
   var DEFAULT_N_SIMS = 2500;
   var DEFAULT_TBILL_APY = 0.0425;
@@ -29,6 +29,11 @@
   var DEFAULT_FORGETTING_FACTOR = 1.0;
   var BAYESIAN_LATE_SEED_XOR = 0x9E3779B9;
   var BAYESIAN_EMERG_SEED_XOR = 0x85EBCA6B;
+  var BAYESIAN_NIG_SEED_XOR = 0xC2B2AE35;
+  var BAYESIAN_WEIBULL_SEED_XOR = 0x27D4EB2F;
+  var BAYESIAN_REGIME_SEED_XOR = 0x165667B1;
+  var WEIBULL_GRID_K_POINTS = 17;
+  var WEIBULL_GRID_SCALE_POINTS = 19;
 
   function roundN(val, decimals) {
     var factor = Math.pow(10, decimals);
@@ -524,12 +529,26 @@
     var bayesInfo = null;
     var lateBayesActive = false;
     var emergBayesActive = false;
+    var nigBayesActive = false;
+    var weibullBayesActive = false;
+    var bmaBayesActive = false;
     var samplePosterior = true;
     var lateA = 1.0, lateB = 1.0, emergA = 1.0, emergB = 1.0;
     var latePostMean = pLate, emergPostMean = pEmerg;
-    var paramRngLate = null, paramRngEmerg = null;
+    var nigMuN = inflow0 - outflow0;
+    var nigKappaN = DEFAULT_PRIOR_STRENGTH_WEEKS;
+    var nigAlphaN = 10.0;
+    var nigBetaN = 9.0 * Math.pow(Math.max(1.0, inflow0 * Math.max(0.01, incCv)), 2);
+    var nigSigmaRms = Math.max(1.0, inflow0 * Math.max(0.01, incCv));
+    var weibullGridCdf = [], weibullGridPairs = [];
+    var weibullKPostMean = weibullK, weibullScalePostMean = wScale;
+    var bmaCdf = [], bmaParams = [];
+    var bmaPluginShift = 0.0, bmaPluginVolMult = 1.0, bmaPluginShockMult = 1.0;
+    var paramRngLate = null, paramRngEmerg = null, paramRngNig = null, paramRngWeibull = null, paramRngRegime = null;
     if (bayesCfg !== null) {
-      bayesInfo = resolveLayer3BetaPosteriors(pLate, pEmerg, bayesCfg);
+      var resolved = resolveLayer3Posteriors(inflow0, outflow0, incCv, pLate, pEmerg, weibullK, wScale, bayesCfg);
+      bayesInfo = resolved.ledger;
+      var bayesRuntime = resolved.runtime;
       samplePosterior = !!bayesInfo.sample_posterior;
       var lateCh = bayesInfo.channels.late_payout_prob_weekly;
       var emergCh = bayesInfo.channels.emergency_weekly_prob;
@@ -546,6 +565,38 @@
       }
       if (emergBayesActive && samplePosterior) {
         paramRngEmerg = createMulberry32((sd ^ BAYESIAN_EMERG_SEED_XOR) >>> 0);
+      }
+      if (bayesRuntime.nig) {
+        nigBayesActive = true;
+        nigMuN = Number(bayesRuntime.nig.mu_n);
+        nigKappaN = Number(bayesRuntime.nig.kappa_n);
+        nigAlphaN = Number(bayesRuntime.nig.alpha_n);
+        nigBetaN = Number(bayesRuntime.nig.beta_n);
+        nigSigmaRms = Number(bayesRuntime.nig.sigma_rms);
+        if (samplePosterior) {
+          paramRngNig = createMulberry32((sd ^ BAYESIAN_NIG_SEED_XOR) >>> 0);
+        }
+      }
+      if (bayesRuntime.weibull_grid) {
+        weibullBayesActive = true;
+        weibullGridCdf = bayesRuntime.weibull_grid.cdf;
+        weibullGridPairs = bayesRuntime.weibull_grid.pairs;
+        weibullKPostMean = Number(bayesRuntime.weibull_grid.k_mean);
+        weibullScalePostMean = Number(bayesRuntime.weibull_grid.scale_mean);
+        if (samplePosterior) {
+          paramRngWeibull = createMulberry32((sd ^ BAYESIAN_WEIBULL_SEED_XOR) >>> 0);
+        }
+      }
+      if (bayesRuntime.cyberstride_bma) {
+        bmaBayesActive = true;
+        bmaCdf = bayesRuntime.cyberstride_bma.cdf;
+        bmaParams = bayesRuntime.cyberstride_bma.params;
+        bmaPluginShift = Number(bayesRuntime.cyberstride_bma.plugin_shift);
+        bmaPluginVolMult = Number(bayesRuntime.cyberstride_bma.plugin_vol_mult);
+        bmaPluginShockMult = Number(bayesRuntime.cyberstride_bma.plugin_shock_mult);
+        if (samplePosterior) {
+          paramRngRegime = createMulberry32((sd ^ BAYESIAN_REGIME_SEED_XOR) >>> 0);
+        }
       }
     }
 
@@ -608,15 +659,54 @@
         ? (paramRngEmerg !== null ? paramRngEmerg.beta(emergA, emergB) : emergPostMean)
         : pEmerg;
 
+      var worldBaseMargin = baseMargin;
+      var worldIncStd = incStd;
+      var worldShockPct = shockPct;
+      var worldWScale = wScale;
+      var worldInvK = invK;
+      var worldWCap = wCap;
+
+      if (nigBayesActive) {
+        var sigW, muW;
+        if (paramRngNig !== null) {
+          var tauW = paramRngNig.gamma(nigAlphaN, 1.0 / nigBetaN);
+          sigW = clamp(1.0 / Math.sqrt(Math.max(1e-12, tauW)), 0.01 * inflow0, 1.25 * inflow0);
+          muW = clamp(nigMuN + (sigW / Math.sqrt(nigKappaN)) * paramRngNig.stdNormal(), -2.0 * outflow0, 2.0 * inflow0);
+        } else {
+          sigW = clamp(nigSigmaRms, 0.01 * inflow0, 1.25 * inflow0);
+          muW = clamp(nigMuN, -2.0 * outflow0, 2.0 * inflow0);
+        }
+        worldBaseMargin = muW;
+        worldIncStd = sigW;
+      }
+
+      if (weibullBayesActive) {
+        var pairW = paramRngWeibull !== null
+          ? sampleDiscreteCdf(weibullGridCdf, weibullGridPairs, paramRngWeibull.random())
+          : [weibullKPostMean, weibullScalePostMean];
+        worldInvK = 1.0 / pairW[0];
+        worldWScale = pairW[1];
+        worldWCap = pairW[1] * 50.0;
+      }
+
+      if (bmaBayesActive) {
+        var bmaW = paramRngRegime !== null
+          ? sampleDiscreteCdf(bmaCdf, bmaParams, paramRngRegime.random())
+          : [bmaPluginShift, bmaPluginVolMult, bmaPluginShockMult];
+        worldBaseMargin = clamp(worldBaseMargin + bmaW[0], -2.5 * outflow0, 2.5 * inflow0);
+        worldIncStd = worldIncStd * bmaW[1];
+        worldShockPct = clamp(worldShockPct * bmaW[2], 0.0, 1.50);
+      }
+
       for (var t = 0; t < hWeeks; t++) {
         var pumpNoise = (rng.random() + rng.random()) * 0.02;
-        var eDrag = fgBase * (shockPct * worldMult + pumpNoise);
+        var eDrag = fgBase * (worldShockPct * worldMult + pumpNoise);
         var rDrag = rateJump;
 
         var incNoise = 0.0;
-        if (incStd > 0.0) {
+        if (worldIncStd > 0.0) {
           var epsT = rng.unitStudentT(opTailDf);
-          incNoise = incStd * (macroLoad * (zMacro / Math.sqrt(hWeeks)) * 2.5 + idioLoad * epsT);
+          incNoise = worldIncStd * (macroLoad * (zMacro / Math.sqrt(hWeeks)) * 2.5 + idioLoad * epsT);
         }
 
         var lateDip = 0.0;
@@ -643,11 +733,11 @@
         var wDrag = 0.0;
         if (rng.random() < worldPEmerg) {
           var u = Math.min(0.99998, Math.max(1e-6, rng.random()));
-          wDrag = Math.min(wCap, wScale * Math.pow(-Math.log(1.0 - u), invK));
+          wDrag = Math.min(worldWCap, worldWScale * Math.pow(-Math.log(1.0 - u), worldInvK));
         }
 
         totE += eDrag; totR += rDrag; totI += iDrag; totW += wDrag;
-        var dt = baseMargin + netInc - eDrag - rDrag - wDrag;
+        var dt = worldBaseMargin + netInc - eDrag - rDrag - wDrag;
         discCum += discFactors[t] * dt;
         if (discCum < minDiscCum) minDiscCum = discCum;
 
@@ -1020,6 +1110,560 @@
     };
   }
 
+  function gammaincReg(a, x) {
+    if (a <= 0.0) throw new Error("Gamma shape a must be > 0.");
+    if (x <= 0.0) return 0.0;
+    var lga = lgamma(a);
+    if (x < a + 1.0) {
+      var ap = a, summ = 1.0 / a, delV = summ;
+      for (var n = 0; n < 300; n++) {
+        ap += 1.0;
+        delV *= x / ap;
+        summ += delV;
+        if (Math.abs(delV) < Math.abs(summ) * 1e-14) break;
+      }
+      var val = summ * Math.exp(-x + a * Math.log(x) - lga);
+      return Math.max(0.0, Math.min(1.0, val));
+    }
+    var b = x + 1.0 - a, c = 1.0 / 1e-30, d = 1.0 / b, h = d;
+    for (var i = 1; i <= 300; i++) {
+      var an = -i * (i - a);
+      b += 2.0;
+      d = an * d + b; if (Math.abs(d) < 1e-30) d = 1e-30;
+      c = b + an / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+      d = 1.0 / d;
+      var delC = d * c;
+      h *= delC;
+      if (Math.abs(delC - 1.0) < 1e-14) break;
+    }
+    var qVal = Math.exp(-x + a * Math.log(x) - lga) * h;
+    return Math.max(0.0, Math.min(1.0, 1.0 - qVal));
+  }
+
+  function gammaPpf(q, shape, rate) {
+    var r = rate === undefined ? 1.0 : rate;
+    if (typeof q !== "number" || !Number.isFinite(q)) throw new Error("q must be a finite number in [0, 1].");
+    if (shape <= 0.0 || r <= 0.0) throw new Error("Gamma shape and rate must be > 0.");
+    if (q <= 0.0) return 0.0;
+    if (q >= 1.0) return Infinity;
+    var hi = Math.max(1.0, shape);
+    while (gammaincReg(shape, hi) < q && hi < 1e12) hi *= 2.0;
+    var lo = 0.0;
+    for (var i = 0; i < 64; i++) {
+      var mid = 0.5 * (lo + hi);
+      if (gammaincReg(shape, mid) < q) lo = mid; else hi = mid;
+    }
+    return (0.5 * (lo + hi)) / r;
+  }
+
+  function sampleDiscreteCdf(cdf, items, u) {
+    var lo = 0, hi = cdf.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (cdf[mid] < u) lo = mid + 1; else hi = mid;
+    }
+    return items[lo];
+  }
+
+  function computeNigCashflowPosterior(opts) {
+    var o = opts || {};
+    var priorMean = o.prior_mean;
+    var priorSd = o.prior_sd;
+    var priorStrength = o.prior_strength_weeks === undefined ? DEFAULT_PRIOR_STRENGTH_WEEKS : o.prior_strength_weeks;
+    var netHist = o.weekly_net_history === undefined ? null : o.weekly_net_history;
+    var obsWeeks = o.observed_weeks === undefined ? 0 : o.observed_weeks;
+    var obsMean = o.observed_mean === undefined ? null : o.observed_mean;
+    var obsSd = o.observed_sd === undefined ? null : o.observed_sd;
+    var gamma = o.discount_factor === undefined ? DEFAULT_FORGETTING_FACTOR : o.discount_factor;
+    var inflowRef = o.inflow_ref === undefined ? 1.0 : o.inflow_ref;
+
+    if (typeof priorMean !== "number" || !Number.isFinite(priorMean)) throw new Error("prior_mean must be finite.");
+    if (typeof priorSd !== "number" || !Number.isFinite(priorSd) || priorSd <= 0.0) throw new Error("prior_sd must be finite and > 0.");
+    if (typeof priorStrength !== "number" || !Number.isFinite(priorStrength) || priorStrength < 2.0 || priorStrength > 500.0) {
+      throw new Error("prior_strength_weeks must lie in [2, 500].");
+    }
+    if (typeof gamma !== "number" || !Number.isFinite(gamma) || gamma <= 0.50 || gamma > 1.0) {
+      throw new Error("discount_factor must lie in (0.5, 1.0].");
+    }
+
+    var mu0 = priorMean;
+    var sig0 = Math.max(1.0, priorSd);
+    var kappa0 = Math.max(4.0, priorStrength);
+    var alpha0 = Math.max(2.0, 0.5 * kappa0);
+    var beta0 = (alpha0 - 1.0) * sig0 * sig0;
+
+    var nObsRaw = 0, nEff = 0.0, yBar = null, sW = 0.0, sourceKind = "prior_only";
+    if (netHist !== null) {
+      if (!Array.isArray(netHist)) throw new Error("weekly_net_history must be an Array.");
+      nObsRaw = netHist.length;
+      if (nObsRaw > 0) {
+        var vals = [], wts = [];
+        for (var i = 0; i < nObsRaw; i++) {
+          var rv = netHist[i];
+          if (typeof rv !== "number" || !Number.isFinite(rv)) throw new Error("weekly_net_history entries must be finite numbers.");
+          var age = (nObsRaw - 1) - i;
+          var w = gamma < 1.0 ? Math.pow(gamma, age) : 1.0;
+          vals.push(rv); wts.push(w);
+          nEff += w;
+        }
+        var sumWy = 0.0;
+        for (var j = 0; j < nObsRaw; j++) sumWy += wts[j] * vals[j];
+        yBar = sumWy / nEff;
+        for (var k = 0; k < nObsRaw; k++) sW += wts[k] * Math.pow(vals[k] - yBar, 2);
+        sourceKind = "weekly_net_history";
+      }
+    } else if (obsMean !== null || obsSd !== null) {
+      if (typeof obsWeeks !== "number" || !Number.isInteger(obsWeeks) || obsWeeks < 0) throw new Error("observed_weeks must be a non-negative integer.");
+      if (typeof obsMean !== "number" || !Number.isFinite(obsMean)) throw new Error("observed_mean must be a finite number.");
+      if (typeof obsSd !== "number" || !Number.isFinite(obsSd) || obsSd < 0.0) throw new Error("observed_sd must be a finite number >= 0.");
+      nObsRaw = obsWeeks;
+      if (nObsRaw > 0) {
+        nEff = gamma >= 1.0 - 1e-12 ? nObsRaw : ((1.0 - Math.pow(gamma, nObsRaw)) / (1.0 - gamma));
+        yBar = obsMean;
+        sW = nEff * obsSd * obsSd;
+        sourceKind = "aggregate_moments";
+      }
+    }
+
+    var kappaN, muN, alphaN, betaN, active;
+    if (nEff > 0.0 && yBar !== null) {
+      kappaN = kappa0 + nEff;
+      muN = (kappa0 * mu0 + nEff * yBar) / kappaN;
+      alphaN = alpha0 + 0.5 * nEff;
+      betaN = beta0 + 0.5 * sW + 0.5 * ((kappa0 * nEff) / kappaN) * Math.pow(yBar - mu0, 2);
+      active = true;
+    } else {
+      kappaN = kappa0; muN = mu0; alphaN = alpha0; betaN = beta0; active = false;
+    }
+
+    var sigmaRms = Math.sqrt(betaN / Math.max(1e-9, alphaN - 1.0));
+    var muScale = Math.sqrt(betaN / Math.max(1e-12, alphaN * kappaN));
+    var t05 = studentTPpf(0.05, 2.0 * alphaN);
+    var t95 = studentTPpf(0.95, 2.0 * alphaN);
+    var muCi90Lo = muN + t05 * muScale;
+    var muCi90Hi = muN + t95 * muScale;
+
+    var tauHi = gammaPpf(0.95, alphaN, betaN);
+    var tauLo = gammaPpf(0.05, alphaN, betaN);
+    var sigCi90Lo = 1.0 / Math.sqrt(Math.max(1e-12, tauHi));
+    var sigCi90Hi = 1.0 / Math.sqrt(Math.max(1e-12, tauLo));
+    var priorWeightShare = kappa0 / kappaN;
+    var refIn = Math.max(1.0, Number(inflowRef));
+
+    return {
+      source_kind: sourceKind,
+      observed_weeks: nObsRaw,
+      effective_weeks: roundN(nEff, 4),
+      discount_factor: roundN(gamma, 4),
+      prior_mean_cad: roundN(mu0, 2),
+      prior_sd_cad: roundN(sig0, 2),
+      prior_strength_weeks: roundN(priorStrength, 2),
+      kappa_n: roundN(kappaN, 6),
+      alpha_n: roundN(alphaN, 6),
+      beta_n: roundN(betaN, 2),
+      posterior_mean_cad: roundN(muN, 2),
+      mu_ci90_low_cad: roundN(muCi90Lo, 2),
+      mu_ci90_high_cad: roundN(muCi90Hi, 2),
+      posterior_sigma_rms_cad: roundN(sigmaRms, 2),
+      sigma_ci90_low_cad: roundN(sigCi90Lo, 2),
+      sigma_ci90_high_cad: roundN(sigCi90Hi, 2),
+      implied_cv_posterior: roundN(sigmaRms / refIn, 4),
+      empirical_mean_cad: yBar !== null ? roundN(yBar, 2) : null,
+      empirical_sd_cad: nEff > 0.0 ? roundN(Math.sqrt(Math.max(0.0, sW / nEff)), 2) : null,
+      prior_weight_share: roundN(priorWeightShare, 4),
+      channel_active: active
+    };
+  }
+
+  function computeWeibullGridPosterior(opts) {
+    var o = opts || {};
+    var priorK = o.prior_k;
+    var priorScale = o.prior_scale;
+    var priorStrength = o.prior_strength_weeks === undefined ? DEFAULT_PRIOR_STRENGTH_WEEKS : o.prior_strength_weeks;
+    var repEvents = o.repair_events === undefined ? null : o.repair_events;
+    var censFloors = o.censored_repair_floors === undefined ? null : o.censored_repair_floors;
+    var gamma = o.discount_factor === undefined ? DEFAULT_FORGETTING_FACTOR : o.discount_factor;
+    var returnRuntime = !!o.return_grid_runtime;
+
+    if (typeof priorK !== "number" || !Number.isFinite(priorK)) throw new Error("prior_k must be finite.");
+    if (typeof priorScale !== "number" || !Number.isFinite(priorScale)) throw new Error("prior_scale must be finite.");
+    var k0 = clamp(priorK, 0.40, 2.40);
+    var s0 = clamp(priorScale, 25.0, 250000.0);
+    if (typeof priorStrength !== "number" || !Number.isFinite(priorStrength) || priorStrength < 2.0 || priorStrength > 500.0) {
+      throw new Error("prior_strength_weeks must lie in [2, 500].");
+    }
+    if (typeof gamma !== "number" || !Number.isFinite(gamma) || gamma <= 0.50 || gamma > 1.0) {
+      throw new Error("discount_factor must lie in (0.5, 1.0].");
+    }
+
+    var exactVals = [], exactWts = [];
+    if (repEvents !== null) {
+      if (!Array.isArray(repEvents)) throw new Error("repair_events must be an Array.");
+      for (var i = 0; i < repEvents.length; i++) {
+        var rx = repEvents[i];
+        if (typeof rx !== "number" || !Number.isFinite(rx) || rx <= 0.0) throw new Error("repair_events entries must be finite and > 0.");
+        var ageE = (repEvents.length - 1) - i;
+        exactVals.push(rx);
+        exactWts.push(gamma < 1.0 ? Math.pow(gamma, ageE) : 1.0);
+      }
+    }
+
+    var censVals = [], censWts = [];
+    if (censFloors !== null) {
+      if (!Array.isArray(censFloors)) throw new Error("censored_repair_floors must be an Array.");
+      for (var cIdx = 0; cIdx < censFloors.length; cIdx++) {
+        var rc = censFloors[cIdx];
+        if (typeof rc !== "number" || !Number.isFinite(rc) || rc <= 0.0) throw new Error("censored_repair_floors entries must be finite and > 0.");
+        var ageC = (censFloors.length - 1) - cIdx;
+        censVals.push(rc);
+        censWts.push(gamma < 1.0 ? Math.pow(gamma, ageC) : 1.0);
+      }
+    }
+
+    var active = (exactVals.length > 0) || (censVals.length > 0);
+    var nEffObs = exactWts.reduce(function (a, b) { return a + b; }, 0.0) + 0.5 * censWts.reduce(function (a, b) { return a + b; }, 0.0);
+
+    var kLo = 0.40, kHi = 2.40;
+    var kGrid = [];
+    for (var ik = 0; ik < WEIBULL_GRID_K_POINTS; ik++) {
+      kGrid.push(Math.exp(Math.log(kLo) + (Math.log(kHi) - Math.log(kLo)) * (ik / (WEIBULL_GRID_K_POINTS - 1))));
+    }
+    var allRef = exactVals.concat(censVals);
+    var empRef = allRef.length > 0 ? (allRef.reduce(function (a, b) { return a + b; }, 0.0) / allRef.length) : s0;
+    var sLo = Math.max(25.0, Math.min(0.25 * s0, 0.35 * empRef));
+    var sHi = Math.min(250000.0, Math.max(4.0 * s0, 3.0 * empRef));
+    if (sHi <= sLo * 1.1) sHi = Math.min(250000.0, sLo * 2.0);
+    var sGrid = [];
+    for (var js = 0; js < WEIBULL_GRID_SCALE_POINTS; js++) {
+      sGrid.push(Math.exp(Math.log(sLo) + (Math.log(sHi) - Math.log(sLo)) * (js / (WEIBULL_GRID_SCALE_POINTS - 1))));
+    }
+
+    var precScale = Math.sqrt(priorStrength / 20.0);
+    var sdLogK = 0.55 / precScale;
+    var sdLogS = 0.70 / precScale;
+    var logK0 = Math.log(k0);
+    var logS0 = Math.log(s0);
+
+    var logXExact = exactVals.map(Math.log);
+    var logCCens = censVals.map(Math.log);
+
+    var logPosts = [], pairs = [];
+    var maxLp = -Infinity;
+    for (var ki = 0; ki < WEIBULL_GRID_K_POINTS; ki++) {
+      var kVal = kGrid[ki];
+      var lk = Math.log(kVal);
+      var lpK = -0.5 * Math.pow((lk - logK0) / sdLogK, 2);
+      for (var sj = 0; sj < WEIBULL_GRID_SCALE_POINTS; sj++) {
+        var sVal = sGrid[sj];
+        var ls = Math.log(sVal);
+        var lp = lpK - 0.5 * Math.pow((ls - logS0) / sdLogS, 2);
+        var ll = 0.0;
+        for (var ie = 0; ie < logXExact.length; ie++) {
+          var lx = logXExact[ie];
+          var rk = Math.exp(Math.min(60.0, kVal * (lx - ls)));
+          ll += exactWts[ie] * (lk - kVal * ls + (kVal - 1.0) * lx - rk);
+        }
+        for (var ic = 0; ic < logCCens.length; ic++) {
+          var lc = logCCens[ic];
+          var rkc = Math.exp(Math.min(60.0, kVal * (lc - ls)));
+          ll -= censWts[ic] * rkc;
+        }
+        var totLp = lp + ll;
+        if (totLp > maxLp) maxLp = totLp;
+        logPosts.push(totLp);
+        pairs.push([kVal, sVal]);
+      }
+    }
+
+    var rawP = [], totP = 0.0;
+    for (var pi = 0; pi < logPosts.length; pi++) {
+      var rp = Math.exp(logPosts[pi] - maxLp);
+      rawP.push(rp);
+      totP += rp;
+    }
+    var probs = [], cdf = [], acc = 0.0;
+    for (var pj = 0; pj < rawP.length; pj++) {
+      var p = rawP[pj] / totP;
+      probs.push(p);
+      acc += p;
+      cdf.push(acc);
+    }
+    cdf[cdf.length - 1] = 1.0;
+
+    var margK = new Array(WEIBULL_GRID_K_POINTS).fill(0.0);
+    var margS = new Array(WEIBULL_GRID_SCALE_POINTS).fill(0.0);
+    var kMean = 0.0, sMean = 0.0, expSevMean = 0.0, pHeavy = 0.0;
+    var bestIdx = 0, bestP = -1.0;
+    for (var idxC = 0; idxC < probs.length; idxC++) {
+      var probC = probs[idxC];
+      var iK = Math.floor(idxC / WEIBULL_GRID_SCALE_POINTS);
+      var jS = idxC % WEIBULL_GRID_SCALE_POINTS;
+      var kv = pairs[idxC][0], sv = pairs[idxC][1];
+      margK[iK] += probC;
+      margS[jS] += probC;
+      kMean += probC * kv;
+      sMean += probC * sv;
+      expSevMean += probC * sv * Math.exp(lgamma(1.0 + 1.0 / kv));
+      if (kv < 1.0) pHeavy += probC;
+      if (probC > bestP) { bestP = probC; bestIdx = idxC; }
+    }
+
+    function margQuantile(gridVals, margProbs, q) {
+      var cAcc = 0.0;
+      for (var mi = 0; mi < gridVals.length; mi++) {
+        cAcc += margProbs[mi];
+        if (cAcc >= q) return gridVals[mi];
+      }
+      return gridVals[gridVals.length - 1];
+    }
+
+    var kCi90Lo = margQuantile(kGrid, margK, 0.05);
+    var kCi90Hi = margQuantile(kGrid, margK, 0.95);
+    var sCi90Lo = margQuantile(sGrid, margS, 0.05);
+    var sCi90Hi = margQuantile(sGrid, margS, 0.95);
+    var n0Rep = Math.max(2.0, 0.25 * priorStrength);
+    var priorWeightShare = n0Rep / (n0Rep + nEffObs);
+    var kMap = pairs[bestIdx][0], sMap = pairs[bestIdx][1];
+
+    var out = {
+      grid_shape: [WEIBULL_GRID_K_POINTS, WEIBULL_GRID_SCALE_POINTS],
+      n_exact_repairs: exactVals.length,
+      n_censored_repairs: censVals.length,
+      effective_repair_obs: roundN(nEffObs, 4),
+      discount_factor: roundN(gamma, 4),
+      prior_k: roundN(k0, 4),
+      prior_scale_cad: roundN(s0, 2),
+      prior_strength_weeks: roundN(priorStrength, 2),
+      k_map: roundN(kMap, 4),
+      scale_map_cad: roundN(sMap, 2),
+      k_posterior_mean: roundN(kMean, 4),
+      k_ci90: [roundN(kCi90Lo, 4), roundN(kCi90Hi, 4)],
+      scale_posterior_mean_cad: roundN(sMean, 2),
+      scale_ci90_cad: [roundN(sCi90Lo, 2), roundN(sCi90Hi, 2)],
+      expected_severity_posterior_mean_cad: roundN(expSevMean, 2),
+      p_heavy_tail_k_lt_1: roundN(pHeavy, 4),
+      prior_weight_share: roundN(priorWeightShare, 4),
+      channel_active: active
+    };
+    if (returnRuntime) {
+      out._runtime = { cdf: cdf, pairs: pairs, k_mean: kMean, scale_mean: sMean };
+    }
+    return out;
+  }
+
+  function computeCyberstrideBmaMixture(regimeProbs, inflow0, stepShiftCad, returnRuntime) {
+    if (!regimeProbs || typeof regimeProbs !== "object" || Array.isArray(regimeProbs) || Object.keys(regimeProbs).length === 0) {
+      throw new Error("cyberstride_regime_probs must be a non-empty plain object.");
+    }
+    var validKeys = { steady: true, transient: true, step_change: true, step: true, linear_trend: true, exponential: true, trend_drift: true };
+    var clean = {}, tot = 0.0;
+    Object.keys(regimeProbs).forEach(function (k) {
+      if (!validKeys[k]) throw new Error("Unknown Cyberstride regime key: " + k);
+      var rv = regimeProbs[k];
+      if (typeof rv !== "number" || !Number.isFinite(rv) || rv < 0.0) {
+        throw new Error("Regime probability for " + k + " must be finite and >= 0.");
+      }
+      clean[k] = rv;
+      tot += rv;
+    });
+    if (tot <= 0.0) throw new Error("cyberstride_regime_probs must have strictly positive total weight.");
+
+    var wSteady = (clean.steady || 0.0) / tot;
+    var wTransient = (clean.transient || 0.0) / tot;
+    var wStep = ((clean.step_change || 0.0) + (clean.step || 0.0)) / tot;
+    var wTrend = ((clean.linear_trend || 0.0) + (clean.exponential || 0.0) + (clean.trend_drift || 0.0)) / tot;
+
+    var effStepShift;
+    if (stepShiftCad === undefined || stepShiftCad === null) {
+      effStepShift = -0.08 * inflow0;
+    } else {
+      if (typeof stepShiftCad !== "number" || !Number.isFinite(stepShiftCad)) {
+        throw new Error("cyberstride_step_shift_cad must be finite.");
+      }
+      effStepShift = clamp(stepShiftCad, -0.50 * inflow0, 0.50 * inflow0);
+    }
+
+    var names = ["steady", "transient", "step_change", "trend_drift"];
+    var weights = [wSteady, wTransient, wStep, wTrend];
+    var params = [
+      [0.0, 1.00, 1.00],
+      [0.0, 1.35, 1.15],
+      [effStepShift, 1.15, 1.25],
+      [0.5 * effStepShift, 1.10, 1.05]
+    ];
+    var cdf = [], acc = 0.0;
+    for (var i = 0; i < 4; i++) { acc += weights[i]; cdf.push(acc); }
+    cdf[3] = 1.0;
+
+    var pluginShift = 0.0, pluginVolSq = 0.0, pluginShock = 0.0;
+    var domIdx = 0;
+    for (var j = 0; j < 4; j++) {
+      pluginShift += weights[j] * params[j][0];
+      pluginVolSq += weights[j] * params[j][1] * params[j][1];
+      pluginShock += weights[j] * params[j][2];
+      if (weights[j] > weights[domIdx]) domIdx = j;
+    }
+    var pluginVolMult = Math.sqrt(pluginVolSq);
+    var stressPressure = Math.min(1.0, wStep + 0.5 * wTransient + 0.35 * wTrend);
+
+    var out = {
+      weights: {
+        steady: roundN(wSteady, 4),
+        transient: roundN(wTransient, 4),
+        step_change: roundN(wStep, 4),
+        trend_drift: roundN(wTrend, 4)
+      },
+      dominant_regime: names[domIdx],
+      step_shift_cad: roundN(effStepShift, 2),
+      expected_margin_shift_cad: roundN(pluginShift, 2),
+      expected_vol_multiplier: roundN(pluginVolMult, 4),
+      expected_shock_multiplier: roundN(pluginShock, 4),
+      regime_stress_pressure: roundN(stressPressure, 4),
+      channel_active: true
+    };
+    if (returnRuntime) {
+      out._runtime = {
+        cdf: cdf,
+        params: params,
+        plugin_shift: pluginShift,
+        plugin_vol_mult: pluginVolMult,
+        plugin_shock_mult: pluginShock
+      };
+    }
+    return out;
+  }
+
+  function resolveLayer3Posteriors(inflow0, outflow0, incCv, pLatePrior, pEmergPrior, weibullKPrior, wScalePrior, bayesianUpdates) {
+    var p1 = resolveLayer3BetaPosteriors(pLatePrior, pEmergPrior, bayesianUpdates);
+    var baseN0 = bayesianUpdates.prior_strength_weeks === undefined ? DEFAULT_PRIOR_STRENGTH_WEEKS : Number(bayesianUpdates.prior_strength_weeks);
+    var nigN0 = bayesianUpdates.nig_prior_strength_weeks === undefined ? baseN0 : Number(bayesianUpdates.nig_prior_strength_weeks);
+    var weibN0 = bayesianUpdates.weibull_prior_strength_weeks === undefined ? baseN0 : Number(bayesianUpdates.weibull_prior_strength_weeks);
+    var gamma = bayesianUpdates.discount_factor === undefined ? DEFAULT_FORGETTING_FACTOR : Number(bayesianUpdates.discount_factor);
+    var samplePost = bayesianUpdates.sample_posterior === undefined ? true : !!bayesianUpdates.sample_posterior;
+    var obsWksGlobal = bayesianUpdates.observed_weeks === undefined ? 0 : bayesianUpdates.observed_weeks;
+
+    var updNig = bayesianUpdates.update_cashflow_nig === undefined ? true : !!bayesianUpdates.update_cashflow_nig;
+    var updWeib = bayesianUpdates.update_weibull_grid === undefined ? true : !!bayesianUpdates.update_weibull_grid;
+    var updBma = bayesianUpdates.update_cyberstride_bma === undefined ? true : !!bayesianUpdates.update_cyberstride_bma;
+
+    var netHist = bayesianUpdates.weekly_net_history === undefined ? null : bayesianUpdates.weekly_net_history;
+    var obsNetMean = bayesianUpdates.observed_net_mean_cad === undefined ? null : bayesianUpdates.observed_net_mean_cad;
+    var obsNetSd = bayesianUpdates.observed_net_sd_cad === undefined ? null : bayesianUpdates.observed_net_sd_cad;
+    var hasNigInput = (netHist !== null && netHist.length > 0) || (obsNetMean !== null && obsNetSd !== null && obsWksGlobal > 0);
+
+    var repEv = bayesianUpdates.repair_events_cad === undefined ? null : bayesianUpdates.repair_events_cad;
+    var censFl = bayesianUpdates.censored_repair_floors_cad === undefined ? null : bayesianUpdates.censored_repair_floors_cad;
+    var hasWeibInput = (repEv !== null && repEv.length > 0) || (censFl !== null && censFl.length > 0);
+
+    var csProbs = bayesianUpdates.cyberstride_regime_probs === undefined ? null : bayesianUpdates.cyberstride_regime_probs;
+    var csShift = bayesianUpdates.cyberstride_step_shift_cad === undefined ? null : bayesianUpdates.cyberstride_step_shift_cad;
+    var autoBma = !!bayesianUpdates.auto_cyberstride_bma;
+    if (csProbs === null && autoBma && netHist !== null && netHist.length >= 8) {
+      var csAuto = runCyberstrideLight(netHist.map(Number), Math.min(6, Math.max(4, Math.floor(netHist.length / 4))));
+      csProbs = csAuto.recent_posteriors;
+      if (csShift === null) csShift = Math.min(0.0, Number(csAuto.recent_mean) - Number(csAuto.baseline_mean));
+    }
+    var hasBmaInput = csProbs !== null;
+
+    if (!hasNigInput && !hasWeibInput && !hasBmaInput) {
+      return { ledger: p1, runtime: {} };
+    }
+
+    var runtime = {};
+    var mu0 = inflow0 - outflow0;
+    var sig0 = Math.max(1.0, inflow0 * Math.max(0.01, incCv));
+
+    var postNig;
+    if (updNig && hasNigInput) {
+      postNig = computeNigCashflowPosterior({
+        prior_mean: mu0,
+        prior_sd: sig0,
+        prior_strength_weeks: nigN0,
+        weekly_net_history: netHist,
+        observed_weeks: obsWksGlobal,
+        observed_mean: obsNetMean,
+        observed_sd: obsNetSd,
+        discount_factor: gamma,
+        inflow_ref: inflow0
+      });
+      if (postNig.channel_active) {
+        runtime.nig = {
+          mu_n: postNig.posterior_mean_cad,
+          kappa_n: postNig.kappa_n,
+          alpha_n: postNig.alpha_n,
+          beta_n: postNig.beta_n,
+          sigma_rms: postNig.posterior_sigma_rms_cad
+        };
+      }
+    } else {
+      postNig = computeNigCashflowPosterior({
+        prior_mean: mu0, prior_sd: sig0, prior_strength_weeks: nigN0, observed_weeks: 0, discount_factor: gamma, inflow_ref: inflow0
+      });
+    }
+
+    var postWeib;
+    if (updWeib && hasWeibInput) {
+      postWeib = computeWeibullGridPosterior({
+        prior_k: weibullKPrior,
+        prior_scale: wScalePrior,
+        prior_strength_weeks: weibN0,
+        repair_events: repEv,
+        censored_repair_floors: censFl,
+        discount_factor: gamma,
+        return_grid_runtime: true
+      });
+      var weibRt = postWeib._runtime || null;
+      delete postWeib._runtime;
+      if (postWeib.channel_active && weibRt !== null) runtime.weibull_grid = weibRt;
+    } else {
+      postWeib = computeWeibullGridPosterior({
+        prior_k: weibullKPrior, prior_scale: wScalePrior, prior_strength_weeks: weibN0, discount_factor: gamma, return_grid_runtime: false
+      });
+    }
+
+    var postBma;
+    if (updBma && hasBmaInput) {
+      postBma = computeCyberstrideBmaMixture(csProbs, inflow0, csShift, true);
+      var bmaRt = postBma._runtime || null;
+      delete postBma._runtime;
+      if (bmaRt !== null) runtime.cyberstride_bma = bmaRt;
+    } else {
+      postBma = {
+        weights: { steady: 1.0, transient: 0.0, step_change: 0.0, trend_drift: 0.0 },
+        dominant_regime: "steady",
+        step_shift_cad: 0.0,
+        expected_margin_shift_cad: 0.0,
+        expected_vol_multiplier: 1.0,
+        expected_shock_multiplier: 1.0,
+        regime_stress_pressure: 0.0,
+        channel_active: false
+      };
+    }
+
+    var channels = Object.assign({}, p1.channels, {
+      cashflow_nig: postNig,
+      weibull_repair_grid: postWeib,
+      cyberstride_bma: postBma
+    });
+    var anyActive = Object.keys(channels).some(function (k) { return !!channels[k].channel_active; });
+    var maxObsWks = Math.max(p1.observed_weeks, postNig.observed_weeks);
+    var mode = !anyActive ? "cold_start_exact" : (samplePost ? "posterior_predictive_phase2" : "plug_in_posterior_mean_phase2");
+
+    return {
+      ledger: {
+        phase: "layer3_phase2_full_bayesian",
+        mode: mode,
+        sample_posterior: samplePost,
+        observed_weeks: maxObsWks,
+        prior_strength_weeks: roundN(baseN0, 2),
+        discount_factor: roundN(gamma, 4),
+        cold_start_identical_to_fixed_engine: !anyActive,
+        channels: channels
+      },
+      runtime: runtime
+    };
+  }
+
   function evaluatePosteriorPredictiveBStar(rawState, bayesianUpdates, nSims, seed, horizonWeeks) {
     var N = nSims === undefined ? DEFAULT_N_SIMS : nSims;
     var sd = seed === undefined ? 42 : seed;
@@ -1031,6 +1675,7 @@
     var fullCfg = Object.assign({}, bayesianUpdates, { sample_posterior: true });
     var fullRep = evaluateOperatingShock(cleanState, N, sd, false, hW, fullCfg);
     var ledger = fullRep.bayesian_ledger;
+    var isPhase2 = ledger.phase === "layer3_phase2_full_bayesian";
 
     var bCold = Number(coldRep.sovereign_buffer_b_star_cad);
     var bPost = Number(fullRep.sovereign_buffer_b_star_cad);
@@ -1048,38 +1693,84 @@
         parameter_uncertainty_surcharge_cad: 0.0,
         dominant_learning_channel: "none_cold_start"
       };
+      if (isPhase2) {
+        learningAttr.nig_cashflow_channel_delta_cad = 0.0;
+        learningAttr.weibull_grid_channel_delta_cad = 0.0;
+        learningAttr.cyberstride_bma_channel_delta_cad = 0.0;
+      }
     } else {
       var plugRep = evaluateOperatingShock(cleanState, N, sd, false, hW, Object.assign({}, fullCfg, { sample_posterior: false }));
       var bPlug = Number(plugRep.sovereign_buffer_b_star_cad);
 
-      var lateRep = evaluateOperatingShock(cleanState, N, sd, false, hW, Object.assign({}, fullCfg, { update_late_payout: true, update_emergency: false }));
-      var bLate = Number(lateRep.sovereign_buffer_b_star_cad);
-
-      var emergRep = evaluateOperatingShock(cleanState, N, sd, false, hW, Object.assign({}, fullCfg, { update_late_payout: false, update_emergency: true }));
-      var bEmerg = Number(emergRep.sovereign_buffer_b_star_cad);
+      function soloDelta(activeFlag) {
+        var solo = Object.assign({}, fullCfg, {
+          update_late_payout: activeFlag === "late",
+          update_emergency: activeFlag === "emerg",
+          update_cashflow_nig: activeFlag === "nig",
+          update_weibull_grid: activeFlag === "weibull",
+          update_cyberstride_bma: activeFlag === "bma"
+        });
+        var repS = evaluateOperatingShock(cleanState, N, sd, false, hW, solo);
+        return roundN(Number(repS.sovereign_buffer_b_star_cad) - bCold, 2);
+      }
 
       var totShift = roundN(bPost - bCold, 2);
-      var dLate = roundN(bLate - bCold, 2);
-      var dEmerg = roundN(bEmerg - bCold, 2);
-      var inter = roundN(totShift - (dLate + dEmerg), 2);
+      var dLate = soloDelta("late");
+      var dEmerg = soloDelta("emerg");
       var uncSurcharge = roundN(bPost - bPlug, 2);
-      var dom;
-      if (Math.abs(dEmerg) > Math.abs(dLate)) dom = "emergency_weekly_prob";
-      else if (Math.abs(dLate) > Math.abs(dEmerg)) dom = "late_payout_prob_weekly";
-      else if (Math.abs(dLate) > 0.0) dom = "tied_late_and_emergency";
-      else dom = "no_net_buffer_change";
 
-      learningAttr = {
-        b_star_cold_start_cad: roundN(bCold, 2),
-        b_star_plug_in_mean_cad: roundN(bPlug, 2),
-        b_star_posterior_predictive_cad: roundN(bPost, 2),
-        total_b_star_shift_cad: totShift,
-        late_payout_channel_delta_cad: dLate,
-        emergency_channel_delta_cad: dEmerg,
-        interaction_residual_cad: inter,
-        parameter_uncertainty_surcharge_cad: uncSurcharge,
-        dominant_learning_channel: dom
-      };
+      if (!isPhase2) {
+        var inter = roundN(totShift - (dLate + dEmerg), 2);
+        var dom;
+        if (Math.abs(dEmerg) > Math.abs(dLate)) dom = "emergency_weekly_prob";
+        else if (Math.abs(dLate) > Math.abs(dEmerg)) dom = "late_payout_prob_weekly";
+        else if (Math.abs(dLate) > 0.0) dom = "tied_late_and_emergency";
+        else dom = "no_net_buffer_change";
+
+        learningAttr = {
+          b_star_cold_start_cad: roundN(bCold, 2),
+          b_star_plug_in_mean_cad: roundN(bPlug, 2),
+          b_star_posterior_predictive_cad: roundN(bPost, 2),
+          total_b_star_shift_cad: totShift,
+          late_payout_channel_delta_cad: dLate,
+          emergency_channel_delta_cad: dEmerg,
+          interaction_residual_cad: inter,
+          parameter_uncertainty_surcharge_cad: uncSurcharge,
+          dominant_learning_channel: dom
+        };
+      } else {
+        var dNig = soloDelta("nig");
+        var dWeib = soloDelta("weibull");
+        var dBma = soloDelta("bma");
+        var inter2 = roundN(totShift - (dLate + dEmerg + dNig + dWeib + dBma), 2);
+        var chDeltas = [
+          ["late_payout_prob_weekly", dLate],
+          ["emergency_weekly_prob", dEmerg],
+          ["cashflow_nig", dNig],
+          ["weibull_repair_grid", dWeib],
+          ["cyberstride_bma", dBma]
+        ];
+        var best = chDeltas[0];
+        for (var ci = 1; ci < chDeltas.length; ci++) {
+          if (Math.abs(chDeltas[ci][1]) > Math.abs(best[1])) best = chDeltas[ci];
+        }
+        var dom2 = Math.abs(best[1]) > 0.0 ? best[0] : "no_net_buffer_change";
+
+        learningAttr = {
+          b_star_cold_start_cad: roundN(bCold, 2),
+          b_star_plug_in_mean_cad: roundN(bPlug, 2),
+          b_star_posterior_predictive_cad: roundN(bPost, 2),
+          total_b_star_shift_cad: totShift,
+          late_payout_channel_delta_cad: dLate,
+          emergency_channel_delta_cad: dEmerg,
+          nig_cashflow_channel_delta_cad: dNig,
+          weibull_grid_channel_delta_cad: dWeib,
+          cyberstride_bma_channel_delta_cad: dBma,
+          interaction_residual_cad: inter2,
+          parameter_uncertainty_surcharge_cad: uncSurcharge,
+          dominant_learning_channel: dom2
+        };
+      }
     }
 
     var out = Object.assign({}, fullRep);
@@ -1103,6 +1794,8 @@
       var cfg = Object.assign({}, bayesianUpdates, { prior_strength_weeks: n0 });
       delete cfg.late_prior_strength_weeks;
       delete cfg.emergency_prior_strength_weeks;
+      delete cfg.nig_prior_strength_weeks;
+      delete cfg.weibull_prior_strength_weeks;
       var rep = evaluateOperatingShock(cleanState, N, sd, false, hW, cfg);
       var led = rep.bayesian_ledger;
       obsWksResolved = Math.max(obsWksResolved, Number(led.observed_weeks));
@@ -1110,9 +1803,9 @@
       var chE = led.channels.emergency_weekly_prob;
       var bVal = Number(rep.sovereign_buffer_b_star_cad);
       bVals.push(bVal);
-      var maxPw = Math.max(Number(chL.prior_weight_share), Number(chE.prior_weight_share));
-      if (label === "preset") { presetB = bVal; presetPw = maxPw; }
-      rows.push({
+
+      var pwList = [Number(chL.prior_weight_share), Number(chE.prior_weight_share)];
+      var rowObj = {
         prior_label: label,
         prior_strength_weeks: roundN(n0, 2),
         sovereign_buffer_b_star_cad: roundN(bVal, 2),
@@ -1121,9 +1814,23 @@
         late_payout_posterior_mean: chL.posterior_mean,
         late_payout_ci90: [chL.ci90_low, chL.ci90_high],
         emergency_posterior_mean: chE.posterior_mean,
-        emergency_ci90: [chE.ci90_low, chE.ci90_high],
-        max_prior_weight_share: roundN(maxPw, 4)
-      });
+        emergency_ci90: [chE.ci90_low, chE.ci90_high]
+      };
+      if (led.phase === "layer3_phase2_full_bayesian") {
+        var chN = led.channels.cashflow_nig;
+        var chW = led.channels.weibull_repair_grid;
+        if (chN.channel_active) pwList.push(Number(chN.prior_weight_share));
+        if (chW.channel_active) pwList.push(Number(chW.prior_weight_share));
+        rowObj.nig_posterior_mean_cad = chN.posterior_mean_cad;
+        rowObj.nig_sigma_rms_cad = chN.posterior_sigma_rms_cad;
+        rowObj.weibull_k_posterior_mean = chW.k_posterior_mean;
+        rowObj.weibull_scale_posterior_mean_cad = chW.scale_posterior_mean_cad;
+        rowObj.weibull_p_heavy_tail_k_lt_1 = chW.p_heavy_tail_k_lt_1;
+      }
+      var maxPw = Math.max.apply(null, pwList);
+      rowObj.max_prior_weight_share = roundN(maxPw, 4);
+      if (label === "preset") { presetB = bVal; presetPw = maxPw; }
+      rows.push(rowObj);
     }
 
     if (presetB <= 0.0 && bVals.length > 0) {
@@ -2149,6 +2856,23 @@
       neutral_prior_late_payout_prob: 0.07,
       neutral_prior_emergency_prob: 0.05
     };
+    var stepShiftEst = roundN(Math.min(0.0, Number(csRes.recent_mean) - Number(csRes.baseline_mean)), 2);
+    var bayesP2 = {
+      observed_weeks: endW,
+      late_payout_weeks: lateWksCnt,
+      emergency_weeks: emergWksCnt,
+      weekly_net_history: wOpNet.map(function (x) { return roundN(x, 2); }),
+      repair_events_cad: repEvents.map(function (x) { return roundN(x, 2); }),
+      cyberstride_regime_probs: Object.assign({}, csRes.recent_posteriors),
+      cyberstride_step_shift_cad: stepShiftEst,
+      prior_strength_weeks: DEFAULT_PRIOR_STRENGTH_WEEKS,
+      discount_factor: stepPressure >= 0.35 ? 0.94 : 1.0,
+      neutral_prior_late_payout_prob: 0.07,
+      neutral_prior_emergency_prob: 0.05,
+      neutral_prior_income_cv: 0.14,
+      neutral_prior_weibull_k: 0.78,
+      neutral_prior_weibull_scale_cad: roundN(clamp(estOutflow * 0.14, 75.0, 50000.0), 2)
+    };
 
     return {
       weeks_used: endW,
@@ -2156,6 +2880,7 @@
       layer1_cyberstride: csRes,
       layer2_bayesian_queue: qRes,
       bayesian_observed_counts: bayesCounts,
+      bayesian_phase2_updates: bayesP2,
       calibrated_alm_state: calState
     };
   }
@@ -2216,7 +2941,8 @@
       naive_2wk: { breaches: 0, deficits: [], buffers: [] },
       gaussian_95: { breaches: 0, deficits: [], buffers: [] },
       unified_v2: { breaches: 0, deficits: [], buffers: [] },
-      unified_v21_bayes: { breaches: 0, deficits: [], buffers: [] }
+      unified_v21_bayes: { breaches: 0, deficits: [], buffers: [] },
+      unified_v22_phase2: { breaches: 0, deficits: [], buffers: [] }
     };
 
     origins.forEach(function (orig) {
@@ -2247,13 +2973,27 @@
       var opV21 = evaluateOperatingShock(bayesState, nSims, seed + orig, false, hEval, bc);
       var bV21 = opV21.sovereign_buffer_b_star_cad;
 
+      var bp2 = cal.bayesian_phase2_updates;
+      var p2State = Object.assign({}, cal.calibrated_alm_state, {
+        late_payout_prob_weekly: bp2.neutral_prior_late_payout_prob,
+        emergency_weekly_prob: bp2.neutral_prior_emergency_prob,
+        income_volatility_cv: bp2.neutral_prior_income_cv,
+        weibull_k: bp2.neutral_prior_weibull_k,
+        weibull_scale_cad: bp2.neutral_prior_weibull_scale_cad,
+        fuel_freight_shock_pct: 0.08,
+        rate_rent_jump_weekly_cad: 0.0
+      });
+      var opV22 = evaluateOperatingShock(p2State, nSims, seed + orig, false, hEval, bp2);
+      var bV22 = opV22.sovereign_buffer_b_star_cad;
+
       var futNet = wNet.slice(orig, orig + hEval);
       var rN = replayRealizedCashPath(bNaive, futNet);
       var rG = replayRealizedCashPath(bGauss, futNet);
       var rV = replayRealizedCashPath(bV2, futNet);
       var rB = replayRealizedCashPath(bV21, futNet);
+      var rP2 = replayRealizedCashPath(bV22, futNet);
 
-      [["naive_2wk", bNaive, rN], ["gaussian_95", bGauss, rG], ["unified_v2", bV2, rV], ["unified_v21_bayes", bV21, rB]].forEach(function (item) {
+      [["naive_2wk", bNaive, rN], ["gaussian_95", bGauss, rG], ["unified_v2", bV2, rV], ["unified_v21_bayes", bV21, rB], ["unified_v22_phase2", bV22, rP2]].forEach(function (item) {
         var key = item[0], buf = item[1], rep = item[2];
         if (rep.breached) stats[key].breaches += 1;
         stats[key].deficits.push(rep.deficit);
@@ -2269,17 +3009,19 @@
         gaussian_95_buffer_cad: roundN(bGauss, 2),
         unified_v2_buffer_cad: roundN(bV2, 2),
         unified_v21_bayes_buffer_cad: roundN(bV21, 2),
+        unified_v22_phase2_buffer_cad: roundN(bV22, 2),
         realized_needed_buffer_cad: roundN(rN.minNeeded, 2),
         naive_breached: rN.breached,
         gaussian_breached: rG.breached,
         unified_v2_breached: rV.breached,
-        unified_v21_bayes_breached: rB.breached
+        unified_v21_bayes_breached: rB.breached,
+        unified_v22_phase2_breached: rP2.breached
       });
     });
 
     var nWin = origins.length;
     var summary = {};
-    ["naive_2wk", "gaussian_95", "unified_v2", "unified_v21_bayes"].forEach(function (key) {
+    ["naive_2wk", "gaussian_95", "unified_v2", "unified_v21_bayes", "unified_v22_phase2"].forEach(function (key) {
       var st = stats[key];
       var kup = kupiecPofLr(nWin, st.breaches);
       summary[key] = {
@@ -2435,7 +3177,11 @@
     evaluateBayesianQueueMgc: evaluateBayesianQueueMgc,
     evaluateOperatingShock: evaluateOperatingShock,
     betaPpf: betaPpf,
+    gammaPpf: gammaPpf,
     computeBetaConjugatePosterior: computeBetaConjugatePosterior,
+    computeNigCashflowPosterior: computeNigCashflowPosterior,
+    computeWeibullGridPosterior: computeWeibullGridPosterior,
+    computeCyberstrideBmaMixture: computeCyberstrideBmaMixture,
     evaluatePosteriorPredictiveBStar: evaluatePosteriorPredictiveBStar,
     evaluateBayesianSensitivityPanel: evaluateBayesianSensitivityPanel,
     evaluatePortfolioAlmGate: evaluatePortfolioAlmGate,

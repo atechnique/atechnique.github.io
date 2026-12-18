@@ -1,0 +1,37 @@
+{
+  "slug": "queue-tomography-infrabayes",
+  "dossier_number": "019",
+  "archetype": "formal_systems",
+  "generated_at_utc": "2026-12-18T02:58:10.982236+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "data/paper1_queue_metrics.json": {
+      "bytes": 5541,
+      "sha256": "30f5b7a0b8ff81e10fbb1ba93c93bf054ef45698728b19bc6777eafbbfff8006"
+    },
+    "data/paper1_simdesign_table.csv": {
+      "bytes": 1563,
+      "sha256": "ec6546efa97c22c5d4458e2ac7090b53c63423033798a244acf6d44e79e9970e"
+    },
+    "data/reproduce_paper1_queue_tomography.py": {
+      "bytes": 22366,
+      "sha256": "2809f8668b8d12fd268a219680e3efdbb108af0f8e90a1688bfff8eb044c73c6"
+    },
+    "index.html": {
+      "bytes": 31411,
+      "sha256": "cfbfb6f532a64cd7a3603169a6ff87546d9343f7527770bcfe48f33542f4b5f8"
+    },
+    "queue-tomography-infrabayes_preprint.pdf": {
+      "bytes": 220773,
+      "sha256": "ad58e345d42242f948ef76264b39fa6065f2171ca451581efcd307e1470e2976"
+    },
+    "scripts/reproduce_audit.py": {
+      "bytes": 1612,
+      "sha256": "e99d0e70eef6e95662566fad05fc7bf94c1a5c89a1a7751cfa840c88897838a2"
+    },
+    "workbench.html": {
+      "bytes": 4323,
+      "sha256": "1560221e7931300c48719118762786b6dcd4f519a7f7d260f2073e9cfacf23a0"
+    }
+  }
+}

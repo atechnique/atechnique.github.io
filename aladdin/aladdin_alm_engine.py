@@ -49,7 +49,7 @@ from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-KERNEL_VERSION: str = "2.1.1"
+KERNEL_VERSION: str = "2.2.0"
 HORIZON_WEEKS: int = 26
 DEFAULT_N_SIMS: int = 2500
 DEFAULT_TBILL_APY: float = 0.0425
@@ -61,6 +61,11 @@ DEFAULT_PRIOR_STRENGTH_WEEKS: float = 20.0
 DEFAULT_FORGETTING_FACTOR: float = 1.0
 BAYESIAN_LATE_SEED_XOR: int = 0x9E3779B9
 BAYESIAN_EMERG_SEED_XOR: int = 0x85EBCA6B
+BAYESIAN_NIG_SEED_XOR: int = 0xC2B2AE35
+BAYESIAN_WEIBULL_SEED_XOR: int = 0x27D4EB2F
+BAYESIAN_REGIME_SEED_XOR: int = 0x165667B1
+WEIBULL_GRID_K_POINTS: int = 17
+WEIBULL_GRID_SCALE_POINTS: int = 19
 
 
 # ==============================================================================
@@ -708,14 +713,43 @@ def evaluate_operating_shock(
     bayes_info: Optional[Dict[str, Any]] = None
     late_bayes_active = False
     emerg_bayes_active = False
+    nig_bayes_active = False
+    weibull_bayes_active = False
+    bma_bayes_active = False
     sample_posterior = True
     late_a = late_b = emerg_a = emerg_b = 1.0
     late_post_mean = p_late
     emerg_post_mean = p_emerg
+    nig_mu_n = inflow0 - outflow0
+    nig_kappa_n = DEFAULT_PRIOR_STRENGTH_WEEKS
+    nig_alpha_n = 10.0
+    nig_beta_n = 9.0 * max(1.0, inflow0 * max(0.01, inc_cv)) ** 2
+    nig_sigma_rms = max(1.0, inflow0 * max(0.01, inc_cv))
+    weibull_grid_cdf: List[float] = []
+    weibull_grid_pairs: List[Tuple[float, float]] = []
+    weibull_k_post_mean = weibull_k
+    weibull_scale_post_mean = w_scale
+    bma_cdf: List[float] = []
+    bma_params: List[Tuple[float, float, float]] = []
+    bma_plugin_shift = 0.0
+    bma_plugin_vol_mult = 1.0
+    bma_plugin_shock_mult = 1.0
     param_rng_late: Optional[Mulberry32] = None
     param_rng_emerg: Optional[Mulberry32] = None
+    param_rng_nig: Optional[Mulberry32] = None
+    param_rng_weibull: Optional[Mulberry32] = None
+    param_rng_regime: Optional[Mulberry32] = None
     if bayes_cfg is not None:
-        bayes_info = _resolve_layer3_beta_posteriors(p_late, p_emerg, bayes_cfg)
+        bayes_info, bayes_runtime = _resolve_layer3_posteriors(
+            inflow0=inflow0,
+            outflow0=outflow0,
+            inc_cv=inc_cv,
+            p_late_prior=p_late,
+            p_emerg_prior=p_emerg,
+            weibull_k_prior=weibull_k,
+            w_scale_prior=w_scale,
+            bayesian_updates=bayes_cfg,
+        )
         sample_posterior = bool(bayes_info["sample_posterior"])
         late_ch = bayes_info["channels"]["late_payout_prob_weekly"]
         emerg_ch = bayes_info["channels"]["emergency_weekly_prob"]
@@ -731,6 +765,38 @@ def evaluate_operating_shock(
             param_rng_late = Mulberry32((seed ^ BAYESIAN_LATE_SEED_XOR) & 0xFFFFFFFF)
         if emerg_bayes_active and sample_posterior:
             param_rng_emerg = Mulberry32((seed ^ BAYESIAN_EMERG_SEED_XOR) & 0xFFFFFFFF)
+
+        nig_rt = bayes_runtime.get("nig")
+        if nig_rt is not None:
+            nig_bayes_active = True
+            nig_mu_n = float(nig_rt["mu_n"])
+            nig_kappa_n = float(nig_rt["kappa_n"])
+            nig_alpha_n = float(nig_rt["alpha_n"])
+            nig_beta_n = float(nig_rt["beta_n"])
+            nig_sigma_rms = float(nig_rt["sigma_rms"])
+            if sample_posterior:
+                param_rng_nig = Mulberry32((seed ^ BAYESIAN_NIG_SEED_XOR) & 0xFFFFFFFF)
+
+        weib_rt = bayes_runtime.get("weibull_grid")
+        if weib_rt is not None:
+            weibull_bayes_active = True
+            weibull_grid_cdf = weib_rt["cdf"]
+            weibull_grid_pairs = weib_rt["pairs"]
+            weibull_k_post_mean = float(weib_rt["k_mean"])
+            weibull_scale_post_mean = float(weib_rt["scale_mean"])
+            if sample_posterior:
+                param_rng_weibull = Mulberry32((seed ^ BAYESIAN_WEIBULL_SEED_XOR) & 0xFFFFFFFF)
+
+        bma_rt = bayes_runtime.get("cyberstride_bma")
+        if bma_rt is not None:
+            bma_bayes_active = True
+            bma_cdf = bma_rt["cdf"]
+            bma_params = bma_rt["params"]
+            bma_plugin_shift = float(bma_rt["plugin_shift"])
+            bma_plugin_vol_mult = float(bma_rt["plugin_vol_mult"])
+            bma_plugin_shock_mult = float(bma_rt["plugin_shock_mult"])
+            if sample_posterior:
+                param_rng_regime = Mulberry32((seed ^ BAYESIAN_REGIME_SEED_XOR) & 0xFFFFFFFF)
 
     rng = Mulberry32(seed)
     base_margin = inflow0 - outflow0
@@ -805,15 +871,55 @@ def evaluate_operating_shock(
         else:
             world_p_emerg = p_emerg
 
+        world_base_margin = base_margin
+        world_inc_std = inc_std
+        world_shock_pct = shock_pct
+        world_w_scale = w_scale
+        world_inv_k = inv_k
+        world_w_cap = w_cap
+
+        if nig_bayes_active:
+            if param_rng_nig is not None:
+                tau_w = param_rng_nig.gamma(nig_alpha_n, 1.0 / nig_beta_n)
+                sig_w = _clamp(1.0 / math.sqrt(max(1e-12, tau_w)), 0.01 * inflow0, 1.25 * inflow0)
+                mu_w = _clamp(
+                    nig_mu_n + (sig_w / math.sqrt(nig_kappa_n)) * param_rng_nig.std_normal(),
+                    -2.0 * outflow0,
+                    2.0 * inflow0,
+                )
+            else:
+                sig_w = _clamp(nig_sigma_rms, 0.01 * inflow0, 1.25 * inflow0)
+                mu_w = _clamp(nig_mu_n, -2.0 * outflow0, 2.0 * inflow0)
+            world_base_margin = mu_w
+            world_inc_std = sig_w
+
+        if weibull_bayes_active:
+            if param_rng_weibull is not None:
+                k_w, s_w = _sample_discrete_cdf(weibull_grid_cdf, weibull_grid_pairs, param_rng_weibull.random())
+            else:
+                k_w, s_w = weibull_k_post_mean, weibull_scale_post_mean
+            world_inv_k = 1.0 / k_w
+            world_w_scale = s_w
+            world_w_cap = s_w * 50.0
+
+        if bma_bayes_active:
+            if param_rng_regime is not None:
+                b_shift, b_v_mult, b_s_mult = _sample_discrete_cdf(bma_cdf, bma_params, param_rng_regime.random())
+            else:
+                b_shift, b_v_mult, b_s_mult = bma_plugin_shift, bma_plugin_vol_mult, bma_plugin_shock_mult
+            world_base_margin = _clamp(world_base_margin + b_shift, -2.5 * outflow0, 2.5 * inflow0)
+            world_inc_std = world_inc_std * b_v_mult
+            world_shock_pct = _clamp(world_shock_pct * b_s_mult, 0.0, 1.50)
+
         for t in range(h_weeks):
             pump_noise = (rng.random() + rng.random()) * 0.02
-            e_drag = fg_base * (shock_pct * world_mult + pump_noise)
+            e_drag = fg_base * (world_shock_pct * world_mult + pump_noise)
             r_drag = rate_jump
 
             # Unclipped variance-matched Student-t operating revenue shock coupled to Z_macro
-            if inc_std > 0.0:
+            if world_inc_std > 0.0:
                 eps_t = rng.unit_student_t(op_tail_df)
-                inc_noise = inc_std * (macro_load * (z_macro / math.sqrt(h_weeks)) * 2.5 + idio_load * eps_t)
+                inc_noise = world_inc_std * (macro_load * (z_macro / math.sqrt(h_weeks)) * 2.5 + idio_load * eps_t)
             else:
                 inc_noise = 0.0
 
@@ -840,14 +946,14 @@ def evaluate_operating_shock(
             w_drag = 0.0
             if rng.random() < world_p_emerg:
                 u = min(0.99998, max(1e-6, rng.random()))
-                w_drag = min(w_cap, w_scale * ((-math.log(1.0 - u)) ** inv_k))
+                w_drag = min(world_w_cap, world_w_scale * ((-math.log(1.0 - u)) ** world_inv_k))
 
             tot_e += e_drag
             tot_r += r_drag
             tot_i += i_drag
             tot_w += w_drag
 
-            d_t = base_margin + net_inc - e_drag - r_drag - w_drag
+            d_t = world_base_margin + net_inc - e_drag - r_drag - w_drag
             disc_cum += disc_factors[t] * d_t
             if disc_cum < min_disc_cum:
                 min_disc_cum = disc_cum
@@ -1243,6 +1349,638 @@ def _resolve_layer3_beta_posteriors(
     }
 
 
+def _gammainc_reg(a: float, x: float) -> float:
+    """Regularized lower incomplete gamma P(a, x) matching JS to ~1e-13."""
+    if a <= 0.0:
+        raise ValueError("Gamma shape a must be > 0.")
+    if x <= 0.0:
+        return 0.0
+    lga = math.lgamma(a)
+    if x < a + 1.0:
+        ap = a
+        summ = 1.0 / a
+        del_v = summ
+        for _ in range(300):
+            ap += 1.0
+            del_v *= x / ap
+            summ += del_v
+            if abs(del_v) < abs(summ) * 1e-14:
+                break
+        val = summ * math.exp(-x + a * math.log(x) - lga)
+        return max(0.0, min(1.0, val))
+    b = x + 1.0 - a
+    c = 1.0 / 1e-30
+    d = 1.0 / b
+    h = d
+    for i in range(1, 301):
+        an = -float(i) * (float(i) - a)
+        b += 2.0
+        d = an * d + b
+        if abs(d) < 1e-30:
+            d = 1e-30
+        c = b + an / c
+        if abs(c) < 1e-30:
+            c = 1e-30
+        d = 1.0 / d
+        del_v = d * c
+        h *= del_v
+        if abs(del_v - 1.0) < 1e-14:
+            break
+    q_val = math.exp(-x + a * math.log(x) - lga) * h
+    return max(0.0, min(1.0, 1.0 - q_val))
+
+
+def gamma_ppf(q: float, shape: float, rate: float = 1.0) -> float:
+    """Exact analytical Gamma(shape, rate) quantile via 64-step bisection on `_gammainc_reg`."""
+    if isinstance(q, bool) or not isinstance(q, (int, float)) or not math.isfinite(float(q)):
+        raise ValueError("q must be a finite number in [0, 1].")
+    if shape <= 0.0 or rate <= 0.0:
+        raise ValueError("Gamma shape and rate must be > 0.")
+    if q <= 0.0:
+        return 0.0
+    if q >= 1.0:
+        return float("inf")
+    hi = max(1.0, shape)
+    while _gammainc_reg(shape, hi) < q and hi < 1e12:
+        hi *= 2.0
+    lo = 0.0
+    for _ in range(64):
+        mid = 0.5 * (lo + hi)
+        if _gammainc_reg(shape, mid) < q:
+            lo = mid
+        else:
+            hi = mid
+    return (0.5 * (lo + hi)) / rate
+
+
+def _sample_discrete_cdf(cdf: Sequence[float], items: Sequence[Any], u: float) -> Any:
+    """Deterministic binary search inverse-CDF sampler (identical in Python & JS)."""
+    lo = 0
+    hi = len(cdf) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if cdf[mid] < u:
+            lo = mid + 1
+        else:
+            hi = mid
+    return items[lo]
+
+
+def compute_nig_cashflow_posterior(
+    prior_mean: float,
+    prior_sd: float,
+    prior_strength_weeks: float = DEFAULT_PRIOR_STRENGTH_WEEKS,
+    weekly_net_history: Optional[Sequence[Any]] = None,
+    observed_weeks: int = 0,
+    observed_mean: Optional[float] = None,
+    observed_sd: Optional[float] = None,
+    discount_factor: float = DEFAULT_FORGETTING_FACTOR,
+    inflow_ref: float = 1.0,
+) -> Dict[str, Any]:
+    """
+    Phase 2A: Exact Conjugate Normal-Inverse-Gamma (NIG) Posterior over weekly operating
+    net cashflow mean `mu` and volatility `sigma`, with power-prior forgetting `gamma`.
+    """
+    if isinstance(prior_mean, bool) or not isinstance(prior_mean, (int, float)) or not math.isfinite(float(prior_mean)):
+        raise ValueError("prior_mean must be finite.")
+    if isinstance(prior_sd, bool) or not isinstance(prior_sd, (int, float)) or not math.isfinite(float(prior_sd)) or float(prior_sd) <= 0.0:
+        raise ValueError(f"prior_sd must be finite and > 0, got {prior_sd!r}")
+    if isinstance(prior_strength_weeks, bool) or not isinstance(prior_strength_weeks, (int, float)) or not math.isfinite(float(prior_strength_weeks)):
+        raise ValueError("prior_strength_weeks must be finite.")
+    n0 = float(prior_strength_weeks)
+    if n0 < 2.0 or n0 > 500.0:
+        raise ValueError(f"prior_strength_weeks must lie in [2, 500], got {n0}")
+    if isinstance(discount_factor, bool) or not isinstance(discount_factor, (int, float)) or not math.isfinite(float(discount_factor)):
+        raise ValueError("discount_factor must be finite.")
+    gamma = float(discount_factor)
+    if gamma <= 0.50 or gamma > 1.0:
+        raise ValueError(f"discount_factor must lie in (0.5, 1.0], got {gamma}")
+
+    mu0 = float(prior_mean)
+    sig0 = max(1.0, float(prior_sd))
+    kappa0 = max(4.0, n0)
+    alpha0 = max(2.0, 0.5 * kappa0)
+    beta0 = (alpha0 - 1.0) * (sig0 * sig0)
+
+    n_obs_raw = 0
+    n_eff = 0.0
+    y_bar: Optional[float] = None
+    s_w = 0.0
+    source_kind = "prior_only"
+
+    if weekly_net_history is not None:
+        n_obs_raw = len(weekly_net_history)
+        if n_obs_raw > 0:
+            vals: List[float] = []
+            weights: List[float] = []
+            for idx, raw_v in enumerate(weekly_net_history):
+                if isinstance(raw_v, bool) or not isinstance(raw_v, (int, float)) or not math.isfinite(float(raw_v)):
+                    raise ValueError(f"weekly_net_history entries must be finite numbers, got {raw_v!r}")
+                age = (n_obs_raw - 1) - idx
+                w = (gamma ** age) if gamma < 1.0 else 1.0
+                vals.append(float(raw_v))
+                weights.append(w)
+            n_eff = sum(weights)
+            y_bar = sum(w * v for w, v in zip(weights, vals)) / n_eff
+            s_w = sum(w * ((v - y_bar) ** 2) for w, v in zip(weights, vals))
+            source_kind = "weekly_net_history"
+    elif observed_mean is not None or observed_sd is not None:
+        if isinstance(observed_weeks, bool) or not isinstance(observed_weeks, int) or observed_weeks < 0:
+            raise ValueError(f"observed_weeks must be a non-negative integer, got {observed_weeks!r}")
+        if observed_mean is None or isinstance(observed_mean, bool) or not isinstance(observed_mean, (int, float)) or not math.isfinite(float(observed_mean)):
+            raise ValueError("observed_mean must be a finite number when using aggregate NIG input.")
+        if observed_sd is None or isinstance(observed_sd, bool) or not isinstance(observed_sd, (int, float)) or not math.isfinite(float(observed_sd)) or float(observed_sd) < 0.0:
+            raise ValueError("observed_sd must be a finite number >= 0 when using aggregate NIG input.")
+        n_obs_raw = observed_weeks
+        if n_obs_raw > 0:
+            n_eff = float(n_obs_raw) if gamma >= 1.0 - 1e-12 else ((1.0 - (gamma ** n_obs_raw)) / (1.0 - gamma))
+            y_bar = float(observed_mean)
+            s_w = n_eff * (float(observed_sd) ** 2)
+            source_kind = "aggregate_moments"
+
+    if n_eff > 0.0 and y_bar is not None:
+        kappa_n = kappa0 + n_eff
+        mu_n = (kappa0 * mu0 + n_eff * y_bar) / kappa_n
+        alpha_n = alpha0 + 0.5 * n_eff
+        beta_n = beta0 + 0.5 * s_w + 0.5 * ((kappa0 * n_eff) / kappa_n) * ((y_bar - mu0) ** 2)
+        active = True
+    else:
+        kappa_n = kappa0
+        mu_n = mu0
+        alpha_n = alpha0
+        beta_n = beta0
+        active = False
+
+    sigma_rms = math.sqrt(beta_n / max(1e-9, alpha_n - 1.0))
+    mu_scale = math.sqrt(beta_n / max(1e-12, alpha_n * kappa_n))
+    t_05 = student_t_ppf(0.05, 2.0 * alpha_n)
+    t_95 = student_t_ppf(0.95, 2.0 * alpha_n)
+    mu_ci90_lo = mu_n + t_05 * mu_scale
+    mu_ci90_hi = mu_n + t_95 * mu_scale
+
+    tau_hi = gamma_ppf(0.95, alpha_n, beta_n)
+    tau_lo = gamma_ppf(0.05, alpha_n, beta_n)
+    sig_ci90_lo = 1.0 / math.sqrt(max(1e-12, tau_hi))
+    sig_ci90_hi = 1.0 / math.sqrt(max(1e-12, tau_lo))
+    prior_weight_share = kappa0 / kappa_n
+    ref_in = max(1.0, float(inflow_ref))
+
+    return {
+        "source_kind": source_kind,
+        "observed_weeks": n_obs_raw,
+        "effective_weeks": round(n_eff, 4),
+        "discount_factor": round(gamma, 4),
+        "prior_mean_cad": round(mu0, 2),
+        "prior_sd_cad": round(sig0, 2),
+        "prior_strength_weeks": round(n0, 2),
+        "kappa_n": round(kappa_n, 6),
+        "alpha_n": round(alpha_n, 6),
+        "beta_n": round(beta_n, 2),
+        "posterior_mean_cad": round(mu_n, 2),
+        "mu_ci90_low_cad": round(mu_ci90_lo, 2),
+        "mu_ci90_high_cad": round(mu_ci90_hi, 2),
+        "posterior_sigma_rms_cad": round(sigma_rms, 2),
+        "sigma_ci90_low_cad": round(sig_ci90_lo, 2),
+        "sigma_ci90_high_cad": round(sig_ci90_hi, 2),
+        "implied_cv_posterior": round(sigma_rms / ref_in, 4),
+        "empirical_mean_cad": round(y_bar, 2) if y_bar is not None else None,
+        "empirical_sd_cad": round(math.sqrt(max(0.0, s_w / n_eff)), 2) if n_eff > 0.0 else None,
+        "prior_weight_share": round(prior_weight_share, 4),
+        "channel_active": active,
+    }
+
+
+def compute_weibull_grid_posterior(
+    prior_k: float,
+    prior_scale: float,
+    prior_strength_weeks: float = DEFAULT_PRIOR_STRENGTH_WEEKS,
+    repair_events: Optional[Sequence[Any]] = None,
+    censored_repair_floors: Optional[Sequence[Any]] = None,
+    discount_factor: float = DEFAULT_FORGETTING_FACTOR,
+    return_grid_runtime: bool = False,
+) -> Dict[str, Any]:
+    """
+    Phase 2B: Deterministic 17x19 (323-cell) 2D Grid Posterior over Weibull(k, scale)
+    repair severity supporting exact observed repair amounts AND right-censored open floors.
+    """
+    if isinstance(prior_k, bool) or not isinstance(prior_k, (int, float)) or not math.isfinite(float(prior_k)):
+        raise ValueError("prior_k must be finite.")
+    if isinstance(prior_scale, bool) or not isinstance(prior_scale, (int, float)) or not math.isfinite(float(prior_scale)):
+        raise ValueError("prior_scale must be finite.")
+    k0 = _clamp(float(prior_k), 0.40, 2.40)
+    s0 = _clamp(float(prior_scale), 25.0, 250000.0)
+    if isinstance(prior_strength_weeks, bool) or not isinstance(prior_strength_weeks, (int, float)) or not math.isfinite(float(prior_strength_weeks)):
+        raise ValueError("prior_strength_weeks must be finite.")
+    n0 = float(prior_strength_weeks)
+    if n0 < 2.0 or n0 > 500.0:
+        raise ValueError(f"prior_strength_weeks must lie in [2, 500], got {n0}")
+    if isinstance(discount_factor, bool) or not isinstance(discount_factor, (int, float)) or not math.isfinite(float(discount_factor)):
+        raise ValueError("discount_factor must be finite.")
+    gamma = float(discount_factor)
+    if gamma <= 0.50 or gamma > 1.0:
+        raise ValueError(f"discount_factor must lie in (0.5, 1.0], got {gamma}")
+
+    exact_vals: List[float] = []
+    exact_wts: List[float] = []
+    if repair_events is not None:
+        n_rep = len(repair_events)
+        for idx, raw_x in enumerate(repair_events):
+            if isinstance(raw_x, bool) or not isinstance(raw_x, (int, float)) or not math.isfinite(float(raw_x)) or float(raw_x) <= 0.0:
+                raise ValueError(f"repair_events entries must be finite and > 0, got {raw_x!r}")
+            age = (n_rep - 1) - idx
+            exact_vals.append(float(raw_x))
+            exact_wts.append((gamma ** age) if gamma < 1.0 else 1.0)
+
+    cens_vals: List[float] = []
+    cens_wts: List[float] = []
+    if censored_repair_floors is not None:
+        n_cen = len(censored_repair_floors)
+        for idx, raw_c in enumerate(censored_repair_floors):
+            if isinstance(raw_c, bool) or not isinstance(raw_c, (int, float)) or not math.isfinite(float(raw_c)) or float(raw_c) <= 0.0:
+                raise ValueError(f"censored_repair_floors entries must be finite and > 0, got {raw_c!r}")
+            age = (n_cen - 1) - idx
+            cens_vals.append(float(raw_c))
+            cens_wts.append((gamma ** age) if gamma < 1.0 else 1.0)
+
+    active = (len(exact_vals) > 0) or (len(cens_vals) > 0)
+    n_eff_obs = sum(exact_wts) + 0.5 * sum(cens_wts)
+
+    # Adaptive log-spaced 17 x 19 grid (never clips true mode across currency scales)
+    k_lo, k_hi = 0.40, 2.40
+    k_grid = [
+        math.exp(math.log(k_lo) + (math.log(k_hi) - math.log(k_lo)) * (i / float(WEIBULL_GRID_K_POINTS - 1)))
+        for i in range(WEIBULL_GRID_K_POINTS)
+    ]
+    all_ref = exact_vals + cens_vals
+    emp_ref = (sum(all_ref) / len(all_ref)) if all_ref else s0
+    s_lo = max(25.0, min(0.25 * s0, 0.35 * emp_ref))
+    s_hi = min(250000.0, max(4.0 * s0, 3.0 * emp_ref))
+    if s_hi <= s_lo * 1.1:
+        s_hi = min(250000.0, s_lo * 2.0)
+    s_grid = [
+        math.exp(math.log(s_lo) + (math.log(s_hi) - math.log(s_lo)) * (j / float(WEIBULL_GRID_SCALE_POINTS - 1)))
+        for j in range(WEIBULL_GRID_SCALE_POINTS)
+    ]
+
+    # Preset-centered Gaussian prior in (log k, log scale) with precision scaled by N0 / 20
+    prec_scale = math.sqrt(n0 / 20.0)
+    sd_log_k = 0.55 / prec_scale
+    sd_log_s = 0.70 / prec_scale
+    log_k0 = math.log(k0)
+    log_s0 = math.log(s0)
+
+    log_x_exact = [math.log(x) for x in exact_vals]
+    log_c_cens = [math.log(c) for c in cens_vals]
+
+    log_posts: List[float] = []
+    pairs: List[Tuple[float, float]] = []
+    for k_val in k_grid:
+        lk = math.log(k_val)
+        lp_k = -0.5 * (((lk - log_k0) / sd_log_k) ** 2)
+        for s_val in s_grid:
+            ls = math.log(s_val)
+            lp = lp_k - 0.5 * (((ls - log_s0) / sd_log_s) ** 2)
+            ll = 0.0
+            for idx_e, lx in enumerate(log_x_exact):
+                w = exact_wts[idx_e]
+                ratio_k = math.exp(min(60.0, k_val * (lx - ls)))
+                ll += w * (lk - k_val * ls + (k_val - 1.0) * lx - ratio_k)
+            for idx_c, lc in enumerate(log_c_cens):
+                w = cens_wts[idx_c]
+                ratio_k = math.exp(min(60.0, k_val * (lc - ls)))
+                ll -= w * ratio_k
+            log_posts.append(lp + ll)
+            pairs.append((k_val, s_val))
+
+    max_lp = max(log_posts)
+    raw_p = [math.exp(lp - max_lp) for lp in log_posts]
+    tot_p = sum(raw_p)
+    probs = [p / tot_p for p in raw_p]
+
+    cdf: List[float] = []
+    acc = 0.0
+    for p in probs:
+        acc += p
+        cdf.append(acc)
+    cdf[-1] = 1.0
+
+    # Marginal summaries over k and scale
+    marg_k = [0.0] * WEIBULL_GRID_K_POINTS
+    marg_s = [0.0] * WEIBULL_GRID_SCALE_POINTS
+    k_mean = 0.0
+    s_mean = 0.0
+    exp_sev_mean = 0.0
+    p_heavy = 0.0
+    best_idx = 0
+    best_p = -1.0
+    for idx_cell, p in enumerate(probs):
+        ik = idx_cell // WEIBULL_GRID_SCALE_POINTS
+        js = idx_cell % WEIBULL_GRID_SCALE_POINTS
+        k_val, s_val = pairs[idx_cell]
+        marg_k[ik] += p
+        marg_s[js] += p
+        k_mean += p * k_val
+        s_mean += p * s_val
+        exp_sev_mean += p * s_val * math.exp(math.lgamma(1.0 + 1.0 / k_val))
+        if k_val < 1.0:
+            p_heavy += p
+        if p > best_p:
+            best_p = p
+            best_idx = idx_cell
+
+    def _marg_quantile(grid_vals: Sequence[float], marg_probs: Sequence[float], q: float) -> float:
+        c_acc = 0.0
+        for g, mp in zip(grid_vals, marg_probs):
+            c_acc += mp
+            if c_acc >= q:
+                return float(g)
+        return float(grid_vals[-1])
+
+    k_ci90_lo = _marg_quantile(k_grid, marg_k, 0.05)
+    k_ci90_hi = _marg_quantile(k_grid, marg_k, 0.95)
+    s_ci90_lo = _marg_quantile(s_grid, marg_s, 0.05)
+    s_ci90_hi = _marg_quantile(s_grid, marg_s, 0.95)
+    n0_rep = max(2.0, 0.25 * n0)
+    prior_weight_share = n0_rep / (n0_rep + n_eff_obs)
+    k_map, s_map = pairs[best_idx]
+
+    out: Dict[str, Any] = {
+        "grid_shape": [WEIBULL_GRID_K_POINTS, WEIBULL_GRID_SCALE_POINTS],
+        "n_exact_repairs": len(exact_vals),
+        "n_censored_repairs": len(cens_vals),
+        "effective_repair_obs": round(n_eff_obs, 4),
+        "discount_factor": round(gamma, 4),
+        "prior_k": round(k0, 4),
+        "prior_scale_cad": round(s0, 2),
+        "prior_strength_weeks": round(n0, 2),
+        "k_map": round(k_map, 4),
+        "scale_map_cad": round(s_map, 2),
+        "k_posterior_mean": round(k_mean, 4),
+        "k_ci90": [round(k_ci90_lo, 4), round(k_ci90_hi, 4)],
+        "scale_posterior_mean_cad": round(s_mean, 2),
+        "scale_ci90_cad": [round(s_ci90_lo, 2), round(s_ci90_hi, 2)],
+        "expected_severity_posterior_mean_cad": round(exp_sev_mean, 2),
+        "p_heavy_tail_k_lt_1": round(p_heavy, 4),
+        "prior_weight_share": round(prior_weight_share, 4),
+        "channel_active": active,
+    }
+    if return_grid_runtime:
+        out["_runtime"] = {
+            "cdf": cdf,
+            "pairs": pairs,
+            "k_mean": k_mean,
+            "scale_mean": s_mean,
+        }
+    return out
+
+
+def compute_cyberstride_bma_mixture(
+    regime_probs: Dict[str, Any],
+    inflow0: float,
+    step_shift_cad: Optional[float] = None,
+    return_runtime: bool = False,
+) -> Dict[str, Any]:
+    """
+    Phase 2C: Harrison-Stevens Cyberstride Bayesian Model Averaging (BMA) Regime Mixture.
+    Converts live 3-regime (steady/transient/step_change) or 5-regime Cyberstride posteriors
+    into scenario mixture weights for Aladdin worlds.
+    """
+    if not isinstance(regime_probs, dict) or len(regime_probs) == 0:
+        raise ValueError("cyberstride_regime_probs must be a non-empty dictionary.")
+    valid_keys = {"steady", "transient", "step_change", "step", "linear_trend", "exponential", "trend_drift"}
+    clean: Dict[str, float] = {}
+    for k, raw_v in regime_probs.items():
+        if k not in valid_keys:
+            raise ValueError(f"Unknown Cyberstride regime key: {k!r}")
+        if isinstance(raw_v, bool) or not isinstance(raw_v, (int, float)) or not math.isfinite(float(raw_v)) or float(raw_v) < 0.0:
+            raise ValueError(f"Regime probability for {k!r} must be finite and >= 0, got {raw_v!r}")
+        clean[k] = float(raw_v)
+    tot = sum(clean.values())
+    if tot <= 0.0:
+        raise ValueError("cyberstride_regime_probs must have strictly positive total weight.")
+
+    w_steady = clean.get("steady", 0.0) / tot
+    w_transient = clean.get("transient", 0.0) / tot
+    w_step = (clean.get("step_change", 0.0) + clean.get("step", 0.0)) / tot
+    w_trend = (clean.get("linear_trend", 0.0) + clean.get("exponential", 0.0) + clean.get("trend_drift", 0.0)) / tot
+
+    if step_shift_cad is None:
+        eff_step_shift = -0.08 * inflow0
+    else:
+        if isinstance(step_shift_cad, bool) or not isinstance(step_shift_cad, (int, float)) or not math.isfinite(float(step_shift_cad)):
+            raise ValueError(f"cyberstride_step_shift_cad must be finite, got {step_shift_cad!r}")
+        eff_step_shift = _clamp(float(step_shift_cad), -0.50 * inflow0, 0.50 * inflow0)
+
+    names = ("steady", "transient", "step_change", "trend_drift")
+    weights = (w_steady, w_transient, w_step, w_trend)
+    params = (
+        (0.0, 1.00, 1.00),
+        (0.0, 1.35, 1.15),
+        (eff_step_shift, 1.15, 1.25),
+        (0.5 * eff_step_shift, 1.10, 1.05),
+    )
+    cdf: List[float] = []
+    acc = 0.0
+    for w in weights:
+        acc += w
+        cdf.append(acc)
+    cdf[-1] = 1.0
+
+    plugin_shift = sum(w * p[0] for w, p in zip(weights, params))
+    plugin_vol_mult = math.sqrt(sum(w * (p[1] * p[1]) for w, p in zip(weights, params)))
+    plugin_shock_mult = sum(w * p[2] for w, p in zip(weights, params))
+    dom = names[max(range(4), key=lambda i: weights[i])]
+    stress_pressure = min(1.0, w_step + 0.5 * w_transient + 0.35 * w_trend)
+
+    out: Dict[str, Any] = {
+        "weights": {
+            "steady": round(w_steady, 4),
+            "transient": round(w_transient, 4),
+            "step_change": round(w_step, 4),
+            "trend_drift": round(w_trend, 4),
+        },
+        "dominant_regime": dom,
+        "step_shift_cad": round(eff_step_shift, 2),
+        "expected_margin_shift_cad": round(plugin_shift, 2),
+        "expected_vol_multiplier": round(plugin_vol_mult, 4),
+        "expected_shock_multiplier": round(plugin_shock_mult, 4),
+        "regime_stress_pressure": round(stress_pressure, 4),
+        "channel_active": True,
+    }
+    if return_runtime:
+        out["_runtime"] = {
+            "cdf": cdf,
+            "params": list(params),
+            "plugin_shift": plugin_shift,
+            "plugin_vol_mult": plugin_vol_mult,
+            "plugin_shock_mult": plugin_shock_mult,
+        }
+    return out
+
+
+def _resolve_layer3_posteriors(
+    inflow0: float,
+    outflow0: float,
+    inc_cv: float,
+    p_late_prior: float,
+    p_emerg_prior: float,
+    weibull_k_prior: float,
+    w_scale_prior: float,
+    bayesian_updates: Dict[str, Any],
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """
+    Unified Phase 1 + Phase 2 Bayesian Layer 3 posterior resolver.
+    Preserves exact Phase 1 schema whenever Phase 2 channels are absent/inactive.
+    """
+    p1 = _resolve_layer3_beta_posteriors(p_late_prior, p_emerg_prior, bayesian_updates)
+    base_n0 = float(bayesian_updates.get("prior_strength_weeks", DEFAULT_PRIOR_STRENGTH_WEEKS))
+    nig_n0 = float(bayesian_updates.get("nig_prior_strength_weeks", base_n0))
+    weib_n0 = float(bayesian_updates.get("weibull_prior_strength_weeks", base_n0))
+    gamma = float(bayesian_updates.get("discount_factor", DEFAULT_FORGETTING_FACTOR))
+    sample_post = bool(bayesian_updates.get("sample_posterior", True))
+    obs_wks_global = int(bayesian_updates.get("observed_weeks", 0))
+
+    upd_nig = bool(bayesian_updates.get("update_cashflow_nig", True))
+    upd_weib = bool(bayesian_updates.get("update_weibull_grid", True))
+    upd_bma = bool(bayesian_updates.get("update_cyberstride_bma", True))
+
+    net_hist = bayesian_updates.get("weekly_net_history")
+    obs_net_mean = bayesian_updates.get("observed_net_mean_cad")
+    obs_net_sd = bayesian_updates.get("observed_net_sd_cad")
+    has_nig_input = (
+        (net_hist is not None and len(net_hist) > 0)
+        or (obs_net_mean is not None and obs_net_sd is not None and obs_wks_global > 0)
+    )
+
+    rep_ev = bayesian_updates.get("repair_events_cad")
+    cens_fl = bayesian_updates.get("censored_repair_floors_cad")
+    has_weib_input = (
+        (rep_ev is not None and len(rep_ev) > 0)
+        or (cens_fl is not None and len(cens_fl) > 0)
+    )
+
+    cs_probs = bayesian_updates.get("cyberstride_regime_probs")
+    cs_shift = bayesian_updates.get("cyberstride_step_shift_cad")
+    auto_bma = bool(bayesian_updates.get("auto_cyberstride_bma", False))
+    if cs_probs is None and auto_bma and net_hist is not None and len(net_hist) >= 8:
+        cs_auto = run_cyberstride_light(
+            [float(x) for x in net_hist],
+            burn_in=min(6, max(4, len(net_hist) // 4)),
+        )
+        cs_probs = cs_auto["recent_posteriors"]
+        if cs_shift is None:
+            cs_shift = min(0.0, float(cs_auto["recent_mean"]) - float(cs_auto["baseline_mean"]))
+    has_bma_input = cs_probs is not None
+
+    any_p2_present = has_nig_input or has_weib_input or has_bma_input
+    if not any_p2_present:
+        return p1, {}
+
+    runtime: Dict[str, Any] = {}
+    mu0 = inflow0 - outflow0
+    sig0 = max(1.0, inflow0 * max(0.01, inc_cv))
+
+    if upd_nig and has_nig_input:
+        post_nig = compute_nig_cashflow_posterior(
+            prior_mean=mu0,
+            prior_sd=sig0,
+            prior_strength_weeks=nig_n0,
+            weekly_net_history=net_hist,
+            observed_weeks=obs_wks_global,
+            observed_mean=obs_net_mean,
+            observed_sd=obs_net_sd,
+            discount_factor=gamma,
+            inflow_ref=inflow0,
+        )
+        if post_nig["channel_active"]:
+            runtime["nig"] = {
+                "mu_n": post_nig["posterior_mean_cad"],
+                "kappa_n": post_nig["kappa_n"],
+                "alpha_n": post_nig["alpha_n"],
+                "beta_n": post_nig["beta_n"],
+                "sigma_rms": post_nig["posterior_sigma_rms_cad"],
+            }
+    else:
+        post_nig = compute_nig_cashflow_posterior(
+            prior_mean=mu0,
+            prior_sd=sig0,
+            prior_strength_weeks=nig_n0,
+            observed_weeks=0,
+            discount_factor=gamma,
+            inflow_ref=inflow0,
+        )
+
+    if upd_weib and has_weib_input:
+        post_weib = compute_weibull_grid_posterior(
+            prior_k=weibull_k_prior,
+            prior_scale=w_scale_prior,
+            prior_strength_weeks=weib_n0,
+            repair_events=rep_ev,
+            censored_repair_floors=cens_fl,
+            discount_factor=gamma,
+            return_grid_runtime=True,
+        )
+        weib_rt = post_weib.pop("_runtime", None)
+        if post_weib["channel_active"] and weib_rt is not None:
+            runtime["weibull_grid"] = weib_rt
+    else:
+        post_weib = compute_weibull_grid_posterior(
+            prior_k=weibull_k_prior,
+            prior_scale=w_scale_prior,
+            prior_strength_weeks=weib_n0,
+            discount_factor=gamma,
+            return_grid_runtime=False,
+        )
+
+    if upd_bma and has_bma_input:
+        post_bma = compute_cyberstride_bma_mixture(
+            regime_probs=cs_probs,
+            inflow0=inflow0,
+            step_shift_cad=cs_shift,
+            return_runtime=True,
+        )
+        bma_rt = post_bma.pop("_runtime", None)
+        if bma_rt is not None:
+            runtime["cyberstride_bma"] = bma_rt
+    else:
+        post_bma = {
+            "weights": {"steady": 1.0, "transient": 0.0, "step_change": 0.0, "trend_drift": 0.0},
+            "dominant_regime": "steady",
+            "step_shift_cad": 0.0,
+            "expected_margin_shift_cad": 0.0,
+            "expected_vol_multiplier": 1.0,
+            "expected_shock_multiplier": 1.0,
+            "regime_stress_pressure": 0.0,
+            "channel_active": False,
+        }
+
+    channels = dict(p1["channels"])
+    channels["cashflow_nig"] = post_nig
+    channels["weibull_repair_grid"] = post_weib
+    channels["cyberstride_bma"] = post_bma
+
+    any_active = any(bool(ch["channel_active"]) for ch in channels.values())
+    max_obs_wks = max(int(p1["observed_weeks"]), int(post_nig["observed_weeks"]))
+    if not any_active:
+        mode = "cold_start_exact"
+    elif sample_post:
+        mode = "posterior_predictive_phase2"
+    else:
+        mode = "plug_in_posterior_mean_phase2"
+
+    ledger = {
+        "phase": "layer3_phase2_full_bayesian",
+        "mode": mode,
+        "sample_posterior": sample_post,
+        "observed_weeks": max_obs_wks,
+        "prior_strength_weeks": round(base_n0, 2),
+        "discount_factor": round(gamma, 4),
+        "cold_start_identical_to_fixed_engine": not any_active,
+        "channels": channels,
+    }
+    return ledger, runtime
+
+
 def evaluate_posterior_predictive_b_star(
     raw_state: Dict[str, Any],
     bayesian_updates: Dict[str, Any],
@@ -1251,9 +1989,8 @@ def evaluate_posterior_predictive_b_star(
     horizon_weeks: int = HORIZON_WEEKS,
 ) -> Dict[str, Any]:
     """
-    Phase 1 Posterior-Predictive Sovereign Buffer (`B*`) Solver with Learning Channel Attribution.
-    Compares cold-start baseline, late-payout-only, emergency-only, plug-in posterior mean,
-    and full posterior-predictive `B*` using CRN-coupled Mulberry32 streams.
+    Phase 1 & Phase 2 Posterior-Predictive Sovereign Buffer (`B*`) Solver with CRN-Coupled
+    Learning Channel Attribution across Beta, NIG, 2D Weibull Grid, and Cyberstride BMA.
     """
     clean_state = {k: v for k, v in raw_state.items() if k != "bayesian_updates"}
     cold_rep = evaluate_operating_shock(
@@ -1265,12 +2002,13 @@ def evaluate_posterior_predictive_b_star(
         clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=full_cfg
     )
     ledger = full_rep["bayesian_ledger"]
+    is_phase2 = ledger["phase"] == "layer3_phase2_full_bayesian"
 
     b_cold = float(cold_rep["sovereign_buffer_b_star_cad"])
     b_post = float(full_rep["sovereign_buffer_b_star_cad"])
 
     if ledger["mode"] == "cold_start_exact":
-        learning_attr = {
+        learning_attr: Dict[str, Any] = {
             "b_star_cold_start_cad": round(b_cold, 2),
             "b_star_plug_in_mean_cad": round(b_cold, 2),
             "b_star_posterior_predictive_cad": round(b_post, 2),
@@ -1281,6 +2019,10 @@ def evaluate_posterior_predictive_b_star(
             "parameter_uncertainty_surcharge_cad": 0.0,
             "dominant_learning_channel": "none_cold_start",
         }
+        if is_phase2:
+            learning_attr["nig_cashflow_channel_delta_cad"] = 0.0
+            learning_attr["weibull_grid_channel_delta_cad"] = 0.0
+            learning_attr["cyberstride_bma_channel_delta_cad"] = 0.0
     else:
         plug_cfg = dict(full_cfg)
         plug_cfg["sample_posterior"] = False
@@ -1289,48 +2031,74 @@ def evaluate_posterior_predictive_b_star(
         )
         b_plug = float(plug_rep["sovereign_buffer_b_star_cad"])
 
-        late_cfg = dict(full_cfg)
-        late_cfg["update_late_payout"] = True
-        late_cfg["update_emergency"] = False
-        late_rep = evaluate_operating_shock(
-            clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=late_cfg
-        )
-        b_late = float(late_rep["sovereign_buffer_b_star_cad"])
-
-        emerg_cfg = dict(full_cfg)
-        emerg_cfg["update_late_payout"] = False
-        emerg_cfg["update_emergency"] = True
-        emerg_rep = evaluate_operating_shock(
-            clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=emerg_cfg
-        )
-        b_emerg = float(emerg_rep["sovereign_buffer_b_star_cad"])
+        def _solo_delta(active_flag: str) -> float:
+            solo = dict(full_cfg)
+            solo["update_late_payout"] = (active_flag == "late")
+            solo["update_emergency"] = (active_flag == "emerg")
+            solo["update_cashflow_nig"] = (active_flag == "nig")
+            solo["update_weibull_grid"] = (active_flag == "weibull")
+            solo["update_cyberstride_bma"] = (active_flag == "bma")
+            rep_s = evaluate_operating_shock(
+                clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=solo
+            )
+            return round(float(rep_s["sovereign_buffer_b_star_cad"]) - b_cold, 2)
 
         tot_shift = round(b_post - b_cold, 2)
-        d_late = round(b_late - b_cold, 2)
-        d_emerg = round(b_emerg - b_cold, 2)
-        inter = round(tot_shift - (d_late + d_emerg), 2)
+        d_late = _solo_delta("late")
+        d_emerg = _solo_delta("emerg")
         unc_surcharge = round(b_post - b_plug, 2)
 
-        if abs(d_emerg) > abs(d_late):
-            dom = "emergency_weekly_prob"
-        elif abs(d_late) > abs(d_emerg):
-            dom = "late_payout_prob_weekly"
-        elif abs(d_late) > 0.0:
-            dom = "tied_late_and_emergency"
-        else:
-            dom = "no_net_buffer_change"
+        if not is_phase2:
+            inter = round(tot_shift - (d_late + d_emerg), 2)
+            if abs(d_emerg) > abs(d_late):
+                dom = "emergency_weekly_prob"
+            elif abs(d_late) > abs(d_emerg):
+                dom = "late_payout_prob_weekly"
+            elif abs(d_late) > 0.0:
+                dom = "tied_late_and_emergency"
+            else:
+                dom = "no_net_buffer_change"
 
-        learning_attr = {
-            "b_star_cold_start_cad": round(b_cold, 2),
-            "b_star_plug_in_mean_cad": round(b_plug, 2),
-            "b_star_posterior_predictive_cad": round(b_post, 2),
-            "total_b_star_shift_cad": tot_shift,
-            "late_payout_channel_delta_cad": d_late,
-            "emergency_channel_delta_cad": d_emerg,
-            "interaction_residual_cad": inter,
-            "parameter_uncertainty_surcharge_cad": unc_surcharge,
-            "dominant_learning_channel": dom,
-        }
+            learning_attr = {
+                "b_star_cold_start_cad": round(b_cold, 2),
+                "b_star_plug_in_mean_cad": round(b_plug, 2),
+                "b_star_posterior_predictive_cad": round(b_post, 2),
+                "total_b_star_shift_cad": tot_shift,
+                "late_payout_channel_delta_cad": d_late,
+                "emergency_channel_delta_cad": d_emerg,
+                "interaction_residual_cad": inter,
+                "parameter_uncertainty_surcharge_cad": unc_surcharge,
+                "dominant_learning_channel": dom,
+            }
+        else:
+            d_nig = _solo_delta("nig")
+            d_weib = _solo_delta("weibull")
+            d_bma = _solo_delta("bma")
+            inter = round(tot_shift - (d_late + d_emerg + d_nig + d_weib + d_bma), 2)
+            ch_deltas = [
+                ("late_payout_prob_weekly", d_late),
+                ("emergency_weekly_prob", d_emerg),
+                ("cashflow_nig", d_nig),
+                ("weibull_repair_grid", d_weib),
+                ("cyberstride_bma", d_bma),
+            ]
+            best_name, best_val = max(ch_deltas, key=lambda kv: abs(kv[1]))
+            dom = best_name if abs(best_val) > 0.0 else "no_net_buffer_change"
+
+            learning_attr = {
+                "b_star_cold_start_cad": round(b_cold, 2),
+                "b_star_plug_in_mean_cad": round(b_plug, 2),
+                "b_star_posterior_predictive_cad": round(b_post, 2),
+                "total_b_star_shift_cad": tot_shift,
+                "late_payout_channel_delta_cad": d_late,
+                "emergency_channel_delta_cad": d_emerg,
+                "nig_cashflow_channel_delta_cad": d_nig,
+                "weibull_grid_channel_delta_cad": d_weib,
+                "cyberstride_bma_channel_delta_cad": d_bma,
+                "interaction_residual_cad": inter,
+                "parameter_uncertainty_surcharge_cad": unc_surcharge,
+                "dominant_learning_channel": dom,
+            }
 
     out = dict(full_rep)
     out["learning_attribution"] = learning_attr
@@ -1348,7 +2116,7 @@ def evaluate_bayesian_sensitivity_panel(
 ) -> Dict[str, Any]:
     """
     Honest Prior-Sensitivity Panel: evaluates posterior-predictive `B*` side-by-side
-    under weak, preset, and strong prior strengths. Surfaces prior dominance openly.
+    under weak, preset, and strong prior strengths across all active Phase 1 & Phase 2 channels.
     """
     clean_state = {k: v for k, v in raw_state.items() if k != "bayesian_updates"}
     rows: List[Dict[str, Any]] = []
@@ -1362,6 +2130,8 @@ def evaluate_bayesian_sensitivity_panel(
         cfg["prior_strength_weeks"] = float(n0)
         cfg.pop("late_prior_strength_weeks", None)
         cfg.pop("emergency_prior_strength_weeks", None)
+        cfg.pop("nig_prior_strength_weeks", None)
+        cfg.pop("weibull_prior_strength_weeks", None)
         rep = evaluate_operating_shock(
             clean_state, n_sims=n_sims, seed=seed, horizon_weeks=horizon_weeks, bayesian_updates=cfg
         )
@@ -1371,11 +2141,9 @@ def evaluate_bayesian_sensitivity_panel(
         ch_e = led["channels"]["emergency_weekly_prob"]
         b_val = float(rep["sovereign_buffer_b_star_cad"])
         b_vals.append(b_val)
-        max_pw = max(float(ch_l["prior_weight_share"]), float(ch_e["prior_weight_share"]))
-        if label == "preset":
-            preset_b = b_val
-            preset_pw = max_pw
-        rows.append({
+
+        pw_list = [float(ch_l["prior_weight_share"]), float(ch_e["prior_weight_share"])]
+        row_obj: Dict[str, Any] = {
             "prior_label": label,
             "prior_strength_weeks": round(float(n0), 2),
             "sovereign_buffer_b_star_cad": round(b_val, 2),
@@ -1385,8 +2153,25 @@ def evaluate_bayesian_sensitivity_panel(
             "late_payout_ci90": [ch_l["ci90_low"], ch_l["ci90_high"]],
             "emergency_posterior_mean": ch_e["posterior_mean"],
             "emergency_ci90": [ch_e["ci90_low"], ch_e["ci90_high"]],
-            "max_prior_weight_share": round(max_pw, 4),
-        })
+        }
+        if led["phase"] == "layer3_phase2_full_bayesian":
+            ch_n = led["channels"]["cashflow_nig"]
+            ch_w = led["channels"]["weibull_repair_grid"]
+            if ch_n["channel_active"]:
+                pw_list.append(float(ch_n["prior_weight_share"]))
+            if ch_w["channel_active"]:
+                pw_list.append(float(ch_w["prior_weight_share"]))
+            row_obj["nig_posterior_mean_cad"] = ch_n["posterior_mean_cad"]
+            row_obj["nig_sigma_rms_cad"] = ch_n["posterior_sigma_rms_cad"]
+            row_obj["weibull_k_posterior_mean"] = ch_w["k_posterior_mean"]
+            row_obj["weibull_scale_posterior_mean_cad"] = ch_w["scale_posterior_mean_cad"]
+            row_obj["weibull_p_heavy_tail_k_lt_1"] = ch_w["p_heavy_tail_k_lt_1"]
+        max_pw = max(pw_list)
+        row_obj["max_prior_weight_share"] = round(max_pw, 4)
+        if label == "preset":
+            preset_b = b_val
+            preset_pw = max_pw
+        rows.append(row_obj)
 
     if preset_b <= 0.0 and b_vals:
         preset_b = b_vals[len(b_vals) // 2]
@@ -2679,6 +3464,23 @@ def calibrate_alm_from_ledger(
         "neutral_prior_late_payout_prob": 0.07,
         "neutral_prior_emergency_prob": 0.05,
     }
+    step_shift_est = round(min(0.0, float(cs_res["recent_mean"]) - float(cs_res["baseline_mean"])), 2)
+    bayes_p2 = {
+        "observed_weeks": end_w,
+        "late_payout_weeks": late_wks_cnt,
+        "emergency_weeks": emerg_wks_cnt,
+        "weekly_net_history": [round(x, 2) for x in w_op_net],
+        "repair_events_cad": [round(x, 2) for x in rep_events],
+        "cyberstride_regime_probs": dict(cs_res["recent_posteriors"]),
+        "cyberstride_step_shift_cad": step_shift_est,
+        "prior_strength_weeks": DEFAULT_PRIOR_STRENGTH_WEEKS,
+        "discount_factor": 0.94 if step_pressure >= 0.35 else 1.0,
+        "neutral_prior_late_payout_prob": 0.07,
+        "neutral_prior_emergency_prob": 0.05,
+        "neutral_prior_income_cv": 0.14,
+        "neutral_prior_weibull_k": 0.78,
+        "neutral_prior_weibull_scale_cad": round(_clamp(est_outflow * 0.14, 75.0, 50000.0), 2),
+    }
 
     return {
         "weeks_used": end_w,
@@ -2686,6 +3488,7 @@ def calibrate_alm_from_ledger(
         "layer1_cyberstride": cs_res,
         "layer2_bayesian_queue": q_res,
         "bayesian_observed_counts": bayes_counts,
+        "bayesian_phase2_updates": bayes_p2,
         "calibrated_alm_state": cal_state,
     }
 
@@ -2780,6 +3583,7 @@ def run_walkforward_backtest(
         "gaussian_95": {"breaches": 0, "deficits": [], "buffers": []},
         "unified_v2": {"breaches": 0, "deficits": [], "buffers": []},
         "unified_v21_bayes": {"breaches": 0, "deficits": [], "buffers": []},
+        "unified_v22_phase2": {"breaches": 0, "deficits": [], "buffers": []},
     }
 
     for t0 in origins:
@@ -2826,18 +3630,39 @@ def run_walkforward_backtest(
         )
         b_v21 = float(op_v21["sovereign_buffer_b_star_cad"])
 
+        # Rule 5: Unified v2.2 Phase 2 Full Bayesian B* (Beta + NIG + 2D Weibull Grid + Cyberstride BMA)
+        bp2 = cal["bayesian_phase2_updates"]
+        p2_state = dict(cal["calibrated_alm_state"])
+        p2_state["late_payout_prob_weekly"] = float(bp2["neutral_prior_late_payout_prob"])
+        p2_state["emergency_weekly_prob"] = float(bp2["neutral_prior_emergency_prob"])
+        p2_state["income_volatility_cv"] = float(bp2["neutral_prior_income_cv"])
+        p2_state["weibull_k"] = float(bp2["neutral_prior_weibull_k"])
+        p2_state["weibull_scale_cad"] = float(bp2["neutral_prior_weibull_scale_cad"])
+        p2_state["fuel_freight_shock_pct"] = 0.08
+        p2_state["rate_rent_jump_weekly_cad"] = 0.0
+        op_v22 = evaluate_operating_shock(
+            p2_state,
+            n_sims=n_sims,
+            seed=seed + t0,
+            horizon_weeks=h_eval,
+            bayesian_updates=bp2,
+        )
+        b_v22 = float(op_v22["sovereign_buffer_b_star_cad"])
+
         # Out-of-sample realized future cashflow slice `t0 .. t0 + h_eval - 1`
         fut_net = w_net[t0: t0 + h_eval]
         br_n, def_n, min_need = _replay_realized_cash_path(b_naive, fut_net)
         br_g, def_g, _ = _replay_realized_cash_path(b_gauss, fut_net)
         br_v, def_v, _ = _replay_realized_cash_path(b_v2, fut_net)
         br_b, def_b, _ = _replay_realized_cash_path(b_v21, fut_net)
+        br_p2, def_p2, _ = _replay_realized_cash_path(b_v22, fut_net)
 
         for key, buf, br, dfc in (
             ("naive_2wk", b_naive, br_n, def_n),
             ("gaussian_95", b_gauss, br_g, def_g),
             ("unified_v2", b_v2, br_v, def_v),
             ("unified_v21_bayes", b_v21, br_b, def_b),
+            ("unified_v22_phase2", b_v22, br_p2, def_p2),
         ):
             if br:
                 stats[key]["breaches"] += 1
@@ -2853,16 +3678,18 @@ def run_walkforward_backtest(
             "gaussian_95_buffer_cad": round(b_gauss, 2),
             "unified_v2_buffer_cad": round(b_v2, 2),
             "unified_v21_bayes_buffer_cad": round(b_v21, 2),
+            "unified_v22_phase2_buffer_cad": round(b_v22, 2),
             "realized_needed_buffer_cad": round(min_need, 2),
             "naive_breached": br_n,
             "gaussian_breached": br_g,
             "unified_v2_breached": br_v,
             "unified_v21_bayes_breached": br_b,
+            "unified_v22_phase2_breached": br_p2,
         })
 
     n_win = len(origins)
     summary: Dict[str, Any] = {}
-    for key in ("naive_2wk", "gaussian_95", "unified_v2", "unified_v21_bayes"):
+    for key in ("naive_2wk", "gaussian_95", "unified_v2", "unified_v21_bayes", "unified_v22_phase2"):
         st = stats[key]
         br_cnt = st["breaches"]
         kup = _kupiec_pof_lr(n_win, br_cnt)
