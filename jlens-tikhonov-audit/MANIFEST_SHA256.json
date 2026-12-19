@@ -1,0 +1,49 @@
+{
+  "slug": "jlens-tikhonov-audit",
+  "dossier_number": "016",
+  "archetype": "white_box_mechanistic_audit",
+  "models": [
+    "gpt2",
+    "EleutherAI/pythia-160m"
+  ],
+  "generated_at_utc": "2026-12-18T13:54:15.881115+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "data/jlens_tikhonov_metrics.json": {
+      "bytes": 233403,
+      "sha256": "0f0725c0b21fe666a1366abfaea82b19839d6ce956a217f3c360d95eac8a68e3"
+    },
+    "data/jlens_tikhonov_multimodel_summary.json": {
+      "bytes": 41373,
+      "sha256": "0f3a254ef0e3b2b10184eb210a0e64c85e17a1079d875acc20256f2fb7968324"
+    },
+    "data/jlens_tikhonov_pythia160m_metrics.json": {
+      "bytes": 242461,
+      "sha256": "1074cbae29dd7f12b923b3c1b6afc55a773a23d4c2649d1acc9b4259c63df3d8"
+    },
+    "data/jlens_tikhonov_results.csv": {
+      "bytes": 4866,
+      "sha256": "01b53aa1c54f60055bde3f032935075c6f2ede3bd5483a2500d29661b3dadbb8"
+    },
+    "data/run_jlens_tikhonov_experiment.py": {
+      "bytes": 115140,
+      "sha256": "a4b00ed870d3806a1ae08dbf83736a23d69e9c2f88528737063f495e9770d691"
+    },
+    "index.html": {
+      "bytes": 357367,
+      "sha256": "0df3f4ea2e45610b52eaddee8bf497e09e64ab52904f890f19d1ce738a888eeb"
+    },
+    "jlens-tikhonov-audit_preprint.pdf": {
+      "bytes": 273133,
+      "sha256": "9e3f608243f3a7a1140396bcb8e2088283a2b6fc4f81c0c2f0dadb113e88db76"
+    },
+    "scripts/reproduce_audit.py": {
+      "bytes": 3993,
+      "sha256": "27adfb9cee76806d6687409e2fc6058f5749703a918bf510395e080389113133"
+    },
+    "workbench.html": {
+      "bytes": 6276,
+      "sha256": "1fb58d91efb79d8ea41d07e4650f37e7ee67724bd750dd74efc729f4ec2253d2"
+    }
+  }
+}

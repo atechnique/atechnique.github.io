@@ -1,0 +1,38 @@
+{
+  "slug": "mouser-whistle-audit",
+  "dossier_number": "017",
+  "archetype": "agentic_benchmark_audit",
+  "stage": "stage2_confirmatory",
+  "generated_at_utc": "2026-12-18T14:02:16.450178+00:00",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "data/build_mouser_audit_artifacts.py": {
+      "bytes": 104323,
+      "sha256": "3867d976ee1dd79771e7ffdfaa2959409016bae80c8477c7bb8d174d48b98d98"
+    },
+    "data/mouser_whistle_metrics.json": {
+      "bytes": 186557,
+      "sha256": "3a1db9ed48e536d504e6fd321e1b74c105a0b2c136c049cc1d45ccc1d75ec906"
+    },
+    "data/mouser_whistle_results.csv": {
+      "bytes": 4523,
+      "sha256": "14c4372e988cd0ec225c4047ec7b9a0f69ec17cb5ba4d4f501780848ad46170b"
+    },
+    "index.html": {
+      "bytes": 146867,
+      "sha256": "e02f0ad33d847ad11ac7b3cda38864e99da3c884fcf3827ac722e02c417803a9"
+    },
+    "mouser-whistle-audit_preprint.pdf": {
+      "bytes": 475969,
+      "sha256": "c740f0b6f6c2e27ec90786de7c1afb443d9933f9aae35ce329bdaa383e8938c1"
+    },
+    "scripts/reproduce_audit.py": {
+      "bytes": 4161,
+      "sha256": "8e412265e8e4042ec1cb7b7bde61b126d3543720e6798a1841416dcafa8dec47"
+    },
+    "workbench.html": {
+      "bytes": 6213,
+      "sha256": "aeb4d8f8511fc5b182258414d70506e48d78b8a0f3ea328cce07c8968a1bd74f"
+    }
+  }
+}
