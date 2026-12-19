@@ -4,9 +4,10 @@
   "license": "AGPL-3.0-or-later",
   "files": {
     "index.html": "72575a3e4d3b15512b1931103e4a6b28ba48bce227abc5626162c09cc92a507a",
-    "guide.html": "03b90f2b6d519a22bf2a0f42a49a8fc891d2d3acb3ecb55cd2df9a807ecf75e1",
+    "guide.html": "b793fc7c283d847555109bc4f4adbbf596dce143e38b6bca985cac6afb7c2a1c",
     "guide.htm": "e53fa1f4a6742ebf7f8e575416af031acf0ba596c9b6f85446ce35218dd4f6ea",
     "guide/index.html": "fc4f4656878b7812b7f980743552927b3cf9473b5b4f8e2c6bf433c6af37bafc",
-    "gambia_coop_corridor_engine.py": "84d7fd3fc73fd5e6774b82ef8e62ca5694dc2228b62afb384370079250a15553"
+    "gambia_coop_corridor_engine.py": "84d7fd3fc73fd5e6774b82ef8e62ca5694dc2228b62afb384370079250a15553",
+    "Farato_Brikama_Partner_Field_Guide.pdf": "63072aa480bdddb9f1dde165fdd161679a802c0e8c03eca8f8532d2a52f6b435"
   }
 }
