@@ -1,0 +1,14 @@
+{
+  "attestation": "probabilistic_structural",
+  "files": {
+    "index.html": {
+      "bytes": 35723,
+      "sha256": "5fb93cfcb49e0b8214c2ad8e0ee370b43d4632ea69be0246fab8ecd5fc9df0b9"
+    },
+    "queue_tap_kernel.js": {
+      "bytes": 40181,
+      "sha256": "5a6e531fdd71b475719bc79a8a63ae25a1d9e98a895cb404a0aab6d8db223eb3"
+    }
+  },
+  "portal": "queue-tap"
+}

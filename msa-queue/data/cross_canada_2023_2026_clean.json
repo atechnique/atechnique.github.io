@@ -1,0 +1,1204 @@
+{
+  "schema": "cross_canada_public_queue_tomography_v1",
+  "zero_pii_verified": true,
+  "attestation": "probabilistic_structural",
+  "provinces": {
+    "MB": {
+      "source": "msa_2023_2026_clean.json",
+      "n_updates": 90
+    },
+    "BC": {
+      "source": "https://web.archive.org/web/*/https://studentaidbc.ca/",
+      "n_updates": 75,
+      "records": [
+        {
+          "bc_appeals": "2022-12-14",
+          "bc_disability": "2022-12-22",
+          "bc_general": "2022-11-01",
+          "bc_inst_desig": "2022-12-07",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230103161529id_/https://studentaidbc.ca/",
+          "updated": "2023-01-03",
+          "wayback_ts": "20230103161529"
+        },
+        {
+          "bc_appeals": "2023-01-23",
+          "bc_disability": "2023-01-16",
+          "bc_general": "2022-12-24",
+          "bc_inst_desig": "2023-01-23",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230128202735id_/https://studentaidbc.ca/",
+          "updated": "2023-01-28",
+          "wayback_ts": "20230128202735"
+        },
+        {
+          "bc_appeals": "2023-02-09",
+          "bc_disability": "2023-02-08",
+          "bc_general": "2023-01-07",
+          "bc_inst_desig": "2023-02-09",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230213021146id_/https://studentaidbc.ca/",
+          "updated": "2023-02-13",
+          "wayback_ts": "20230213021146"
+        },
+        {
+          "bc_appeals": "2023-02-26",
+          "bc_disability": "2023-02-22",
+          "bc_general": "2023-01-25",
+          "bc_inst_desig": "2023-02-21",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230306021804id_/https://studentaidbc.ca/",
+          "updated": "2023-03-06",
+          "wayback_ts": "20230306021804"
+        },
+        {
+          "bc_appeals": "2023-03-14",
+          "bc_disability": "2023-03-09",
+          "bc_general": "2023-01-25",
+          "bc_inst_desig": "2023-03-13",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230321162712id_/https://studentaidbc.ca/",
+          "updated": "2023-03-21",
+          "wayback_ts": "20230321162712"
+        },
+        {
+          "bc_appeals": "2023-03-29",
+          "bc_disability": "2023-03-24",
+          "bc_general": "2023-03-09",
+          "bc_inst_desig": "2023-03-21",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230402111432id_/https://studentaidbc.ca/",
+          "updated": "2023-04-02",
+          "wayback_ts": "20230402111432"
+        },
+        {
+          "bc_appeals": "2023-03-30",
+          "bc_disability": "2023-04-03",
+          "bc_general": "2023-03-29",
+          "bc_inst_desig": "2023-03-29",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230412200327id_/https://studentaidbc.ca/",
+          "updated": "2023-04-12",
+          "wayback_ts": "20230412200327"
+        },
+        {
+          "bc_appeals": "2023-04-08",
+          "bc_disability": "2023-04-26",
+          "bc_general": "2023-05-01",
+          "bc_inst_desig": "2023-04-21",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230507114702id_/https://studentaidbc.ca/",
+          "updated": "2023-05-07",
+          "wayback_ts": "20230507114702"
+        },
+        {
+          "bc_appeals": "2023-04-28",
+          "bc_disability": "2023-05-11",
+          "bc_general": "2023-05-07",
+          "bc_inst_desig": "2023-05-01",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230523115705id_/https://studentaidbc.ca/",
+          "updated": "2023-05-23",
+          "wayback_ts": "20230523115705"
+        },
+        {
+          "bc_appeals": "2023-06-07",
+          "bc_disability": "2023-06-21",
+          "bc_general": "2023-06-20",
+          "bc_inst_desig": "2023-05-19",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230624083101id_/https://studentaidbc.ca/",
+          "updated": "2023-06-24",
+          "wayback_ts": "20230624083101"
+        },
+        {
+          "bc_appeals": "2023-07-14",
+          "bc_disability": "2023-07-19",
+          "bc_general": "2023-07-12",
+          "bc_inst_desig": "2023-06-29",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230806184907id_/https://studentaidbc.ca/",
+          "updated": "2023-08-06",
+          "wayback_ts": "20230806184907"
+        },
+        {
+          "bc_appeals": "2023-08-11",
+          "bc_disability": "2023-08-14",
+          "bc_general": "2023-08-07",
+          "bc_inst_desig": "2023-07-25",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230822212040id_/https://studentaidbc.ca/",
+          "updated": "2023-08-22",
+          "wayback_ts": "20230822212040"
+        },
+        {
+          "bc_appeals": "2023-08-15",
+          "bc_disability": "2023-08-14",
+          "bc_general": "2023-08-09",
+          "bc_inst_desig": "2023-08-01",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230905015431id_/https://studentaidbc.ca/",
+          "updated": "2023-09-05",
+          "wayback_ts": "20230905015431"
+        },
+        {
+          "bc_appeals": "2023-09-08",
+          "bc_disability": "2023-09-06",
+          "bc_general": "2023-08-21",
+          "bc_inst_desig": "2023-08-29",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20230921081410id_/https://studentaidbc.ca/",
+          "updated": "2023-09-21",
+          "wayback_ts": "20230921081410"
+        },
+        {
+          "bc_appeals": "2023-10-18",
+          "bc_disability": "2023-09-25",
+          "bc_general": "2023-09-25",
+          "bc_inst_desig": "2023-10-03",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20231022150257id_/https://studentaidbc.ca/",
+          "updated": "2023-10-22",
+          "wayback_ts": "20231022150257"
+        },
+        {
+          "bc_appeals": "2023-11-06",
+          "bc_disability": "2023-11-03",
+          "bc_general": "2023-10-20",
+          "bc_inst_desig": "2023-10-30",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20231110001510id_/https://studentaidbc.ca/",
+          "updated": "2023-11-10",
+          "wayback_ts": "20231110001510"
+        },
+        {
+          "bc_appeals": "2023-11-23",
+          "bc_disability": "2023-11-05",
+          "bc_general": "2023-11-04",
+          "bc_inst_desig": "2023-11-06",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20231125170616id_/https://studentaidbc.ca/",
+          "updated": "2023-11-25",
+          "wayback_ts": "20231125170616"
+        },
+        {
+          "bc_appeals": "2023-12-05",
+          "bc_disability": "2023-11-29",
+          "bc_general": "2023-11-07",
+          "bc_inst_desig": "2023-11-22",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20231214110512id_/https://studentaidbc.ca/",
+          "updated": "2023-12-14",
+          "wayback_ts": "20231214110512"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20240109203806",
+          "updated": "2024-01-09",
+          "source_url": "https://web.archive.org/web/20240109203806id_/https://studentaidbc.ca/",
+          "bc_general": "2023-11-21",
+          "bc_appeals": "2023-12-13",
+          "bc_inst_desig": "2023-12-11",
+          "bc_disability": "2023-12-15"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20240226182748",
+          "updated": "2024-02-26",
+          "source_url": "https://web.archive.org/web/20240226182748id_/https://studentaidbc.ca/",
+          "bc_general": "2024-01-25",
+          "bc_appeals": "2024-02-20",
+          "bc_inst_desig": "2024-02-01",
+          "bc_disability": "2024-02-16"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20240327161452",
+          "updated": "2024-03-27",
+          "source_url": "https://web.archive.org/web/20240327161452id_/https://studentaidbc.ca/",
+          "bc_general": "2024-02-14",
+          "bc_appeals": "2024-03-20",
+          "bc_inst_desig": "2024-03-11",
+          "bc_disability": "2024-03-11"
+        },
+        {
+          "bc_appeals": "2024-04-10",
+          "bc_disability": "2024-04-04",
+          "bc_general": "2024-03-08",
+          "bc_inst_desig": "2024-03-16",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240415095818id_/https://studentaidbc.ca/",
+          "updated": "2024-04-15",
+          "wayback_ts": "20240415095818"
+        },
+        {
+          "bc_appeals": "2024-04-11",
+          "bc_disability": "2024-04-12",
+          "bc_general": "2024-03-21",
+          "bc_inst_desig": "2024-03-22",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240425041353id_/https://studentaidbc.ca/",
+          "updated": "2024-04-25",
+          "wayback_ts": "20240425041353"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20240501171936",
+          "updated": "2024-05-01",
+          "source_url": "https://web.archive.org/web/20240501171936id_/https://studentaidbc.ca/",
+          "bc_general": "2024-03-21",
+          "bc_appeals": "2024-04-22",
+          "bc_inst_desig": "2024-03-26",
+          "bc_disability": "2024-04-22"
+        },
+        {
+          "bc_appeals": "2024-05-10",
+          "bc_disability": "2024-05-06",
+          "bc_general": "2024-04-27",
+          "bc_inst_desig": "2024-04-17",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240520125935id_/https://studentaidbc.ca/",
+          "updated": "2024-05-20",
+          "wayback_ts": "20240520125935"
+        },
+        {
+          "bc_appeals": "2024-06-04",
+          "bc_disability": "2024-05-28",
+          "bc_general": "2024-05-14",
+          "bc_inst_desig": "2024-05-10",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240610002612id_/https://studentaidbc.ca/",
+          "updated": "2024-06-10",
+          "wayback_ts": "20240610002612"
+        },
+        {
+          "bc_appeals": "2024-05-24",
+          "bc_disability": "2024-05-30",
+          "bc_general": "2024-06-03",
+          "bc_inst_desig": "2024-05-16",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240620125819id_/https://studentaidbc.ca/",
+          "updated": "2024-06-20",
+          "wayback_ts": "20240620125819"
+        },
+        {
+          "bc_appeals": "2024-06-14",
+          "bc_disability": "2024-06-24",
+          "bc_general": "2024-06-12",
+          "bc_inst_desig": "2024-06-04",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240705055348id_/https://studentaidbc.ca/",
+          "updated": "2024-07-05",
+          "wayback_ts": "20240705055348"
+        },
+        {
+          "bc_appeals": "2024-07-05",
+          "bc_disability": "2024-07-03",
+          "bc_general": "2024-06-19",
+          "bc_inst_desig": "2024-06-13",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240717235623id_/https://studentaidbc.ca",
+          "updated": "2024-07-17",
+          "wayback_ts": "20240717235623"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20240721233043",
+          "updated": "2024-07-21",
+          "source_url": "https://web.archive.org/web/20240721233043id_/https://studentaidbc.ca/",
+          "bc_general": "2024-06-19",
+          "bc_appeals": "2024-07-15",
+          "bc_inst_desig": "2024-06-24",
+          "bc_disability": "2024-07-11"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20240804135430",
+          "updated": "2024-08-04",
+          "source_url": "https://web.archive.org/web/20240804135430id_/https://studentaidbc.ca/",
+          "bc_general": "2024-07-19",
+          "bc_appeals": "2024-07-29",
+          "bc_inst_desig": "2024-07-08",
+          "bc_disability": "2024-07-25"
+        },
+        {
+          "bc_appeals": "2024-08-02",
+          "bc_disability": "2024-08-01",
+          "bc_general": "2024-06-19",
+          "bc_inst_desig": "2024-07-10",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240812142302id_/https://studentaidbc.ca/",
+          "updated": "2024-08-12",
+          "wayback_ts": "20240812142302"
+        },
+        {
+          "bc_appeals": "2024-08-21",
+          "bc_disability": "2024-08-15",
+          "bc_general": "2024-07-23",
+          "bc_inst_desig": "2024-07-25",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240823085401id_/https://studentaidbc.ca/",
+          "updated": "2024-08-23",
+          "wayback_ts": "20240823085401"
+        },
+        {
+          "bc_appeals": "2024-08-21",
+          "bc_disability": "2024-08-29",
+          "bc_general": "2024-07-29",
+          "bc_inst_desig": "2024-07-25",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240907114939id_/https://studentaidbc.ca/",
+          "updated": "2024-09-07",
+          "wayback_ts": "20240907114939"
+        },
+        {
+          "bc_appeals": "2024-09-04",
+          "bc_disability": "2024-08-27",
+          "bc_general": "2024-08-10",
+          "bc_inst_desig": "2024-08-14",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20240920180209id_/https://studentaidbc.ca/",
+          "updated": "2024-09-20",
+          "wayback_ts": "20240920180209"
+        },
+        {
+          "bc_appeals": "2024-09-13",
+          "bc_disability": "2024-09-19",
+          "bc_general": "2024-09-02",
+          "bc_inst_desig": "2024-09-11",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20241009012305id_/https://studentaidbc.ca/",
+          "updated": "2024-10-09",
+          "wayback_ts": "20241009012305"
+        },
+        {
+          "bc_appeals": "2024-10-25",
+          "bc_disability": "2024-10-09",
+          "bc_general": "2024-10-10",
+          "bc_inst_desig": "2024-10-21",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20241106080011id_/https://studentaidbc.ca/",
+          "updated": "2024-11-06",
+          "wayback_ts": "20241106080011"
+        },
+        {
+          "bc_appeals": "2024-11-04",
+          "bc_disability": "2024-10-23",
+          "bc_general": "2024-10-23",
+          "bc_inst_desig": "2024-10-25",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20241116144859id_/https://studentaidbc.ca/",
+          "updated": "2024-11-16",
+          "wayback_ts": "20241116144859"
+        },
+        {
+          "bc_appeals": "2024-11-19",
+          "bc_disability": "2024-11-12",
+          "bc_general": "2024-10-28",
+          "bc_inst_desig": "2024-10-28",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20241203233157id_/https://studentaidbc.ca/",
+          "updated": "2024-12-03",
+          "wayback_ts": "20241203233157"
+        },
+        {
+          "bc_appeals": "2024-12-08",
+          "bc_disability": "2024-12-02",
+          "bc_general": "2024-11-28",
+          "bc_inst_desig": "2024-11-27",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20241213044154id_/https://studentaidbc.ca/",
+          "updated": "2024-12-13",
+          "wayback_ts": "20241213044154"
+        },
+        {
+          "bc_appeals": "2024-12-22",
+          "bc_disability": "2024-12-12",
+          "bc_general": "2024-12-01",
+          "bc_inst_desig": "2024-12-10",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250115054936id_/https://studentaidbc.ca/",
+          "updated": "2025-01-15",
+          "wayback_ts": "20250115054936"
+        },
+        {
+          "bc_appeals": "2025-01-07",
+          "bc_disability": "2025-01-10",
+          "bc_general": "2024-12-02",
+          "bc_inst_desig": "2024-12-20",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250130104111id_/https://studentaidbc.ca/",
+          "updated": "2025-01-30",
+          "wayback_ts": "20250130104111"
+        },
+        {
+          "bc_appeals": "2025-01-20",
+          "bc_disability": "2025-01-20",
+          "bc_general": "2024-12-05",
+          "bc_inst_desig": "2025-01-28",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250211043115id_/https://studentaidbc.ca/",
+          "updated": "2025-02-11",
+          "wayback_ts": "20250211043115"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20250218102021",
+          "updated": "2025-02-18",
+          "source_url": "https://web.archive.org/web/20250218102021id_/https://studentaidbc.ca/",
+          "bc_general": "2025-01-09",
+          "bc_appeals": "2025-01-24",
+          "bc_inst_desig": "2025-01-23",
+          "bc_disability": "2025-01-20"
+        },
+        {
+          "bc_appeals": "2025-02-27",
+          "bc_disability": "2025-02-18",
+          "bc_general": "2025-02-03",
+          "bc_inst_desig": "2025-01-28",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250315013044id_/https://studentaidbc.ca/",
+          "updated": "2025-03-15",
+          "wayback_ts": "20250315013044"
+        },
+        {
+          "bc_appeals": "2025-03-04",
+          "bc_disability": "2025-02-28",
+          "bc_general": "2025-02-10",
+          "bc_inst_desig": "2025-02-04",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250326232547id_/https://studentaidbc.ca/",
+          "updated": "2025-03-26",
+          "wayback_ts": "20250326232547"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20250401172110",
+          "updated": "2025-04-01",
+          "source_url": "https://web.archive.org/web/20250401172110id_/https://studentaidbc.ca/",
+          "bc_general": "2025-02-18",
+          "bc_appeals": "2025-03-09",
+          "bc_inst_desig": "2025-02-19",
+          "bc_disability": "2025-03-03"
+        },
+        {
+          "bc_appeals": "2025-03-19",
+          "bc_disability": "2025-03-07",
+          "bc_general": "2025-03-10",
+          "bc_inst_desig": "2025-03-21",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250407131512id_/https://studentaidbc.ca/",
+          "updated": "2025-04-07",
+          "wayback_ts": "20250407131512"
+        },
+        {
+          "bc_appeals": "2025-04-11",
+          "bc_disability": "2025-03-25",
+          "bc_general": "2025-03-17",
+          "bc_inst_desig": "2025-03-25",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250424041139id_/https://studentaidbc.ca/",
+          "updated": "2025-04-24",
+          "wayback_ts": "20250424041139"
+        },
+        {
+          "bc_appeals": "2025-04-28",
+          "bc_disability": "2025-04-15",
+          "bc_general": "2025-04-02",
+          "bc_inst_desig": "2025-04-11",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250504151604id_/https://studentaidbc.ca/",
+          "updated": "2025-05-04",
+          "wayback_ts": "20250504151604"
+        },
+        {
+          "bc_appeals": "2025-05-07",
+          "bc_disability": "2025-05-05",
+          "bc_general": "2025-04-17",
+          "bc_inst_desig": "2025-04-23",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250529050506id_/https://studentaidbc.ca/",
+          "updated": "2025-05-29",
+          "wayback_ts": "20250529050506"
+        },
+        {
+          "bc_appeals": "2025-05-27",
+          "bc_disability": "2025-05-15",
+          "bc_general": "2025-05-13",
+          "bc_inst_desig": "2025-05-09",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250617014327id_/https://studentaidbc.ca/",
+          "updated": "2025-06-17",
+          "wayback_ts": "20250617014327"
+        },
+        {
+          "bc_appeals": "2025-06-09",
+          "bc_disability": "2025-05-23",
+          "bc_general": "2025-06-11",
+          "bc_inst_desig": "2025-05-19",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250701135402id_/https://studentaidbc.ca/",
+          "updated": "2025-07-01",
+          "wayback_ts": "20250701135402"
+        },
+        {
+          "bc_appeals": "2025-06-23",
+          "bc_disability": "2025-06-09",
+          "bc_general": "2025-06-19",
+          "bc_inst_desig": "2025-06-02",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250713052623id_/https://studentaidbc.ca/",
+          "updated": "2025-07-13",
+          "wayback_ts": "20250713052623"
+        },
+        {
+          "bc_appeals": "2025-06-27",
+          "bc_disability": "2025-06-25",
+          "bc_general": "2025-06-30",
+          "bc_inst_desig": "2025-06-10",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250731172441id_/https://studentaidbc.ca/",
+          "updated": "2025-07-31",
+          "wayback_ts": "20250731172441"
+        },
+        {
+          "bc_appeals": "2025-08-10",
+          "bc_disability": "2025-07-31",
+          "bc_general": "2025-07-14",
+          "bc_inst_desig": "2025-07-02",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250903220143id_/https://studentaidbc.ca/",
+          "updated": "2025-09-03",
+          "wayback_ts": "20250903220143"
+        },
+        {
+          "bc_appeals": "2025-08-15",
+          "bc_disability": "2025-08-07",
+          "bc_general": "2025-07-17",
+          "bc_inst_desig": "2025-08-11",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20250913184139id_/https://studentaidbc.ca/",
+          "updated": "2025-09-13",
+          "wayback_ts": "20250913184139"
+        },
+        {
+          "bc_appeals": "2025-08-25",
+          "bc_disability": "2025-08-12",
+          "bc_general": "2025-07-24",
+          "bc_inst_desig": "2025-08-18",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20251012232710id_/https://studentaidbc.ca/",
+          "updated": "2025-10-12",
+          "wayback_ts": "20251012232710"
+        },
+        {
+          "bc_appeals": "2025-08-27",
+          "bc_disability": "2025-09-02",
+          "bc_general": "2025-07-25",
+          "bc_inst_desig": "2025-08-19",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20251106160048id_/https://studentaidbc.ca/",
+          "updated": "2025-11-06",
+          "wayback_ts": "20251106160048"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20251112065522",
+          "updated": "2025-11-12",
+          "source_url": "https://web.archive.org/web/20251112065522id_/https://studentaidbc.ca/",
+          "bc_general": "2025-08-02",
+          "bc_appeals": "2025-08-30",
+          "bc_inst_desig": "2025-08-19",
+          "bc_disability": "2025-09-22"
+        },
+        {
+          "bc_appeals": "2025-09-10",
+          "bc_disability": "2025-10-09",
+          "bc_general": "2025-08-04",
+          "bc_inst_desig": "2025-08-28",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20251117223127id_/https://studentaidbc.ca/",
+          "updated": "2025-11-17",
+          "wayback_ts": "20251117223127"
+        },
+        {
+          "bc_appeals": "2025-11-26",
+          "bc_disability": "2025-12-01",
+          "bc_general": "2025-09-05",
+          "bc_inst_desig": "2025-11-05",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20251213101702id_/https://studentaidbc.ca/",
+          "updated": "2025-12-13",
+          "wayback_ts": "20251213101702"
+        },
+        {
+          "bc_appeals": "2025-12-03",
+          "bc_disability": "2025-12-18",
+          "bc_general": "2025-09-22",
+          "bc_inst_desig": "2025-11-07",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20251223154800id_/https://studentaidbc.ca/",
+          "updated": "2025-12-23",
+          "wayback_ts": "20251223154800"
+        },
+        {
+          "bc_appeals": "2025-12-06",
+          "bc_disability": "2025-12-23",
+          "bc_general": "2025-11-03",
+          "bc_inst_desig": "2025-11-18",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20260107033648id_/https://studentaidbc.ca/",
+          "updated": "2026-01-07",
+          "wayback_ts": "20260107033648"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260121071540",
+          "updated": "2026-01-21",
+          "source_url": "https://web.archive.org/web/20260121071540id_/https://studentaidbc.ca/",
+          "bc_general": "2025-12-10",
+          "bc_appeals": "2025-12-19",
+          "bc_inst_desig": "2025-11-29",
+          "bc_disability": "2026-01-12"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260207044943",
+          "updated": "2026-02-07",
+          "source_url": "https://web.archive.org/web/20260207044943id_/https://studentaidbc.ca/",
+          "bc_general": "2025-12-21",
+          "bc_appeals": "2026-01-08",
+          "bc_inst_desig": "2026-01-21",
+          "bc_disability": "2026-01-15"
+        },
+        {
+          "bc_appeals": "2026-01-12",
+          "bc_disability": "2026-01-20",
+          "bc_general": "2025-12-21",
+          "bc_inst_desig": "2026-01-21",
+          "province": "BC",
+          "source_url": "https://web.archive.org/web/20260217164523id_/https://studentaidbc.ca/",
+          "updated": "2026-02-17",
+          "wayback_ts": "20260217164523"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260309062514",
+          "updated": "2026-03-09",
+          "source_url": "https://web.archive.org/web/20260309062514id_/https://studentaidbc.ca/",
+          "bc_general": "2026-01-07",
+          "bc_appeals": "2026-01-27",
+          "bc_inst_desig": "2026-02-11",
+          "bc_disability": "2026-02-04"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260402124652",
+          "updated": "2026-04-02",
+          "source_url": "https://web.archive.org/web/20260402124652id_/https://studentaidbc.ca/",
+          "bc_general": "2026-01-16",
+          "bc_appeals": "2026-02-10",
+          "bc_inst_desig": "2026-03-09",
+          "bc_disability": "2026-03-05"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260417001918",
+          "updated": "2026-04-17",
+          "source_url": "https://web.archive.org/web/20260417001918id_/https://studentaidbc.ca/",
+          "bc_general": "2026-02-15",
+          "bc_appeals": "2026-03-04",
+          "bc_inst_desig": "2026-03-13",
+          "bc_disability": "2026-03-27"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260717062230",
+          "updated": "2026-07-17",
+          "source_url": "https://web.archive.org/web/20260717062230id_/https://studentaidbc.ca/",
+          "bc_general": "2026-06-04",
+          "bc_appeals": "2026-06-23",
+          "bc_inst_desig": "2026-06-05",
+          "bc_disability": "2026-06-24"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260815064752",
+          "updated": "2026-08-15",
+          "source_url": "https://web.archive.org/web/20260815064752id_/https://studentaidbc.ca/",
+          "bc_general": "2026-06-15",
+          "bc_appeals": "2026-07-02",
+          "bc_inst_desig": "2026-07-13",
+          "bc_disability": "2026-07-09"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20260905201410",
+          "updated": "2026-09-05",
+          "source_url": "https://web.archive.org/web/20260905201410id_/https://studentaidbc.ca/",
+          "bc_general": "2026-07-18",
+          "bc_appeals": "2026-08-10",
+          "bc_inst_desig": "2026-07-26",
+          "bc_disability": "2026-07-29"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20261002151112",
+          "updated": "2026-10-02",
+          "source_url": "https://web.archive.org/web/20261002151112id_/https://studentaidbc.ca/",
+          "bc_general": "2026-07-30",
+          "bc_appeals": "2026-08-22",
+          "bc_inst_desig": "2026-08-12",
+          "bc_disability": "2026-09-29"
+        },
+        {
+          "province": "BC",
+          "wayback_ts": "20261112164738",
+          "updated": "2026-11-12",
+          "source_url": "https://web.archive.org/web/20261112164738id_/https://studentaidbc.ca/",
+          "bc_general": "2026-09-01",
+          "bc_appeals": "2026-09-11",
+          "bc_inst_desig": "2026-10-20",
+          "bc_disability": "2026-10-23"
+        }
+      ]
+    },
+    "AB": {
+      "source": "https://web.archive.org/web/*/https://studentaid.alberta.ca/",
+      "n_updates": 43,
+      "records": [
+        {
+          "province": "AB",
+          "wayback_ts": "20230105161018",
+          "updated": "2023-01-05",
+          "source_url": "https://web.archive.org/web/20230105161018id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2022-12-02",
+          "ab_parttime": "2022-11-28",
+          "ab_review": "2022-09-22",
+          "ab_rfr_s4": null
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230201150803",
+          "updated": "2023-02-01",
+          "source_url": "https://web.archive.org/web/20230201150803id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-01-05",
+          "ab_parttime": "2022-12-21",
+          "ab_review": "2022-10-25",
+          "ab_rfr_s4": null
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230306141820",
+          "updated": "2023-03-06",
+          "source_url": "https://web.archive.org/web/20230306141820id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-02-04",
+          "ab_parttime": "2023-02-04",
+          "ab_review": "2023-01-23",
+          "ab_rfr_s4": null
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230322213809",
+          "updated": "2023-03-22",
+          "source_url": "https://web.archive.org/web/20230322213809id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-02-08",
+          "ab_parttime": "2023-02-15",
+          "ab_review": "2023-02-16",
+          "ab_rfr_s4": "2023-02-02"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230405230302",
+          "updated": "2023-04-05",
+          "source_url": "https://web.archive.org/web/20230405230302id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-03-01",
+          "ab_parttime": "2023-03-02",
+          "ab_review": "2023-02-28",
+          "ab_rfr_s4": "2023-02-13"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230506164306",
+          "updated": "2023-05-06",
+          "source_url": "https://web.archive.org/web/20230506164306id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-04-16",
+          "ab_parttime": "2023-04-14",
+          "ab_review": "2023-04-14",
+          "ab_rfr_s4": "2023-04-18"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230520022638",
+          "updated": "2023-05-20",
+          "source_url": "https://web.archive.org/web/20230520022638id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-05-03",
+          "ab_parttime": "2023-05-02",
+          "ab_review": "2023-05-04",
+          "ab_rfr_s4": "2023-05-04"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230704190208",
+          "updated": "2023-07-04",
+          "source_url": "https://web.archive.org/web/20230704190208id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-06-15",
+          "ab_parttime": "2023-06-15",
+          "ab_review": "2023-06-14",
+          "ab_rfr_s4": "2023-06-15"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20230924041830",
+          "updated": "2023-09-24",
+          "source_url": "https://web.archive.org/web/20230924041830id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-07-25",
+          "ab_parttime": "2023-07-25",
+          "ab_review": "2023-08-16",
+          "ab_rfr_s4": "2023-08-17"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20231015070716",
+          "updated": "2023-10-15",
+          "source_url": "https://web.archive.org/web/20231015070716id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-08-15",
+          "ab_parttime": "2023-08-16",
+          "ab_review": "2023-09-01",
+          "ab_rfr_s4": "2023-08-26"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240110061904",
+          "updated": "2024-01-10",
+          "source_url": "https://web.archive.org/web/20240110061904id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-11-14",
+          "ab_parttime": "2023-11-14",
+          "ab_review": "2023-11-27",
+          "ab_rfr_s4": "2023-12-01"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240125191346",
+          "updated": "2024-01-25",
+          "source_url": "https://web.archive.org/web/20240125191346id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-12-04",
+          "ab_parttime": "2023-12-05",
+          "ab_review": "2023-12-14",
+          "ab_rfr_s4": "2023-12-20"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240212201614",
+          "updated": "2024-02-12",
+          "source_url": "https://web.archive.org/web/20240212201614id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2023-12-18",
+          "ab_parttime": "2023-12-16",
+          "ab_review": "2023-12-30",
+          "ab_rfr_s4": "2024-01-09"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240405124004",
+          "updated": "2024-04-05",
+          "source_url": "https://web.archive.org/web/20240405124004id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-02-19",
+          "ab_parttime": "2024-02-19",
+          "ab_review": "2024-03-01",
+          "ab_rfr_s4": "2024-03-01"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240419114009",
+          "updated": "2024-04-19",
+          "source_url": "https://web.archive.org/web/20240419114009id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-03-03",
+          "ab_parttime": "2024-03-08",
+          "ab_review": "2024-03-14",
+          "ab_rfr_s4": "2024-03-19"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240503182425",
+          "updated": "2024-05-03",
+          "source_url": "https://web.archive.org/web/20240503182425id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-03-21",
+          "ab_parttime": "2024-03-23",
+          "ab_review": "2024-04-05",
+          "ab_rfr_s4": "2024-04-09"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240612205705",
+          "updated": "2024-06-12",
+          "source_url": "https://web.archive.org/web/20240612205705id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-04-24",
+          "ab_parttime": "2024-04-19",
+          "ab_review": "2024-05-05",
+          "ab_rfr_s4": "2024-05-15"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240702181858",
+          "updated": "2024-07-02",
+          "source_url": "https://web.archive.org/web/20240702181858id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-05-17",
+          "ab_parttime": "2024-05-10",
+          "ab_review": "2024-06-03",
+          "ab_rfr_s4": "2024-06-05"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240719212429",
+          "updated": "2024-07-19",
+          "source_url": "https://web.archive.org/web/20240719212429id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-06-27",
+          "ab_parttime": "2024-06-27",
+          "ab_review": "2024-06-26",
+          "ab_rfr_s4": "2024-06-26"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20240804062859",
+          "updated": "2024-08-04",
+          "source_url": "https://web.archive.org/web/20240804062859id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-06-28",
+          "ab_parttime": "2024-06-27",
+          "ab_review": "2024-07-03",
+          "ab_rfr_s4": "2024-07-10"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20241009183240",
+          "updated": "2024-10-09",
+          "source_url": "https://web.archive.org/web/20241009183240id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-07-24",
+          "ab_parttime": "2024-08-16",
+          "ab_review": "2024-08-14",
+          "ab_rfr_s4": "2024-08-27"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20241102011809",
+          "updated": "2024-11-02",
+          "source_url": "https://web.archive.org/web/20241102011809id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-10-12",
+          "ab_parttime": "2024-10-12",
+          "ab_review": "2024-09-17",
+          "ab_rfr_s4": "2024-09-12"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20241118114143",
+          "updated": "2024-11-18",
+          "source_url": "https://web.archive.org/web/20241118114143id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-10-25",
+          "ab_parttime": "2024-10-29",
+          "ab_review": "2024-10-09",
+          "ab_rfr_s4": "2024-09-20"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20241204131736",
+          "updated": "2024-12-04",
+          "source_url": "https://web.archive.org/web/20241204131736id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2024-11-11",
+          "ab_parttime": "2024-11-12",
+          "ab_review": "2024-10-29",
+          "ab_rfr_s4": "2024-10-03"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250211152327",
+          "updated": "2025-02-11",
+          "source_url": "https://web.archive.org/web/20250211152327id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-01-27",
+          "ab_parttime": "2025-01-24",
+          "ab_review": "2025-01-28",
+          "ab_rfr_s4": "2025-01-09"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250226033415",
+          "updated": "2025-02-26",
+          "source_url": "https://web.archive.org/web/20250226033415id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-02-17",
+          "ab_parttime": "2025-02-10",
+          "ab_review": "2025-02-17",
+          "ab_rfr_s4": "2025-01-21"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250318225823",
+          "updated": "2025-03-18",
+          "source_url": "https://web.archive.org/web/20250318225823id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-03-10",
+          "ab_parttime": "2025-03-10",
+          "ab_review": "2025-03-10",
+          "ab_rfr_s4": "2025-03-10"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250515090848",
+          "updated": "2025-05-15",
+          "source_url": "https://web.archive.org/web/20250515090848id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-05-05",
+          "ab_parttime": "2025-04-30",
+          "ab_review": "2025-05-01",
+          "ab_rfr_s4": "2025-05-02"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250717084050",
+          "updated": "2025-07-17",
+          "source_url": "https://web.archive.org/web/20250717084050id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-07-02",
+          "ab_parttime": "2025-07-02",
+          "ab_review": "2025-06-27",
+          "ab_rfr_s4": "2025-06-27"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250817064741",
+          "updated": "2025-08-17",
+          "source_url": "https://web.archive.org/web/20250817064741id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-08-11",
+          "ab_parttime": "2025-08-11",
+          "ab_review": "2025-07-30",
+          "ab_rfr_s4": "2025-07-28"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250908072529",
+          "updated": "2025-09-08",
+          "source_url": "https://web.archive.org/web/20250908072529id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-09-02",
+          "ab_parttime": "2025-09-02",
+          "ab_review": "2025-08-19",
+          "ab_rfr_s4": "2025-08-08"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20250926222240",
+          "updated": "2025-09-26",
+          "source_url": "https://web.archive.org/web/20250926222240id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-09-23",
+          "ab_parttime": "2025-09-23",
+          "ab_review": "2025-09-09",
+          "ab_rfr_s4": "2025-08-27"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20251024234739",
+          "updated": "2025-10-24",
+          "source_url": "https://web.archive.org/web/20251024234739id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-10-22",
+          "ab_parttime": "2025-10-22",
+          "ab_review": "2025-10-22",
+          "ab_rfr_s4": "2025-10-06"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20251109183244",
+          "updated": "2025-11-09",
+          "source_url": "https://web.archive.org/web/20251109183244id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2025-11-12",
+          "ab_parttime": "2025-11-12",
+          "ab_review": "2025-11-12",
+          "ab_rfr_s4": "2025-10-28"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260112195046",
+          "updated": "2026-01-12",
+          "source_url": "https://web.archive.org/web/20260112195046id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-01-02",
+          "ab_parttime": "2026-01-07",
+          "ab_review": "2026-01-02",
+          "ab_rfr_s4": "2025-12-15"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260215175049",
+          "updated": "2026-02-15",
+          "source_url": "https://web.archive.org/web/20260215175049id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-02-10",
+          "ab_parttime": "2026-02-10",
+          "ab_review": "2026-02-10",
+          "ab_rfr_s4": "2026-01-27"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260304190042",
+          "updated": "2026-03-04",
+          "source_url": "https://web.archive.org/web/20260304190042id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-02-25",
+          "ab_parttime": "2026-02-25",
+          "ab_review": "2026-02-25",
+          "ab_rfr_s4": "2026-02-07"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260412200457",
+          "updated": "2026-04-12",
+          "source_url": "https://web.archive.org/web/20260412200457id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-04-08",
+          "ab_parttime": "2026-04-08",
+          "ab_review": "2026-04-08",
+          "ab_rfr_s4": "2026-03-16"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260501231556",
+          "updated": "2026-05-01",
+          "source_url": "https://web.archive.org/web/20260501231556id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-04-28",
+          "ab_parttime": "2026-04-28",
+          "ab_review": "2026-04-27",
+          "ab_rfr_s4": "2026-04-13"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260606194435",
+          "updated": "2026-06-06",
+          "source_url": "https://web.archive.org/web/20260606194435id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-06-02",
+          "ab_parttime": "2026-06-02",
+          "ab_review": "2026-05-28",
+          "ab_rfr_s4": "2026-05-15"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260801103252",
+          "updated": "2026-08-01",
+          "source_url": "https://web.archive.org/web/20260801103252id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-07-23",
+          "ab_parttime": "2026-07-27",
+          "ab_review": "2026-07-20",
+          "ab_rfr_s4": "2026-07-18"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20260815092238",
+          "updated": "2026-08-15",
+          "source_url": "https://web.archive.org/web/20260815092238id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-08-07",
+          "ab_parttime": "2026-08-07",
+          "ab_review": "2026-07-29",
+          "ab_rfr_s4": "2026-07-29"
+        },
+        {
+          "province": "AB",
+          "wayback_ts": "20261209165200",
+          "updated": "2026-12-09",
+          "source_url": "https://web.archive.org/web/20261209165200id_/https://studentaid.alberta.ca/",
+          "ab_fulltime": "2026-12-02",
+          "ab_parttime": "2026-12-01",
+          "ab_review": "2026-12-02",
+          "ab_rfr_s4": "2026-11-20"
+        }
+      ]
+    }
+  },
+  "sha256": "0e5b98dd1620a3c00e8bd51dfd0c6214d7053581d12e7a289a4a155a680ab2aa"
+}

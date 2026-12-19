@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Queue Tap — Zero-PII Infrabayesian Queue Counter &amp; Staffing Control</title>
+<style>
+  :root {
+    --bg: #0c1017;
+    --surface: #141a24;
+    --surface-2: #1c2433;
+    --border: #2a3548;
+    --text: #edf2f7;
+    --muted: #93a3b8;
+    --accent: #38bdf8;
+    --arrival: #f59e0b;
+    --arrival-bg: #3b2808;
+    --served: #10b981;
+    --served-bg: #073326;
+    --walk: #f43f5e;
+    --walk-bg: #3b0d18;
+    --red-safe: #10b981;
+    --grey-over: #ef4444;
+    --empty-gap: #f59e0b;
+    --conflict: #c084fc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); line-height: 1.45;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 12px 12px 48px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+  }
+  .brand h1 { margin: 0; font-size: 1.08rem; letter-spacing: 0.01em; }
+  .brand .sub { font-size: 0.76rem; color: var(--muted); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    font-family: var(--mono); font-size: 0.7rem; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+  .pill.zero-pii { border-color: #14532d; background: #052e16; color: #86efac; }
+  .pill.tier { border-color: #1e3a5f; background: #0c2340; color: #7dd3fc; }
+
+  /* Belnap B4 Banner */
+  .belnap-banner {
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    border: 2px solid var(--border); background: var(--surface);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .belnap-banner.RED { border-color: var(--red-safe); background: #06271d; }
+  .belnap-banner.GREY { border-color: var(--grey-over); background: #2d0b0e; }
+  .belnap-banner.EMPTY { border-color: var(--empty-gap); background: #2e1e06; }
+  .belnap-banner.CONFLICT { border-color: var(--conflict); background: #241033; }
+  .belnap-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .belnap-tag { font-family: var(--mono); font-weight: 800; font-size: 0.96rem; letter-spacing: 0.04em; }
+  .belnap-banner.RED .belnap-tag { color: #6ee7b7; }
+  .belnap-banner.GREY .belnap-tag { color: #fca5a5; }
+  .belnap-banner.EMPTY .belnap-tag { color: #fcd34d; }
+  .belnap-banner.CONFLICT .belnap-tag { color: #e9d5ff; }
+  .belnap-roster { font-family: var(--mono); font-size: 0.85rem; font-weight: 700; }
+  .belnap-reason { margin: 5px 0 0; font-size: 0.82rem; color: #dbe5f0; }
+
+  /* Live Counters Strip */
+  .live-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; text-align: center;
+  }
+  .kpi .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi .val { font-family: var(--mono); font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+  .kpi .sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+
+  /* Giant Thumb Buttons */
+  .tap-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;
+  }
+  .tap-btn {
+    touch-action: manipulation; user-select: none; cursor: pointer;
+    border-radius: 14px; padding: 18px 12px; min-height: 82px;
+    font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 2px solid transparent; color: var(--text);
+    transition: transform 0.06s ease, filter 0.08s ease;
+  }
+  .tap-btn:active { transform: scale(0.97); filter: brightness(1.15); }
+  .tap-btn .hint { font-size: 0.72rem; font-weight: 500; opacity: 0.85; font-family: var(--mono); }
+  .tap-arrival { background: var(--arrival-bg); border-color: var(--arrival); color: #fde68a; }
+  .tap-served { background: var(--served-bg); border-color: var(--served); color: #a7f3d0; }
+  .tap-walk {
+    grid-column: 1 / -1; min-height: 58px; padding: 12px;
+    background: var(--walk-bg); border-color: var(--walk); color: #fecdd3;
+    flex-direction: row; gap: 12px; font-size: 1.0rem;
+  }
+
+  /* Utility Action Bar */
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.sm, select.sm {
+    touch-action: manipulation; cursor: pointer;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 11px; font-size: 0.82rem; font-weight: 600;
+  }
+  button.sm:hover { border-color: var(--accent); }
+  button.sm.primary { background: #0c3554; border-color: var(--accent); color: #e0f2fe; }
+  button.sm.danger { background: #331018; border-color: #9f1239; color: #fecdd3; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 0.9rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--accent); display: flex; justify-content: space-between; align-items: center;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) {
+    .live-strip { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 4px 0; border-bottom: 1px dashed #222c3c; font-size: 0.84rem;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .k { color: var(--muted); }
+  .stat-row .v { font-family: var(--mono); font-weight: 700; text-align: right; }
+
+  .warn-box {
+    display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid #d97706; background: #2b1d05; color: #fde68a; font-size: 0.82rem;
+  }
+  .warn-box.show { display: block; }
+
+  .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .ctrl-grid { grid-template-columns: 1fr; } }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  .ctrl label strong { color: var(--text); font-family: var(--mono); }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .ctrl input[type="number"] {
+    width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: 0.85rem;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--mono); }
+  th, td { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  .badge-ok { color: #6ee7b7; font-weight: 700; }
+  .badge-miss { color: #fca5a5; font-weight: 700; }
+  .badge-pend { color: #fcd34d; }
+  .mono-hash { font-family: var(--mono); font-size: 0.72rem; word-break: break-all; color: #94a3b8; }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Queue Tap — Infrabayesian Line Counter</h1>
+      <div class="sub">Offline Thumb-Only Queue Tomography &amp; Staffing Control (Problems #7 &amp; #8)</div>
+    </div>
+    <div class="pill-row">
+      <span class="pill zero-pii">0 BYTES PII</span>
+      <span class="pill tier" id="tierPill">TIER_4_PRIOR_ONLY</span>
+      <span class="pill" id="clockPill">00:00</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="btn-group">
+      <select class="sm" id="presetSelect" aria-label="Venue preset">
+        <option value="agape_table_breakfast">Agape Table Breakfast Line</option>
+        <option value="cafe_morning_rush">Cafe Morning Rush</option>
+        <option value="public_counter_msa">Public Intake Counter (MSA)</option>
+        <option value="custom">Custom Counter / Queue</option>
+      </select>
+      <button class="sm" id="btnDemo" type="button">Load 15m Demo Rush</button>
+    </div>
+    <div class="btn-group">
+      <button class="sm" id="btnUndo" type="button">Undo</button>
+      <button class="sm danger" id="btnReset" type="button">Reset</button>
+    </div>
+  </div>
+
+  <div class="belnap-banner EMPTY" id="belnapBanner">
+    <div class="belnap-head">
+      <span class="belnap-tag" id="belnapTag">B4: LOADING...</span>
+      <span class="belnap-roster" id="rosterTag">c = -- | Rec c* = --</span>
+    </div>
+    <p class="belnap-reason" id="belnapReason"></p>
+  </div>
+
+  <div class="warn-box" id="unloggedWarn"></div>
+
+  <div class="live-strip">
+    <div class="kpi">
+      <div class="lbl">Line Now (L)</div>
+      <div class="val" id="kpiLine">0</div>
+      <div class="sub" id="kpiInitSub">L0 = 0</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Staff Active (c)</div>
+      <div class="val" id="kpiStaff">3</div>
+      <div class="sub" id="kpiRecSub">Rec c* = 3</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Credal Wait p50</div>
+      <div class="val" id="kpiP50">--</div>
+      <div class="sub" id="kpiP95">p95: --</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Kosoy P(&le;SLA)</div>
+      <div class="val" id="kpiKosoy">--</div>
+      <div class="sub" id="kpiSlaSub">SLA: 12.0m</div>
+    </div>
+  </div>
+
+  <div class="tap-grid">
+    <button class="tap-btn tap-arrival" id="btnArrival" type="button">
+      <span>+ ARRIVAL</span>
+      <span class="hint" id="cntArrival">0 logged</span>
+    </button>
+    <button class="tap-btn tap-served" id="btnServed" type="button">
+      <span>&check; SERVED</span>
+      <span class="hint" id="cntServed">0 logged</span>
+    </button>
+    <button class="tap-btn tap-walk" id="btnWalk" type="button">
+      <span>&hookleftarrow; WALK-AWAY / BALK</span>
+      <span class="hint" id="cntWalk">0 logged</span>
+    </button>
+  </div>
+
+  <div class="bar">
+    <div class="btn-group">
+      <button class="sm" id="btnStaffMinus" type="button">Staff c &minus; 1</button>
+      <button class="sm" id="btnStaffPlus" type="button">Staff c + 1</button>
+      <button class="sm" id="btnL0Minus" type="button">Start L&#8320; &minus;</button>
+      <button class="sm" id="btnL0Plus" type="button">Start L&#8320; +</button>
+    </div>
+    <div class="btn-group">
+      <button class="sm primary" id="btnLockForecast" type="button">&#128274; Lock Forecast Receipt</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Predicted Wait vs. Promised SLA</h2>
+      <div class="stat-row"><span class="k">Stated SLA Promise (separate!)</span><span class="v" id="stSla">--</span></div>
+      <div class="stat-row"><span class="k">Predicted p10–p90 (opt &rarr; pess)</span><span class="v" id="stP1090">--</span></div>
+      <div class="stat-row"><span class="k">Predicted p50 credal [opt, pess]</span><span class="v" id="stP50">--</span></div>
+      <div class="stat-row"><span class="k">Predicted p95 credal [opt, pess]</span><span class="v" id="stP95">--</span></div>
+      <div class="stat-row"><span class="k">Kosoy P(wait &le; SLA)</span><span class="v" id="stKosoy">--</span></div>
+      <div class="stat-row"><span class="k">Naive M/M/c proxy p95 (p_del=0)</span><span class="v" id="stNaive">--</span></div>
+    </div>
+    <div class="card">
+      <h2>Online Posteriors &amp; Throughput</h2>
+      <div class="stat-row"><span class="k">Arrival rate &lambda; (80% CI)</span><span class="v" id="stLam">--</span></div>
+      <div class="stat-row"><span class="k">Mean service E[S] (80% CI)</span><span class="v" id="stSrv">--</span></div>
+      <div class="stat-row"><span class="k">Weibull shape k / c_s&sup2;</span><span class="v" id="stWeib">--</span></div>
+      <div class="stat-row"><span class="k">Observed walk-away rate</span><span class="v" id="stWalk">--</span></div>
+      <div class="stat-row"><span class="k">Utilization &rho; credal [opt, pess]</span><span class="v" id="stRho">--</span></div>
+      <div class="stat-row"><span class="k">Throughput guarantee (now &rarr; c*)</span><span class="v" id="stGuar">--</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Infrabayesian Deletion Band &amp; Non-Stationary Forgetting</h2>
+    <div class="ctrl-grid">
+      <div class="ctrl">
+        <label for="rngPDelLo"><span>Unlogged Missingness Lower p_L</span><strong id="lblPDelLo">0%</strong></label>
+        <input id="rngPDelLo" type="range" min="0" max="40" step="1" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="rngPDelHi"><span>Unlogged Missingness Upper p_U</span><strong id="lblPDelHi">15%</strong></label>
+        <input id="rngPDelHi" type="range" min="0" max="50" step="1" value="15">
+      </div>
+      <div class="ctrl">
+        <label for="rngGamma"><span>Power-Prior Forgetting &gamma; (per bucket)</span><strong id="lblGamma">0.85</strong></label>
+        <input id="rngGamma" type="range" min="70" max="100" step="1" value="85">
+      </div>
+      <div class="ctrl">
+        <label for="inpSla"><span>Stated SLA Promise (min) / Conf (%)</span><strong id="lblSlaConf">12.0m @ 90%</strong></label>
+        <div style="display:flex; gap:6px;">
+          <input id="inpSla" type="number" min="1" max="180" step="0.5" value="12">
+          <input id="inpConf" type="number" min="50" max="99" step="1" value="90">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Booked Prediction-vs-Outcome Ledger <span id="ledgerStats" style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);">0 booked</span></h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Receipt</th><th>Q@Lock</th><th>Pred p50 [p10-p90]</th><th>Realized</th><th>80% Hit</th><th>SLA</th></tr>
+        </thead>
+        <tbody id="ledgerBody">
+          <tr><td colspan="6" style="color:var(--muted);">No booked receipts yet. Tap "Lock Forecast Receipt" to commit a SHA-256 prediction before the cohort clears.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Zero-PII Audit Receipt &amp; Export</h2>
+    <div class="btn-group" style="margin-bottom:8px;">
+      <button class="sm" id="btnExportJson" type="button">Download Zero-PII JSON</button>
+      <button class="sm" id="btnExportCsv" type="button">Download Taps CSV</button>
+      <button class="sm" id="btnSelfTest" type="button">Verify Local Integrity</button>
+    </div>
+    <div class="mono-hash" id="receiptHash">SHA-256 Receipt: computing...</div>
+    <div class="mono-hash" id="selfTestOut" style="margin-top:4px;color:#86efac;"></div>
+  </div>
+
+  <footer>
+    Zero names. Zero emails. Zero network calls. Runs 100% locally in your browser &bull; Sweetbrier Queueing Observatory &bull; Attestation: <code>probabilistic_structural</code>
+  </footer>
+</div>
+
+<script src="./queue_tap_kernel.js"></script>
+<script>
+(function () {
+  "use strict";
+  var K = window.SweetbrierQueueTap;
+  var STORAGE_KEY = "sweetbrier_queue_tap_v1";
+
+  var state = loadState();
+  var lastResult = null;
+
+  function defaultState(presetId) {
+    var p = K.VENUE_PRESETS[presetId] || K.VENUE_PRESETS.agape_table_breakfast;
+    var now = Date.now();
+    return {
+      venue_preset: p.preset_id,
+      session_start_ms: now,
+      fixed_now_ms: null,
+      initial_queue_length: 0,
+      initial_servers: p.default_servers,
+      sla_minutes: p.default_sla_minutes,
+      sla_confidence: p.default_sla_confidence,
+      bucket_minutes: p.default_bucket_minutes,
+      forgetting_gamma: p.default_forgetting_gamma,
+      p_del_bounds: [p.default_p_del_bounds[0], p.default_p_del_bounds[1]],
+      events: [],
+      booked_forecasts: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && Array.isArray(parsed.events)) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return defaultState("agape_table_breakfast");
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function currentNowMs() {
+    if (state.fixed_now_ms !== null) return state.fixed_now_ms;
+    var now = Date.now();
+    var maxEv = state.session_start_ms;
+    for (var i = 0; i < state.events.length; i++) {
+      if (state.events[i].t_ms > maxEv) maxEv = state.events[i].t_ms;
+    }
+    return Math.max(now, maxEv);
+  }
+
+  function fmtElapsed(minVal) {
+    var totalSec = Math.max(0, Math.floor(minVal * 60));
+    var mm = Math.floor(totalSec / 60);
+    var ss = totalSec % 60;
+    return (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+
+  function vibrateTap() {
+    try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+  }
+
+  function pushEvent(kind, value) {
+    vibrateTap();
+    if (state.fixed_now_ms !== null) {
+      // Switching from demo snapshot to live mode starts fresh at live clock
+      state.fixed_now_ms = null;
+    }
+    var t = Math.max(Date.now(), currentNowMs());
+    if (state.events.length === 0 && t - state.session_start_ms > 3600000) {
+      state.session_start_ms = t;
+    }
+    var ev = { t_ms: t, kind: kind };
+    if (kind === "staff") ev.value = value;
+    state.events.push(ev);
+    saveState();
+    render();
+  }
+
+  function render() {
+    var nowMs = currentNowMs();
+    var payload = {
+      venue_preset: state.venue_preset,
+      session_start_ms: state.session_start_ms,
+      now_ms: nowMs,
+      initial_queue_length: state.initial_queue_length,
+      initial_servers: state.initial_servers,
+      sla_minutes: state.sla_minutes,
+      sla_confidence: state.sla_confidence,
+      bucket_minutes: state.bucket_minutes,
+      forgetting_gamma: state.forgetting_gamma,
+      p_del_bounds: state.p_del_bounds,
+      n_draws: 600,
+      seed: 42,
+      events: state.events,
+      booked_forecasts: state.booked_forecasts
+    };
+
+    var res = K.evaluateQueueTapSession(payload);
+    lastResult = res;
+
+    document.getElementById("presetSelect").value = state.venue_preset;
+    document.getElementById("tierPill").textContent = res.output_tier;
+    document.getElementById("clockPill").textContent = fmtElapsed(res.session_state.elapsed_min);
+
+    var banner = document.getElementById("belnapBanner");
+    banner.className = "belnap-banner " + res.belnap_verdict;
+    document.getElementById("belnapTag").textContent = "BELNAP B4: " + res.belnap_verdict;
+    var delta = res.system_state_and_staffing.delta_servers_needed;
+    var deltaTxt = delta > 0 ? (" (+" + delta + " needed)") : (delta < 0 ? (" (" + delta + " spare)") : " (on target)");
+    document.getElementById("rosterTag").textContent =
+      "c = " + res.session_state.current_servers + " | Rec c* = " + res.system_state_and_staffing.recommended_c_star + deltaTxt;
+    document.getElementById("belnapReason").textContent = res.verdict_reason;
+
+    var warnEl = document.getElementById("unloggedWarn");
+    if (res.session_state.unlogged_arrival_hits > 0) {
+      warnEl.className = "warn-box show";
+      warnEl.textContent = "Deletion Signal: " + res.session_state.unlogged_arrival_hits +
+        " SERVED tap(s) occurred while queue count L was 0 (unlogged walk-in arrivals). Consider raising Unlogged Missingness p_U.";
+    } else {
+      warnEl.className = "warn-box";
+      warnEl.textContent = "";
+    }
+
+    var cw = res.credal_wait_prediction;
+    var ss = res.session_state;
+    var op = res.online_posteriors;
+    var st = res.system_state_and_staffing;
+    var nv = res.tier3_naive_mmc_reference;
+
+    document.getElementById("kpiLine").textContent = String(ss.queue_now);
+    document.getElementById("kpiInitSub").textContent = "L0 = " + state.initial_queue_length;
+    document.getElementById("kpiStaff").textContent = String(ss.current_servers);
+    document.getElementById("kpiRecSub").textContent = "Rec c* = " + st.recommended_c_star;
+    document.getElementById("kpiP50").textContent = cw.pred_p50_wait_min_credal[0].toFixed(1) + "-" + cw.pred_p50_wait_min_credal[1].toFixed(1) + "m";
+    document.getElementById("kpiP95").textContent = "p95: " + cw.pred_p95_wait_min_credal[0].toFixed(1) + "-" + cw.pred_p95_wait_min_credal[1].toFixed(1) + "m";
+    document.getElementById("kpiKosoy").textContent = (cw.kosoy_p_sla_met_interval[0] * 100).toFixed(0) + "-" + (cw.kosoy_p_sla_met_interval[1] * 100).toFixed(0) + "%";
+    document.getElementById("kpiSlaSub").textContent = "SLA: " + cw.stated_sla_minutes.toFixed(1) + "m";
+
+    document.getElementById("cntArrival").textContent = ss.total_arrivals + " logged";
+    document.getElementById("cntServed").textContent = ss.total_served + " logged (" + (ss.n_direct_service_samples + ss.n_busy_service_samples) + " svc)";
+    document.getElementById("cntWalk").textContent = ss.total_walkaways + " logged";
+
+    document.getElementById("stSla").textContent = cw.stated_sla_minutes.toFixed(1) + "m @ " + (cw.sla_confidence_target * 100).toFixed(0) + "%";
+    document.getElementById("stP1090").textContent = cw.pred_p10_wait_min_credal[0].toFixed(1) + "m .. " + cw.pred_p90_wait_min_credal[1].toFixed(1) + "m";
+    document.getElementById("stP50").textContent = "[" + cw.pred_p50_wait_min_credal[0].toFixed(1) + ", " + cw.pred_p50_wait_min_credal[1].toFixed(1) + "] m";
+    document.getElementById("stP95").textContent = "[" + cw.pred_p95_wait_min_credal[0].toFixed(1) + ", " + cw.pred_p95_wait_min_credal[1].toFixed(1) + "] m";
+    document.getElementById("stKosoy").textContent = "[" + (cw.kosoy_p_sla_met_interval[0] * 100).toFixed(1) + "%, " + (cw.kosoy_p_sla_met_interval[1] * 100).toFixed(1) + "%]";
+    document.getElementById("stNaive").textContent = (nv.mmc_p95_proxy_min === null ? "INF" : nv.mmc_p95_proxy_min.toFixed(1) + "m") + " (" + (nv.naive_claims_safe ? "claims SAFE" : "overload") + ")";
+
+    document.getElementById("stLam").textContent = op.arrival_per_min_mean.toFixed(2) + "/m [" + op.arrival_per_min_ci80[0].toFixed(2) + ", " + op.arrival_per_min_ci80[1].toFixed(2) + "]";
+    document.getElementById("stSrv").textContent = op.service_mean_min_hat.toFixed(2) + "m [" + op.service_mean_min_ci80[0].toFixed(2) + ", " + op.service_mean_min_ci80[1].toFixed(2) + "]";
+    document.getElementById("stWeib").textContent = "k=" + op.weibull_k_map.toFixed(2) + " | c_s^2=" + op.weibull_cs2_median.toFixed(2);
+    document.getElementById("stWalk").textContent = (op.walkaway_rate_mean * 100).toFixed(1) + "% [" + (op.walkaway_rate_ci80[0] * 100).toFixed(1) + ", " + (op.walkaway_rate_ci80[1] * 100).toFixed(1) + "%]";
+    document.getElementById("stRho").textContent = "[" + st.rho_credal[0].toFixed(2) + ", " + st.rho_credal[1].toFixed(2) + "]";
+    document.getElementById("stGuar").textContent = (st.current_throughput_guarantee * 100).toFixed(0) + "% -> " + (st.c_star_throughput_guarantee * 100).toFixed(0) + "% @ c*=" + st.recommended_c_star;
+
+    // Sync sliders
+    document.getElementById("rngPDelLo").value = String(Math.round(state.p_del_bounds[0] * 100));
+    document.getElementById("rngPDelHi").value = String(Math.round(state.p_del_bounds[1] * 100));
+    document.getElementById("lblPDelLo").textContent = Math.round(state.p_del_bounds[0] * 100) + "%";
+    document.getElementById("lblPDelHi").textContent = Math.round(state.p_del_bounds[1] * 100) + "%";
+    document.getElementById("rngGamma").value = String(Math.round(state.forgetting_gamma * 100));
+    document.getElementById("lblGamma").textContent = state.forgetting_gamma.toFixed(2);
+    document.getElementById("inpSla").value = String(state.sla_minutes);
+    document.getElementById("inpConf").value = String(Math.round(state.sla_confidence * 100));
+    document.getElementById("lblSlaConf").textContent = state.sla_minutes.toFixed(1) + "m @ " + Math.round(state.sla_confidence * 100) + "%";
+
+    // Render Booked Ledger
+    var led = res.booked_ledger_summary;
+    var ledTxt = led.total_booked + " booked";
+    if (led.n_graded > 0) {
+      ledTxt += " | " + led.n_graded + " graded | MAE=" + led.mae_min.toFixed(1) + "m | 80%Cov=" + led.coverage_80_pct.toFixed(0) + "%";
+    }
+    document.getElementById("ledgerStats").textContent = ledTxt;
+
+    var tbody = document.getElementById("ledgerBody");
+    if (state.booked_forecasts.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No booked receipts yet. Tap "Lock Forecast Receipt" to commit a SHA-256 prediction before the cohort clears.</td></tr>';
+    } else {
+      var rowsHtml = "";
+      for (var i = state.booked_forecasts.length - 1; i >= 0; i--) {
+        var fc = state.booked_forecasts[i];
+        var gr = led.entries[i];
+        var realCell = gr.status === "GRADED"
+          ? (gr.realized_wait_min.toFixed(1) + "m (err " + gr.abs_err_min.toFixed(1) + "m)")
+          : ('<span class="badge-pend">PENDING (' + gr.remaining_ahead + ' ahead)</span>');
+        var covCell = gr.status === "GRADED"
+          ? (gr.in_80_interval ? '<span class="badge-ok">HIT</span>' : '<span class="badge-miss">MISS</span>')
+          : "--";
+        var slaCell = gr.status === "GRADED"
+          ? (gr.met_sla ? '<span class="badge-ok">PASS</span>' : '<span class="badge-miss">BREACH</span>')
+          : "--";
+        rowsHtml += "<tr>" +
+          "<td>" + fc.id + "<br><span style='color:var(--muted);font-size:0.66rem;'>" + (fc.sha256 ? fc.sha256.slice(0, 10) : "") + "</span></td>" +
+          "<td>" + fc.queue_len_at_lock + " (c=" + fc.servers_at_lock + ")</td>" +
+          "<td>" + fc.pred_p50_min.toFixed(1) + "m [" + fc.pred_p10_min.toFixed(1) + "-" + fc.pred_p90_min.toFixed(1) + "]</td>" +
+          "<td>" + realCell + "</td>" +
+          "<td>" + covCell + "</td>" +
+          "<td>" + slaCell + "</td>" +
+          "</tr>";
+      }
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // Async WebCrypto SHA-256 receipt
+    var copyForHash = Object.assign({}, res);
+    delete copyForHash.sha256_receipt;
+    K.sha256HexAsync(K.canonicalJson(copyForHash)).then(function (hex) {
+      document.getElementById("receiptHash").textContent = "WebCrypto SHA-256 Receipt: " + hex;
+    });
+  }
+
+  // Event Listeners
+  document.getElementById("btnArrival").addEventListener("click", function () { pushEvent("arrival"); });
+  document.getElementById("btnServed").addEventListener("click", function () { pushEvent("served"); });
+  document.getElementById("btnWalk").addEventListener("click", function () { pushEvent("walkaway"); });
+
+  document.getElementById("btnStaffPlus").addEventListener("click", function () {
+    var cur = lastResult ? lastResult.session_state.current_servers : state.initial_servers;
+    pushEvent("staff", Math.min(200, cur + 1));
+  });
+  document.getElementById("btnStaffMinus").addEventListener("click", function () {
+    var cur = lastResult ? lastResult.session_state.current_servers : state.initial_servers;
+    pushEvent("staff", Math.max(1, cur - 1));
+  });
+  document.getElementById("btnL0Plus").addEventListener("click", function () {
+    state.initial_queue_length = Math.min(500, state.initial_queue_length + 1);
+    saveState(); render();
+  });
+  document.getElementById("btnL0Minus").addEventListener("click", function () {
+    state.initial_queue_length = Math.max(0, state.initial_queue_length - 1);
+    saveState(); render();
+  });
+
+  document.getElementById("btnUndo").addEventListener("click", function () {
+    if (state.events.length > 0) {
+      state.events.pop();
+      saveState(); render();
+    }
+  });
+
+  document.getElementById("btnReset").addEventListener("click", function () {
+    state = defaultState(state.venue_preset);
+    saveState(); render();
+  });
+
+  document.getElementById("presetSelect").addEventListener("change", function (e) {
+    state = defaultState(e.target.value);
+    saveState(); render();
+  });
+
+  document.getElementById("btnDemo").addEventListener("click", function () {
+    var p = K.VENUE_PRESETS[state.venue_preset] || K.VENUE_PRESETS.agape_table_breakfast;
+    var s0 = 0;
+    var evs = [];
+    // Simulate a 15-minute Agape/Cafe rush with booked mid-session forecast that auto-grades!
+    for (var k = 0; k < 28; k++) evs.push({ t_ms: (k + 1) * 30000, kind: "arrival" });
+    for (var j = 0; j < 21; j++) evs.push({ t_ms: 90000 + j * 38000, kind: "served" });
+    evs.push({ t_ms: 420000, kind: "walkaway" });
+    evs.push({ t_ms: 660000, kind: "walkaway" });
+
+    var preRes = K.evaluateQueueTapSession({
+      venue_preset: p.preset_id,
+      session_start_ms: s0,
+      now_ms: 420000,
+      initial_queue_length: 4,
+      initial_servers: Math.max(1, p.default_servers - 1),
+      sla_minutes: p.default_sla_minutes,
+      sla_confidence: p.default_sla_confidence,
+      bucket_minutes: p.default_bucket_minutes,
+      forgetting_gamma: p.default_forgetting_gamma,
+      p_del_bounds: [0.0, 0.15],
+      events: evs.filter(function (x) { return x.t_ms <= 420000; })
+    });
+
+    var bookedFc = {
+      id: "FC-01",
+      locked_at_ms: 420000,
+      queue_len_at_lock: preRes.session_state.queue_now,
+      servers_at_lock: preRes.session_state.current_servers,
+      output_tier: preRes.output_tier,
+      belnap_verdict: preRes.belnap_verdict,
+      pred_p10_min: preRes.credal_wait_prediction.pred_p10_wait_min_credal[0],
+      pred_p50_min: preRes.credal_wait_prediction.pred_p50_wait_min_credal[1],
+      pred_p90_min: preRes.credal_wait_prediction.pred_p90_wait_min_credal[1],
+      pred_p95_min: preRes.credal_wait_prediction.pred_p95_wait_min_credal[1],
+      sla_minutes: p.default_sla_minutes,
+      sha256: "demo-booked"
+    };
+
+    state = defaultState(p.preset_id);
+    state.session_start_ms = s0;
+    state.fixed_now_ms = 900000;
+    state.initial_queue_length = 4;
+    state.initial_servers = Math.max(1, p.default_servers - 1);
+    state.p_del_bounds = [0.0, 0.15];
+    state.events = evs;
+    state.booked_forecasts = [bookedFc];
+    saveState();
+    render();
+  });
+
+  document.getElementById("btnLockForecast").addEventListener("click", function () {
+    if (!lastResult) return;
+    vibrateTap();
+    var nowMs = currentNowMs();
+    var cw = lastResult.credal_wait_prediction;
+    var fc = {
+      id: "FC-" + ("0" + (state.booked_forecasts.length + 1)).slice(-2),
+      locked_at_ms: nowMs,
+      queue_len_at_lock: lastResult.session_state.queue_now,
+      servers_at_lock: lastResult.session_state.current_servers,
+      output_tier: lastResult.output_tier,
+      belnap_verdict: lastResult.belnap_verdict,
+      pred_p10_min: cw.pred_p10_wait_min_credal[0],
+      pred_p50_min: cw.pred_p50_wait_min_credal[1],
+      pred_p90_min: cw.pred_p90_wait_min_credal[1],
+      pred_p95_min: cw.pred_p95_wait_min_credal[1],
+      sla_minutes: state.sla_minutes
+    };
+    K.sha256HexAsync(K.canonicalJson(fc)).then(function (hex) {
+      fc.sha256 = hex;
+      state.booked_forecasts.push(fc);
+      saveState();
+      render();
+    });
+  });
+
+  document.getElementById("rngPDelLo").addEventListener("input", function (e) {
+    var lo = Number(e.target.value) / 100.0;
+    var hi = Math.max(lo, state.p_del_bounds[1]);
+    state.p_del_bounds = [lo, hi];
+    saveState(); render();
+  });
+  document.getElementById("rngPDelHi").addEventListener("input", function (e) {
+    var hi = Number(e.target.value) / 100.0;
+    var lo = Math.min(state.p_del_bounds[0], hi);
+    state.p_del_bounds = [lo, hi];
+    saveState(); render();
+  });
+  document.getElementById("rngGamma").addEventListener("input", function (e) {
+    state.forgetting_gamma = Number(e.target.value) / 100.0;
+    saveState(); render();
+  });
+  document.getElementById("inpSla").addEventListener("change", function (e) {
+    var v = Number(e.target.value);
+    if (Number.isFinite(v) && v >= 0.5 && v <= 240) { state.sla_minutes = v; saveState(); render(); }
+  });
+  document.getElementById("inpConf").addEventListener("change", function (e) {
+    var v = Number(e.target.value) / 100.0;
+    if (Number.isFinite(v) && v >= 0.50 && v <= 0.99) { state.sla_confidence = v; saveState(); render(); }
+  });
+
+  function downloadBlob(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeCsvCell(val) {
+    var s = String(val === null || val === undefined ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  document.getElementById("btnExportJson").addEventListener("click", function () {
+    var exportObj = {
+      schema: "sweetbrier_queue_tap_zero_pii_v1",
+      zero_pii_verified: true,
+      session: state,
+      evaluation: lastResult
+    };
+    downloadBlob("queue_tap_zero_pii_session.json", JSON.stringify(exportObj, null, 2), "application/json");
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", function () {
+    var lines = ["t_ms,elapsed_min,kind,value"];
+    for (var i = 0; i < state.events.length; i++) {
+      var ev = state.events[i];
+      var elMin = ((ev.t_ms - state.session_start_ms) / 60000.0).toFixed(4);
+      lines.push([
+        escapeCsvCell(ev.t_ms),
+        escapeCsvCell(elMin),
+        escapeCsvCell(ev.kind),
+        escapeCsvCell(ev.value === undefined ? "" : ev.value)
+      ].join(","));
+    }
+    downloadBlob("queue_tap_zero_pii_events.csv", lines.join("\n"), "text/csv");
+  });
+
+  document.getElementById("btnSelfTest").addEventListener("click", function () {
+    var evs = [];
+    for (var k = 0; k < 28; k++) evs.push({ t_ms: (k + 1) * 30000, kind: "arrival" });
+    for (var j = 0; j < 21; j++) evs.push({ t_ms: 90000 + j * 38000, kind: "served" });
+    evs.push({ t_ms: 420000, kind: "walkaway" });
+    evs.push({ t_ms: 660000, kind: "walkaway" });
+    var check = K.evaluateQueueTapSession({
+      venue_preset: "agape_table_breakfast",
+      session_start_ms: 0,
+      now_ms: 900000,
+      initial_queue_length: 4,
+      initial_servers: 2,
+      p_del_bounds: [0.0, 0.15],
+      events: evs
+    });
+    var clone = Object.assign({}, check);
+    delete clone.sha256_receipt;
+    K.sha256HexAsync(K.canonicalJson(clone)).then(function (hex) {
+      var expected = "09d57ef05b843af26bb0faae068f6c92e9be840d718e7583a13f6791c9c4a36f";
+      var ok = (hex === expected);
+      document.getElementById("selfTestOut").textContent =
+        (ok ? "PASS: Browser JS kernel matches Python SHA-256 bit-for-bit (" : "MISMATCH: got ") + hex + (ok ? ")" : "");
+    });
+  });
+
+  setInterval(function () {
+    if (state.fixed_now_ms === null) render();
+  }, 5000);
+
+  render();
+})();
+</script>
+</body>
+</html>
