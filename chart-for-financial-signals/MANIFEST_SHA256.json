@@ -1,0 +1,11 @@
+{
+  "portal": "https://atechnique.github.io/cyberstride/",
+  "kernel_version": "3.0.0",
+  "attestation": "probabilistic_structural",
+  "license": "GNU AGPLv3 (Commercial / Co-Op Dual-Licensing Available)",
+  "files": {
+    "index.html": "011ead4e4663476d1c56b73bd182fa149c336af148350f6bb4b2a01cdc11ac9c",
+    "obb_semiring_cyberstride.py": "ba18250d43f70ac7611b7dff09e3a3a57523c534bcd1d229c41c9458e597fc36"
+  },
+  "title": "OBB Bayesian Forecaster"
+}

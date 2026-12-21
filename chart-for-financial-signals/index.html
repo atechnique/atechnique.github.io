@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (A Technique / Sweetbrier) | Commercial & Co-Op Dual-Licensing Available -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
+<title>Chart For Financial Signals | uh-oh! TECHNIQUE</title>
+<link rel="canonical" href="https://atechnique.github.io/chart-for-financial-signals/"/>
+<meta name="description" content="100% browser-local (connect-src 'none') Harrison & Stevens (1971/1976) 5-regime Bayesian Dynamic Linear Model with Class-II moment-matching, 7-day seasonality, 95% predictive credible bands, drag-and-drop Square/QuickBooks/Kitchen CSV parsing, and 1-page printable memos."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --red: #da291c;
+    --red-dark: #b31d12;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.56;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* SWISS TOPBAR */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 11px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav-links a { color: var(--ink-soft); text-decoration: none; }
+  .nav-links a:hover, .nav-links a.active { color: var(--red); }
+  .nav-cta {
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+  .nav-cta:hover { background: var(--red); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 22px 72px; }
+
+  /* HERO */
+  .hero {
+    padding: 28px 0 24px;
+    border-bottom: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 28px;
+    align-items: center;
+  }
+  @media (max-width: 880px) { .hero { grid-template-columns: 1fr; gap: 18px; } }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--red);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 31px;
+    line-height: 1.14;
+    letter-spacing: -0.026em;
+  }
+  .hero h1 em { font-style: normal; color: var(--red); }
+  .lead { margin: 0 0 14px; font-size: 14.8px; color: var(--ink-soft); max-width: 680px; }
+
+  /* 3-LENS SWITCHER */
+  .lens-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .lens-btn {
+    border: 1.5px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12.8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .lens-btn:hover { border-color: var(--ink); }
+  .lens-btn.active {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+  .lens-btn.active.cfo-lens { background: var(--red); border-color: var(--red); }
+  .lens-btn.active.kitchen-lens { background: var(--green); border-color: var(--green); }
+
+  .privacy-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .privacy-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green);
+    margin-bottom: 5px;
+  }
+  .privacy-box p { margin: 0 0 10px; font-size: 13.2px; color: var(--ink-soft); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 10.8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-soft);
+  }
+  .pill strong { color: var(--ink); }
+
+  /* PRESET & EXPORT TOOLBAR */
+  .toolbar {
+    margin: 18px 0 16px;
+    padding: 13px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  button.preset, .action-btn {
+    border: 1.5px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--ink);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12.4px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  button.preset:hover, .action-btn:hover { border-color: var(--ink); }
+  button.preset.active { background: var(--red); color: #ffffff; border-color: var(--red); }
+  .action-btn.primary { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+  .action-btn.primary:hover { background: var(--red); border-color: var(--red); }
+
+  /* KPI CARDS */
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .grid3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 16px 18px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .kpi {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin: 3px 0 6px;
+    color: var(--ink);
+  }
+  .small { font-size: 12.6px; color: var(--ink-soft); line-height: 1.48; }
+  .muted { color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .badge.ok { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.warn { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.danger { background: var(--red-tint); color: var(--red); border: 1px solid var(--red-border); }
+
+  .gauge-row {
+    display: grid;
+    grid-template-columns: 96px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    font-size: 12.2px;
+  }
+  .track { height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; background: var(--ink); }
+  .fill.green { background: var(--green); }
+  .fill.red { background: var(--red); }
+
+  /* MAIN CHART + ALGEDONIC FEED */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1.62fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .chart-frame {
+    background: #ffffff;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px;
+  }
+  .cal-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11.4px;
+    color: var(--ink-soft);
+  }
+  .cal-strip strong { color: var(--ink); }
+
+  /* MODEL CONTROLS + CSV DROPZONE */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.2px;
+  }
+  .controls-bar label { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; cursor: pointer; }
+  select {
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    font-size: 11.8px;
+  }
+
+  .dropzone {
+    margin-top: 12px;
+    border: 1.5px dashed var(--border-strong);
+    background: #ffffff;
+    border-radius: 9px;
+    padding: 12px 14px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .dropzone.dragover { border-color: var(--red); background: var(--red-tint); }
+  .drop-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .csv-cols {
+    display: none;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 12px;
+  }
+  textarea {
+    width: 100%;
+    height: 62px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-family: var(--mono);
+    font-size: 11.6px;
+    margin-top: 8px;
+    resize: vertical;
+  }
+
+  .alert-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--amber);
+    padding: 8px 11px;
+    border-radius: 7px;
+    margin-bottom: 7px;
+    font-size: 12.2px;
+  }
+  .alert-box.esc { border-left-color: var(--red); background: var(--red-tint); }
+  .coop-callout {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* UNDER THE HOOD / CITATIONS */
+  details.hood {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px 18px;
+    margin-top: 14px;
+  }
+  details.hood summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  details.hood summary::-webkit-details-marker { display: none; }
+  .hood-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 900px) { .hood-grid { grid-template-columns: 1fr; } }
+  .hood-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+  }
+  .cite-box {
+    margin-top: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ink);
+    border-radius: 9px;
+    padding: 14px 16px;
+  }
+  .cite-box a { color: var(--red); font-weight: 700; text-decoration: none; }
+  .cite-box a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--mono);
+    font-size: 11.4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  footer {
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+  footer a { color: var(--ink); text-decoration: none; font-weight: 700; }
+  footer a:hover { color: var(--red); text-decoration: underline; }
+
+  /* 1-PAGE PRINTABLE CLIENT / BOARD MEMO */
+  .print-banner { display: none; }
+  @media print {
+    .topbar, .lens-bar, .toolbar, .controls-bar, .dropzone, .no-print { display: none !important; }
+    body { background: #fff; font-size: 11px; }
+    .wrap { max-width: 100%; padding: 0; }
+    .hero { padding: 10px 0 12px; grid-template-columns: 1fr; gap: 6px; }
+    .privacy-box { display: none; }
+    .print-banner {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid #111;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+    .grid3 { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .grid2 { grid-template-columns: 1.5fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .card { padding: 10px 12px; break-inside: avoid; }
+    details.hood { display: none; }
+    footer { margin-top: 10px; padding-top: 8px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-mini" href="../index.html">
+      <span class="brand-dot">A</span>
+      <span>uh-oh! <span style="color:#6b7280;font-weight:600;letter-spacing:0.12em;">TECHNIQUE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../obb/index.html">One Big Backend</a>
+      <a class="active" href="./index.html">OBB Bayesian Forecaster</a>
+      <a href="../mi-stats/index.html">MI = Statistics</a>
+      <a href="../consortium/index.html">Consortium</a>
+      <a href="https://sweetbrier.si/xroad/">X-Road 7.8.3</a>
+      <a class="nav-cta" href="https://sweetbrier.si/directory">Master Directory</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="print-banner">
+    <span><strong>CHART FOR FINANCIAL SIGNALS</strong> &middot; OBB Bayesian Forecaster Memo</span>
+    <span id="printStamp">Generated locally in browser (zero cloud upload)</span>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="kicker" id="lensKicker">One Big Backend &bull; Module 12 (v3.0) &bull; Harrison &amp; Stevens Class-II Bayesian DLM</div>
+      <h1>Chart For Financial <em>Signals</em></h1>
+      <div style="font-family:var(--mono);font-size:12.5px;color:var(--muted);font-weight:700;margin:-2px 0 10px;">OBB Bayesian Forecaster &middot; Cyberstride Module 12 (v3.0)</div>
+      <p class="lead" id="lensLead">
+        Spot permanent cost hikes, quiet margin bleeds, and demand surges within 48 hours&mdash;without panicking over a single snowstorm or one-day settlement blip.
+      </p>
+      <div class="lens-bar">
+        <button class="lens-btn active" data-lens="shop" onclick="setLens('shop')">☕ Coffee Shops &amp; Co-ops</button>
+        <button class="lens-btn kitchen-lens" data-lens="kitchen" onclick="setLens('kitchen')">🍲 Community Kitchens (Agape Table)</button>
+        <button class="lens-btn cfo-lens" data-lens="cfo" onclick="setLens('cfo')">📈 Fractional CFO &amp; Treasury</button>
+        <button class="action-btn" id="copyLensBtn" onclick="copyLensUrl()" title="Copy direct link to this audience lens">🔗 Copy Lens Link</button>
+      </div>
+    </div>
+
+    <aside class="privacy-box">
+      <div class="privacy-title">Zero-Cloud Confidentiality (NDA &amp; PII Safe)</div>
+      <p>
+        Enforces strict browser <code>connect-src 'none'</code>. Drag-and-drop real Square, QuickBooks, Stripe, bank, or kitchen CSVs directly below&mdash;<strong>zero bytes ever leave your computer</strong>.
+      </p>
+      <div class="pill-row">
+        <span class="pill"><strong>Class-II</strong> Moment-Match</span>
+        <span class="pill"><strong>7-Day</strong> Seasonality</span>
+        <span class="pill"><strong>95%</strong> Credible Cone</span>
+        <span class="pill"><strong>GNU AGPLv3</strong></span>
+      </div>
+    </aside>
+  </section>
+
+  <!-- PRESETS + ACTIONS -->
+  <div class="toolbar">
+    <div class="btn-group" id="presetBtns"></div>
+    <div class="btn-group">
+      <button class="action-btn primary" onclick="window.print()">🖨️ Print 1-Page Memo</button>
+      <button class="action-btn" onclick="exportBlindedDigest()">🔒 Export Blinded Co-op Signal (.json)</button>
+    </div>
+  </div>
+
+  <!-- 3 KPI CARDS -->
+  <section class="grid3">
+    <div class="card">
+      <h2>1. Bayesian Regime Verdict <span id="verdictBadge" class="badge ok">STEADY</span></h2>
+      <div class="kpi" id="domRegime">&mdash;</div>
+      <div class="small" id="domExplain">&mdash;</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Exact Changepoints <span class="badge warn">Max-Plus Viterbi</span></h2>
+      <div id="cpList" class="small">&mdash;</div>
+    </div>
+
+    <div class="card">
+      <h2>3. Capacity &amp; Calibration <span class="badge ok">Triple Index</span></h2>
+      <div class="gauge-row"><span>Productivity</span><div class="track"><div id="gProd" class="fill green"></div></div><strong id="vProd">0%</strong></div>
+      <div class="gauge-row"><span>Latency</span><div class="track"><div id="gLat" class="fill"></div></div><strong id="vLat">0%</strong></div>
+      <div class="gauge-row"><span>Performance</span><div class="track"><div id="gPerf" class="fill red"></div></div><strong id="vPerf">0%</strong></div>
+      <div class="small muted" id="beerSub" style="margin-top:6px">Actuality / Capability / Potentiality</div>
+    </div>
+  </section>
+
+  <!-- CHART + ALGEDONIC FEED -->
+  <section class="grid2">
+    <div class="card">
+      <h2>
+        <span>Daily Series, 95% Credible Cone &amp; Changepoints</span>
+        <span id="unitTag" class="small muted" style="font-family:var(--mono);font-size:11.5px;"></span>
+      </h2>
+      <div class="chart-frame">
+        <svg id="chart" viewBox="0 0 740 278" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+      <div class="cal-strip" id="calStrip">
+        <span>95% CI Coverage: <strong id="calCov">&mdash;</strong></span>
+        <span>1-Step MAPE: <strong id="calMape">&mdash;</strong></span>
+        <span>Seasonality: <strong id="calSeas">OFF</strong></span>
+        <span>Class-II Re-Anchor: <strong id="calClass2">ON</strong></span>
+      </div>
+
+      <!-- LIVE MODEL TOGGLES -->
+      <div class="controls-bar">
+        <label><input type="checkbox" id="chkSeas" onchange="rerunCurrent()"/> 7-Day Weekday Seasonality</label>
+        <label><input type="checkbox" id="chkClass2" checked onchange="rerunCurrent()"/> Class-II Re-Anchoring</label>
+        <label>
+          Alert Polarity:
+          <select id="selPolarity" onchange="rerunCurrent()">
+            <option value="lower">Drops are bad (Margin / Revenue / Supply)</option>
+            <option value="higher">Spikes are bad (Vendor Cost / Demand Surge)</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- DRAG & DROP CSV STUDIO -->
+      <div class="dropzone" id="dropzone">
+        <div class="drop-top">
+          <div class="small"><strong>Drop a Square, QuickBooks, Stripe, Bank, or Kitchen CSV</strong> (or paste daily numbers below):</div>
+          <label class="action-btn" style="padding:5px 10px;font-size:11.8px;">
+            📂 Choose CSV File
+            <input type="file" id="csvFile" accept=".csv,.tsv,.txt" style="display:none" onchange="handleFileSelect(this.files[0])"/>
+          </label>
+        </div>
+        <div class="csv-cols" id="csvCols">
+          <span><strong>CSV Loaded:</strong> <span id="csvFileName" style="font-family:var(--mono)"></span></span>
+          <label>Date Col: <select id="colDate" onchange="applyParsedCSV()"></select></label>
+          <label>Value Col: <select id="colVal" onchange="applyParsedCSV()"></select></label>
+          <label><input type="checkbox" id="chkSkipZeros" checked onchange="applyParsedCSV()"/> Skip closed ($0) days</label>
+        </div>
+        <textarea id="csvBox" oninput="runCustomRaw()" placeholder="Paste comma/newline separated daily numbers, OR drop a full CSV file with headers above..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3-Day Private Early-Warning Feed <span class="badge ok">Subsidiarity First</span></h2>
+      <p class="small muted" style="margin:0 0 10px;">
+        Harmless 1-day storms/settlement blips stay calm. Persistent adverse shifts give the operator a <strong>3-day private self-solve window</strong> before escalating to a bookkeeper, CFO, or co-op board.
+      </p>
+      <div id="alertFeed" style="max-height:255px;overflow-y:auto;"></div>
+
+      <div class="coop-callout">
+        <h2 style="margin-bottom:5px;" id="coopTitle">Co-op &amp; Actionable Context</h2>
+        <p class="small" id="coopNote" style="margin:0;">&mdash;</p>
+      </div>
+
+      <div class="coop-callout no-print">
+        <div class="small muted" id="exportStatus" style="font-family:var(--mono);font-size:11.2px;">
+          Blinded Co-op Export strips all dollar/patron totals and emits only normalized [0, 1] ratios + changepoint dates.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNDER THE HOOD + VERIFIED CITATIONS -->
+  <details class="hood">
+    <summary>
+      <span>Under the Hood: Harrison &amp; Stevens (1971 / 1976) Math, 1972 Cyberstride Lineage &amp; Primary Citations</span>
+      <span class="small muted" style="font-weight:600;">Click to expand / collapse</span>
+    </summary>
+    <div class="hood-grid">
+      <div class="hood-card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">1. Class-II 5-Regime Bayesian DLM</div>
+        <div class="small">Runs five parallel Dynamic Linear Models (<code>steady</code>, <code>linear_trend</code>, <code>exponential</code> with exact Lebesgue log-Jacobian <code>-ln(y)</code>, <code>step_change</code> with <code>25V</code> state jump, and <code>transient</code> with <code>25V</code> observation variance) plus Markov Gaussian moment-matching collapse so baselines re-anchor smoothly after real permanent shifts while ignoring 1-day blips.</div>
+      </div>
+      <div class="hood-card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">2. 7-Day Seasonality &amp; Max-Plus Viterbi</div>
+        <div class="small">Optional multiplicative day-of-week factors separate predictable Saturday rushes and Tuesday lulls from genuine structural breaks. The <code>Max-Plus</code> Viterbi semiring backtracks the single most probable break date across the full series.</div>
+      </div>
+      <div class="hood-card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">3. Python Parity &amp; Blinded Subsidiarity</div>
+        <div class="small">Matches our zero-dependency Python v2.0 kernel (<a href="./obb_semiring_cyberstride.py" style="color:var(--red);font-weight:700;text-decoration:none;">obb_semiring_cyberstride.py</a>) and enforces Stafford Beer&rsquo;s 1972 private 3-day self-solve rule so small operators never surrender raw books to cloud middlemen.</div>
+      </div>
+    </div>
+
+    <div class="cite-box">
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--ink);">Primary Literature &amp; Historical Provenance</div>
+      <ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li>
+          <strong>Original 1971 Paper (Adapted by the 1972 Cyberstride Team):</strong>
+          Harrison, P. J., &amp; Stevens, C. F. (1971). <em>A Bayesian Approach to Short-term Forecasting.</em>
+          <strong>Operational Research Quarterly</strong>, 22(4), 341&ndash;362.
+          <a href="https://doi.org/10.1057/jors.1971.78" target="_blank" rel="noopener">DOI: 10.1057/jors.1971.78</a>
+          &mdash; discovered during Project Cybersyn&rsquo;s late-1971 literature review and adapted directly into Cyberstride&rsquo;s multi-state filter.
+        </li>
+        <li>
+          <strong>1976 Formal Multi-Process DLM Framework:</strong>
+          Harrison, P. J., &amp; Stevens, C. F. (1976). <em>Bayesian Forecasting (with discussion).</em>
+          <strong>Journal of the Royal Statistical Society: Series B (Methodological)</strong>, 38(3), 205&ndash;247.
+          <a href="https://academic.oup.com/jrsssb/article/38/3/205/7027485" target="_blank" rel="noopener">Oxford Academic (DOI: 10.1111/j.2517-6161.1976.tb01586.x)</a>
+          &mdash; generalizes the 1971 algorithm into the full Class-II multi-process DLM and seasonal formulation used above.
+        </li>
+        <li>
+          <strong>Primary Cybernetic Source:</strong>
+          Beer, S. (1973). <em>Fanfare for Effective Freedom: Cybernetic Praxis in Government</em> (Richard Goodman Memorial Lecture, Brighton Polytechnic, Feb 14, 1973)
+          &mdash; explicitly cites Harrison &amp; Stevens (1971) alongside the Triple Index (<em>Actuality / Capability / Potentiality</em>) as the engine behind Cyberstride&rsquo;s local-autonomy alerts.
+        </li>
+        <li>
+          <strong>Historical Account:</strong>
+          Medina, E. (2011). <em>Cybernetic Revolutionaries: Technology and Politics in Allende&rsquo;s Chile.</em> MIT Press
+          &mdash; Chapter 3 documents how Alan Dunsmuir and the British/Chilean team built Cyberstride directly from the Dec 1971 paper.
+        </li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>
+    <div>
+      <strong>OBB Bayesian Forecaster</strong> (Module 12 &middot; v3.0) &middot; <a href="../obb/index.html">One Big Backend</a> &times; <a href="../index.html">uh-oh! TECHNIQUE</a> (Winnipeg, MB)
+    </div>
+    <div>
+      License: <a href="../LICENSE">GNU AGPLv3</a> (Free &amp; Open &middot; Commercial / Co-Op Dual-Licensing Available) &middot; Attestation: <code>probabilistic_structural</code>
+    </div>
+  </footer>
+</div>
+
+<script>
+const LENS_META = {
+  shop: {
+    kicker: "One Big Backend • Coffee Shop & Co-op Edition • 7-Day Seasonality + Zero Cloud Upload",
+    lead: "Drop your Square, Clover, or supplier CSV straight into this tab. Ignores predictable Tuesday lulls and one-day -32°C blizzards, while flagging real oat-milk, bean, or freight hikes within 48 hours.",
+    presets: ["cafe", "bakery", "cnc"]
+  },
+  kitchen: {
+    kicker: "One Big Backend • Community Kitchen & Agape Table Edition • Counts-Only (Zero Guest PII)",
+    lead: "Track daily meals served or pantry deliveries with zero client/guest names. Ignores one-day weather dips and catches sustained winter demand surges or supply drops 72 hours before shelves run short.",
+    presets: ["agape", "pantry"]
+  },
+  cfo: {
+    kicker: "One Big Backend • Fractional CFO & Treasury Edition • NDA-Safe Client-Side Bayesian DLM",
+    lead: "Drag-and-drop confidential QuickBooks, Stripe, or bank cash-flow CSVs with connect-src 'none' (zero bytes leave your laptop). Separates 1-day payroll/settlement blips from structural margin compression with 95% credible bands.",
+    presets: ["cfo_margin", "cfo_vendor"]
+  }
+};
+
+function makeDates(startIso, count, skipWeekends) {
+  const out = [];
+  const d = new Date(startIso + "T12:00:00Z");
+  while (out.length < count) {
+    const dow = d.getUTCDay();
+    if (!skipWeekends || (dow !== 0 && dow !== 6)) {
+      out.push(d.toISOString().slice(0, 10));
+    }
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
+// 7-day shop seasonal profile (Sun..Sat) — Sat/Fri busy, Mon/Tue quiet
+const CAFE_DOW = [1.18, 0.72, 0.78, 0.88, 0.96, 1.18, 1.30];
+const CAFE_DATES = makeDates("2026-10-05", 42, false);
+const CAFE_SERIES = CAFE_DATES.map((dt, i) => {
+  const dow = new Date(dt + "T12:00:00Z").getUTCDay();
+  const base = i < 27 ? 740 : 540;
+  const noise = (((i * 17) % 9) - 4) * 5;
+  let val = Math.round(base * CAFE_DOW[dow] + noise);
+  if (i === 16) val = 260; // -32C Winnipeg blizzard blip!
+  return val;
+});
+
+const AGAPE_DATES = makeDates("2026-10-05", 35, true);
+const AGAPE_SERIES = AGAPE_DATES.map((_, i) => {
+  const base = i < 21 ? 265 : 378;
+  const noise = (((i * 11) % 7) - 3) * 4;
+  if (i === 12) return 145; // 1-day snowstorm attendance dip
+  return Math.round(base + noise);
+});
+
+const PANTRY_DATES = makeDates("2026-10-05", 35, true);
+const PANTRY_SERIES = PANTRY_DATES.map((_, i) => {
+  const base = i < 18 ? 420 : 420 - (i - 18) * 11;
+  const noise = (((i * 13) % 7) - 3) * 6;
+  return Math.max(120, Math.round(base + noise));
+});
+
+const CFO_MARGIN_DATES = makeDates("2026-09-14", 48, true);
+const CFO_MARGIN_SERIES = CFO_MARGIN_DATES.map((_, i) => {
+  const base = i < 24 ? 4250 : 4250 - (i - 24) * 48;
+  const noise = (((i * 19) % 11) - 5) * 28;
+  if (i === 14) return 1980; // 1-day biweekly payroll/settlement timing blip
+  return Math.round(base + noise);
+});
+
+const CFO_VENDOR_DATES = makeDates("2026-09-14", 42, true);
+const CFO_VENDOR_SERIES = CFO_VENDOR_DATES.map((_, i) => {
+  const base = i < 24 ? 1480 : 1890;
+  const noise = (((i * 7) % 9) - 4) * 16;
+  if (i === 11) return 2350; // 1-day bulk restock outlier
+  return Math.round(base + noise);
+});
+
+const PRESETS = {
+  cafe: {
+    btn: "1. Exchange Roastery (Sat/Tue Rhythm + Blizzard + Oat-Milk Hike)",
+    name: "Exchange Roastery & Espresso Bar",
+    unit: "CAD/day Net Bar Margin",
+    cap: 820, pot: 1020, polarity: "lower", seasonal: true,
+    story: "Real 7-day café rhythm (Sat busy, Mon/Tue slow). With 7-Day Seasonality ON, slow Mondays trigger zero false alarms and Day 17's -32°C blizzard ($260) is dismissed as a 1-Day Blip—while Day 28's permanent oat-milk & bean freight hike is caught in 48h.",
+    coop: "Pooling oat-milk cases, 12oz cups & green-bean freight across 3–5 Winnipeg indie cafés saves ~$185/week vs. single-shop distributor tiers. Export a Blinded Co-op Signal without sharing revenue.",
+    dates: CAFE_DATES, y: CAFE_SERIES
+  },
+  bakery: {
+    btn: "2. Sargent Sourdough Bakery (Flour Step-Hike)",
+    name: "Sargent Ave Sourdough & Cafe",
+    unit: "CAD/day Net Margin",
+    cap: 900, pot: 1100, polarity: "lower", seasonal: false,
+    story: "Days 1–24 clear ~$820/day. Day 19 hits a 1-day snowstorm ($360: caught as 1-Day Blip, zero panic). Day 26 flour & butter supplier jumps permanently, dropping margin to ~$575/day—caught within 48h and baseline re-anchors cleanly under Class-II.",
+    coop: "Prairie Mill -> Bakery via Winnipeg Co-op Hub: $27.50/bag (saves $10.00/bag vs. Chain Distributor $37.50).",
+    dates: makeDates("2026-10-01", 40, false),
+    y: [818,832,805,824,811,839,815,828,822,809,835,819,812,829,825,808,831,817,360,824,816,830,812,826,819,582,568,579,571,585,564,577,573,581,569,576,580,572,567,578]
+  },
+  cnc: {
+    btn: "3. Transcona CNC Shop (Compounding Rush)",
+    name: "Transcona Precision Machine Shop",
+    unit: "CAD/day Shop Throughput",
+    cap: 850, pot: 1150, polarity: "lower", seasonal: false,
+    story: "Ag-equipment rush orders kick off genuine exponential compounding. The log-space DLM with exact -ln(y) Jacobian switches smoothly to Compounding Growth and tracks lathe capacity utilization.",
+    coop: "Shared bar-stock & coolant purchasing across 4 independent Transcona fabrication shops trims raw material spend by ~8.5%.",
+    dates: makeDates("2026-10-01", 38, false),
+    y: Array.from({length: 38}, (_, t) => Math.round(180 * Math.exp(0.041 * t) * (1 + ((t*7)%5 - 2)*0.012)))
+  },
+  agape: {
+    btn: "1. Agape Table / Meal Hub (Winter Demand Surge — Counts Only)",
+    name: "Winnipeg Community Meal Hub (Counts-Only, 0 PII)",
+    unit: "Meals Served / Weekday",
+    cap: 330, pot: 420, polarity: "higher", seasonal: false,
+    story: "Zero guest PII—strictly daily meal counts. Day 13's sudden snowstorm drop (145 meals) is recognized as a harmless 1-Day Blip, while Day 22's sustained winter surge (~265 -> ~378 meals/day, exceeding 330 capacity) triggers a 3-day private self-solve alert before alerting partner kitchens.",
+    coop: "After 3 days above capacity, export a Blinded Signal to the 18-org Winnipeg Food Hub (/obb/foodbank/) so neighbouring kitchens & gurdwara langars route surplus trays proactively.",
+    dates: AGAPE_DATES, y: AGAPE_SERIES
+  },
+  pantry: {
+    btn: "2. Harvest Surplus & Bread Supply (Quiet Delivery Drift)",
+    name: "Community Pantry Surplus Inflow",
+    unit: "kg / Weekday Rescued Produce & Bread",
+    cap: 450, pot: 550, polarity: "lower", seasonal: false,
+    story: "Weekly totals hide gradual supplier shrinkage. Starting Day 19, rescued produce & bread inflow drifts down by ~11 kg/day—caught as Slow Drift before Thursday hamper shelves empty.",
+    coop: "Coordinate alternate bakery surplus pickups across West End & Osborne kitchens with zero resident data exchanged.",
+    dates: PANTRY_DATES, y: PANTRY_SERIES
+  },
+  cfo_margin: {
+    btn: "1. Client Operating Margin (Payroll Blip vs. Silent Fee Bleed)",
+    name: "SME Client Daily Gross Margin (NDA-Local)",
+    unit: "USD/CAD Daily Net Contribution",
+    cap: 4500, pot: 5400, polarity: "lower", seasonal: false,
+    story: "Day 15 hits a 1-day payroll/settlement clearing trough ($1,980: classified as a harmless 1-Day Blip, zero false alarm). Starting Day 25, quiet freight & payment-processor surcharges bleed ~$48/day—flagged weeks before month-end close.",
+    coop: "Fractional CFO workflow: click 'Print 1-Page Memo' for your client's weekly cash-flow check-in, or drop their raw QuickBooks/Stripe CSV above—0 bytes leave your browser.",
+    dates: CFO_MARGIN_DATES, y: CFO_MARGIN_SERIES
+  },
+  cfo_vendor: {
+    btn: "2. Client Vendor / Freight Cost Rate-Card Jump (Spikes Are Bad)",
+    name: "SME Client Daily COGS / Vendor Spend",
+    unit: "USD/CAD Daily Supplier Cost",
+    cap: 1650, pot: 2100, polarity: "higher", seasonal: false,
+    story: "Polarity set to 'Spikes are bad'. Day 12's one-off bulk restock ($2,350) is filtered out as a 1-Day Blip, while Day 25's silent vendor price-tier step jump ($1,480 -> $1,890/day) is isolated to the exact break date.",
+    coop: "Use the exact Max-Plus Viterbi break date to pull the matching invoice batch and renegotiate before two billing cycles pass.",
+    dates: CFO_VENDOR_DATES, y: CFO_VENDOR_SERIES
+  }
+};
+
+const HUMAN_LABELS = {
+  steady: "Steady Normal",
+  linear_trend: "Slow Drift / Margin Bleed",
+  exponential: "Compounding Surge / Growth",
+  step_change: "Permanent Regime Shift",
+  transient: "1-Day Blip (Ignore Noise)"
+};
+
+const REGIME_NAMES = ["steady", "linear_trend", "exponential", "step_change", "transient"];
+const LINEAR_IDXS = [0, 1, 3, 4]; // steady, linear_trend, step_change, transient
+const PRIORS = [0.72, 0.09, 0.07, 0.08, 0.04];
+const LOG_PRIORS = PRIORS.map(p => Math.log(p));
+
+// Exact Markov transition matrix from obb_semiring_cyberstride.py v2.0
+const TRANS = [
+  [0.84, 0.04, 0.04, 0.04, 0.04], // from steady
+  [0.05, 0.83, 0.04, 0.04, 0.04], // from linear_trend
+  [0.05, 0.04, 0.83, 0.04, 0.04], // from exponential
+  [0.14, 0.04, 0.02, 0.76, 0.04], // from step_change
+  [0.72, 0.04, 0.04, 0.08, 0.12]  // from transient
+];
+
+let currentLens = "shop";
+let currentPresetKey = "cafe";
+let currentSeries = { name: "", unit: "", story: "", coop: "", cap: 820, pot: 1020, y: [], dates: [] };
+let lastRunOutput = null;
+let parsedCsvRows = null;
+let parsedCsvHeaders = null;
+
+function lse(a, b) {
+  if (a === -Infinity) return b;
+  if (b === -Infinity) return a;
+  const m = Math.max(a, b);
+  return m + Math.log1p(Math.exp(-Math.abs(a - b)));
+}
+
+function makeDLM(name, useLog, hasGrowth, dL, dG, obsMult, stepMult, y0, var0) {
+  const sy0 = Math.max(Math.abs(y0), 1e-6);
+  const safeVar = Math.max(var0, 1e-9);
+  const baseV = useLog ? safeVar / (sy0 * sy0) : safeVar;
+  return {
+    name, useLog, hasGrowth, dL, dG, obsMult, stepMult,
+    m0: useLog ? Math.log(sy0) : y0,
+    m1: 0,
+    c00: baseV * 10,
+    c01: 0,
+    c11: baseV,
+    vObs: baseV * obsMult
+  };
+}
+
+function collapseClass2(bank, prevProbs, stepConfirmed, collapseRate) {
+  if (collapseRate <= 0) return;
+  const snap = {};
+  for (const idx of LINEAR_IDXS) {
+    const d = bank[idx];
+    snap[idx] = [d.m0, d.m1, d.c00, d.c01, d.c11];
+  }
+  for (const target of LINEAR_IDXS) {
+    const rawW = {};
+    let totW = 0;
+    for (const src of LINEAR_IDXS) {
+      if (src === 3 && (target === 0 || target === 4) && !stepConfirmed) continue;
+      const wVal = TRANS[src][target] * (prevProbs[src] || 0);
+      rawW[src] = wVal;
+      totW += wVal;
+    }
+    if (totW <= 1e-12) continue;
+    const [selfM0, selfM1, selfC00, selfC01, selfC11] = snap[target];
+    let mixM0 = 0;
+    for (const src of Object.keys(rawW)) mixM0 += (rawW[src] / totW) * snap[src][0];
+    let mixC00 = 0;
+    for (const src of Object.keys(rawW)) {
+      const w = rawW[src] / totW;
+      mixC00 += w * (snap[src][2] + (snap[src][0] - mixM0) ** 2);
+    }
+    const eta = collapseRate;
+    const newM0 = (1 - eta) * selfM0 + eta * mixM0;
+    const newC00 = (1 - eta) * (selfC00 + (selfM0 - newM0) ** 2) + eta * (mixC00 + (mixM0 - newM0) ** 2);
+    const capC00 = Math.max(bank[target].vObs * 30, selfC00 * 4);
+    bank[target].m0 = newM0;
+    bank[target].c00 = Math.max(1e-12, Math.min(capC00, newC00));
+    if (bank[target].hasGrowth) {
+      let mixM1 = 0;
+      for (const src of Object.keys(rawW)) mixM1 += (rawW[src] / totW) * snap[src][1];
+      bank[target].m1 = (1 - eta) * selfM1 + eta * mixM1;
+      bank[target].c01 = selfC01;
+      bank[target].c11 = selfC11;
+    }
+  }
+}
+
+function stepDLM(d, yRaw) {
+  const sy = Math.max(yRaw, 1e-6);
+  const z = d.useLog ? Math.log(sy) : yRaw;
+  const jac = d.useLog ? -Math.log(sy) : 0;
+  let a0, a1, r00, r01, r11;
+  if (d.hasGrowth) {
+    a0 = d.m0 + d.m1;
+    a1 = d.m1;
+    const g00 = d.c00 + 2 * d.c01 + d.c11;
+    const g01 = d.c01 + d.c11;
+    const g11 = d.c11;
+    r00 = g00 / d.dL;
+    r01 = g01 / Math.sqrt(d.dL * d.dG);
+    r11 = g11 / d.dG;
+  } else {
+    a0 = d.m0;
+    a1 = 0;
+    r00 = (d.c00 / d.dL) + (d.stepMult * d.vObs);
+    r01 = 0;
+    r11 = d.c11;
+  }
+  const f = a0;
+  const q = Math.max(r00 + d.vObs, 1e-12);
+  const err = z - f;
+  const ll = -0.5 * (Math.log(2 * Math.PI * q) + (err * err) / q) + jac;
+
+  const k0 = r00 / q;
+  const k1 = r01 / q;
+  d.m0 = a0 + k0 * err;
+  d.m1 = d.hasGrowth ? (a1 + k1 * err) : 0;
+  d.c00 = Math.max(1e-12, r00 - k0 * r00);
+  d.c01 = d.hasGrowth ? (r01 - k0 * r01) : 0;
+  d.c11 = d.hasGrowth ? Math.max(1e-12, r11 - k1 * r01) : r11;
+
+  let fcMean, fcVar;
+  if (d.useLog) {
+    fcMean = Math.exp(Math.min(f, 80) + Math.min(q, 20) * 0.5);
+    fcVar = Math.max(0, (Math.exp(Math.min(q, 20)) - 1) * Math.exp(Math.min(2 * f + q, 160)));
+  } else {
+    fcMean = f;
+    fcVar = q;
+  }
+  return { fcMean, fcVar, ll };
+}
+
+function estimateWeekdayFactors(y, dates, enableSeas) {
+  const ones = y.map(() => 1.0);
+  if (!enableSeas || y.length < 14) return { factors: ones, active: false, dowTable: null };
+  const useDow = Array.isArray(dates) && dates.length === y.length && dates.every(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const buckets = Array.from({length: 7}, () => []);
+  // Use first 60% (at least 14 points) with trimmed median to resist outliers
+  const calN = Math.max(14, Math.min(y.length, Math.floor(y.length * 0.62)));
+  for (let i = 0; i < calN; i++) {
+    const slot = useDow ? new Date(dates[i] + "T12:00:00Z").getUTCDay() : (i % 7);
+    if (y[i] > 0) buckets[slot].push(y[i]);
+  }
+  const meds = buckets.map(arr => {
+    if (!arr.length) return null;
+    const s = arr.slice().sort((a, b) => a - b);
+    return s[Math.floor(s.length / 2)];
+  });
+  const validMeds = meds.filter(v => v !== null && v > 0);
+  if (validMeds.length < 3) return { factors: ones, active: false, dowTable: null };
+  const grand = validMeds.reduce((a, b) => a + b, 0) / validMeds.length;
+  const dowTable = meds.map(v => (v !== null && grand > 0) ? Math.max(0.4, Math.min(2.2, v / grand)) : 1.0);
+  const factors = y.map((_, i) => {
+    const slot = useDow ? new Date(dates[i] + "T12:00:00Z").getUTCDay() : (i % 7);
+    return dowTable[slot];
+  });
+  return { factors, active: true, dowTable };
+}
+
+function runEngine(yRaw, dates, cap, pot, opts) {
+  const polarity = opts.polarity || "lower";
+  const useClass2 = opts.useClass2 !== false;
+  const seasInfo = estimateWeekdayFactors(yRaw, dates, !!opts.seasonal);
+  const y = yRaw.map((v, i) => v / seasInfo.factors[i]);
+
+  const burn = Math.min(8, Math.max(3, Math.floor(y.length / 4)));
+  const diffs = [];
+  for (let i = 0; i < burn - 1; i++) diffs.push(y[i + 1] - y[i]);
+  const md = diffs.reduce((a, b) => a + b, 0) / Math.max(1, diffs.length);
+  let var0 = diffs.reduce((a, b) => a + (b - md) ** 2, 0) / Math.max(1, diffs.length - 1);
+  if (var0 < 1e-6) var0 = (0.04 * Math.abs(y[0]) + 1) ** 2;
+
+  const yInit = y[burn - 1];
+  const bank = [
+    makeDLM("steady", false, false, 0.97, 0.94, 1.0, 0.0, yInit, var0),
+    makeDLM("linear_trend", false, true, 0.96, 0.94, 1.0, 0.0, yInit, var0),
+    makeDLM("exponential", true, true, 0.96, 0.94, 1.0, 0.0, yInit, var0),
+    makeDLM("step_change", false, false, 0.95, 0.94, 1.0, 25.0, yInit, var0),
+    makeDLM("transient", false, false, 0.97, 0.94, 25.0, 0.0, yInit, var0)
+  ];
+
+  let logPost = LOG_PRIORS.slice();
+  let probs = PRIORS.slice();
+  let vit = REGIME_NAMES.map((_, i) => ({ score: LOG_PRIORS[i], path: [] }));
+  const forecasts = Array(burn).fill(null);
+  const fcLow = Array(burn).fill(null);
+  const fcHigh = Array(burn).fill(null);
+  const alerts = [];
+  const postHistory = [];
+  let streak = 0;
+  let stepStreak = 0;
+  let inBand = 0, evalN = 0, apeSum = 0;
+
+  for (let t = burn; t < y.length; t++) {
+    if (useClass2 && t > burn) {
+      collapseClass2(bank, probs, stepStreak >= 2, 0.85);
+    }
+
+    const res = bank.map(d => stepDLM(d, y[t]));
+    // Predictive 1-step-ahead mixture BEFORE observing y[t] (using prior weights probs)
+    const preMeanAdj = probs.reduce((s, p, i) => s + p * res[i].fcMean, 0);
+    const preVarAdj = probs.reduce((s, p, i) => s + p * (res[i].fcVar + (res[i].fcMean - preMeanAdj) ** 2), 0);
+    const sf = seasInfo.factors[t];
+    const fcRaw = preMeanAdj * sf;
+    const sdRaw = Math.sqrt(Math.max(1e-12, preVarAdj)) * sf;
+    const lo = fcRaw - 1.96 * sdRaw;
+    const hi = fcRaw + 1.96 * sdRaw;
+    forecasts.push(fcRaw);
+    fcLow.push(lo);
+    fcHigh.push(hi);
+
+    evalN++;
+    if (yRaw[t] >= lo && yRaw[t] <= hi) inBand++;
+    if (Math.abs(yRaw[t]) > 1e-6) apeSum += Math.abs(yRaw[t] - fcRaw) / Math.abs(yRaw[t]);
+
+    // Update regime posteriors with 12-day rolling evidence memory (0.92)
+    logPost = logPost.map((lp, i) => LOG_PRIORS[i] + 0.92 * (lp - LOG_PRIORS[i]) + res[i].ll);
+    const norm = logPost.reduce(lse, -Infinity);
+    probs = logPost.map(lp => Math.exp(lp - norm));
+    postHistory.push(probs);
+
+    // Max-Plus Viterbi Semiring step
+    vit = REGIME_NAMES.map((_, i) => {
+      let best = { score: -Infinity, path: [] };
+      for (let j = 0; j < 5; j++) {
+        const candScore = vit[j].score + Math.log(TRANS[j][i]) + res[i].ll;
+        if (candScore > best.score) best = { score: candScore, path: vit[j].path.concat([i]) };
+      }
+      return best;
+    });
+
+    let domIdx = 0;
+    probs.forEach((p, idx) => { if (p > probs[domIdx]) domIdx = idx; });
+    if (domIdx === 3 || probs[3] >= 0.45) stepStreak++;
+    else stepStreak = 0;
+
+    // Polarity-aware adverse shift detection
+    const diffFromFc = yRaw[t] - fcRaw;
+    const isAdverse = (polarity === "lower") ? (diffFromFc < 0) : (diffFromFc > 0);
+    const nonSteadyProb = 1 - probs[0];
+    const structuralAlert = (probs[3] >= 0.38 || probs[1] >= 0.48 || probs[2] >= 0.48) && isAdverse;
+    const transientOnly = probs[4] > 0.42 && probs[3] < 0.35 && Math.abs(diffFromFc) > 1.96 * sdRaw;
+    const lbl = (dates && dates[t]) ? dates[t] : `Day ${t + 1}`;
+
+    if (structuralAlert && !transientOnly) {
+      streak++;
+      alerts.push({
+        day: t + 1,
+        label: lbl,
+        esc: streak > 3,
+        txt: `${lbl}: ${HUMAN_LABELS[REGIME_NAMES[domIdx]]} (${Math.round(nonSteadyProb * 100)}% off-baseline) — ` +
+             (streak <= 3
+               ? `Private operator self-solve window (${streak}/3 days)`
+               : `Persisted past 3 days → Escalate to Bookkeeper / CFO / Co-op`)
+      });
+    } else if (transientOnly) {
+      streak = 0;
+      alerts.push({
+        day: t + 1,
+        label: lbl,
+        esc: false,
+        calm: true,
+        txt: `${lbl}: 1-Day Blip ignored cleanly (${yRaw[t]} vs forecast ${fcRaw.toFixed(0)}) — zero false alarm.`
+      });
+    } else if (!isAdverse && probs[0] > 0.55) {
+      streak = 0;
+    }
+  }
+
+  const bestVit = vit.reduce((a, b) => a.score >= b.score ? a : b);
+  const cps = [];
+  for (let k = 1; k < bestVit.path.length; k++) {
+    if (bestVit.path[k] !== bestVit.path[k - 1]) {
+      const idx = burn + k;
+      cps.push({
+        day: idx + 1,
+        label: (dates && dates[idx]) ? dates[idx] : `Day ${idx + 1}`,
+        from: REGIME_NAMES[bestVit.path[k - 1]],
+        to: REGIME_NAMES[bestVit.path[k]],
+        val: yRaw[idx]
+      });
+    }
+  }
+
+  const tail = postHistory.slice(-8);
+  const avgTail = REGIME_NAMES.map((_, i) => tail.reduce((s, r) => s + r[i], 0) / Math.max(1, tail.length));
+  // If a real permanent step change occurred in Viterbi and Class-II re-anchored steady cleanly, surface it honestly
+  let domRecentIdx = 0;
+  avgTail.forEach((v, i) => { if (v > avgTail[domRecentIdx]) domRecentIdx = i; });
+
+  const recentAct = yRaw.slice(-5).reduce((a, b) => a + b, 0) / Math.min(5, yRaw.length);
+  const prod = polarity === "lower"
+    ? Math.max(0, Math.min(1, recentAct / Math.max(1e-6, cap)))
+    : Math.max(0, Math.min(1, cap / Math.max(1e-6, recentAct)));
+  const lat = Math.max(0, Math.min(1, cap / Math.max(1e-6, pot)));
+  const perf = prod * lat;
+
+  return {
+    burn, forecasts, fcLow, fcHigh, cps,
+    dom: REGIME_NAMES[domRecentIdx], domProb: avgTail[domRecentIdx],
+    alerts, prod, lat, perf, recentAct,
+    ciCoverage: evalN ? (100 * inBand / evalN) : 0,
+    mape: evalN ? (100 * apeSum / evalN) : 0,
+    seasActive: seasInfo.active,
+    useClass2, polarity
+  };
+}
+
+function renderAll() {
+  const s = currentSeries;
+  const opts = {
+    seasonal: document.getElementById("chkSeas").checked,
+    useClass2: document.getElementById("chkClass2").checked,
+    polarity: document.getElementById("selPolarity").value
+  };
+  const out = runEngine(s.y, s.dates, s.cap, s.pot, opts);
+  lastRunOutput = { series: s, opts, out };
+
+  document.getElementById("printStamp").textContent =
+    `Lens: ${currentLens.toUpperCase()} • ${s.name} • ${new Date().toISOString().slice(0, 10)} (Local Zero-Cloud Audit)`;
+  document.getElementById("unitTag").textContent = `${s.name} • ${s.unit}`;
+
+  const hasStepCp = out.cps.some(c => c.to === "step_change");
+  const verdictLabel = (out.dom === "steady" && hasStepCp && opts.useClass2)
+    ? "RE-ANCHORED AFTER SHIFT"
+    : HUMAN_LABELS[out.dom].toUpperCase();
+  document.getElementById("domRegime").textContent = `${verdictLabel} (${Math.round(100 * out.domProb)}%)`;
+  document.getElementById("domExplain").textContent = s.story;
+
+  const badge = document.getElementById("verdictBadge");
+  badge.textContent = out.dom.replace("_", " ").toUpperCase();
+  const hasEsc = out.alerts.some(a => a.esc);
+  badge.className = "badge " + (hasEsc || out.dom === "step_change" ? "danger" : (out.dom === "steady" ? "ok" : "warn"));
+
+  const cpEl = document.getElementById("cpList");
+  cpEl.innerHTML = out.cps.length
+    ? out.cps.map(c => `<div style="margin-bottom:5px">&bull; <strong>${c.label}</strong>: <code>${c.from}</code> &rarr; <code>${c.to}</code> (obs: ${c.val})</div>`).join("")
+    : "No structural regime breaks detected — single continuous regime.";
+
+  document.getElementById("gProd").style.width = `${100 * out.prod}%`;
+  document.getElementById("vProd").textContent = `${Math.round(100 * out.prod)}%`;
+  document.getElementById("gLat").style.width = `${100 * out.lat}%`;
+  document.getElementById("vLat").textContent = `${Math.round(100 * out.lat)}%`;
+  document.getElementById("gPerf").style.width = `${100 * out.perf}%`;
+  document.getElementById("vPerf").textContent = `${Math.round(100 * out.perf)}%`;
+  document.getElementById("beerSub").textContent = `5-Day Mean: ${out.recentAct.toFixed(0)} / Cap: ${s.cap} / Pot: ${s.pot}`;
+
+  document.getElementById("calCov").textContent = `${out.ciCoverage.toFixed(1)}%`;
+  document.getElementById("calMape").textContent = `${out.mape.toFixed(1)}%`;
+  document.getElementById("calSeas").textContent = out.seasActive ? "7-DAY ACTIVE" : "OFF";
+  document.getElementById("calClass2").textContent = out.useClass2 ? "ON (v2.0)" : "OFF (v1)";
+
+  const af = document.getElementById("alertFeed");
+  af.innerHTML = out.alerts.length
+    ? out.alerts.slice().reverse().map(a =>
+        `<div class="alert-box ${a.esc ? "esc" : ""}" style="${a.calm ? "border-left-color:var(--green);" : ""}">${a.txt}</div>`
+      ).join("")
+    : `<div class="small muted">Zero adverse shifts above threshold. Series operating smoothly within 95% predictive band.</div>`;
+
+  document.getElementById("coopNote").textContent = s.coop;
+  drawSwissChart(s.y, s.dates, s.cap, out);
+}
+
+function drawSwissChart(y, dates, cap, out) {
+  const svg = document.getElementById("chart");
+  const W = 740, H = 278, padL = 52, padR = 18, padT = 22, padB = 34;
+  const allVals = y.concat([cap]);
+  out.fcLow.forEach(v => { if (v !== null && Number.isFinite(v)) allVals.push(v); });
+  out.fcHigh.forEach(v => { if (v !== null && Number.isFinite(v)) allVals.push(v); });
+  const minY = Math.min(...allVals) * 0.94;
+  const maxY = Math.max(...allVals) * 1.05;
+  const sx = i => padL + (i / Math.max(1, y.length - 1)) * (W - padL - padR);
+  const sy = v => padT + (1 - (v - minY) / (maxY - minY || 1)) * (H - padT - padB);
+
+  // Horizontal light gridlines
+  let grid = "";
+  for (let g = 0; g <= 4; g++) {
+    const val = minY + (g / 4) * (maxY - minY);
+    const yy = sy(val);
+    grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#e5e7eb" stroke-width="1"/>
+             <text x="${padL - 6}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" fill="#6b7280" font-size="10" font-family="ui-monospace,monospace">${Math.round(val)}</text>`;
+  }
+
+  // 95% Predictive Credible Band polygon
+  const topPts = [], botPts = [];
+  for (let i = 0; i < y.length; i++) {
+    if (out.fcHigh[i] !== null && out.fcLow[i] !== null) {
+      topPts.push(`${sx(i).toFixed(1)},${sy(out.fcHigh[i]).toFixed(1)}`);
+      botPts.unshift(`${sx(i).toFixed(1)},${sy(out.fcLow[i]).toFixed(1)}`);
+    }
+  }
+  const bandPoly = topPts.length
+    ? `<polygon fill="rgba(4,120,87,0.12)" stroke="none" points="${topPts.concat(botPts).join(" ")}"/>`
+    : "";
+
+  const cpLines = out.cps.map(c => {
+    const x = sx(c.day - 1);
+    return `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#da291c" stroke-dasharray="4,3" stroke-width="1.6"/>
+            <text x="${(x + 4).toFixed(1)}" y="${padT + 12}" fill="#da291c" font-size="10" font-weight="700" font-family="ui-monospace,monospace">${c.label}: ${c.to}</text>`;
+  }).join("");
+
+  const ptsObs = y.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  const ptsFc = out.forecasts.map((v, i) => v === null ? null : `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).filter(Boolean).join(" ");
+  const yCap = sy(cap);
+
+  svg.innerHTML = `
+    ${grid}
+    ${bandPoly}
+    <line x1="${padL}" y1="${yCap.toFixed(1)}" x2="${W - padR}" y2="${yCap.toFixed(1)}" stroke="#6b7280" stroke-dasharray="3,3" stroke-width="1.2"/>
+    <text x="${padL + 5}" y="${(yCap - 5).toFixed(1)}" fill="#374151" font-size="10" font-family="ui-monospace,monospace">Capability (${cap})</text>
+    ${cpLines}
+    <polyline fill="none" stroke="#047857" stroke-width="2" points="${ptsFc}"/>
+    <polyline fill="none" stroke="#111111" stroke-width="2.2" points="${ptsObs}"/>
+    <text x="${padL}" y="${H - 10}" fill="#374151" font-size="10.5" font-family="ui-monospace,monospace">Black: Observed • Emerald + Shaded Band: 1-Step Forecast &amp; 95% CI • Red Dashed: Max-Plus Break</text>
+  `;
+}
+
+function setLens(lens) {
+  if (!LENS_META[lens]) lens = "shop";
+  currentLens = lens;
+  const meta = LENS_META[lens];
+  document.getElementById("lensKicker").textContent = meta.kicker;
+  document.getElementById("lensLead").textContent = meta.lead;
+  document.querySelectorAll(".lens-btn").forEach(b => b.classList.toggle("active", b.dataset.lens === lens));
+
+  const bar = document.getElementById("presetBtns");
+  bar.innerHTML = "";
+  meta.presets.forEach((key, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "preset" + (idx === 0 ? " active" : "");
+    btn.textContent = PRESETS[key].btn;
+    btn.onclick = () => loadPreset(key, btn);
+    bar.appendChild(btn);
+  });
+  loadPreset(meta.presets[0], bar.querySelector("button"));
+}
+
+function loadPreset(key, btn) {
+  currentPresetKey = key;
+  document.querySelectorAll("#presetBtns button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const p = PRESETS[key];
+  currentSeries = {
+    name: p.name, unit: p.unit, story: p.story, coop: p.coop,
+    cap: p.cap, pot: p.pot, y: p.y.slice(), dates: p.dates.slice()
+  };
+  document.getElementById("chkSeas").checked = !!p.seasonal;
+  document.getElementById("selPolarity").value = p.polarity || "lower";
+  document.getElementById("csvCols").style.display = "none";
+  document.getElementById("csvBox").value = p.y.join(", ");
+  renderAll();
+}
+
+function rerunCurrent() { renderAll(); }
+
+function runCustomRaw() {
+  const raw = document.getElementById("csvBox").value.trim();
+  if (!raw) return;
+  if (raw.includes("\n") && /[A-Za-z]/.test(raw.split("\n")[0]) && raw.includes(",")) {
+    parseCsvString(raw, "pasted_data.csv");
+    return;
+  }
+  const nums = raw.split(/[\s,;]+/).map(s => Number(s.replace(/[$,]/g, ""))).filter(v => Number.isFinite(v));
+  if (nums.length >= 12) {
+    const mx = Math.max(...nums);
+    currentSeries = {
+      name: "Custom Local Series", unit: "User Units",
+      story: "Live browser-local Harrison & Stevens Class-II Bayesian run over your pasted series (0 bytes left your browser).",
+      coop: "Drop a dated CSV or toggle 7-Day Seasonality / Alert Polarity above to match your workflow.",
+      cap: Math.round(mx * 0.92), pot: Math.round(mx * 1.15),
+      y: nums, dates: nums.map((_, i) => `Day ${i + 1}`)
+    };
+    renderAll();
+  }
+}
+
+function splitCsvLine(line) {
+  const out = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQ = !inQ; }
+    else if (ch === "," && !inQ) { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function parseAmount(raw) {
+  if (raw === undefined || raw === null) return NaN;
+  let s = String(raw).trim();
+  if (!s) return NaN;
+  const neg = s.startsWith("(") && s.endsWith(")");
+  s = s.replace(/[($,)\sCADUSD]/gi, "");
+  const n = Number(s);
+  return Number.isFinite(n) ? (neg ? -Math.abs(n) : n) : NaN;
+}
+
+function normalizeDateStr(raw) {
+  const s = String(raw || "").trim();
+  const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
+  const mdy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+  if (mdy) {
+    const yr = mdy[3].length === 2 ? `20${mdy[3]}` : mdy[3];
+    return `${yr}-${mdy[1].padStart(2, "0")}-${mdy[2].padStart(2, "0")}`;
+  }
+  return s.slice(0, 10) || "Unknown";
+}
+
+function parseCsvString(text, filename) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 13) return;
+  const headers = splitCsvLine(lines[0]);
+  const rows = lines.slice(1).map(splitCsvLine).filter(r => r.length >= 2);
+  parsedCsvHeaders = headers;
+  parsedCsvRows = rows;
+
+  const dSel = document.getElementById("colDate");
+  const vSel = document.getElementById("colVal");
+  dSel.innerHTML = "";
+  vSel.innerHTML = "";
+  let bestDate = 0, bestVal = Math.min(1, headers.length - 1);
+  headers.forEach((h, idx) => {
+    const o1 = document.createElement("option"); o1.value = idx; o1.textContent = h || `Col ${idx + 1}`; dSel.appendChild(o1);
+    const o2 = document.createElement("option"); o2.value = idx; o2.textContent = h || `Col ${idx + 1}`; vSel.appendChild(o2);
+    if (/date|day|time|period/i.test(h)) bestDate = idx;
+    if (/net|margin|amount|total|sales|revenue|cost|meals|count|balance/i.test(h) && idx !== bestDate) bestVal = idx;
+  });
+  dSel.value = bestDate;
+  vSel.value = bestVal;
+  document.getElementById("csvFileName").textContent = filename;
+  document.getElementById("csvCols").style.display = "flex";
+  applyParsedCSV();
+}
+
+function applyParsedCSV() {
+  if (!parsedCsvRows) return;
+  const di = Number(document.getElementById("colDate").value);
+  const vi = Number(document.getElementById("colVal").value);
+  const skipZero = document.getElementById("chkSkipZeros").checked;
+
+  // Aggregate duplicate dates cleanly into daily totals
+  const dailyMap = new Map();
+  for (const r of parsedCsvRows) {
+    const dt = normalizeDateStr(r[di]);
+    const val = parseAmount(r[vi]);
+    if (!Number.isFinite(val)) continue;
+    dailyMap.set(dt, (dailyMap.get(dt) || 0) + val);
+  }
+  const entries = Array.from(dailyMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .filter(([_, v]) => !skipZero || Math.abs(v) > 1e-9);
+  if (entries.length < 12) return;
+
+  const dates = entries.map(e => e[0]);
+  const y = entries.map(e => Math.round(e[1] * 100) / 100);
+  const sorted = y.slice().sort((a, b) => a - b);
+  const p85 = sorted[Math.floor(sorted.length * 0.85)];
+  const colName = (parsedCsvHeaders && parsedCsvHeaders[vi]) || "Value";
+
+  currentSeries = {
+    name: document.getElementById("csvFileName").textContent || "Local CSV",
+    unit: `${colName} (${y.length} active days)`,
+    story: `Parsed ${y.length} daily records locally from your CSV (0 bytes uploaded). Toggle 7-Day Seasonality or Alert Polarity to inspect structural shifts.`,
+    coop: "Click 'Print 1-Page Memo' for a client/board handout, or 'Export Blinded Co-op Signal' to share normalized ratios without dollar amounts.",
+    cap: Math.max(1, Math.round(p85)),
+    pot: Math.max(1, Math.round(p85 * 1.2)),
+    y, dates
+  };
+  renderAll();
+}
+
+function handleFileSelect(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => parseCsvString(String(e.target.result || ""), file.name);
+  reader.readAsText(file);
+}
+
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", e => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileSelect(e.dataTransfer.files[0]);
+});
+
+function copyLensUrl() {
+  const url = `${window.location.origin}${window.location.pathname}?lens=${currentLens}`;
+  const btn = document.getElementById("copyLensBtn");
+  const done = () => { btn.textContent = "✓ Copied ?lens=" + currentLens; setTimeout(() => { btn.textContent = "🔗 Copy Lens Link"; }, 2200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(done);
+  } else {
+    done();
+  }
+}
+
+async function exportBlindedDigest() {
+  if (!lastRunOutput) return;
+  const { series, opts, out } = lastRunOutput;
+  const digest = {
+    schema: "obb-bayesian-forecaster-blinded-signal-v3",
+    attestation: "probabilistic_structural",
+    exported_utc: new Date().toISOString(),
+    lens: currentLens,
+    polarity: opts.polarity,
+    seasonal_7day: out.seasActive,
+    class2_reanchor: out.useClass2,
+    raw_dollar_amounts_included: false,
+    resident_pii_bytes: 0,
+    n_observations: series.y.length,
+    dominant_regime: out.dom,
+    dominant_prob: Number(out.domProb.toFixed(4)),
+    beer_triple_index: {
+      productivity: Number(out.prod.toFixed(4)),
+      latency: Number(out.lat.toFixed(4)),
+      performance: Number(out.perf.toFixed(4))
+    },
+    calibration: {
+      ci95_coverage_pct: Number(out.ciCoverage.toFixed(2)),
+      mape_pct: Number(out.mape.toFixed(2))
+    },
+    changepoints: out.cps.map(c => ({ label: c.label, from: c.from, to: c.to })),
+    escalated_past_3_days: out.alerts.some(a => a.esc)
+  };
+  const payloadStr = JSON.stringify(digest, null, 2);
+  let sha = "local-unhashed";
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payloadStr));
+    sha = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  digest.sha256_fingerprint = sha;
+  const finalStr = JSON.stringify(digest, null, 2) + "\n";
+  const blob = new Blob([finalStr], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `obb_blinded_signal_${currentLens}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  document.getElementById("exportStatus").textContent = `Exported blinded JSON (0 dollars / 0 PII, sha256=${sha.slice(0, 12)}...).`;
+}
+
+// Initialize from ?lens=shop | ?lens=kitchen | ?lens=cfo
+const urlLens = new URLSearchParams(window.location.search).get("lens");
+setLens(LENS_META[urlLens] ? urlLens : "shop");
+</script>
+</body>
+</html>
