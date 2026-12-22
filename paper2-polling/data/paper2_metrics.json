@@ -1,0 +1,2095 @@
+{
+  "attestation": "probabilistic_structural",
+  "part_a_adaptive_tomography": {
+    "candidate_half_lives_days": [
+      45.0,
+      90.0,
+      120.0,
+      180.0,
+      270.0,
+      365.0,
+      730.0,
+      null
+    ],
+    "grand_aggregate_blind_2026": {
+      "frozen_0shot": {
+        "bias_days": -2.38,
+        "cov80_pct": 94.1,
+        "mae_days": 12.26,
+        "n": 152,
+        "rmse_days": 17.84
+      },
+      "full_forgetting_180d": {
+        "bias_days": 5.12,
+        "cov80_pct": 97.4,
+        "mae_days": 17.82,
+        "n": 152,
+        "rmse_days": 31.62
+      },
+      "intercept_adaptive": {
+        "bias_days": -2.06,
+        "cov80_pct": 96.7,
+        "mae_days": 12.94,
+        "n": 152,
+        "rmse_days": 18.99
+      },
+      "naive_r1": {
+        "bias_days": 1.76,
+        "cov80_pct": 66.4,
+        "mae_days": 13.04,
+        "n": 152,
+        "rmse_days": 21.67
+      },
+      "stated_sla": {
+        "bias_days": -1.28,
+        "cov80_pct": 0.0,
+        "mae_days": 26.21,
+        "n": 152,
+        "rmse_days": 29.57
+      }
+    },
+    "provinces": [
+      {
+        "aggregate_blind_2026": {
+          "frozen_0shot": {
+            "bias_days": -2.22,
+            "cov80_pct": 93.7,
+            "mae_days": 15.59,
+            "n": 79,
+            "rmse_days": 21.56
+          },
+          "full_forgetting_180d": {
+            "bias_days": 10.33,
+            "cov80_pct": 98.7,
+            "mae_days": 24.87,
+            "n": 79,
+            "rmse_days": 41.14
+          },
+          "intercept_adaptive": {
+            "bias_days": -1.8,
+            "cov80_pct": 97.5,
+            "mae_days": 16.64,
+            "n": 79,
+            "rmse_days": 23.17
+          },
+          "naive_r1": {
+            "bias_days": 3.7,
+            "cov80_pct": 54.4,
+            "mae_days": 18.8,
+            "n": 79,
+            "rmse_days": 28.23
+          },
+          "stated_sla": {
+            "bias_days": -4.07,
+            "cov80_pct": 0.0,
+            "mae_days": 23.58,
+            "n": 79,
+            "rmse_days": 27.36
+          }
+        },
+        "aggregate_mean_ablation": {
+          "frozen_0shot_mean": {
+            "bias_days": 3.77,
+            "cov80_pct": 93.7,
+            "mae_days": 15.73,
+            "n": 79,
+            "rmse_days": 22.12
+          },
+          "intercept_adaptive_mean": {
+            "bias_days": 6.64,
+            "cov80_pct": 97.5,
+            "mae_days": 17.07,
+            "n": 79,
+            "rmse_days": 24.69
+          }
+        },
+        "date_range": [
+          "2023-07-13",
+          "2026-12-11"
+        ],
+        "n_distinct_updates": 90,
+        "n_train_updates": 58,
+        "province": "Manitoba Student Aid (MB)",
+        "province_code": "MB",
+        "queues": [
+          {
+            "field": "req",
+            "mean_alpha_hat_2026": 0.908,
+            "mean_realized_wait_days": 71.5,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -5.47,
+                "cov80_pct": 96.3,
+                "mae_days": 18.94,
+                "n": 27,
+                "rmse_days": 23.14
+              },
+              "full_forgetting_180d": {
+                "bias_days": 22.97,
+                "cov80_pct": 96.3,
+                "mae_days": 35.86,
+                "n": 27,
+                "rmse_days": 57.44
+              },
+              "intercept_adaptive": {
+                "bias_days": -5.05,
+                "cov80_pct": 96.3,
+                "mae_days": 20.02,
+                "n": 27,
+                "rmse_days": 25.53
+              },
+              "naive_r1": {
+                "bias_days": 6.02,
+                "cov80_pct": 74.1,
+                "mae_days": 24.46,
+                "n": 27,
+                "rmse_days": 36.02
+              },
+              "stated_sla": {
+                "bias_days": -29.53,
+                "cov80_pct": 0.0,
+                "mae_days": 29.74,
+                "n": 27,
+                "rmse_days": 33.14
+              }
+            },
+            "n_blind_2026": 27,
+            "n_train_slices": 50,
+            "phi_train_days": 14.57,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 1.58,
+                "cov80_pct": 96.3,
+                "mae_days": 17.16,
+                "n": 27,
+                "rmse_days": 22.7
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 6.62,
+                "cov80_pct": 96.3,
+                "mae_days": 18.44,
+                "n": 27,
+                "rmse_days": 26.23
+              }
+            },
+            "queue": "Required Documents",
+            "selected_half_life_days": null,
+            "stated_sla_days": 42.0,
+            "time_cons_train": 1.0001,
+            "train_cv_deviance": {
+              "120": 37.7101,
+              "180": 37.3974,
+              "270": 37.1807,
+              "365": 37.0812,
+              "45": 38.6212,
+              "730": 36.9762,
+              "90": 37.9635,
+              "inf": 36.935
+            },
+            "train_cv_slices": 34
+          },
+          {
+            "field": "reas",
+            "mean_alpha_hat_2026": 0.9719,
+            "mean_realized_wait_days": 46.2,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -0.54,
+                "cov80_pct": 83.3,
+                "mae_days": 20.91,
+                "n": 24,
+                "rmse_days": 28.25
+              },
+              "full_forgetting_180d": {
+                "bias_days": 8.06,
+                "cov80_pct": 100.0,
+                "mae_days": 30.53,
+                "n": 24,
+                "rmse_days": 41.19
+              },
+              "intercept_adaptive": {
+                "bias_days": -0.02,
+                "cov80_pct": 95.8,
+                "mae_days": 22.66,
+                "n": 24,
+                "rmse_days": 29.94
+              },
+              "naive_r1": {
+                "bias_days": 5.53,
+                "cov80_pct": 50.0,
+                "mae_days": 24.18,
+                "n": 24,
+                "rmse_days": 31.75
+              },
+              "stated_sla": {
+                "bias_days": -4.17,
+                "cov80_pct": 0.0,
+                "mae_days": 20.18,
+                "n": 24,
+                "rmse_days": 23.92
+              }
+            },
+            "n_blind_2026": 24,
+            "n_train_slices": 47,
+            "phi_train_days": 14.21,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 5.55,
+                "cov80_pct": 83.3,
+                "mae_days": 22.17,
+                "n": 24,
+                "rmse_days": 29.31
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 9.54,
+                "cov80_pct": 95.8,
+                "mae_days": 24.97,
+                "n": 24,
+                "rmse_days": 32.51
+              }
+            },
+            "queue": "Reassessments",
+            "selected_half_life_days": 730.0,
+            "stated_sla_days": 42.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 60.1462,
+              "180": 59.456,
+              "270": 59.14,
+              "365": 59.0489,
+              "45": 63.7695,
+              "730": 59.0277,
+              "90": 60.9299,
+              "inf": 59.1465
+            },
+            "train_cv_slices": 32
+          },
+          {
+            "field": "pt",
+            "mean_alpha_hat_2026": 0.9725,
+            "mean_realized_wait_days": 21.4,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -0.53,
+                "cov80_pct": 100.0,
+                "mae_days": 7.81,
+                "n": 28,
+                "rmse_days": 10.56
+              },
+              "full_forgetting_180d": {
+                "bias_days": 0.11,
+                "cov80_pct": 100.0,
+                "mae_days": 9.42,
+                "n": 28,
+                "rmse_days": 11.86
+              },
+              "intercept_adaptive": {
+                "bias_days": -0.19,
+                "cov80_pct": 100.0,
+                "mae_days": 8.23,
+                "n": 28,
+                "rmse_days": 10.83
+              },
+              "naive_r1": {
+                "bias_days": -0.12,
+                "cov80_pct": 39.3,
+                "mae_days": 8.74,
+                "n": 28,
+                "rmse_days": 11.56
+              },
+              "stated_sla": {
+                "bias_days": 20.56,
+                "cov80_pct": 0.0,
+                "mae_days": 20.56,
+                "n": 28,
+                "rmse_days": 23.7
+              }
+            },
+            "n_blind_2026": 28,
+            "n_train_slices": 52,
+            "phi_train_days": 14.07,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 4.35,
+                "cov80_pct": 100.0,
+                "mae_days": 8.82,
+                "n": 28,
+                "rmse_days": 12.14
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 4.18,
+                "cov80_pct": 100.0,
+                "mae_days": 8.98,
+                "n": 28,
+                "rmse_days": 12.27
+              }
+            },
+            "queue": "Part-Time Paper",
+            "selected_half_life_days": null,
+            "stated_sla_days": 42.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 35.463,
+              "180": 34.9339,
+              "270": 34.6101,
+              "365": 34.4578,
+              "45": 38.1345,
+              "730": 34.2671,
+              "90": 36.0082,
+              "inf": 34.1123
+            },
+            "train_cv_slices": 35
+          }
+        ]
+      },
+      {
+        "aggregate_blind_2026": {
+          "frozen_0shot": {
+            "bias_days": -3.64,
+            "cov80_pct": 95.1,
+            "mae_days": 13.37,
+            "n": 41,
+            "rmse_days": 16.53
+          },
+          "full_forgetting_180d": {
+            "bias_days": -0.17,
+            "cov80_pct": 95.1,
+            "mae_days": 16.0,
+            "n": 41,
+            "rmse_days": 20.74
+          },
+          "intercept_adaptive": {
+            "bias_days": -3.3,
+            "cov80_pct": 95.1,
+            "mae_days": 13.75,
+            "n": 41,
+            "rmse_days": 17.04
+          },
+          "naive_r1": {
+            "bias_days": -0.62,
+            "cov80_pct": 65.9,
+            "mae_days": 10.96,
+            "n": 41,
+            "rmse_days": 14.11
+          },
+          "stated_sla": {
+            "bias_days": -24.01,
+            "cov80_pct": 0.0,
+            "mae_days": 24.61,
+            "n": 41,
+            "rmse_days": 28.66
+          }
+        },
+        "aggregate_mean_ablation": {
+          "frozen_0shot_mean": {
+            "bias_days": 2.78,
+            "cov80_pct": 95.1,
+            "mae_days": 13.59,
+            "n": 41,
+            "rmse_days": 16.82
+          },
+          "intercept_adaptive_mean": {
+            "bias_days": 3.06,
+            "cov80_pct": 95.1,
+            "mae_days": 13.89,
+            "n": 41,
+            "rmse_days": 17.39
+          }
+        },
+        "date_range": [
+          "2023-01-03",
+          "2026-11-12"
+        ],
+        "n_distinct_updates": 75,
+        "n_train_updates": 63,
+        "province": "StudentAid BC (BC)",
+        "province_code": "BC",
+        "queues": [
+          {
+            "field": "bc_general",
+            "mean_alpha_hat_2026": 0.9617,
+            "mean_realized_wait_days": 59.9,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -6.2,
+                "cov80_pct": 100.0,
+                "mae_days": 16.92,
+                "n": 9,
+                "rmse_days": 20.94
+              },
+              "full_forgetting_180d": {
+                "bias_days": 0.56,
+                "cov80_pct": 100.0,
+                "mae_days": 20.77,
+                "n": 9,
+                "rmse_days": 27.35
+              },
+              "intercept_adaptive": {
+                "bias_days": -6.23,
+                "cov80_pct": 100.0,
+                "mae_days": 17.05,
+                "n": 9,
+                "rmse_days": 21.55
+              },
+              "naive_r1": {
+                "bias_days": -2.68,
+                "cov80_pct": 88.9,
+                "mae_days": 11.63,
+                "n": 9,
+                "rmse_days": 14.97
+              },
+              "stated_sla": {
+                "bias_days": -45.9,
+                "cov80_pct": 0.0,
+                "mae_days": 45.9,
+                "n": 9,
+                "rmse_days": 46.52
+              }
+            },
+            "n_blind_2026": 9,
+            "n_train_slices": 58,
+            "phi_train_days": 22.11,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 2.93,
+                "cov80_pct": 100.0,
+                "mae_days": 18.12,
+                "n": 9,
+                "rmse_days": 20.76
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 3.07,
+                "cov80_pct": 100.0,
+                "mae_days": 17.66,
+                "n": 9,
+                "rmse_days": 21.13
+              }
+            },
+            "queue": "All Incoming Requests",
+            "selected_half_life_days": null,
+            "stated_sla_days": 14.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 35.2471,
+              "180": 34.707,
+              "270": 34.394,
+              "365": 34.2586,
+              "45": 38.1842,
+              "730": 34.1116,
+              "90": 35.817,
+              "inf": 34.0288
+            },
+            "train_cv_slices": 39
+          },
+          {
+            "field": "bc_appeals",
+            "mean_alpha_hat_2026": 0.9985,
+            "mean_realized_wait_days": 41.0,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -7.13,
+                "cov80_pct": 100.0,
+                "mae_days": 14.45,
+                "n": 10,
+                "rmse_days": 16.37
+              },
+              "full_forgetting_180d": {
+                "bias_days": -2.83,
+                "cov80_pct": 100.0,
+                "mae_days": 17.37,
+                "n": 10,
+                "rmse_days": 21.4
+              },
+              "intercept_adaptive": {
+                "bias_days": -6.8,
+                "cov80_pct": 100.0,
+                "mae_days": 15.34,
+                "n": 10,
+                "rmse_days": 17.43
+              },
+              "naive_r1": {
+                "bias_days": -4.88,
+                "cov80_pct": 70.0,
+                "mae_days": 11.63,
+                "n": 10,
+                "rmse_days": 14.02
+              },
+              "stated_sla": {
+                "bias_days": -26.98,
+                "cov80_pct": 0.0,
+                "mae_days": 26.98,
+                "n": 10,
+                "rmse_days": 28.04
+              }
+            },
+            "n_blind_2026": 10,
+            "n_train_slices": 60,
+            "phi_train_days": 12.61,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": -2.08,
+                "cov80_pct": 100.0,
+                "mae_days": 13.64,
+                "n": 10,
+                "rmse_days": 15.22
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": -1.62,
+                "cov80_pct": 100.0,
+                "mae_days": 14.57,
+                "n": 10,
+                "rmse_days": 16.39
+              }
+            },
+            "queue": "Appeals",
+            "selected_half_life_days": null,
+            "stated_sla_days": 14.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 40.7829,
+              "180": 39.8853,
+              "270": 39.3329,
+              "365": 39.0747,
+              "45": 45.1731,
+              "730": 38.7577,
+              "90": 41.696,
+              "inf": 38.5108
+            },
+            "train_cv_slices": 40
+          },
+          {
+            "field": "bc_inst_desig",
+            "mean_alpha_hat_2026": 0.9989,
+            "mean_realized_wait_days": 31.9,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -1.16,
+                "cov80_pct": 100.0,
+                "mae_days": 12.91,
+                "n": 11,
+                "rmse_days": 15.76
+              },
+              "full_forgetting_180d": {
+                "bias_days": -0.47,
+                "cov80_pct": 100.0,
+                "mae_days": 15.76,
+                "n": 11,
+                "rmse_days": 19.32
+              },
+              "intercept_adaptive": {
+                "bias_days": -0.74,
+                "cov80_pct": 100.0,
+                "mae_days": 13.07,
+                "n": 11,
+                "rmse_days": 15.73
+              },
+              "naive_r1": {
+                "bias_days": 4.4,
+                "cov80_pct": 45.5,
+                "mae_days": 12.0,
+                "n": 11,
+                "rmse_days": 16.12
+              },
+              "stated_sla": {
+                "bias_days": -17.88,
+                "cov80_pct": 0.0,
+                "mae_days": 17.88,
+                "n": 11,
+                "rmse_days": 19.96
+              }
+            },
+            "n_blind_2026": 11,
+            "n_train_slices": 58,
+            "phi_train_days": 24.24,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 7.79,
+                "cov80_pct": 100.0,
+                "mae_days": 13.06,
+                "n": 11,
+                "rmse_days": 17.69
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 7.82,
+                "cov80_pct": 100.0,
+                "mae_days": 13.76,
+                "n": 11,
+                "rmse_days": 18.18
+              }
+            },
+            "queue": "Institution Designations",
+            "selected_half_life_days": null,
+            "stated_sla_days": 14.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 88.9935,
+              "180": 87.1997,
+              "270": 86.0954,
+              "365": 85.5708,
+              "45": 98.2664,
+              "730": 84.9057,
+              "90": 90.8486,
+              "inf": 84.3528
+            },
+            "train_cv_slices": 39
+          },
+          {
+            "field": "bc_disability",
+            "mean_alpha_hat_2026": 0.9982,
+            "mean_realized_wait_days": 23.5,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -0.87,
+                "cov80_pct": 81.8,
+                "mae_days": 9.95,
+                "n": 11,
+                "rmse_days": 12.94
+              },
+              "full_forgetting_180d": {
+                "bias_days": 1.96,
+                "cov80_pct": 81.8,
+                "mae_days": 11.11,
+                "n": 11,
+                "rmse_days": 14.2
+              },
+              "intercept_adaptive": {
+                "bias_days": -0.28,
+                "cov80_pct": 81.8,
+                "mae_days": 10.27,
+                "n": 11,
+                "rmse_days": 13.35
+              },
+              "naive_r1": {
+                "bias_days": -0.08,
+                "cov80_pct": 63.6,
+                "mae_days": 8.75,
+                "n": 11,
+                "rmse_days": 10.97
+              },
+              "stated_sla": {
+                "bias_days": -9.54,
+                "cov80_pct": 0.0,
+                "mae_days": 11.79,
+                "n": 11,
+                "rmse_days": 13.31
+              }
+            },
+            "n_blind_2026": 11,
+            "n_train_slices": 59,
+            "phi_train_days": 7.87,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 2.05,
+                "cov80_pct": 81.8,
+                "mae_days": 10.37,
+                "n": 11,
+                "rmse_days": 13.36
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 2.56,
+                "cov80_pct": 81.8,
+                "mae_days": 10.34,
+                "n": 11,
+                "rmse_days": 13.68
+              }
+            },
+            "queue": "Disability Service Requests",
+            "selected_half_life_days": null,
+            "stated_sla_days": 14.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 36.7211,
+              "180": 36.2764,
+              "270": 35.976,
+              "365": 35.8222,
+              "45": 38.8936,
+              "730": 35.6136,
+              "90": 37.1535,
+              "inf": 35.4261
+            },
+            "train_cv_slices": 40
+          }
+        ]
+      },
+      {
+        "aggregate_blind_2026": {
+          "frozen_0shot": {
+            "bias_days": -1.14,
+            "cov80_pct": 93.8,
+            "mae_days": 2.63,
+            "n": 32,
+            "rmse_days": 3.7
+          },
+          "full_forgetting_180d": {
+            "bias_days": -0.97,
+            "cov80_pct": 96.9,
+            "mae_days": 2.76,
+            "n": 32,
+            "rmse_days": 4.35
+          },
+          "intercept_adaptive": {
+            "bias_days": -1.11,
+            "cov80_pct": 96.9,
+            "mae_days": 2.76,
+            "n": 32,
+            "rmse_days": 3.98
+          },
+          "naive_r1": {
+            "bias_days": 0.01,
+            "cov80_pct": 96.9,
+            "mae_days": 1.47,
+            "n": 32,
+            "rmse_days": 2.55
+          },
+          "stated_sla": {
+            "bias_days": 34.73,
+            "cov80_pct": 0.0,
+            "mae_days": 34.73,
+            "n": 32,
+            "rmse_days": 35.42
+          }
+        },
+        "aggregate_mean_ablation": {
+          "frozen_0shot_mean": {
+            "bias_days": 0.13,
+            "cov80_pct": 93.8,
+            "mae_days": 2.11,
+            "n": 32,
+            "rmse_days": 3.52
+          },
+          "intercept_adaptive_mean": {
+            "bias_days": 0.19,
+            "cov80_pct": 96.9,
+            "mae_days": 2.28,
+            "n": 32,
+            "rmse_days": 3.81
+          }
+        },
+        "date_range": [
+          "2023-01-05",
+          "2026-12-09"
+        ],
+        "n_distinct_updates": 43,
+        "n_train_updates": 34,
+        "province": "Alberta Student Aid (AB)",
+        "province_code": "AB",
+        "queues": [
+          {
+            "field": "ab_fulltime",
+            "mean_alpha_hat_2026": 0.9504,
+            "mean_realized_wait_days": 6.1,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -1.97,
+                "cov80_pct": 100.0,
+                "mae_days": 1.97,
+                "n": 8,
+                "rmse_days": 2.16
+              },
+              "full_forgetting_180d": {
+                "bias_days": -1.65,
+                "cov80_pct": 100.0,
+                "mae_days": 1.65,
+                "n": 8,
+                "rmse_days": 1.77
+              },
+              "intercept_adaptive": {
+                "bias_days": -1.92,
+                "cov80_pct": 100.0,
+                "mae_days": 1.92,
+                "n": 8,
+                "rmse_days": 2.13
+              },
+              "naive_r1": {
+                "bias_days": 0.19,
+                "cov80_pct": 100.0,
+                "mae_days": 0.47,
+                "n": 8,
+                "rmse_days": 0.6
+              },
+              "stated_sla": {
+                "bias_days": 38.94,
+                "cov80_pct": 0.0,
+                "mae_days": 38.94,
+                "n": 8,
+                "rmse_days": 38.99
+              }
+            },
+            "n_blind_2026": 8,
+            "n_train_slices": 33,
+            "phi_train_days": 9.91,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 0.43,
+                "cov80_pct": 100.0,
+                "mae_days": 0.81,
+                "n": 8,
+                "rmse_days": 1.21
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 0.34,
+                "cov80_pct": 100.0,
+                "mae_days": 0.85,
+                "n": 8,
+                "rmse_days": 1.16
+              }
+            },
+            "queue": "Full-Time Applications",
+            "selected_half_life_days": null,
+            "stated_sla_days": 45.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 37.0596,
+              "180": 36.1323,
+              "270": 35.5599,
+              "365": 35.2884,
+              "45": 41.3666,
+              "730": 34.9443,
+              "90": 38.0024,
+              "inf": 34.6567
+            },
+            "train_cv_slices": 22
+          },
+          {
+            "field": "ab_parttime",
+            "mean_alpha_hat_2026": 0.9563,
+            "mean_realized_wait_days": 5.3,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -1.21,
+                "cov80_pct": 100.0,
+                "mae_days": 1.23,
+                "n": 8,
+                "rmse_days": 1.45
+              },
+              "full_forgetting_180d": {
+                "bias_days": -0.87,
+                "cov80_pct": 100.0,
+                "mae_days": 0.94,
+                "n": 8,
+                "rmse_days": 1.18
+              },
+              "intercept_adaptive": {
+                "bias_days": -1.14,
+                "cov80_pct": 100.0,
+                "mae_days": 1.17,
+                "n": 8,
+                "rmse_days": 1.38
+              },
+              "naive_r1": {
+                "bias_days": -0.19,
+                "cov80_pct": 100.0,
+                "mae_days": 0.36,
+                "n": 8,
+                "rmse_days": 0.57
+              },
+              "stated_sla": {
+                "bias_days": 39.69,
+                "cov80_pct": 0.0,
+                "mae_days": 39.69,
+                "n": 8,
+                "rmse_days": 39.72
+              }
+            },
+            "n_blind_2026": 8,
+            "n_train_slices": 32,
+            "phi_train_days": 3.33,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": -0.1,
+                "cov80_pct": 100.0,
+                "mae_days": 0.7,
+                "n": 8,
+                "rmse_days": 0.87
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": -0.12,
+                "cov80_pct": 100.0,
+                "mae_days": 0.62,
+                "n": 8,
+                "rmse_days": 0.8
+              }
+            },
+            "queue": "Part-Time Applications",
+            "selected_half_life_days": null,
+            "stated_sla_days": 45.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 65.1517,
+              "180": 63.6384,
+              "270": 62.7049,
+              "365": 62.2648,
+              "45": 72.1515,
+              "730": 61.7125,
+              "90": 66.6825,
+              "inf": 61.2573
+            },
+            "train_cv_slices": 22
+          },
+          {
+            "field": "ab_review",
+            "mean_alpha_hat_2026": 0.9245,
+            "mean_realized_wait_days": 8.9,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -0.77,
+                "cov80_pct": 100.0,
+                "mae_days": 1.94,
+                "n": 8,
+                "rmse_days": 2.3
+              },
+              "full_forgetting_180d": {
+                "bias_days": -0.37,
+                "cov80_pct": 100.0,
+                "mae_days": 1.5,
+                "n": 8,
+                "rmse_days": 2.2
+              },
+              "intercept_adaptive": {
+                "bias_days": -0.67,
+                "cov80_pct": 100.0,
+                "mae_days": 1.91,
+                "n": 8,
+                "rmse_days": 2.3
+              },
+              "naive_r1": {
+                "bias_days": -0.43,
+                "cov80_pct": 100.0,
+                "mae_days": 1.21,
+                "n": 8,
+                "rmse_days": 1.85
+              },
+              "stated_sla": {
+                "bias_days": 36.07,
+                "cov80_pct": 0.0,
+                "mae_days": 36.07,
+                "n": 8,
+                "rmse_days": 36.36
+              }
+            },
+            "n_blind_2026": 8,
+            "n_train_slices": 33,
+            "phi_train_days": 2.28,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 0.02,
+                "cov80_pct": 100.0,
+                "mae_days": 1.37,
+                "n": 8,
+                "rmse_days": 2.2
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 0.16,
+                "cov80_pct": 100.0,
+                "mae_days": 1.35,
+                "n": 8,
+                "rmse_days": 2.24
+              }
+            },
+            "queue": "Request for Review",
+            "selected_half_life_days": null,
+            "stated_sla_days": 45.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 28.8893,
+              "180": 28.8094,
+              "270": 28.7273,
+              "365": 28.6686,
+              "45": 29.1951,
+              "730": 28.566,
+              "90": 28.9471,
+              "inf": 28.4618
+            },
+            "train_cv_slices": 22
+          },
+          {
+            "field": "ab_rfr_s4",
+            "mean_alpha_hat_2026": 0.9619,
+            "mean_realized_wait_days": 20.8,
+            "models": {
+              "frozen_0shot": {
+                "bias_days": -0.62,
+                "cov80_pct": 75.0,
+                "mae_days": 5.38,
+                "n": 8,
+                "rmse_days": 6.53
+              },
+              "full_forgetting_180d": {
+                "bias_days": -0.98,
+                "cov80_pct": 87.5,
+                "mae_days": 6.95,
+                "n": 8,
+                "rmse_days": 8.14
+              },
+              "intercept_adaptive": {
+                "bias_days": -0.7,
+                "cov80_pct": 87.5,
+                "mae_days": 6.04,
+                "n": 8,
+                "rmse_days": 7.19
+              },
+              "naive_r1": {
+                "bias_days": 0.49,
+                "cov80_pct": 87.5,
+                "mae_days": 3.83,
+                "n": 8,
+                "rmse_days": 4.68
+              },
+              "stated_sla": {
+                "bias_days": 24.24,
+                "cov80_pct": 0.0,
+                "mae_days": 24.24,
+                "n": 8,
+                "rmse_days": 24.47
+              }
+            },
+            "n_blind_2026": 8,
+            "n_train_slices": 30,
+            "phi_train_days": 2.03,
+            "posterior_mean_ablation": {
+              "frozen_0shot_mean": {
+                "bias_days": 0.18,
+                "cov80_pct": 75.0,
+                "mae_days": 5.57,
+                "n": 8,
+                "rmse_days": 6.52
+              },
+              "intercept_adaptive_mean": {
+                "bias_days": 0.36,
+                "cov80_pct": 87.5,
+                "mae_days": 6.3,
+                "n": 8,
+                "rmse_days": 7.16
+              }
+            },
+            "queue": "RFR Schedule 4",
+            "selected_half_life_days": null,
+            "stated_sla_days": 45.0,
+            "time_cons_train": 1.0,
+            "train_cv_deviance": {
+              "120": 45.7395,
+              "180": 44.8735,
+              "270": 44.2718,
+              "365": 43.9586,
+              "45": 48.5429,
+              "730": 43.5171,
+              "90": 46.5082,
+              "inf": 43.0789
+            },
+            "train_cv_slices": 20
+          }
+        ]
+      }
+    ],
+    "split_date": "2026-01-01",
+    "synthetic_regime_shift_ablation": {
+      "alpha_post": 1.25,
+      "alpha_pre": 0.85,
+      "models": {
+        "frozen_0shot": {
+          "bias_days": -49.39,
+          "cov80_pct": 32.4,
+          "mae_days": 49.39,
+          "n": 37,
+          "rmse_days": 57.84
+        },
+        "full_forgetting_180d": {
+          "bias_days": -25.61,
+          "cov80_pct": 100.0,
+          "mae_days": 25.96,
+          "n": 37,
+          "rmse_days": 30.91
+        },
+        "intercept_adaptive_90d": {
+          "bias_days": -13.71,
+          "cov80_pct": 97.3,
+          "mae_days": 21.36,
+          "n": 37,
+          "rmse_days": 26.03
+        },
+        "naive_r1": {
+          "bias_days": -45.11,
+          "cov80_pct": 51.4,
+          "mae_days": 53.79,
+          "n": 37,
+          "rmse_days": 66.32
+        }
+      },
+      "n_post_shift_cohorts": 37,
+      "seed": 2026,
+      "shift_factor": 1.4706
+    }
+  },
+  "part_b_polling_batching_des": {
+    "empirical_provincial_phi_bands_days": {
+      "AB": {
+        "K": 4,
+        "max": 9.91,
+        "min": 2.03
+      },
+      "BC": {
+        "K": 4,
+        "max": 24.24,
+        "min": 7.87
+      },
+      "MB": {
+        "K": 3,
+        "max": 14.57,
+        "min": 14.07
+      }
+    },
+    "gpu_isomorphism_note": "Dimensionless scaling E[C]/obs_cadence = K*tau_s/((1-rho)*obs_cadence) maps civil-service switch-over days identically to GPU prefill/decode chunk-switch milliseconds.",
+    "k_values": [
+      3,
+      4
+    ],
+    "obs_cadence_days": 14.0,
+    "policies": [
+      "exhaustive",
+      "gated",
+      "k_limited"
+    ],
+    "rho_baseline": 0.65,
+    "rho_sensitivity": [
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 0.5,
+        "phi_hat_raw_mean_days": 0.03,
+        "policy": "exhaustive",
+        "rho": 0.5,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 6.09,
+        "phi_hat_raw_mean_days": 0.46,
+        "policy": "exhaustive",
+        "rho": 0.5,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 6.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 18.12,
+        "phi_hat_raw_mean_days": 6.7,
+        "policy": "exhaustive",
+        "rho": 0.5,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 18.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 42.81,
+        "phi_hat_raw_mean_days": 20.98,
+        "policy": "exhaustive",
+        "rho": 0.5,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 42.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 0.64,
+        "phi_hat_raw_mean_days": 0.07,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 8.69,
+        "phi_hat_raw_mean_days": 1.02,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 8.57
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 25.92,
+        "phi_hat_raw_mean_days": 9.72,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 25.71
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 60.55,
+        "phi_hat_raw_mean_days": 49.07,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 60.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 0.88,
+        "phi_hat_raw_mean_days": 0.21,
+        "policy": "exhaustive",
+        "rho": 0.78,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 13.83,
+        "phi_hat_raw_mean_days": 3.15,
+        "policy": "exhaustive",
+        "rho": 0.78,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 13.64
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 42.8,
+        "phi_hat_raw_mean_days": 24.63,
+        "policy": "exhaustive",
+        "rho": 0.78,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 40.91
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 97.62,
+        "phi_hat_raw_mean_days": 106.55,
+        "policy": "exhaustive",
+        "rho": 0.78,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 95.45
+      }
+    ],
+    "seeds": [
+      100,
+      101,
+      102
+    ],
+    "sweep": [
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 0.64,
+        "mean_front_age_days": 0.19,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.07,
+        "phi_hat_raw_sd_days": 0.02,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 4.32,
+        "mean_front_age_days": 1.61,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.39,
+        "phi_hat_raw_sd_days": 0.04,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 0.5,
+        "theory_cycle_days": 4.29,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 8.69,
+        "mean_front_age_days": 3.29,
+        "mean_stall_rate": 0.002,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 1.02,
+        "phi_hat_raw_sd_days": 0.08,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 8.57,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 17.31,
+        "mean_front_age_days": 6.66,
+        "mean_stall_rate": 0.061,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 6.65,
+        "phi_hat_raw_sd_days": 2.83,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 2.0,
+        "theory_cycle_days": 17.14,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 25.92,
+        "mean_front_age_days": 9.96,
+        "mean_stall_rate": 0.241,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 9.72,
+        "phi_hat_raw_sd_days": 0.76,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 25.71,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 43.19,
+        "mean_front_age_days": 16.88,
+        "mean_stall_rate": 0.476,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 33.97,
+        "phi_hat_raw_sd_days": 6.49,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 5.0,
+        "theory_cycle_days": 42.86,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 60.55,
+        "mean_front_age_days": 23.75,
+        "mean_stall_rate": 0.554,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 49.07,
+        "phi_hat_raw_sd_days": 4.26,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 60.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 117.66,
+        "mean_front_age_days": 46.43,
+        "mean_stall_rate": 0.664,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 150.33,
+        "phi_hat_raw_sd_days": 41.86,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 14.0,
+        "theory_cycle_days": 120.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 181.51,
+        "mean_front_age_days": 71.54,
+        "mean_stall_rate": 0.708,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 260.53,
+        "phi_hat_raw_sd_days": 12.34,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 21.0,
+        "theory_cycle_days": 180.0,
+        "time_cons_mean": 1.0002
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 0.49,
+        "mean_front_age_days": 0.19,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.06,
+        "phi_hat_raw_sd_days": 0.01,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 4.3,
+        "mean_front_age_days": 2.43,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.36,
+        "phi_hat_raw_sd_days": 0.0,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 0.5,
+        "theory_cycle_days": 4.29,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 8.64,
+        "mean_front_age_days": 5.1,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 1.12,
+        "phi_hat_raw_sd_days": 0.05,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 8.57,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 17.48,
+        "mean_front_age_days": 10.39,
+        "mean_stall_rate": 0.045,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 6.03,
+        "phi_hat_raw_sd_days": 0.12,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 2.0,
+        "theory_cycle_days": 17.14,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 26.09,
+        "mean_front_age_days": 15.64,
+        "mean_stall_rate": 0.254,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 9.83,
+        "phi_hat_raw_sd_days": 1.1,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 25.71,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 44.59,
+        "mean_front_age_days": 26.99,
+        "mean_stall_rate": 0.473,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 25.72,
+        "phi_hat_raw_sd_days": 5.75,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 5.0,
+        "theory_cycle_days": 42.86,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 58.35,
+        "mean_front_age_days": 35.37,
+        "mean_stall_rate": 0.544,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 55.78,
+        "phi_hat_raw_sd_days": 2.15,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 60.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 118.83,
+        "mean_front_age_days": 72.17,
+        "mean_stall_rate": 0.668,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 135.11,
+        "phi_hat_raw_sd_days": 62.11,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 14.0,
+        "theory_cycle_days": 120.0,
+        "time_cons_mean": 1.0002
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 174.35,
+        "mean_front_age_days": 106.07,
+        "mean_stall_rate": 0.707,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 219.87,
+        "phi_hat_raw_sd_days": 31.01,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 21.0,
+        "theory_cycle_days": 180.0,
+        "time_cons_mean": 1.0003
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 0.64,
+        "mean_front_age_days": 0.19,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.07,
+        "phi_hat_raw_sd_days": 0.02,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 4.3,
+        "mean_front_age_days": 2.55,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.51,
+        "phi_hat_raw_sd_days": 0.05,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 0.5,
+        "theory_cycle_days": 4.29,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 8.72,
+        "mean_front_age_days": 4.51,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 1.35,
+        "phi_hat_raw_sd_days": 0.08,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 8.57,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 17.63,
+        "mean_front_age_days": 7.99,
+        "mean_stall_rate": 0.061,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 5.85,
+        "phi_hat_raw_sd_days": 0.89,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 2.0,
+        "theory_cycle_days": 17.14,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 25.78,
+        "mean_front_age_days": 10.92,
+        "mean_stall_rate": 0.248,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 8.24,
+        "phi_hat_raw_sd_days": 1.23,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 25.71,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 44.04,
+        "mean_front_age_days": 17.87,
+        "mean_stall_rate": 0.45,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 28.51,
+        "phi_hat_raw_sd_days": 3.82,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 5.0,
+        "theory_cycle_days": 42.86,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 60.9,
+        "mean_front_age_days": 24.62,
+        "mean_stall_rate": 0.55,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 48.05,
+        "phi_hat_raw_sd_days": 4.91,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 60.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 118.18,
+        "mean_front_age_days": 47.04,
+        "mean_stall_rate": 0.665,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 160.99,
+        "phi_hat_raw_sd_days": 24.96,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 14.0,
+        "theory_cycle_days": 120.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 3,
+        "empirical_cycle_mean_days": 178.17,
+        "mean_front_age_days": 70.6,
+        "mean_stall_rate": 0.706,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 261.58,
+        "phi_hat_raw_sd_days": 64.06,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 21.0,
+        "theory_cycle_days": 180.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 0.47,
+        "mean_front_age_days": 0.11,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.04,
+        "phi_hat_raw_sd_days": 0.0,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 5.78,
+        "mean_front_age_days": 2.19,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.54,
+        "phi_hat_raw_sd_days": 0.01,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 0.5,
+        "theory_cycle_days": 5.71,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 11.52,
+        "mean_front_age_days": 4.56,
+        "mean_stall_rate": 0.003,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 1.34,
+        "phi_hat_raw_sd_days": 0.07,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 11.43,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 23.0,
+        "mean_front_age_days": 9.44,
+        "mean_stall_rate": 0.239,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 9.26,
+        "phi_hat_raw_sd_days": 1.21,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 2.0,
+        "theory_cycle_days": 22.86,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 34.68,
+        "mean_front_age_days": 14.25,
+        "mean_stall_rate": 0.428,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 13.67,
+        "phi_hat_raw_sd_days": 2.6,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 34.29,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 58.03,
+        "mean_front_age_days": 23.96,
+        "mean_stall_rate": 0.604,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 55.72,
+        "phi_hat_raw_sd_days": 8.61,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 5.0,
+        "theory_cycle_days": 57.14,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 81.36,
+        "mean_front_age_days": 33.97,
+        "mean_stall_rate": 0.671,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 102.38,
+        "phi_hat_raw_sd_days": 16.69,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 80.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 154.93,
+        "mean_front_age_days": 64.69,
+        "mean_stall_rate": 0.747,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 312.83,
+        "phi_hat_raw_sd_days": 53.59,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 14.0,
+        "theory_cycle_days": 160.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 244.46,
+        "mean_front_age_days": 102.22,
+        "mean_stall_rate": 0.78,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 566.64,
+        "phi_hat_raw_sd_days": 84.21,
+        "policy": "exhaustive",
+        "rho": 0.65,
+        "tau_s_days": 21.0,
+        "theory_cycle_days": 240.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 0.39,
+        "mean_front_age_days": 0.11,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.04,
+        "phi_hat_raw_sd_days": 0.0,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 5.73,
+        "mean_front_age_days": 3.09,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.6,
+        "phi_hat_raw_sd_days": 0.02,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 0.5,
+        "theory_cycle_days": 5.71,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 11.49,
+        "mean_front_age_days": 6.44,
+        "mean_stall_rate": 0.002,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 1.39,
+        "phi_hat_raw_sd_days": 0.19,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 11.43,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 23.24,
+        "mean_front_age_days": 13.29,
+        "mean_stall_rate": 0.253,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 6.9,
+        "phi_hat_raw_sd_days": 0.56,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 2.0,
+        "theory_cycle_days": 22.86,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 34.44,
+        "mean_front_age_days": 19.88,
+        "mean_stall_rate": 0.44,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 14.78,
+        "phi_hat_raw_sd_days": 2.56,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 34.29,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 57.91,
+        "mean_front_age_days": 33.52,
+        "mean_stall_rate": 0.59,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 44.67,
+        "phi_hat_raw_sd_days": 9.77,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 5.0,
+        "theory_cycle_days": 57.14,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 79.33,
+        "mean_front_age_days": 45.92,
+        "mean_stall_rate": 0.657,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 61.45,
+        "phi_hat_raw_sd_days": 4.76,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 80.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 157.22,
+        "mean_front_age_days": 90.85,
+        "mean_stall_rate": 0.751,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 290.7,
+        "phi_hat_raw_sd_days": 45.52,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 14.0,
+        "theory_cycle_days": 160.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 242.83,
+        "mean_front_age_days": 140.96,
+        "mean_stall_rate": 0.78,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 579.65,
+        "phi_hat_raw_sd_days": 81.27,
+        "policy": "gated",
+        "rho": 0.65,
+        "tau_s_days": 21.0,
+        "theory_cycle_days": 240.0,
+        "time_cons_mean": 1.0001
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 0.47,
+        "mean_front_age_days": 0.11,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.04,
+        "phi_hat_raw_sd_days": 0.0,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 0.0,
+        "theory_cycle_days": 0.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 5.72,
+        "mean_front_age_days": 3.63,
+        "mean_stall_rate": 0.0,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 0.66,
+        "phi_hat_raw_sd_days": 0.05,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 0.5,
+        "theory_cycle_days": 5.71,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 11.55,
+        "mean_front_age_days": 5.79,
+        "mean_stall_rate": 0.001,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 1.15,
+        "phi_hat_raw_sd_days": 0.04,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 1.0,
+        "theory_cycle_days": 11.43,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 23.18,
+        "mean_front_age_days": 10.6,
+        "mean_stall_rate": 0.246,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 9.16,
+        "phi_hat_raw_sd_days": 1.56,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 2.0,
+        "theory_cycle_days": 22.86,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 35.34,
+        "mean_front_age_days": 15.72,
+        "mean_stall_rate": 0.444,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 16.52,
+        "phi_hat_raw_sd_days": 3.11,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 3.0,
+        "theory_cycle_days": 34.29,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 58.4,
+        "mean_front_age_days": 24.6,
+        "mean_stall_rate": 0.603,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 36.27,
+        "phi_hat_raw_sd_days": 0.98,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 5.0,
+        "theory_cycle_days": 57.14,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 79.99,
+        "mean_front_age_days": 33.65,
+        "mean_stall_rate": 0.666,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 100.08,
+        "phi_hat_raw_sd_days": 18.78,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 7.0,
+        "theory_cycle_days": 80.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 156.69,
+        "mean_front_age_days": 65.44,
+        "mean_stall_rate": 0.748,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 338.47,
+        "phi_hat_raw_sd_days": 62.22,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 14.0,
+        "theory_cycle_days": 160.0,
+        "time_cons_mean": 1.0
+      },
+      {
+        "K": 4,
+        "empirical_cycle_mean_days": 241.26,
+        "mean_front_age_days": 101.14,
+        "mean_stall_rate": 0.779,
+        "n_seeds": 3,
+        "obs_cadence_days": 14.0,
+        "phi_hat_raw_mean_days": 551.0,
+        "phi_hat_raw_sd_days": 81.98,
+        "policy": "k_limited",
+        "rho": 0.65,
+        "tau_s_days": 21.0,
+        "theory_cycle_days": 240.0,
+        "time_cons_mean": 1.0001
+      }
+    ],
+    "tau_values_days": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      5.0,
+      7.0,
+      14.0,
+      21.0
+    ]
+  },
+  "schema": "paper2_intercept_adaptive_polling_v1",
+  "sha256": "1133682060664a2c7e150d1dc854eae5f468e374f6a66ece529fa95b149d96f9",
+  "zero_pii_verified": true
+}

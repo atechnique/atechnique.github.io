@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Sovereign KV-Buffer B* — LLM KV-Cache Eviction &amp; Recomputation Control</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #131a26;
+    --surface-2: #1a2333;
+    --border: #293548;
+    --text: #edf2f7;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --thrash: #f43f5e;
+    --ttft: #38bdf8;
+    --bstar: #10b981;
+    --jensen: #c084fc;
+    --red-safe: #10b981;
+    --grey-over: #ef4444;
+    --empty-gap: #f59e0b;
+    --conflict: #c084fc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); line-height: 1.45;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 14px 14px 48px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.01em; }
+  .brand .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    font-family: var(--mono); font-size: 0.7rem; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+  .pill.zero-pii { border-color: #14532d; background: #052e16; color: #86efac; }
+  .pill.tier { border-color: #1e3a5f; background: #0c2340; color: #7dd3fc; }
+
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.sm, select.sm {
+    cursor: pointer; background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 11px; font-size: 0.82rem; font-weight: 600;
+  }
+  button.sm:hover, select.sm:hover { border-color: var(--accent); }
+  button.sm.primary { background: #06382b; border-color: var(--bstar); color: #a7f3d0; }
+  button.sm.accent { background: #0c3554; border-color: var(--accent); color: #e0f2fe; }
+  button.sm.active-trace { background: #2d1441; border-color: var(--jensen); color: #f3e8ff; }
+
+  /* Belnap B4 Banner */
+  .belnap-banner {
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
+    border: 2px solid var(--border); background: var(--surface);
+  }
+  .belnap-banner.RED { border-color: var(--red-safe); background: #06271d; }
+  .belnap-banner.GREY { border-color: var(--grey-over); background: #2d0b0e; }
+  .belnap-banner.EMPTY { border-color: var(--empty-gap); background: #2e1e06; }
+  .belnap-banner.CONFLICT { border-color: var(--conflict); background: #241033; }
+  .belnap-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .belnap-tag { font-family: var(--mono); font-weight: 800; font-size: 0.98rem; letter-spacing: 0.04em; }
+  .belnap-banner.RED .belnap-tag { color: #6ee7b7; }
+  .belnap-banner.GREY .belnap-tag { color: #fca5a5; }
+  .belnap-banner.EMPTY .belnap-tag { color: #fcd34d; }
+  .belnap-banner.CONFLICT .belnap-tag { color: #e9d5ff; }
+  .belnap-meta { font-family: var(--mono); font-size: 0.84rem; font-weight: 700; }
+  .belnap-reason { margin: 5px 0 0; font-size: 0.83rem; color: #dbe5f0; }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .kpi .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi .val { font-family: var(--mono); font-size: 1.32rem; font-weight: 800; margin-top: 2px; }
+  .kpi .sub { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .kpi.k-bstar .val { color: #6ee7b7; }
+  .kpi.k-jensen .val { color: #d8b4fe; }
+  .kpi.k-thrash .val { color: #fda4af; }
+  .kpi.k-ttft .val { color: #7dd3fc; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 15px; margin-bottom: 12px;
+  }
+  .card h2 {
+    margin: 0 0 9px; font-size: 0.88rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--accent);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 760px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .ctrl-grid { grid-template-columns: 1fr; }
+  }
+  .ctrl label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.77rem; color: var(--muted); margin-bottom: 4px;
+  }
+  .ctrl label strong { color: var(--text); font-family: var(--mono); }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .ctrl input[type="number"] {
+    width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: 0.82rem;
+  }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 4px 0; border-bottom: 1px dashed #222c3c; font-size: 0.82rem;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .k { color: var(--muted); }
+  .stat-row .v { font-family: var(--mono); font-weight: 700; text-align: right; }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  svg#sweepChart { width: 100%; height: auto; display: block; background: #0f1520; border-radius: 8px; border: 1px solid var(--border); }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.74rem; color: var(--muted);
+    font-family: var(--mono); margin-top: 8px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th, td { text-align: left; padding: 6px 7px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; }
+  td.mono { font-family: var(--mono); font-weight: 600; }
+  .mono-hash { font-family: var(--mono); font-size: 0.73rem; word-break: break-all; color: #94a3b8; }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Sovereign Memory Buffer B* — LLM KV-Cache Eviction Control</h1>
+      <div class="sub">Continuous-Batching Heavy-Tailed Rework Queue (Exact Isomorphism to Aladdin Layer 3 v2.2.0)</div>
+    </div>
+    <div class="pill-row">
+      <span class="pill zero-pii">0 BYTES PII</span>
+      <span class="pill tier" id="tierPill">TIER_4_PRIOR_ONLY</span>
+      <span class="pill" id="poolPill">24.0 GB KV POOL</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="btn-group">
+      <select class="sm" id="presetSelect" aria-label="Hardware preset">
+        <option value="h100_80gb_cot_surge">H100 80GB — Heavy CoT Reasoning Surge</option>
+        <option value="a100_4x80gb_enterprise_rag">4xA100 320GB — Enterprise Long-Prompt RAG</option>
+        <option value="edge_32gb_local_node">32GB Sovereign Local Node (Farato-Brikama)</option>
+        <option value="custom">Custom LLM Inference Node</option>
+      </select>
+      <button class="sm primary" id="btnApplyBStar" type="button">Apply Sovereign B* &amp; c*</button>
+      <button class="sm" id="btnToggleTrace" type="button">Live CoT Trace: OFF (Cold Start)</button>
+    </div>
+    <div class="btn-group">
+      <button class="sm" id="btnReset" type="button">Reset Preset</button>
+    </div>
+  </div>
+
+  <div class="belnap-banner CONFLICT" id="belnapBanner">
+    <div class="belnap-head">
+      <span class="belnap-tag" id="belnapTag">BELNAP B4: LOADING...</span>
+      <span class="belnap-meta" id="belnapMeta">B = 0.00 GB | Sovereign B* = -- | c* = --</span>
+    </div>
+    <p class="belnap-reason" id="belnapReason"></p>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi k-bstar">
+      <div class="lbl">Sovereign Buffer B*</div>
+      <div class="val" id="kpiBStar">--</div>
+      <div class="sub" id="kpiBStarSub">Safe cap c* = --</div>
+    </div>
+    <div class="kpi k-jensen">
+      <div class="lbl">Jensen Safety Gap</div>
+      <div class="val" id="kpiJensen">--</div>
+      <div class="sub" id="kpiJensenSub">B* - B_plugin</div>
+    </div>
+    <div class="kpi k-thrash">
+      <div class="lbl">Eviction Thrash [p_L, p_U]</div>
+      <div class="val" id="kpiThrash">--</div>
+      <div class="sub" id="kpiEvictSub">p_evict = --</div>
+    </div>
+    <div class="kpi k-ttft">
+      <div class="lbl">p95 TTFT [p_L, p_U]</div>
+      <div class="val" id="kpiTtft">--</div>
+      <div class="sub" id="kpiSlaSub">SLA: --</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>Headroom Buffer B (GB) vs. Eviction Thrash % &amp; p95 TTFT (sec)</span>
+      <span id="chartSub" style="font-family:var(--mono);font-size:0.73rem;color:var(--muted);">Phase-transition cliff &amp; Jensen Safety Gap</span>
+    </h2>
+    <div class="chart-wrap">
+      <svg id="sweepChart" viewBox="0 0 880 310" role="img" aria-label="Headroom B versus Eviction Thrash and p95 TTFT chart"></svg>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="sw" style="background:#f43f5e;"></span>Upper Credal Thrash % (p_U)</span>
+      <span class="legend-item"><span class="sw" style="background:#fb7185;opacity:0.45;"></span>Credal Band [p_L, p_U]</span>
+      <span class="legend-item"><span class="sw" style="background:#38bdf8;"></span>p95 TTFT pess (sec, right axis)</span>
+      <span class="legend-item"><span class="sw" style="background:#10b981;"></span>Sovereign B* (RED)</span>
+      <span class="legend-item"><span class="sw" style="background:#c084fc;"></span>Plug-in B_plugin (Jensen Gap)</span>
+      <span class="legend-item"><span class="sw" style="background:#f8fafc;"></span>Current Slider B</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Sovereign Control Sliders</h2>
+    <div class="ctrl-grid">
+      <div class="ctrl">
+        <label for="rngB"><span>Reserved Headroom B (GB)</span><strong id="lblB">0.00 GB</strong></label>
+        <input id="rngB" type="range" min="0" max="16.8" step="0.1" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="rngPL"><span>Credal Missingness Lower p_L</span><strong id="lblPL">0%</strong></label>
+        <input id="rngPL" type="range" min="0" max="45" step="1" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="rngPU"><span>Credal Missingness Upper p_U</span><strong id="lblPU">12%</strong></label>
+        <input id="rngPU" type="range" min="0" max="55" step="1" value="12">
+      </div>
+      <div class="ctrl">
+        <label for="rngK"><span>Weibull CoT Tail Shape k</span><strong id="lblK">0.68</strong></label>
+        <input id="rngK" type="range" min="0.40" max="2.50" step="0.02" value="0.68">
+      </div>
+      <div class="ctrl">
+        <label for="rngLam"><span>Arrival Rate &lambda; (req/s)</span><strong id="lblLam">0.53/s</strong></label>
+        <input id="rngLam" type="range" min="0.05" max="2.50" step="0.01" value="0.53">
+      </div>
+      <div class="ctrl">
+        <label for="rngC"><span>Max Concurrent Batch Slots c</span><strong id="lblC">48</strong></label>
+        <input id="rngC" type="range" min="4" max="128" step="1" value="48">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Bayesian Posteriors &amp; Rework Queue</h2>
+      <div class="stat-row"><span class="k">Active Allocatable Pool (Pool - B)</span><span class="v" id="stAlloc">--</span></div>
+      <div class="stat-row"><span class="k">Arrival Rate &lambda; (80% CI)</span><span class="v" id="stLam">--</span></div>
+      <div class="stat-row"><span class="k">CoT Tokens E[L_gen] (80% CI)</span><span class="v" id="stGen">--</span></div>
+      <div class="stat-row"><span class="k">Weibull k / Heavy-Tail c_s&sup2;</span><span class="v" id="stWeib">--</span></div>
+      <div class="stat-row"><span class="k">p95 Active KV [p_L, p_U]</span><span class="v" id="stKv95">--</span></div>
+      <div class="stat-row"><span class="k">Effective Load &rho;_eff [p_L, p_U]</span><span class="v" id="stRho">--</span></div>
+    </div>
+    <div class="card">
+      <h2>Naive Steady-State Illusion vs. Sovereign B*</h2>
+      <div class="stat-row"><span class="k">Naive Utilization &rho;_naive (p_del=0)</span><span class="v" id="stNaiveRho">--</span></div>
+      <div class="stat-row"><span class="k">Naive Mean KV (Light-Tail)</span><span class="v" id="stNaiveKv">--</span></div>
+      <div class="stat-row"><span class="k">Naive p95 TTFT Proxy</span><span class="v" id="stNaiveTtft">--</span></div>
+      <div class="stat-row"><span class="k">Naive Verdict</span><span class="v" id="stNaiveSafe">--</span></div>
+      <div class="stat-row"><span class="k">Kosoy P(Safe) Interval [B]</span><span class="v" id="stKosoy">--</span></div>
+      <div class="stat-row"><span class="k">Sovereign (B*, c*) &rarr; Verdict</span><span class="v" id="stBStar">--</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Exact Isomorphism Table: LLM KV-Cache B* &harr; Aladdin Layer 3 v2.2.0</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>LLM KV-Cache Symbol</th><th>Aladdin Layer 3 Counterpart</th><th>Live Value</th><th>Structural Equivalence</th></tr>
+        </thead>
+        <tbody id="isoBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cryptographic Audit Receipt &amp; Offline Self-Test</h2>
+    <div class="btn-group" style="margin-bottom:8px;">
+      <button class="sm accent" id="btnSelfTest" type="button">Run WebCrypto SHA-256 Parity Self-Test</button>
+      <button class="sm" id="btnExportJson" type="button">Download Zero-PII JSON Receipt</button>
+    </div>
+    <div class="mono-hash" id="receiptHash">WebCrypto SHA-256 Receipt: computing...</div>
+    <div class="mono-hash" id="selfTestOut" style="margin-top:5px;color:#86efac;"></div>
+  </div>
+
+  <footer>
+    Zero PII. Zero External CDNs. Strict CSP <code>connect-src 'none'</code>. Runs 100% locally in your browser &bull; Sweetbrier Queueing Observatory &bull; Attestation: <code>probabilistic_structural</code>
+  </footer>
+</div>
+
+<script src="./kv_buffer_kernel.js"></script>
+<script>
+(function () {
+  "use strict";
+  var K = window.SweetbrierKvBuffer;
+  var LIVE_COT_ARRIVALS = [4, 5, 6, 5, 5, 6];
+  var LIVE_COT_TOKENS = [380, 520, 890, 3900, 610, 1180, 5400, 420, 760, 2600, 490, 1420];
+  var EXPECTED_H100_SHA256 = "78afff29f05c08034a4424b3f91e62bb521d5146b295f8a7cb914de59b52d2db";
+
+  var state = defaultState("h100_80gb_cot_surge");
+  var lastResult = null;
+  var lastReceiptHex = "";
+
+  function defaultState(presetId) {
+    var p = K.KV_PRESETS[presetId] || K.KV_PRESETS.h100_80gb_cot_surge;
+    return {
+      preset_id: p.preset_id,
+      kv_pool_gb: p.kv_pool_gb,
+      b_gb: p.default_b_gb,
+      kv_bytes_per_token: p.kv_bytes_per_token,
+      max_batch_c: p.max_batch_c,
+      prefill_tok_per_s: p.prefill_tok_per_s,
+      decode_tok_per_s: p.decode_tok_per_s,
+      single_stream_tok_per_s: p.single_stream_tok_per_s,
+      lambda_req_per_sec: p.lambda_req_per_sec,
+      prompt_tokens_mean: p.prompt_tokens_mean,
+      gen_tokens_mean: p.gen_tokens_mean,
+      weibull_k: p.weibull_k,
+      ttft_sla_sec: p.ttft_sla_sec,
+      thrash_risk_ceiling: p.thrash_risk_ceiling,
+      p_del_bounds: [p.p_del_bounds[0], p.p_del_bounds[1]],
+      forgetting_gamma: p.forgetting_gamma,
+      window_duration_sec: p.window_duration_sec,
+      use_live_trace: false
+    };
+  }
+
+  function configureSliderRanges() {
+    var maxB = K.roundN(0.70 * state.kv_pool_gb, 2);
+    var rngB = document.getElementById("rngB");
+    rngB.max = String(maxB);
+    rngB.step = state.kv_pool_gb >= 60 ? "0.5" : (state.kv_pool_gb <= 10 ? "0.05" : "0.1");
+    if (state.b_gb > maxB) state.b_gb = maxB;
+
+    var rngLam = document.getElementById("rngLam");
+    var lamMax = state.kv_pool_gb >= 80 ? 2.50 : (state.kv_pool_gb <= 10 ? 0.80 : 1.50);
+    rngLam.max = String(lamMax);
+    rngLam.step = state.kv_pool_gb <= 10 ? "0.005" : "0.01";
+  }
+
+  function renderChart(res) {
+    var svg = document.getElementById("sweepChart");
+    var curve = res.sweep_curve;
+    var sb = res.sovereign_buffer_solution;
+    var cfg = res.config;
+    if (!curve || curve.length === 0) return;
+
+    var W = 880, H = 310;
+    var padL = 58, padR = 62, padT = 24, padB = 42;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+
+    var maxB = curve[curve.length - 1].b_gb || 1.0;
+    var maxThrash = 0.15;
+    var maxTtft = Math.max(cfg.ttft_sla_sec * 1.4, 4.0);
+    for (var i = 0; i < curve.length; i++) {
+      if (curve[i].upper_p_thrash > maxThrash) maxThrash = curve[i].upper_p_thrash;
+      var tVal = Math.min(25.0, curve[i].p95_ttft_pess_sec);
+      if (tVal > maxTtft) maxTtft = tVal;
+    }
+    maxThrash = Math.min(1.0, Math.ceil(maxThrash * 20.0) / 20.0 + 0.02);
+    maxTtft = Math.ceil(maxTtft);
+
+    function xPos(b) { return padL + (b / maxB) * plotW; }
+    function yThr(p) { return padT + plotH - (Math.min(maxThrash, p) / maxThrash) * plotH; }
+    function yTt(t) { return padT + plotH - (Math.min(maxTtft, t) / maxTtft) * plotH; }
+
+    var parts = [];
+    // Grid lines
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + (plotH * g) / 4;
+      var thrLbl = ((maxThrash * (4 - g) / 4) * 100.0).toFixed(0) + "%";
+      var ttLbl = (maxTtft * (4 - g) / 4).toFixed(1) + "s";
+      parts.push('<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#1e293b" stroke-width="1"/>');
+      parts.push('<text x="' + (padL - 8) + '" y="' + (gy + 4).toFixed(1) + '" fill="#fda4af" font-size="11" font-family="monospace" text-anchor="end">' + thrLbl + '</text>');
+      parts.push('<text x="' + (W - padR + 8) + '" y="' + (gy + 4).toFixed(1) + '" fill="#7dd3fc" font-size="11" font-family="monospace" text-anchor="start">' + ttLbl + '</text>');
+    }
+    // X-axis ticks
+    for (var xt = 0; xt <= 5; xt++) {
+      var bx = (maxB * xt) / 5;
+      var xx = xPos(bx);
+      parts.push('<line x1="' + xx.toFixed(1) + '" y1="' + (padT + plotH) + '" x2="' + xx.toFixed(1) + '" y2="' + (padT + plotH + 5) + '" stroke="#475569" stroke-width="1"/>');
+      parts.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 18) + '" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">' + bx.toFixed(1) + ' GB</text>');
+    }
+
+    // Shaded Jensen Safety Gap region [B_plugin, B*]
+    if (sb.b_star_gb !== null && sb.b_plugin_gb !== null && sb.b_star_gb > sb.b_plugin_gb) {
+      var xPl = xPos(sb.b_plugin_gb);
+      var xBs = xPos(sb.b_star_gb);
+      parts.push('<rect x="' + xPl.toFixed(1) + '" y="' + padT + '" width="' + (xBs - xPl).toFixed(1) + '" height="' + plotH + '" fill="#c084fc" opacity="0.11"/>');
+    }
+
+    // Risk ceiling alpha line (left axis)
+    var yAlpha = yThr(cfg.thrash_risk_ceiling);
+    parts.push('<line x1="' + padL + '" y1="' + yAlpha.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yAlpha.toFixed(1) + '" stroke="#f43f5e" stroke-dasharray="5,4" stroke-width="1.2" opacity="0.75"/>');
+    parts.push('<text x="' + (padL + 6) + '" y="' + (yAlpha - 5).toFixed(1) + '" fill="#fda4af" font-size="10" font-family="monospace">Risk Ceiling ' + (cfg.thrash_risk_ceiling * 100).toFixed(1) + '%</text>');
+
+    // TTFT SLA line (right axis)
+    var ySla = yTt(cfg.ttft_sla_sec);
+    parts.push('<line x1="' + padL + '" y1="' + ySla.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ySla.toFixed(1) + '" stroke="#38bdf8" stroke-dasharray="3,4" stroke-width="1.2" opacity="0.65"/>');
+    parts.push('<text x="' + (W - padR - 6) + '" y="' + (ySla - 5).toFixed(1) + '" fill="#7dd3fc" font-size="10" font-family="monospace" text-anchor="end">TTFT SLA ' + cfg.ttft_sla_sec.toFixed(1) + 's</text>');
+
+    // Credal ribbon for Thrash [lower, upper]
+    var polyPts = [];
+    for (var u = 0; u < curve.length; u++) {
+      polyPts.push(xPos(curve[u].b_gb).toFixed(1) + "," + yThr(curve[u].upper_p_thrash).toFixed(1));
+    }
+    for (var l = curve.length - 1; l >= 0; l--) {
+      polyPts.push(xPos(curve[l].b_gb).toFixed(1) + "," + yThr(curve[l].lower_p_thrash).toFixed(1));
+    }
+    parts.push('<polygon points="' + polyPts.join(" ") + '" fill="#f43f5e" opacity="0.18"/>');
+
+    // Upper Thrash polyline & p95 TTFT polyline
+    var thrLine = [];
+    var ttLine = [];
+    for (var p = 0; p < curve.length; p++) {
+      thrLine.push(xPos(curve[p].b_gb).toFixed(1) + "," + yThr(curve[p].upper_p_thrash).toFixed(1));
+      ttLine.push(xPos(curve[p].b_gb).toFixed(1) + "," + yTt(Math.min(maxTtft, curve[p].p95_ttft_pess_sec)).toFixed(1));
+    }
+    parts.push('<polyline fill="none" stroke="#f43f5e" stroke-width="2.5" points="' + thrLine.join(" ") + '"/>');
+    parts.push('<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="' + ttLine.join(" ") + '"/>');
+
+    // Vertical marker: Plug-in B_plugin
+    if (sb.b_plugin_gb !== null) {
+      var xp = xPos(sb.b_plugin_gb);
+      parts.push('<line x1="' + xp.toFixed(1) + '" y1="' + padT + '" x2="' + xp.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#c084fc" stroke-dasharray="4,3" stroke-width="1.6"/>');
+      parts.push('<text x="' + (xp + 4).toFixed(1) + '" y="' + (padT + 26) + '" fill="#d8b4fe" font-size="10" font-family="monospace">B_plugin=' + sb.b_plugin_gb.toFixed(2) + 'G</text>');
+    }
+
+    // Vertical marker: Sovereign B*
+    if (sb.b_star_gb !== null) {
+      var xs = xPos(sb.b_star_gb);
+      parts.push('<line x1="' + xs.toFixed(1) + '" y1="' + padT + '" x2="' + xs.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#10b981" stroke-width="2.2"/>');
+      parts.push('<text x="' + (xs + 5).toFixed(1) + '" y="' + (padT + 13) + '" fill="#6ee7b7" font-size="11" font-weight="bold" font-family="monospace">B*=' + sb.b_star_gb.toFixed(2) + ' GB</text>');
+    }
+
+    // Current slider B marker
+    var xc = xPos(cfg.b_gb);
+    parts.push('<line x1="' + xc.toFixed(1) + '" y1="' + padT + '" x2="' + xc.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#f8fafc" stroke-width="1.8" stroke-dasharray="2,2"/>');
+    parts.push('<circle cx="' + xc.toFixed(1) + '" cy="' + yThr(res.current_operating_point.p_thrash_credal[1]).toFixed(1) + '" r="4.5" fill="#f43f5e" stroke="#f8fafc" stroke-width="1.5"/>');
+    parts.push('<circle cx="' + xc.toFixed(1) + '" cy="' + yTt(Math.min(maxTtft, res.current_operating_point.p95_ttft_sec_credal[1])).toFixed(1) + '" r="4.5" fill="#38bdf8" stroke="#f8fafc" stroke-width="1.5"/>');
+
+    // Axis titles
+    parts.push('<text x="' + (padL + plotW / 2) + '" y="' + (H - 3) + '" fill="#cbd5e1" font-size="11" font-family="sans-serif" text-anchor="middle">Reserved Admission Headroom Buffer B (GB of ' + cfg.kv_pool_gb.toFixed(0) + ' GB KV Pool)</text>');
+    parts.push('<text x="14" y="' + (padT + plotH / 2) + '" fill="#fda4af" font-size="11" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 14 ' + (padT + plotH / 2) + ')">Eviction Thrash (%)</text>');
+    parts.push('<text x="' + (W - 12) + '" y="' + (padT + plotH / 2) + '" fill="#7dd3fc" font-size="11" font-family="sans-serif" text-anchor="middle" transform="rotate(90 ' + (W - 12) + ' ' + (padT + plotH / 2) + ')">p95 TTFT (sec)</text>');
+
+    svg.innerHTML = parts.join("");
+  }
+
+  function render() {
+    configureSliderRanges();
+    var payload = {
+      preset_id: state.preset_id,
+      kv_pool_gb: state.kv_pool_gb,
+      b_gb: state.b_gb,
+      kv_bytes_per_token: state.kv_bytes_per_token,
+      max_batch_c: state.max_batch_c,
+      prefill_tok_per_s: state.prefill_tok_per_s,
+      decode_tok_per_s: state.decode_tok_per_s,
+      single_stream_tok_per_s: state.single_stream_tok_per_s,
+      lambda_req_per_sec: state.lambda_req_per_sec,
+      prompt_tokens_mean: state.prompt_tokens_mean,
+      gen_tokens_mean: state.gen_tokens_mean,
+      weibull_k: state.weibull_k,
+      ttft_sla_sec: state.ttft_sla_sec,
+      thrash_risk_ceiling: state.thrash_risk_ceiling,
+      p_del_bounds: state.p_del_bounds,
+      forgetting_gamma: state.forgetting_gamma,
+      window_duration_sec: state.window_duration_sec,
+      observed_arrival_counts: state.use_live_trace ? LIVE_COT_ARRIVALS : [],
+      observed_gen_tokens: state.use_live_trace ? LIVE_COT_TOKENS : [],
+      n_draws: 600,
+      seed: 42
+    };
+
+    var res = K.evaluateKvBuffer(payload);
+    lastResult = res;
+
+    var cfg = res.config;
+    var op = res.online_posteriors;
+    var cp = res.current_operating_point;
+    var sb = res.sovereign_buffer_solution;
+    var nv = res.tier3_naive_reference;
+
+    document.getElementById("presetSelect").value = state.preset_id;
+    document.getElementById("tierPill").textContent = res.output_tier;
+    document.getElementById("poolPill").textContent = cfg.kv_pool_gb.toFixed(1) + " GB KV POOL";
+
+    var btnTrace = document.getElementById("btnToggleTrace");
+    btnTrace.textContent = state.use_live_trace ? "Live CoT Trace: ON (12 obs)" : "Live CoT Trace: OFF (Cold Start)";
+    btnTrace.className = state.use_live_trace ? "sm active-trace" : "sm";
+
+    var banner = document.getElementById("belnapBanner");
+    banner.className = "belnap-banner " + res.belnap_verdict;
+    document.getElementById("belnapTag").textContent = "BELNAP B4: " + res.belnap_verdict;
+    var bStarTxt = sb.b_star_gb !== null ? (sb.b_star_gb.toFixed(2) + " GB (" + sb.b_star_pct_of_pool.toFixed(1) + "%)") : "INFEASIBLE (Shed Load)";
+    document.getElementById("belnapMeta").textContent =
+      "Current B = " + cfg.b_gb.toFixed(2) + " GB | Sovereign B* = " + bStarTxt + " | Safe c* = " + sb.recommended_c_star;
+    document.getElementById("belnapReason").textContent = res.verdict_reason;
+
+    document.getElementById("kpiBStar").textContent = sb.b_star_gb !== null ? (sb.b_star_gb.toFixed(2) + " GB") : "OVERLOADED";
+    document.getElementById("kpiBStarSub").textContent = sb.b_star_gb !== null
+      ? (sb.b_star_pct_of_pool.toFixed(1) + "% of pool | c* = " + sb.recommended_c_star + " (" + sb.belnap_verdict_at_b_star + ")")
+      : ("Needs > 70% pool or lower lambda");
+
+    document.getElementById("kpiJensen").textContent = sb.jensen_safety_gap_gb !== null
+      ? ("+" + sb.jensen_safety_gap_gb.toFixed(2) + " GB")
+      : "--";
+    document.getElementById("kpiJensenSub").textContent = sb.b_plugin_gb !== null
+      ? ("Plug-in B_plugin = " + sb.b_plugin_gb.toFixed(2) + " GB")
+      : "Plug-in infeasible";
+
+    document.getElementById("kpiThrash").textContent =
+      (cp.p_thrash_credal[0] * 100).toFixed(1) + "% - " + (cp.p_thrash_credal[1] * 100).toFixed(1) + "%";
+    document.getElementById("kpiEvictSub").textContent =
+      "mean p_evict = [" + (cp.mean_p_evict_credal[0] * 100).toFixed(2) + "%, " + (cp.mean_p_evict_credal[1] * 100).toFixed(2) + "%]";
+
+    document.getElementById("kpiTtft").textContent =
+      cp.p95_ttft_sec_credal[0].toFixed(2) + "s - " + cp.p95_ttft_sec_credal[1].toFixed(2) + "s";
+    document.getElementById("kpiSlaSub").textContent =
+      "SLA: " + cfg.ttft_sla_sec.toFixed(1) + "s | p50: " + cp.p50_ttft_sec_credal[1].toFixed(2) + "s";
+
+    // Sync sliders
+    document.getElementById("rngB").value = String(state.b_gb);
+    document.getElementById("lblB").textContent = state.b_gb.toFixed(2) + " GB (" + ((state.b_gb / cfg.kv_pool_gb) * 100).toFixed(1) + "%)";
+    document.getElementById("rngPL").value = String(Math.round(state.p_del_bounds[0] * 100));
+    document.getElementById("lblPL").textContent = Math.round(state.p_del_bounds[0] * 100) + "%";
+    document.getElementById("rngPU").value = String(Math.round(state.p_del_bounds[1] * 100));
+    document.getElementById("lblPU").textContent = Math.round(state.p_del_bounds[1] * 100) + "%";
+    document.getElementById("rngK").value = String(state.weibull_k);
+    document.getElementById("lblK").textContent = state.weibull_k.toFixed(2);
+    document.getElementById("rngLam").value = String(state.lambda_req_per_sec);
+    document.getElementById("lblLam").textContent = state.lambda_req_per_sec.toFixed(2) + "/s";
+    document.getElementById("rngC").value = String(state.max_batch_c);
+    document.getElementById("lblC").textContent = String(state.max_batch_c);
+
+    // Detail cards
+    document.getElementById("stAlloc").textContent = cfg.active_allocatable_kv_gb.toFixed(2) + " GB / " + cfg.kv_pool_gb.toFixed(1) + " GB";
+    document.getElementById("stLam").textContent = op.lambda_req_per_sec_mean.toFixed(3) + "/s [" + op.lambda_req_per_sec_ci80[0].toFixed(2) + ", " + op.lambda_req_per_sec_ci80[1].toFixed(2) + "]";
+    document.getElementById("stGen").textContent = op.gen_tokens_mean_hat.toFixed(0) + " tok [" + op.gen_tokens_mean_ci80[0].toFixed(0) + ", " + op.gen_tokens_mean_ci80[1].toFixed(0) + "]";
+    document.getElementById("stWeib").textContent = "k=" + op.weibull_k_map.toFixed(2) + " | c_s^2=" + op.weibull_cs2_median.toFixed(2);
+    document.getElementById("stKv95").textContent = "[" + cp.p95_active_kv_gb_credal[0].toFixed(2) + ", " + cp.p95_active_kv_gb_credal[1].toFixed(2) + "] GB";
+    document.getElementById("stRho").textContent = "[" + cp.mean_rho_eff_credal[0].toFixed(3) + ", " + cp.mean_rho_eff_credal[1].toFixed(3) + "]";
+
+    document.getElementById("stNaiveRho").textContent = nv.rho_naive.toFixed(3) + (nv.rho_naive < 0.85 ? " (< 0.85)" : " (>= 0.85)");
+    document.getElementById("stNaiveKv").textContent = nv.naive_active_kv_gb.toFixed(2) + " GB (" + nv.naive_kv_util_pct.toFixed(1) + "%)";
+    document.getElementById("stNaiveTtft").textContent = nv.naive_ttft_p95_proxy_sec === null ? "INF" : (nv.naive_ttft_p95_proxy_sec.toFixed(2) + "s");
+    document.getElementById("stNaiveSafe").textContent = nv.naive_claims_safe ? "CLAIMS SAFE (Naive Illusion)" : "OVERLOADED";
+    document.getElementById("stKosoy").textContent = "[" + (cp.kosoy_p_safe_interval[0] * 100).toFixed(1) + "%, " + (cp.kosoy_p_safe_interval[1] * 100).toFixed(1) + "%]";
+    document.getElementById("stBStar").textContent = (sb.b_star_gb !== null ? sb.b_star_gb.toFixed(2) + " GB" : "N/A") + ", c*=" + sb.recommended_c_star + " -> " + sb.belnap_verdict_at_b_star;
+
+    // Render Aladdin Isomorphism Table
+    var tbody = document.getElementById("isoBody");
+    var maps = res.aladdin_isomorphism.mappings;
+    var rows = "";
+    for (var m = 0; m < maps.length; m++) {
+      var row = maps[m];
+      var vStr = row.kv_value === null ? "N/A" : String(row.kv_value);
+      rows += "<tr>" +
+        '<td class="mono" style="color:#7dd3fc;">' + row.kv_symbol + "</td>" +
+        '<td class="mono" style="color:#d8b4fe;">' + row.aladdin_symbol + "</td>" +
+        '<td class="mono">' + vStr + "</td>" +
+        "<td>" + row.physical_role + "</td>" +
+        "</tr>";
+    }
+    tbody.innerHTML = rows;
+
+    renderChart(res);
+
+    // WebCrypto SHA-256 Receipt
+    var clone = Object.assign({}, res);
+    delete clone.sha256_receipt;
+    K.sha256HexAsync(K.canonicalJson(clone)).then(function (hex) {
+      lastReceiptHex = hex;
+      document.getElementById("receiptHash").textContent = "WebCrypto JCS SHA-256 Receipt: " + hex;
+    });
+  }
+
+  // Event Listeners
+  document.getElementById("presetSelect").addEventListener("change", function (e) {
+    state = defaultState(e.target.value);
+    render();
+  });
+  document.getElementById("btnReset").addEventListener("click", function () {
+    state = defaultState(state.preset_id);
+    render();
+  });
+  document.getElementById("btnApplyBStar").addEventListener("click", function () {
+    if (!lastResult) return;
+    var sb = lastResult.sovereign_buffer_solution;
+    if (sb.b_star_gb !== null) {
+      state.b_gb = sb.b_star_gb;
+      state.max_batch_c = sb.recommended_c_star;
+      render();
+    }
+  });
+  document.getElementById("btnToggleTrace").addEventListener("click", function () {
+    state.use_live_trace = !state.use_live_trace;
+    render();
+  });
+
+  document.getElementById("rngB").addEventListener("input", function (e) {
+    state.b_gb = Number(e.target.value);
+    render();
+  });
+  document.getElementById("rngPL").addEventListener("input", function (e) {
+    var lo = Number(e.target.value) / 100.0;
+    var hi = Math.max(lo, state.p_del_bounds[1]);
+    state.p_del_bounds = [lo, hi];
+    render();
+  });
+  document.getElementById("rngPU").addEventListener("input", function (e) {
+    var hi = Number(e.target.value) / 100.0;
+    var lo = Math.min(state.p_del_bounds[0], hi);
+    state.p_del_bounds = [lo, hi];
+    render();
+  });
+  document.getElementById("rngK").addEventListener("input", function (e) {
+    state.weibull_k = Number(e.target.value);
+    render();
+  });
+  document.getElementById("rngLam").addEventListener("input", function (e) {
+    state.lambda_req_per_sec = Number(e.target.value);
+    render();
+  });
+  document.getElementById("rngC").addEventListener("input", function (e) {
+    state.max_batch_c = parseInt(e.target.value, 10);
+    render();
+  });
+
+  document.getElementById("btnSelfTest").addEventListener("click", function () {
+    var check = K.evaluateKvBuffer({ preset_id: "h100_80gb_cot_surge" });
+    var clone = Object.assign({}, check);
+    delete clone.sha256_receipt;
+    K.sha256HexAsync(K.canonicalJson(clone)).then(function (hex) {
+      var ok = (hex === EXPECTED_H100_SHA256);
+      document.getElementById("selfTestOut").textContent = ok
+        ? ("PASS: Browser JS kernel matches Python JCS SHA-256 bit-for-bit (" + hex + ")")
+        : ("MISMATCH: expected " + EXPECTED_H100_SHA256 + ", got " + hex);
+    });
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", function () {
+    var out = Object.assign({}, lastResult || {});
+    if (lastReceiptHex) out.sha256_receipt = lastReceiptHex;
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "kv_buffer_bstar_receipt_" + state.preset_id + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

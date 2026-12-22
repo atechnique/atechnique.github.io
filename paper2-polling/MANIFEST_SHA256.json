@@ -1,0 +1,26 @@
+{
+  "attestation": "probabilistic_structural",
+  "csp": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'",
+  "files": {
+    "data/paper2_metrics.json": {
+      "bytes": 61773,
+      "sha256": "47711d5f1530014af8ebd2051216c25057b08263b47f1c159b050d0429d1e850"
+    },
+    "data/paper2_table.csv": {
+      "bytes": 10459,
+      "sha256": "b63fdbf653823bb26696bd87072d0c76719f6439d64336cdc21c42ec83897070"
+    },
+    "index.html": {
+      "bytes": 72024,
+      "sha256": "c225d9e18813104607fc5ca891f8791e25d1a54f7337cff3536ed740478f1b62"
+    },
+    "reproduce_audit.py": {
+      "bytes": 4361,
+      "sha256": "aa57b4cdd8518108fe492e84632f8714d737428c1fd3c42f204184eede0fcf6c"
+    }
+  },
+  "generated_utc": "2026-12-21T14:20:02Z",
+  "pii_status": "ZERO_PII_PUBLIC_CALENDAR_DATES_ONLY",
+  "slug": "paper2-polling",
+  "title": "Paper 2 \u2014 Intercept-Adaptive Periodic Queue Tomography & Multi-Queue Polling Verification Portal"
+}

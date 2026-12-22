@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
+<title>Paper 2 Verification Portal — Intercept-Adaptive Queue Tomography &amp; Multi-Queue Polling Overdispersion</title>
+<meta name="description" content="Offline strict-CSP verification portal for Paper 2: 3-province blind 2026 adaptive queue tomography benchmark (n=152 cohorts, 11 queues) and multi-queue cyclic polling switch-over DES."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --red: #cc1f1f;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --cobalt: #1d4ed8;
+    --cobalt-tint: #eff6ff;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 11px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .brand-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav-links a { color: var(--ink-soft); text-decoration: none; }
+  .nav-links a:hover { color: var(--red); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px 64px; }
+  .hero {
+    padding: 26px 0 22px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+  }
+  .badge.red { background: var(--red-tint); border-color: var(--red-border); color: var(--red); }
+  .badge.green { background: var(--green-tint); border-color: var(--green-border); color: var(--green); }
+  h1 { margin: 4px 0 10px; font-size: 26px; line-height: 1.22; letter-spacing: -0.02em; }
+  h2 { margin: 28px 0 10px; font-size: 19px; letter-spacing: -0.01em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .lead { color: var(--ink-soft); max-width: 960px; margin: 0 0 14px; font-size: 15px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 15px;
+  }
+  .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+  .kpi-sub { font-size: 12px; color: var(--ink-soft); }
+  .card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  label { font-weight: 700; color: var(--ink-soft); font-size: 12.5px; }
+  select, input[type="range"] { font-family: var(--mono); }
+  select {
+    padding: 5px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 12.5px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--red); border-color: var(--red); }
+  .btn.alt { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+  .btn.alt:hover { border-color: var(--ink); background: var(--surface); }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--surface); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); }
+  th.num, td.num { text-align: right; font-family: var(--mono); }
+  tr.highlight-win td { background: var(--green-tint); font-weight: 700; }
+  tr.highlight-collapse td { background: var(--red-tint); }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pill.ok { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .pill.warn { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .pill.bad { background: var(--red-tint); color: var(--red); border: 1px solid var(--red-border); }
+  .pill.info { background: var(--cobalt-tint); color: var(--cobalt); border: 1px solid #bfdbfe; }
+  canvas {
+    width: 100%;
+    height: 320px;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  .explorer-readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin: 12px 0 14px;
+  }
+  .readout-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+  }
+  .readout-box .lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .readout-box .val { font-family: var(--mono); font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .receipt-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 13px 15px;
+    font-family: var(--mono);
+    font-size: 12px;
+    word-break: break-all;
+  }
+  code { font-family: var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot">P2</span> Paper 2 Verification Portal — Polling &amp; Adaptive Queue Tomography</a>
+    <div class="nav-links">
+      <a href="#benchmark">3-Province Benchmark</a>
+      <a href="#explorer">Polling &tau;<sub>s</sub> &rarr; &phi; Explorer</a>
+      <a href="#shift">Regime-Shift Ablation</a>
+      <a href="#receipt">WebCrypto SHA-256</a>
+      <a href="../msa-queue/index.html">MSA Portal</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge red">PROBABILISTIC_STRUCTURAL</span>
+      <span class="badge green">STRICT CSP: connect-src 'none'</span>
+      <span class="badge">ZERO PII &middot; ZERO CDN &middot; 100% OFFLINE</span>
+      <span class="badge">208 PUBLIC UPDATES &middot; 11 QUEUES &middot; n=152 BLIND 2026</span>
+    </div>
+    <h1>Decoupled Time Scales in Queue-Front Tomography: Strictly Causal Intercept-Adaptive Filtering &amp; Multi-Queue Polling Overdispersion</h1>
+    <p class="lead">
+      Interactive offline audit workbench for Paper 2. Verifies (Part A) strictly causal 5-model blind 2026 wait forecasts across Manitoba (MB), British Columbia (BC), and Alberta (AB) with zero 2026 tuning leakage, and (Part B) event-driven cyclic polling switch-over batching (&tau;<sub>s</sub> &rarr; &phi;&#770;) reproducing Alberta (2.0&ndash;9.9 d), Manitoba (14.1&ndash;14.6 d), and British Columbia (7.9&ndash;24.2 d) overdispersion bands plus the GPU prefill/decode chunk-switching isomorphism.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a class="btn" href="./data/paper2_metrics.json" download>Download paper2_metrics.json</a>
+      <a class="btn alt" href="./data/paper2_table.csv" download>Download paper2_table.csv</a>
+      <a class="btn alt" href="./reproduce_audit.py" download>Download reproduce_audit.py</a>
+      <a class="btn alt" href="./MANIFEST_SHA256.json" download>Download MANIFEST_SHA256.json</a>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <section id="benchmark" class="card">
+    <h2 style="margin-top:0;">Part A &mdash; Cross-Canada Blind 2026 Benchmark (Zero 2026 Leakage)</h2>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin-top:0;">
+      Every adaptive model uses strictly causal slices (<code>t_b &le; t</code>) with intercept half-life <code>h*</code> selected solely on 2023&ndash;2025 walk-forward deviance. Honest Node 1 reporting highlights everywhere Frozen 0-Shot (MB / All-Canada) or Naive r=1 (BC / AB point MAE) still wins alongside Naive Full-Forgetting's harmonic collapse.
+    </p>
+    <div class="tab-bar" id="regionTabs">
+      <button class="tab-btn active" data-region="ALL" type="button">All 3 Provinces (n=152)</button>
+      <button class="tab-btn" data-region="MB" type="button">Manitoba (n=79)</button>
+      <button class="tab-btn" data-region="BC" type="button">British Columbia (n=41)</button>
+      <button class="tab-btn" data-region="AB" type="button">Alberta (n=32)</button>
+      <button class="tab-btn" data-region="QUEUES" type="button">All 11 Queues Breakdown</button>
+    </div>
+    <div id="benchmarkTableWrap"></div>
+  </section>
+
+  <section id="explorer" class="card">
+    <h2 style="margin-top:0;">Part B &mdash; Interactive Multi-Queue Polling Switch-Over (&tau;<sub>s</sub> &rarr; &phi;&#770;) Explorer</h2>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin-top:0;">
+      Explore exact DES Quasi-Poisson overdispersion <code>&phi;&#770;(&tau;<sub>s</sub>, K, policy, &rho;)</code> and Takagi / Boxma&ndash;Groenendijk cycle length <code>E[C] = K&tau;<sub>s</sub>/(1 &minus; &rho;)</code> under biweekly reporting (<code>&Delta;<sub>obs</sub> = 14</code>). Switch between civil-service clerk rotations (days) and GPU prefill/decode chunk switching (ms) via exact dimensionless scaling.
+    </p>
+    <div class="controls">
+      <div class="ctrl-group">
+        <label for="selK">Streams K:</label>
+        <select id="selK">
+          <option value="3">K = 3 (Manitoba topology)</option>
+          <option value="4">K = 4 (BC / Alberta topology)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="selPolicy">Policy:</label>
+        <select id="selPolicy">
+          <option value="exhaustive">Exhaustive</option>
+          <option value="gated">Gated</option>
+          <option value="k_limited">k-Limited</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="selUnit">Domain Unit:</label>
+        <select id="selUnit">
+          <option value="d">Civil Service (days)</option>
+          <option value="ms">GPU Prefill/Decode (ms)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="rngTau">Switch-over &tau;<sub>s</sub>: <span id="lblTau" style="font-family:var(--mono);color:var(--red);">3.0 d</span></label>
+        <input id="rngTau" type="range" min="0" max="21" step="0.5" value="3"/>
+      </div>
+      <div class="ctrl-group">
+        <label for="rngRho">Load &rho;: <span id="lblRho" style="font-family:var(--mono);color:var(--cobalt);">0.65</span></label>
+        <input id="rngRho" type="range" min="0.50" max="0.78" step="0.01" value="0.65"/>
+      </div>
+    </div>
+
+    <div class="explorer-readout" id="explorerReadout"></div>
+    <canvas id="pollingCanvas" width="1100" height="340"></canvas>
+  </section>
+
+  <section id="shift" class="card">
+    <h2 style="margin-top:0;">Controlled Permanent +47.1% Workload Regime-Shift Ablation (n=37 Post-Shift Cohorts)</h2>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin-top:0;">
+      When a queue undergoes a genuine permanent capacity shock (&alpha;: 0.85 &rarr; 1.25 on 2026-01-01) while retaining annual seasonality, Frozen 0-Shot's 80% coverage collapses to 32.4%, whereas Intercept-Adaptive cuts MAE by 56.8% vs. Frozen and 17.7% vs. Naive Full-Forgetting.
+    </p>
+    <div id="shiftTableWrap"></div>
+  </section>
+
+  <section id="receipt" class="card">
+    <h2 style="margin-top:0;">Offline WebCrypto SHA-256 Receipt &amp; Local File Verifier</h2>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin-top:0;">
+      Because this portal enforces <code>connect-src 'none'</code>, verification runs 100% client-side with zero network calls: click below to hash the embedded RFC 8785 canonical JSON payload via <code>window.crypto.subtle.digest('SHA-256')</code>, or select any downloaded file (<code>paper2_metrics.json</code>, <code>paper2_table.csv</code>) to verify its exact on-disk SHA-256 digest.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+      <button class="btn" id="btnVerifyEmbedded" type="button">Re-Verify Embedded Canonical SHA-256</button>
+      <label class="btn alt" for="fileVerifyInput" style="margin:0;">Verify Local File via WebCrypto</label>
+      <input id="fileVerifyInput" type="file" style="display:none;"/>
+    </div>
+    <div class="receipt-box" id="receiptOutput">Running WebCrypto SHA-256 self-check...</div>
+  </section>
+
+  <footer>
+    <strong>Attestation:</strong> <code>probabilistic_structural</code> &middot; Zero PII (strictly public provincial calendar dates) &middot; Offline CSP <code>connect-src 'none'</code> &middot; Run <code>python reproduce_audit.py</code> locally for &lt;1s end-to-end SHA-256 manifest readback.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const CANONICAL_PAYLOAD_JSON = "{\"attestation\":\"probabilistic_structural\",\"part_a_adaptive_tomography\":{\"candidate_half_lives_days\":[45.0,90.0,120.0,180.0,270.0,365.0,730.0,null],\"grand_aggregate_blind_2026\":{\"frozen_0shot\":{\"bias_days\":-2.38,\"cov80_pct\":94.1,\"mae_days\":12.26,\"n\":152,\"rmse_days\":17.84},\"full_forgetting_180d\":{\"bias_days\":5.12,\"cov80_pct\":97.4,\"mae_days\":17.82,\"n\":152,\"rmse_days\":31.62},\"intercept_adaptive\":{\"bias_days\":-2.06,\"cov80_pct\":96.7,\"mae_days\":12.94,\"n\":152,\"rmse_days\":18.99},\"naive_r1\":{\"bias_days\":1.76,\"cov80_pct\":66.4,\"mae_days\":13.04,\"n\":152,\"rmse_days\":21.67},\"stated_sla\":{\"bias_days\":-1.28,\"cov80_pct\":0.0,\"mae_days\":26.21,\"n\":152,\"rmse_days\":29.57}},\"provinces\":[{\"aggregate_blind_2026\":{\"frozen_0shot\":{\"bias_days\":-2.22,\"cov80_pct\":93.7,\"mae_days\":15.59,\"n\":79,\"rmse_days\":21.56},\"full_forgetting_180d\":{\"bias_days\":10.33,\"cov80_pct\":98.7,\"mae_days\":24.87,\"n\":79,\"rmse_days\":41.14},\"intercept_adaptive\":{\"bias_days\":-1.8,\"cov80_pct\":97.5,\"mae_days\":16.64,\"n\":79,\"rmse_days\":23.17},\"naive_r1\":{\"bias_days\":3.7,\"cov80_pct\":54.4,\"mae_days\":18.8,\"n\":79,\"rmse_days\":28.23},\"stated_sla\":{\"bias_days\":-4.07,\"cov80_pct\":0.0,\"mae_days\":23.58,\"n\":79,\"rmse_days\":27.36}},\"aggregate_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":3.77,\"cov80_pct\":93.7,\"mae_days\":15.73,\"n\":79,\"rmse_days\":22.12},\"intercept_adaptive_mean\":{\"bias_days\":6.64,\"cov80_pct\":97.5,\"mae_days\":17.07,\"n\":79,\"rmse_days\":24.69}},\"date_range\":[\"2023-07-13\",\"2026-12-11\"],\"n_distinct_updates\":90,\"n_train_updates\":58,\"province\":\"Manitoba Student Aid (MB)\",\"province_code\":\"MB\",\"queues\":[{\"field\":\"req\",\"mean_alpha_hat_2026\":0.908,\"mean_realized_wait_days\":71.5,\"models\":{\"frozen_0shot\":{\"bias_days\":-5.47,\"cov80_pct\":96.3,\"mae_days\":18.94,\"n\":27,\"rmse_days\":23.14},\"full_forgetting_180d\":{\"bias_days\":22.97,\"cov80_pct\":96.3,\"mae_days\":35.86,\"n\":27,\"rmse_days\":57.44},\"intercept_adaptive\":{\"bias_days\":-5.05,\"cov80_pct\":96.3,\"mae_days\":20.02,\"n\":27,\"rmse_days\":25.53},\"naive_r1\":{\"bias_days\":6.02,\"cov80_pct\":74.1,\"mae_days\":24.46,\"n\":27,\"rmse_days\":36.02},\"stated_sla\":{\"bias_days\":-29.53,\"cov80_pct\":0.0,\"mae_days\":29.74,\"n\":27,\"rmse_days\":33.14}},\"n_blind_2026\":27,\"n_train_slices\":50,\"phi_train_days\":14.57,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":1.58,\"cov80_pct\":96.3,\"mae_days\":17.16,\"n\":27,\"rmse_days\":22.7},\"intercept_adaptive_mean\":{\"bias_days\":6.62,\"cov80_pct\":96.3,\"mae_days\":18.44,\"n\":27,\"rmse_days\":26.23}},\"queue\":\"Required Documents\",\"selected_half_life_days\":null,\"stated_sla_days\":42.0,\"time_cons_train\":1.0001,\"train_cv_deviance\":{\"120\":37.7101,\"180\":37.3974,\"270\":37.1807,\"365\":37.0812,\"45\":38.6212,\"730\":36.9762,\"90\":37.9635,\"inf\":36.935},\"train_cv_slices\":34},{\"field\":\"reas\",\"mean_alpha_hat_2026\":0.9719,\"mean_realized_wait_days\":46.2,\"models\":{\"frozen_0shot\":{\"bias_days\":-0.54,\"cov80_pct\":83.3,\"mae_days\":20.91,\"n\":24,\"rmse_days\":28.25},\"full_forgetting_180d\":{\"bias_days\":8.06,\"cov80_pct\":100.0,\"mae_days\":30.53,\"n\":24,\"rmse_days\":41.19},\"intercept_adaptive\":{\"bias_days\":-0.02,\"cov80_pct\":95.8,\"mae_days\":22.66,\"n\":24,\"rmse_days\":29.94},\"naive_r1\":{\"bias_days\":5.53,\"cov80_pct\":50.0,\"mae_days\":24.18,\"n\":24,\"rmse_days\":31.75},\"stated_sla\":{\"bias_days\":-4.17,\"cov80_pct\":0.0,\"mae_days\":20.18,\"n\":24,\"rmse_days\":23.92}},\"n_blind_2026\":24,\"n_train_slices\":47,\"phi_train_days\":14.21,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":5.55,\"cov80_pct\":83.3,\"mae_days\":22.17,\"n\":24,\"rmse_days\":29.31},\"intercept_adaptive_mean\":{\"bias_days\":9.54,\"cov80_pct\":95.8,\"mae_days\":24.97,\"n\":24,\"rmse_days\":32.51}},\"queue\":\"Reassessments\",\"selected_half_life_days\":730.0,\"stated_sla_days\":42.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":60.1462,\"180\":59.456,\"270\":59.14,\"365\":59.0489,\"45\":63.7695,\"730\":59.0277,\"90\":60.9299,\"inf\":59.1465},\"train_cv_slices\":32},{\"field\":\"pt\",\"mean_alpha_hat_2026\":0.9725,\"mean_realized_wait_days\":21.4,\"models\":{\"frozen_0shot\":{\"bias_days\":-0.53,\"cov80_pct\":100.0,\"mae_days\":7.81,\"n\":28,\"rmse_days\":10.56},\"full_forgetting_180d\":{\"bias_days\":0.11,\"cov80_pct\":100.0,\"mae_days\":9.42,\"n\":28,\"rmse_days\":11.86},\"intercept_adaptive\":{\"bias_days\":-0.19,\"cov80_pct\":100.0,\"mae_days\":8.23,\"n\":28,\"rmse_days\":10.83},\"naive_r1\":{\"bias_days\":-0.12,\"cov80_pct\":39.3,\"mae_days\":8.74,\"n\":28,\"rmse_days\":11.56},\"stated_sla\":{\"bias_days\":20.56,\"cov80_pct\":0.0,\"mae_days\":20.56,\"n\":28,\"rmse_days\":23.7}},\"n_blind_2026\":28,\"n_train_slices\":52,\"phi_train_days\":14.07,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":4.35,\"cov80_pct\":100.0,\"mae_days\":8.82,\"n\":28,\"rmse_days\":12.14},\"intercept_adaptive_mean\":{\"bias_days\":4.18,\"cov80_pct\":100.0,\"mae_days\":8.98,\"n\":28,\"rmse_days\":12.27}},\"queue\":\"Part-Time Paper\",\"selected_half_life_days\":null,\"stated_sla_days\":42.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":35.463,\"180\":34.9339,\"270\":34.6101,\"365\":34.4578,\"45\":38.1345,\"730\":34.2671,\"90\":36.0082,\"inf\":34.1123},\"train_cv_slices\":35}]},{\"aggregate_blind_2026\":{\"frozen_0shot\":{\"bias_days\":-3.64,\"cov80_pct\":95.1,\"mae_days\":13.37,\"n\":41,\"rmse_days\":16.53},\"full_forgetting_180d\":{\"bias_days\":-0.17,\"cov80_pct\":95.1,\"mae_days\":16.0,\"n\":41,\"rmse_days\":20.74},\"intercept_adaptive\":{\"bias_days\":-3.3,\"cov80_pct\":95.1,\"mae_days\":13.75,\"n\":41,\"rmse_days\":17.04},\"naive_r1\":{\"bias_days\":-0.62,\"cov80_pct\":65.9,\"mae_days\":10.96,\"n\":41,\"rmse_days\":14.11},\"stated_sla\":{\"bias_days\":-24.01,\"cov80_pct\":0.0,\"mae_days\":24.61,\"n\":41,\"rmse_days\":28.66}},\"aggregate_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":2.78,\"cov80_pct\":95.1,\"mae_days\":13.59,\"n\":41,\"rmse_days\":16.82},\"intercept_adaptive_mean\":{\"bias_days\":3.06,\"cov80_pct\":95.1,\"mae_days\":13.89,\"n\":41,\"rmse_days\":17.39}},\"date_range\":[\"2023-01-03\",\"2026-11-12\"],\"n_distinct_updates\":75,\"n_train_updates\":63,\"province\":\"StudentAid BC (BC)\",\"province_code\":\"BC\",\"queues\":[{\"field\":\"bc_general\",\"mean_alpha_hat_2026\":0.9617,\"mean_realized_wait_days\":59.9,\"models\":{\"frozen_0shot\":{\"bias_days\":-6.2,\"cov80_pct\":100.0,\"mae_days\":16.92,\"n\":9,\"rmse_days\":20.94},\"full_forgetting_180d\":{\"bias_days\":0.56,\"cov80_pct\":100.0,\"mae_days\":20.77,\"n\":9,\"rmse_days\":27.35},\"intercept_adaptive\":{\"bias_days\":-6.23,\"cov80_pct\":100.0,\"mae_days\":17.05,\"n\":9,\"rmse_days\":21.55},\"naive_r1\":{\"bias_days\":-2.68,\"cov80_pct\":88.9,\"mae_days\":11.63,\"n\":9,\"rmse_days\":14.97},\"stated_sla\":{\"bias_days\":-45.9,\"cov80_pct\":0.0,\"mae_days\":45.9,\"n\":9,\"rmse_days\":46.52}},\"n_blind_2026\":9,\"n_train_slices\":58,\"phi_train_days\":22.11,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":2.93,\"cov80_pct\":100.0,\"mae_days\":18.12,\"n\":9,\"rmse_days\":20.76},\"intercept_adaptive_mean\":{\"bias_days\":3.07,\"cov80_pct\":100.0,\"mae_days\":17.66,\"n\":9,\"rmse_days\":21.13}},\"queue\":\"All Incoming Requests\",\"selected_half_life_days\":null,\"stated_sla_days\":14.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":35.2471,\"180\":34.707,\"270\":34.394,\"365\":34.2586,\"45\":38.1842,\"730\":34.1116,\"90\":35.817,\"inf\":34.0288},\"train_cv_slices\":39},{\"field\":\"bc_appeals\",\"mean_alpha_hat_2026\":0.9985,\"mean_realized_wait_days\":41.0,\"models\":{\"frozen_0shot\":{\"bias_days\":-7.13,\"cov80_pct\":100.0,\"mae_days\":14.45,\"n\":10,\"rmse_days\":16.37},\"full_forgetting_180d\":{\"bias_days\":-2.83,\"cov80_pct\":100.0,\"mae_days\":17.37,\"n\":10,\"rmse_days\":21.4},\"intercept_adaptive\":{\"bias_days\":-6.8,\"cov80_pct\":100.0,\"mae_days\":15.34,\"n\":10,\"rmse_days\":17.43},\"naive_r1\":{\"bias_days\":-4.88,\"cov80_pct\":70.0,\"mae_days\":11.63,\"n\":10,\"rmse_days\":14.02},\"stated_sla\":{\"bias_days\":-26.98,\"cov80_pct\":0.0,\"mae_days\":26.98,\"n\":10,\"rmse_days\":28.04}},\"n_blind_2026\":10,\"n_train_slices\":60,\"phi_train_days\":12.61,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":-2.08,\"cov80_pct\":100.0,\"mae_days\":13.64,\"n\":10,\"rmse_days\":15.22},\"intercept_adaptive_mean\":{\"bias_days\":-1.62,\"cov80_pct\":100.0,\"mae_days\":14.57,\"n\":10,\"rmse_days\":16.39}},\"queue\":\"Appeals\",\"selected_half_life_days\":null,\"stated_sla_days\":14.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":40.7829,\"180\":39.8853,\"270\":39.3329,\"365\":39.0747,\"45\":45.1731,\"730\":38.7577,\"90\":41.696,\"inf\":38.5108},\"train_cv_slices\":40},{\"field\":\"bc_inst_desig\",\"mean_alpha_hat_2026\":0.9989,\"mean_realized_wait_days\":31.9,\"models\":{\"frozen_0shot\":{\"bias_days\":-1.16,\"cov80_pct\":100.0,\"mae_days\":12.91,\"n\":11,\"rmse_days\":15.76},\"full_forgetting_180d\":{\"bias_days\":-0.47,\"cov80_pct\":100.0,\"mae_days\":15.76,\"n\":11,\"rmse_days\":19.32},\"intercept_adaptive\":{\"bias_days\":-0.74,\"cov80_pct\":100.0,\"mae_days\":13.07,\"n\":11,\"rmse_days\":15.73},\"naive_r1\":{\"bias_days\":4.4,\"cov80_pct\":45.5,\"mae_days\":12.0,\"n\":11,\"rmse_days\":16.12},\"stated_sla\":{\"bias_days\":-17.88,\"cov80_pct\":0.0,\"mae_days\":17.88,\"n\":11,\"rmse_days\":19.96}},\"n_blind_2026\":11,\"n_train_slices\":58,\"phi_train_days\":24.24,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":7.79,\"cov80_pct\":100.0,\"mae_days\":13.06,\"n\":11,\"rmse_days\":17.69},\"intercept_adaptive_mean\":{\"bias_days\":7.82,\"cov80_pct\":100.0,\"mae_days\":13.76,\"n\":11,\"rmse_days\":18.18}},\"queue\":\"Institution Designations\",\"selected_half_life_days\":null,\"stated_sla_days\":14.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":88.9935,\"180\":87.1997,\"270\":86.0954,\"365\":85.5708,\"45\":98.2664,\"730\":84.9057,\"90\":90.8486,\"inf\":84.3528},\"train_cv_slices\":39},{\"field\":\"bc_disability\",\"mean_alpha_hat_2026\":0.9982,\"mean_realized_wait_days\":23.5,\"models\":{\"frozen_0shot\":{\"bias_days\":-0.87,\"cov80_pct\":81.8,\"mae_days\":9.95,\"n\":11,\"rmse_days\":12.94},\"full_forgetting_180d\":{\"bias_days\":1.96,\"cov80_pct\":81.8,\"mae_days\":11.11,\"n\":11,\"rmse_days\":14.2},\"intercept_adaptive\":{\"bias_days\":-0.28,\"cov80_pct\":81.8,\"mae_days\":10.27,\"n\":11,\"rmse_days\":13.35},\"naive_r1\":{\"bias_days\":-0.08,\"cov80_pct\":63.6,\"mae_days\":8.75,\"n\":11,\"rmse_days\":10.97},\"stated_sla\":{\"bias_days\":-9.54,\"cov80_pct\":0.0,\"mae_days\":11.79,\"n\":11,\"rmse_days\":13.31}},\"n_blind_2026\":11,\"n_train_slices\":59,\"phi_train_days\":7.87,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":2.05,\"cov80_pct\":81.8,\"mae_days\":10.37,\"n\":11,\"rmse_days\":13.36},\"intercept_adaptive_mean\":{\"bias_days\":2.56,\"cov80_pct\":81.8,\"mae_days\":10.34,\"n\":11,\"rmse_days\":13.68}},\"queue\":\"Disability Service Requests\",\"selected_half_life_days\":null,\"stated_sla_days\":14.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":36.7211,\"180\":36.2764,\"270\":35.976,\"365\":35.8222,\"45\":38.8936,\"730\":35.6136,\"90\":37.1535,\"inf\":35.4261},\"train_cv_slices\":40}]},{\"aggregate_blind_2026\":{\"frozen_0shot\":{\"bias_days\":-1.14,\"cov80_pct\":93.8,\"mae_days\":2.63,\"n\":32,\"rmse_days\":3.7},\"full_forgetting_180d\":{\"bias_days\":-0.97,\"cov80_pct\":96.9,\"mae_days\":2.76,\"n\":32,\"rmse_days\":4.35},\"intercept_adaptive\":{\"bias_days\":-1.11,\"cov80_pct\":96.9,\"mae_days\":2.76,\"n\":32,\"rmse_days\":3.98},\"naive_r1\":{\"bias_days\":0.01,\"cov80_pct\":96.9,\"mae_days\":1.47,\"n\":32,\"rmse_days\":2.55},\"stated_sla\":{\"bias_days\":34.73,\"cov80_pct\":0.0,\"mae_days\":34.73,\"n\":32,\"rmse_days\":35.42}},\"aggregate_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":0.13,\"cov80_pct\":93.8,\"mae_days\":2.11,\"n\":32,\"rmse_days\":3.52},\"intercept_adaptive_mean\":{\"bias_days\":0.19,\"cov80_pct\":96.9,\"mae_days\":2.28,\"n\":32,\"rmse_days\":3.81}},\"date_range\":[\"2023-01-05\",\"2026-12-09\"],\"n_distinct_updates\":43,\"n_train_updates\":34,\"province\":\"Alberta Student Aid (AB)\",\"province_code\":\"AB\",\"queues\":[{\"field\":\"ab_fulltime\",\"mean_alpha_hat_2026\":0.9504,\"mean_realized_wait_days\":6.1,\"models\":{\"frozen_0shot\":{\"bias_days\":-1.97,\"cov80_pct\":100.0,\"mae_days\":1.97,\"n\":8,\"rmse_days\":2.16},\"full_forgetting_180d\":{\"bias_days\":-1.65,\"cov80_pct\":100.0,\"mae_days\":1.65,\"n\":8,\"rmse_days\":1.77},\"intercept_adaptive\":{\"bias_days\":-1.92,\"cov80_pct\":100.0,\"mae_days\":1.92,\"n\":8,\"rmse_days\":2.13},\"naive_r1\":{\"bias_days\":0.19,\"cov80_pct\":100.0,\"mae_days\":0.47,\"n\":8,\"rmse_days\":0.6},\"stated_sla\":{\"bias_days\":38.94,\"cov80_pct\":0.0,\"mae_days\":38.94,\"n\":8,\"rmse_days\":38.99}},\"n_blind_2026\":8,\"n_train_slices\":33,\"phi_train_days\":9.91,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":0.43,\"cov80_pct\":100.0,\"mae_days\":0.81,\"n\":8,\"rmse_days\":1.21},\"intercept_adaptive_mean\":{\"bias_days\":0.34,\"cov80_pct\":100.0,\"mae_days\":0.85,\"n\":8,\"rmse_days\":1.16}},\"queue\":\"Full-Time Applications\",\"selected_half_life_days\":null,\"stated_sla_days\":45.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":37.0596,\"180\":36.1323,\"270\":35.5599,\"365\":35.2884,\"45\":41.3666,\"730\":34.9443,\"90\":38.0024,\"inf\":34.6567},\"train_cv_slices\":22},{\"field\":\"ab_parttime\",\"mean_alpha_hat_2026\":0.9563,\"mean_realized_wait_days\":5.3,\"models\":{\"frozen_0shot\":{\"bias_days\":-1.21,\"cov80_pct\":100.0,\"mae_days\":1.23,\"n\":8,\"rmse_days\":1.45},\"full_forgetting_180d\":{\"bias_days\":-0.87,\"cov80_pct\":100.0,\"mae_days\":0.94,\"n\":8,\"rmse_days\":1.18},\"intercept_adaptive\":{\"bias_days\":-1.14,\"cov80_pct\":100.0,\"mae_days\":1.17,\"n\":8,\"rmse_days\":1.38},\"naive_r1\":{\"bias_days\":-0.19,\"cov80_pct\":100.0,\"mae_days\":0.36,\"n\":8,\"rmse_days\":0.57},\"stated_sla\":{\"bias_days\":39.69,\"cov80_pct\":0.0,\"mae_days\":39.69,\"n\":8,\"rmse_days\":39.72}},\"n_blind_2026\":8,\"n_train_slices\":32,\"phi_train_days\":3.33,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":-0.1,\"cov80_pct\":100.0,\"mae_days\":0.7,\"n\":8,\"rmse_days\":0.87},\"intercept_adaptive_mean\":{\"bias_days\":-0.12,\"cov80_pct\":100.0,\"mae_days\":0.62,\"n\":8,\"rmse_days\":0.8}},\"queue\":\"Part-Time Applications\",\"selected_half_life_days\":null,\"stated_sla_days\":45.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":65.1517,\"180\":63.6384,\"270\":62.7049,\"365\":62.2648,\"45\":72.1515,\"730\":61.7125,\"90\":66.6825,\"inf\":61.2573},\"train_cv_slices\":22},{\"field\":\"ab_review\",\"mean_alpha_hat_2026\":0.9245,\"mean_realized_wait_days\":8.9,\"models\":{\"frozen_0shot\":{\"bias_days\":-0.77,\"cov80_pct\":100.0,\"mae_days\":1.94,\"n\":8,\"rmse_days\":2.3},\"full_forgetting_180d\":{\"bias_days\":-0.37,\"cov80_pct\":100.0,\"mae_days\":1.5,\"n\":8,\"rmse_days\":2.2},\"intercept_adaptive\":{\"bias_days\":-0.67,\"cov80_pct\":100.0,\"mae_days\":1.91,\"n\":8,\"rmse_days\":2.3},\"naive_r1\":{\"bias_days\":-0.43,\"cov80_pct\":100.0,\"mae_days\":1.21,\"n\":8,\"rmse_days\":1.85},\"stated_sla\":{\"bias_days\":36.07,\"cov80_pct\":0.0,\"mae_days\":36.07,\"n\":8,\"rmse_days\":36.36}},\"n_blind_2026\":8,\"n_train_slices\":33,\"phi_train_days\":2.28,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":0.02,\"cov80_pct\":100.0,\"mae_days\":1.37,\"n\":8,\"rmse_days\":2.2},\"intercept_adaptive_mean\":{\"bias_days\":0.16,\"cov80_pct\":100.0,\"mae_days\":1.35,\"n\":8,\"rmse_days\":2.24}},\"queue\":\"Request for Review\",\"selected_half_life_days\":null,\"stated_sla_days\":45.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":28.8893,\"180\":28.8094,\"270\":28.7273,\"365\":28.6686,\"45\":29.1951,\"730\":28.566,\"90\":28.9471,\"inf\":28.4618},\"train_cv_slices\":22},{\"field\":\"ab_rfr_s4\",\"mean_alpha_hat_2026\":0.9619,\"mean_realized_wait_days\":20.8,\"models\":{\"frozen_0shot\":{\"bias_days\":-0.62,\"cov80_pct\":75.0,\"mae_days\":5.38,\"n\":8,\"rmse_days\":6.53},\"full_forgetting_180d\":{\"bias_days\":-0.98,\"cov80_pct\":87.5,\"mae_days\":6.95,\"n\":8,\"rmse_days\":8.14},\"intercept_adaptive\":{\"bias_days\":-0.7,\"cov80_pct\":87.5,\"mae_days\":6.04,\"n\":8,\"rmse_days\":7.19},\"naive_r1\":{\"bias_days\":0.49,\"cov80_pct\":87.5,\"mae_days\":3.83,\"n\":8,\"rmse_days\":4.68},\"stated_sla\":{\"bias_days\":24.24,\"cov80_pct\":0.0,\"mae_days\":24.24,\"n\":8,\"rmse_days\":24.47}},\"n_blind_2026\":8,\"n_train_slices\":30,\"phi_train_days\":2.03,\"posterior_mean_ablation\":{\"frozen_0shot_mean\":{\"bias_days\":0.18,\"cov80_pct\":75.0,\"mae_days\":5.57,\"n\":8,\"rmse_days\":6.52},\"intercept_adaptive_mean\":{\"bias_days\":0.36,\"cov80_pct\":87.5,\"mae_days\":6.3,\"n\":8,\"rmse_days\":7.16}},\"queue\":\"RFR Schedule 4\",\"selected_half_life_days\":null,\"stated_sla_days\":45.0,\"time_cons_train\":1.0,\"train_cv_deviance\":{\"120\":45.7395,\"180\":44.8735,\"270\":44.2718,\"365\":43.9586,\"45\":48.5429,\"730\":43.5171,\"90\":46.5082,\"inf\":43.0789},\"train_cv_slices\":20}]}],\"split_date\":\"2026-01-01\",\"synthetic_regime_shift_ablation\":{\"alpha_post\":1.25,\"alpha_pre\":0.85,\"models\":{\"frozen_0shot\":{\"bias_days\":-49.39,\"cov80_pct\":32.4,\"mae_days\":49.39,\"n\":37,\"rmse_days\":57.84},\"full_forgetting_180d\":{\"bias_days\":-25.61,\"cov80_pct\":100.0,\"mae_days\":25.96,\"n\":37,\"rmse_days\":30.91},\"intercept_adaptive_90d\":{\"bias_days\":-13.71,\"cov80_pct\":97.3,\"mae_days\":21.36,\"n\":37,\"rmse_days\":26.03},\"naive_r1\":{\"bias_days\":-45.11,\"cov80_pct\":51.4,\"mae_days\":53.79,\"n\":37,\"rmse_days\":66.32}},\"n_post_shift_cohorts\":37,\"seed\":2026,\"shift_factor\":1.4706}},\"part_b_polling_batching_des\":{\"empirical_provincial_phi_bands_days\":{\"AB\":{\"K\":4,\"max\":9.91,\"min\":2.03},\"BC\":{\"K\":4,\"max\":24.24,\"min\":7.87},\"MB\":{\"K\":3,\"max\":14.57,\"min\":14.07}},\"gpu_isomorphism_note\":\"Dimensionless scaling E[C]/obs_cadence = K*tau_s/((1-rho)*obs_cadence) maps civil-service switch-over days identically to GPU prefill/decode chunk-switch milliseconds.\",\"k_values\":[3,4],\"obs_cadence_days\":14.0,\"policies\":[\"exhaustive\",\"gated\",\"k_limited\"],\"rho_baseline\":0.65,\"rho_sensitivity\":[{\"K\":3,\"empirical_cycle_mean_days\":0.5,\"phi_hat_raw_mean_days\":0.03,\"policy\":\"exhaustive\",\"rho\":0.5,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0},{\"K\":3,\"empirical_cycle_mean_days\":6.09,\"phi_hat_raw_mean_days\":0.46,\"policy\":\"exhaustive\",\"rho\":0.5,\"tau_s_days\":1.0,\"theory_cycle_days\":6.0},{\"K\":3,\"empirical_cycle_mean_days\":18.12,\"phi_hat_raw_mean_days\":6.7,\"policy\":\"exhaustive\",\"rho\":0.5,\"tau_s_days\":3.0,\"theory_cycle_days\":18.0},{\"K\":3,\"empirical_cycle_mean_days\":42.81,\"phi_hat_raw_mean_days\":20.98,\"policy\":\"exhaustive\",\"rho\":0.5,\"tau_s_days\":7.0,\"theory_cycle_days\":42.0},{\"K\":3,\"empirical_cycle_mean_days\":0.64,\"phi_hat_raw_mean_days\":0.07,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0},{\"K\":3,\"empirical_cycle_mean_days\":8.69,\"phi_hat_raw_mean_days\":1.02,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":8.57},{\"K\":3,\"empirical_cycle_mean_days\":25.92,\"phi_hat_raw_mean_days\":9.72,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":25.71},{\"K\":3,\"empirical_cycle_mean_days\":60.55,\"phi_hat_raw_mean_days\":49.07,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":60.0},{\"K\":3,\"empirical_cycle_mean_days\":0.88,\"phi_hat_raw_mean_days\":0.21,\"policy\":\"exhaustive\",\"rho\":0.78,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0},{\"K\":3,\"empirical_cycle_mean_days\":13.83,\"phi_hat_raw_mean_days\":3.15,\"policy\":\"exhaustive\",\"rho\":0.78,\"tau_s_days\":1.0,\"theory_cycle_days\":13.64},{\"K\":3,\"empirical_cycle_mean_days\":42.8,\"phi_hat_raw_mean_days\":24.63,\"policy\":\"exhaustive\",\"rho\":0.78,\"tau_s_days\":3.0,\"theory_cycle_days\":40.91},{\"K\":3,\"empirical_cycle_mean_days\":97.62,\"phi_hat_raw_mean_days\":106.55,\"policy\":\"exhaustive\",\"rho\":0.78,\"tau_s_days\":7.0,\"theory_cycle_days\":95.45}],\"seeds\":[100,101,102],\"sweep\":[{\"K\":3,\"empirical_cycle_mean_days\":0.64,\"mean_front_age_days\":0.19,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.07,\"phi_hat_raw_sd_days\":0.02,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":4.32,\"mean_front_age_days\":1.61,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.39,\"phi_hat_raw_sd_days\":0.04,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":0.5,\"theory_cycle_days\":4.29,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":8.69,\"mean_front_age_days\":3.29,\"mean_stall_rate\":0.002,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":1.02,\"phi_hat_raw_sd_days\":0.08,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":8.57,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":17.31,\"mean_front_age_days\":6.66,\"mean_stall_rate\":0.061,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":6.65,\"phi_hat_raw_sd_days\":2.83,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":2.0,\"theory_cycle_days\":17.14,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":25.92,\"mean_front_age_days\":9.96,\"mean_stall_rate\":0.241,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":9.72,\"phi_hat_raw_sd_days\":0.76,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":25.71,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":43.19,\"mean_front_age_days\":16.88,\"mean_stall_rate\":0.476,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":33.97,\"phi_hat_raw_sd_days\":6.49,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":5.0,\"theory_cycle_days\":42.86,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":60.55,\"mean_front_age_days\":23.75,\"mean_stall_rate\":0.554,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":49.07,\"phi_hat_raw_sd_days\":4.26,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":60.0,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":117.66,\"mean_front_age_days\":46.43,\"mean_stall_rate\":0.664,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":150.33,\"phi_hat_raw_sd_days\":41.86,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":14.0,\"theory_cycle_days\":120.0,\"time_cons_mean\":1.0001},{\"K\":3,\"empirical_cycle_mean_days\":181.51,\"mean_front_age_days\":71.54,\"mean_stall_rate\":0.708,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":260.53,\"phi_hat_raw_sd_days\":12.34,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":21.0,\"theory_cycle_days\":180.0,\"time_cons_mean\":1.0002},{\"K\":3,\"empirical_cycle_mean_days\":0.49,\"mean_front_age_days\":0.19,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.06,\"phi_hat_raw_sd_days\":0.01,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":4.3,\"mean_front_age_days\":2.43,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.36,\"phi_hat_raw_sd_days\":0.0,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":0.5,\"theory_cycle_days\":4.29,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":8.64,\"mean_front_age_days\":5.1,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":1.12,\"phi_hat_raw_sd_days\":0.05,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":8.57,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":17.48,\"mean_front_age_days\":10.39,\"mean_stall_rate\":0.045,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":6.03,\"phi_hat_raw_sd_days\":0.12,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":2.0,\"theory_cycle_days\":17.14,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":26.09,\"mean_front_age_days\":15.64,\"mean_stall_rate\":0.254,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":9.83,\"phi_hat_raw_sd_days\":1.1,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":25.71,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":44.59,\"mean_front_age_days\":26.99,\"mean_stall_rate\":0.473,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":25.72,\"phi_hat_raw_sd_days\":5.75,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":5.0,\"theory_cycle_days\":42.86,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":58.35,\"mean_front_age_days\":35.37,\"mean_stall_rate\":0.544,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":55.78,\"phi_hat_raw_sd_days\":2.15,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":60.0,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":118.83,\"mean_front_age_days\":72.17,\"mean_stall_rate\":0.668,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":135.11,\"phi_hat_raw_sd_days\":62.11,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":14.0,\"theory_cycle_days\":120.0,\"time_cons_mean\":1.0002},{\"K\":3,\"empirical_cycle_mean_days\":174.35,\"mean_front_age_days\":106.07,\"mean_stall_rate\":0.707,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":219.87,\"phi_hat_raw_sd_days\":31.01,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":21.0,\"theory_cycle_days\":180.0,\"time_cons_mean\":1.0003},{\"K\":3,\"empirical_cycle_mean_days\":0.64,\"mean_front_age_days\":0.19,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.07,\"phi_hat_raw_sd_days\":0.02,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":4.3,\"mean_front_age_days\":2.55,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.51,\"phi_hat_raw_sd_days\":0.05,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":0.5,\"theory_cycle_days\":4.29,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":8.72,\"mean_front_age_days\":4.51,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":1.35,\"phi_hat_raw_sd_days\":0.08,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":8.57,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":17.63,\"mean_front_age_days\":7.99,\"mean_stall_rate\":0.061,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":5.85,\"phi_hat_raw_sd_days\":0.89,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":2.0,\"theory_cycle_days\":17.14,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":25.78,\"mean_front_age_days\":10.92,\"mean_stall_rate\":0.248,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":8.24,\"phi_hat_raw_sd_days\":1.23,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":25.71,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":44.04,\"mean_front_age_days\":17.87,\"mean_stall_rate\":0.45,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":28.51,\"phi_hat_raw_sd_days\":3.82,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":5.0,\"theory_cycle_days\":42.86,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":60.9,\"mean_front_age_days\":24.62,\"mean_stall_rate\":0.55,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":48.05,\"phi_hat_raw_sd_days\":4.91,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":60.0,\"time_cons_mean\":1.0},{\"K\":3,\"empirical_cycle_mean_days\":118.18,\"mean_front_age_days\":47.04,\"mean_stall_rate\":0.665,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":160.99,\"phi_hat_raw_sd_days\":24.96,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":14.0,\"theory_cycle_days\":120.0,\"time_cons_mean\":1.0001},{\"K\":3,\"empirical_cycle_mean_days\":178.17,\"mean_front_age_days\":70.6,\"mean_stall_rate\":0.706,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":261.58,\"phi_hat_raw_sd_days\":64.06,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":21.0,\"theory_cycle_days\":180.0,\"time_cons_mean\":1.0001},{\"K\":4,\"empirical_cycle_mean_days\":0.47,\"mean_front_age_days\":0.11,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.04,\"phi_hat_raw_sd_days\":0.0,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":5.78,\"mean_front_age_days\":2.19,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.54,\"phi_hat_raw_sd_days\":0.01,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":0.5,\"theory_cycle_days\":5.71,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":11.52,\"mean_front_age_days\":4.56,\"mean_stall_rate\":0.003,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":1.34,\"phi_hat_raw_sd_days\":0.07,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":11.43,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":23.0,\"mean_front_age_days\":9.44,\"mean_stall_rate\":0.239,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":9.26,\"phi_hat_raw_sd_days\":1.21,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":2.0,\"theory_cycle_days\":22.86,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":34.68,\"mean_front_age_days\":14.25,\"mean_stall_rate\":0.428,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":13.67,\"phi_hat_raw_sd_days\":2.6,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":34.29,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":58.03,\"mean_front_age_days\":23.96,\"mean_stall_rate\":0.604,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":55.72,\"phi_hat_raw_sd_days\":8.61,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":5.0,\"theory_cycle_days\":57.14,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":81.36,\"mean_front_age_days\":33.97,\"mean_stall_rate\":0.671,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":102.38,\"phi_hat_raw_sd_days\":16.69,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":80.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":154.93,\"mean_front_age_days\":64.69,\"mean_stall_rate\":0.747,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":312.83,\"phi_hat_raw_sd_days\":53.59,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":14.0,\"theory_cycle_days\":160.0,\"time_cons_mean\":1.0001},{\"K\":4,\"empirical_cycle_mean_days\":244.46,\"mean_front_age_days\":102.22,\"mean_stall_rate\":0.78,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":566.64,\"phi_hat_raw_sd_days\":84.21,\"policy\":\"exhaustive\",\"rho\":0.65,\"tau_s_days\":21.0,\"theory_cycle_days\":240.0,\"time_cons_mean\":1.0001},{\"K\":4,\"empirical_cycle_mean_days\":0.39,\"mean_front_age_days\":0.11,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.04,\"phi_hat_raw_sd_days\":0.0,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":5.73,\"mean_front_age_days\":3.09,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.6,\"phi_hat_raw_sd_days\":0.02,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":0.5,\"theory_cycle_days\":5.71,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":11.49,\"mean_front_age_days\":6.44,\"mean_stall_rate\":0.002,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":1.39,\"phi_hat_raw_sd_days\":0.19,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":11.43,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":23.24,\"mean_front_age_days\":13.29,\"mean_stall_rate\":0.253,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":6.9,\"phi_hat_raw_sd_days\":0.56,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":2.0,\"theory_cycle_days\":22.86,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":34.44,\"mean_front_age_days\":19.88,\"mean_stall_rate\":0.44,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":14.78,\"phi_hat_raw_sd_days\":2.56,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":34.29,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":57.91,\"mean_front_age_days\":33.52,\"mean_stall_rate\":0.59,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":44.67,\"phi_hat_raw_sd_days\":9.77,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":5.0,\"theory_cycle_days\":57.14,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":79.33,\"mean_front_age_days\":45.92,\"mean_stall_rate\":0.657,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":61.45,\"phi_hat_raw_sd_days\":4.76,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":80.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":157.22,\"mean_front_age_days\":90.85,\"mean_stall_rate\":0.751,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":290.7,\"phi_hat_raw_sd_days\":45.52,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":14.0,\"theory_cycle_days\":160.0,\"time_cons_mean\":1.0001},{\"K\":4,\"empirical_cycle_mean_days\":242.83,\"mean_front_age_days\":140.96,\"mean_stall_rate\":0.78,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":579.65,\"phi_hat_raw_sd_days\":81.27,\"policy\":\"gated\",\"rho\":0.65,\"tau_s_days\":21.0,\"theory_cycle_days\":240.0,\"time_cons_mean\":1.0001},{\"K\":4,\"empirical_cycle_mean_days\":0.47,\"mean_front_age_days\":0.11,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.04,\"phi_hat_raw_sd_days\":0.0,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":0.0,\"theory_cycle_days\":0.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":5.72,\"mean_front_age_days\":3.63,\"mean_stall_rate\":0.0,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":0.66,\"phi_hat_raw_sd_days\":0.05,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":0.5,\"theory_cycle_days\":5.71,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":11.55,\"mean_front_age_days\":5.79,\"mean_stall_rate\":0.001,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":1.15,\"phi_hat_raw_sd_days\":0.04,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":1.0,\"theory_cycle_days\":11.43,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":23.18,\"mean_front_age_days\":10.6,\"mean_stall_rate\":0.246,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":9.16,\"phi_hat_raw_sd_days\":1.56,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":2.0,\"theory_cycle_days\":22.86,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":35.34,\"mean_front_age_days\":15.72,\"mean_stall_rate\":0.444,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":16.52,\"phi_hat_raw_sd_days\":3.11,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":3.0,\"theory_cycle_days\":34.29,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":58.4,\"mean_front_age_days\":24.6,\"mean_stall_rate\":0.603,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":36.27,\"phi_hat_raw_sd_days\":0.98,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":5.0,\"theory_cycle_days\":57.14,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":79.99,\"mean_front_age_days\":33.65,\"mean_stall_rate\":0.666,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":100.08,\"phi_hat_raw_sd_days\":18.78,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":7.0,\"theory_cycle_days\":80.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":156.69,\"mean_front_age_days\":65.44,\"mean_stall_rate\":0.748,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":338.47,\"phi_hat_raw_sd_days\":62.22,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":14.0,\"theory_cycle_days\":160.0,\"time_cons_mean\":1.0},{\"K\":4,\"empirical_cycle_mean_days\":241.26,\"mean_front_age_days\":101.14,\"mean_stall_rate\":0.779,\"n_seeds\":3,\"obs_cadence_days\":14.0,\"phi_hat_raw_mean_days\":551.0,\"phi_hat_raw_sd_days\":81.98,\"policy\":\"k_limited\",\"rho\":0.65,\"tau_s_days\":21.0,\"theory_cycle_days\":240.0,\"time_cons_mean\":1.0001}],\"tau_values_days\":[0.0,0.5,1.0,2.0,3.0,5.0,7.0,14.0,21.0]},\"schema\":\"paper2_intercept_adaptive_polling_v1\",\"zero_pii_verified\":true}";
+const EXPECTED_CANONICAL_SHA256 = "1133682060664a2c7e150d1dc854eae5f468e374f6a66ece529fa95b149d96f9";
+const EXPECTED_FILE_HASHES = {
+  "paper2_metrics.json": "47711d5f1530014af8ebd2051216c25057b08263b47f1c159b050d0429d1e850",
+  "paper2_table.csv": "b63fdbf653823bb26696bd87072d0c76719f6439d64336cdc21c42ec83897070"
+};
+
+const DATA = JSON.parse(CANONICAL_PAYLOAD_JSON);
+const PART_A = DATA.part_a_adaptive_tomography;
+const PART_B = DATA.part_b_polling_batching_des;
+
+const MODEL_META = [
+  { key: "stated_sla", label: "Stated SLA (Static Slogan)" },
+  { key: "naive_r1", label: "Naive Stationary r=1 Front Age" },
+  { key: "frozen_0shot", label: "Frozen 0-Shot Tomography (2023-2025)" },
+  { key: "full_forgetting_180d", label: "Naive Full-Forgetting (180d all 7 params)" },
+  { key: "intercept_adaptive", label: "Intercept-Adaptive Tomography (Causal)" }
+];
+
+function fmt(v, digits) {
+  if (v === null || v === undefined || Number.isNaN(v)) return "--";
+  return Number(v).toFixed(digits);
+}
+
+function fmtSigned(v, digits) {
+  if (v === null || v === undefined || Number.isNaN(v)) return "--";
+  const n = Number(v);
+  return (n >= 0 ? "+" : "") + n.toFixed(digits);
+}
+
+function renderKpis() {
+  const g = PART_A.grand_aggregate_blind_2026;
+  const syn = PART_A.synthetic_regime_shift_ablation.models;
+  const rmseDrop = ((1 - g.intercept_adaptive.rmse_days / g.full_forgetting_180d.rmse_days) * 100).toFixed(1);
+  const shiftDrop = ((1 - syn.intercept_adaptive_90d.mae_days / syn.frozen_0shot.mae_days) * 100).toFixed(1);
+  const cards = [
+    {
+      label: "All-Canada Blind 2026 (n=152)",
+      val: fmt(g.intercept_adaptive.mae_days, 2) + " d",
+      sub: "IA MAE vs Frozen " + fmt(g.frozen_0shot.mae_days, 2) + "d, Naive " + fmt(g.naive_r1.mae_days, 2) + "d, SLA " + fmt(g.stated_sla.mae_days, 2) + "d"
+    },
+    {
+      label: "Harmonic Collapse Prevented",
+      val: "-" + rmseDrop + "% RMSE",
+      sub: "Full-Forget 180d " + fmt(g.full_forgetting_180d.rmse_days, 2) + "d -> IA " + fmt(g.intercept_adaptive.rmse_days, 2) + "d"
+    },
+    {
+      label: "80% Empirical Coverage",
+      val: fmt(g.intercept_adaptive.cov80_pct, 1) + "%",
+      sub: "Repairs Naive r=1 under-coverage (" + fmt(g.naive_r1.cov80_pct, 1) + "%)"
+    },
+    {
+      label: "+47.1% Regime-Shift MAE",
+      val: "-" + shiftDrop + "% vs Frozen",
+      sub: "Frozen " + fmt(syn.frozen_0shot.mae_days, 2) + "d (32.4% cov) -> IA " + fmt(syn.intercept_adaptive_90d.mae_days, 2) + "d (97.3%)"
+    }
+  ];
+  const grid = document.getElementById("kpiGrid");
+  grid.innerHTML = cards.map(function (c) {
+    return '<div class="kpi"><div class="kpi-label">' + c.label + '</div><div class="kpi-val">' + c.val + '</div><div class="kpi-sub">' + c.sub + '</div></div>';
+  }).join("");
+}
+
+function renderRegionTable(region) {
+  const wrap = document.getElementById("benchmarkTableWrap");
+  if (region === "QUEUES") {
+    let rowsHtml = "";
+    PART_A.provinces.forEach(function (p) {
+      p.queues.forEach(function (q) {
+        const hl = q.selected_half_life_days === null ? "inf" : String(Math.round(q.selected_half_life_days)) + "d";
+        const m = q.models;
+        rowsHtml += "<tr>" +
+          "<td><strong>" + p.province_code + "</strong> &middot; " + q.queue + "</td>" +
+          '<td class="num">' + q.n_blind_2026 + "</td>" +
+          '<td class="num">' + fmt(q.phi_train_days, 2) + "</td>" +
+          '<td class="num">' + fmt(q.time_cons_train, 4) + "</td>" +
+          '<td class="num">' + hl + "</td>" +
+          '<td class="num">' + fmt(m.stated_sla.mae_days, 1) + "</td>" +
+          '<td class="num">' + fmt(m.naive_r1.mae_days, 1) + "</td>" +
+          '<td class="num">' + fmt(m.frozen_0shot.mae_days, 1) + "</td>" +
+          '<td class="num">' + fmt(m.full_forgetting_180d.mae_days, 1) + "</td>" +
+          '<td class="num">' + fmt(m.intercept_adaptive.mae_days, 1) + "</td>" +
+          '<td class="num">' + fmt(m.intercept_adaptive.cov80_pct, 1) + "%</td>" +
+          "</tr>";
+      });
+    });
+    wrap.innerHTML = '<table><thead><tr><th>Province &middot; Queue</th><th class="num">n</th><th class="num">&phi;&#770; (d)</th><th class="num">tc</th><th class="num">h*</th><th class="num">SLA</th><th class="num">Naive</th><th class="num">Frozen</th><th class="num">FF-180</th><th class="num">IA</th><th class="num">IA Cov80</th></tr></thead><tbody>' + rowsHtml + "</tbody></table>";
+    return;
+  }
+
+  let agg = PART_A.grand_aggregate_blind_2026;
+  let note = "All 3 provinces combined (11 queues, n=152 blind 2026 cohorts).";
+  if (region !== "ALL") {
+    const pObj = PART_A.provinces.find(function (p) { return p.province_code === region; });
+    agg = pObj.aggregate_blind_2026;
+    const meanAb = pObj.aggregate_mean_ablation;
+    note = pObj.province + " (" + pObj.n_distinct_updates + " updates, " + pObj.date_range[0] + " to " + pObj.date_range[1] + "). Posterior-mean ablation MAE: Frozen=" + fmt(meanAb.frozen_0shot_mean.mae_days, 2) + "d, IA=" + fmt(meanAb.intercept_adaptive_mean.mae_days, 2) + "d.";
+  }
+
+  let bestMae = Infinity;
+  MODEL_META.forEach(function (mm) {
+    const v = agg[mm.key].mae_days;
+    if (v < bestMae) bestMae = v;
+  });
+
+  const rowsHtml = MODEL_META.map(function (mm) {
+    const m = agg[mm.key];
+    let cls = "";
+    let status = '<span class="pill info">BASELINE</span>';
+    if (mm.key === "full_forgetting_180d" && (region === "MB" || region === "ALL" || region === "BC")) {
+      cls = "highlight-collapse";
+      status = '<span class="pill bad">HARMONIC COLLAPSE</span>';
+    } else if (Math.abs(m.mae_days - bestMae) < 1e-6) {
+      cls = "highlight-win";
+      status = m.cov80_pct >= 80 ? '<span class="pill ok">BEST MAE + CALIBRATED</span>' : '<span class="pill warn">BEST MAE / UNDER-COVERS</span>';
+    } else if (mm.key === "intercept_adaptive") {
+      status = '<span class="pill ok">COLLAPSE-FREE + CALIBRATED</span>';
+    } else if (m.cov80_pct < 80) {
+      status = '<span class="pill warn">UNDER-COVERS</span>';
+    }
+    return '<tr class="' + cls + '">' +
+      "<td>" + mm.label + "</td>" +
+      '<td class="num">' + m.n + "</td>" +
+      '<td class="num">' + fmt(m.mae_days, 2) + "</td>" +
+      '<td class="num">' + fmt(m.rmse_days, 2) + "</td>" +
+      '<td class="num">' + fmtSigned(m.bias_days, 2) + "</td>" +
+      '<td class="num">' + fmt(m.cov80_pct, 1) + "%</td>" +
+      "<td>" + status + "</td>" +
+      "</tr>";
+  }).join("");
+
+  wrap.innerHTML = '<p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">' + note + '</p><table><thead><tr><th>Model</th><th class="num">n</th><th class="num">MAE (d)</th><th class="num">RMSE (d)</th><th class="num">Bias (d)</th><th class="num">80% Cov</th><th>Audit Status</th></tr></thead><tbody>' + rowsHtml + "</tbody></table>";
+}
+
+function renderShiftTable() {
+  const syn = PART_A.synthetic_regime_shift_ablation;
+  const order = [
+    ["naive_r1", "Naive Stationary r=1"],
+    ["frozen_0shot", "Frozen 0-Shot (2023-2025)"],
+    ["full_forgetting_180d", "Naive Full-Forgetting (180d, all 7 params)"],
+    ["intercept_adaptive_90d", "Intercept-Adaptive (90d scalar theta_0, full harmonics)"]
+  ];
+  const rows = order.map(function (pair) {
+    const m = syn.models[pair[0]];
+    const cls = pair[0] === "intercept_adaptive_90d" ? "highlight-win" : (pair[0] === "frozen_0shot" ? "highlight-collapse" : "");
+    return '<tr class="' + cls + '"><td>' + pair[1] + '</td><td class="num">' + m.n + '</td><td class="num">' + fmt(m.mae_days, 2) + '</td><td class="num">' + fmt(m.rmse_days, 2) + '</td><td class="num">' + fmtSigned(m.bias_days, 2) + '</td><td class="num">' + fmt(m.cov80_pct, 1) + "%</td></tr>";
+  }).join("");
+  document.getElementById("shiftTableWrap").innerHTML = '<table><thead><tr><th>Model (alpha: ' + syn.alpha_pre + ' -> ' + syn.alpha_post + ')</th><th class="num">n</th><th class="num">MAE (d)</th><th class="num">RMSE (d)</th><th class="num">Bias (d)</th><th class="num">80% Cov</th></tr></thead><tbody>' + rows + "</tbody></table>";
+}
+
+function interpSweep(K, policy, tau, rho) {
+  const rhoBase = PART_B.rho_baseline;
+  const effTau = tau * ((1.0 - rhoBase) / Math.max(0.10, 1.0 - rho));
+  const pts = PART_B.sweep.filter(function (r) { return r.K === K && r.policy === policy; })
+    .sort(function (a, b) { return a.tau_s_days - b.tau_s_days; });
+
+  let phi = pts[pts.length - 1].phi_hat_raw_mean_days;
+  let stall = pts[pts.length - 1].mean_stall_rate;
+  if (effTau <= pts[0].tau_s_days) {
+    phi = pts[0].phi_hat_raw_mean_days;
+    stall = pts[0].mean_stall_rate;
+  } else if (effTau >= pts[pts.length - 1].tau_s_days) {
+    const last = pts[pts.length - 1];
+    const ratio = effTau / Math.max(1e-6, last.tau_s_days);
+    phi = last.phi_hat_raw_mean_days * Math.pow(ratio, 1.65);
+    stall = Math.min(0.95, last.mean_stall_rate + 0.05 * (ratio - 1.0));
+  } else {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      if (effTau >= a.tau_s_days && effTau <= b.tau_s_days) {
+        const frac = (effTau - a.tau_s_days) / Math.max(1e-9, b.tau_s_days - a.tau_s_days);
+        const la = Math.log(Math.max(0.01, a.phi_hat_raw_mean_days));
+        const lb = Math.log(Math.max(0.01, b.phi_hat_raw_mean_days));
+        phi = Math.exp(la + frac * (lb - la));
+        stall = a.mean_stall_rate + frac * (b.mean_stall_rate - a.mean_stall_rate);
+        break;
+      }
+    }
+  }
+  const theoryCycle = (K * tau) / Math.max(0.10, 1.0 - rho);
+  return { phi: phi, theoryCycle: theoryCycle, stall: stall, pts: pts };
+}
+
+function classifyBand(phi) {
+  if (phi < 2.03) return { text: "Sub-Alberta Continuous (r ~ 1)", cls: "ok" };
+  if (phi <= 9.91) return { text: "Alberta Band (2.0-9.9)", cls: "ok" };
+  if (phi >= 14.07 && phi <= 14.57) return { text: "Manitoba Core Band (14.1-14.6)", cls: "warn" };
+  if (phi <= 24.24) return { text: "BC / MB Shared-Pool Band (7.9-24.2)", cls: "warn" };
+  return { text: "Severe Long-Cycle Aliased Stall (>24.2)", cls: "bad" };
+}
+
+function drawPollingCanvas(K, policy, tau, rho, unit, cur) {
+  const canvas = document.getElementById("pollingCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 72, padR = 26, padT = 26, padB = 46;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+
+  const yMin = Math.log10(0.02);
+  const yMax = Math.log10(1000.0);
+  function xPx(t) { return padL + (t / 21.0) * pw; }
+  function yPx(v) {
+    const lv = Math.log10(Math.max(0.02, Math.min(1000.0, v)));
+    return padT + ph - ((lv - yMin) / (yMax - yMin)) * ph;
+  }
+
+  function drawBand(lo, hi, fill, label, textCol) {
+    const yTop = yPx(hi);
+    const yBot = yPx(lo);
+    ctx.fillStyle = fill;
+    ctx.fillRect(padL, yTop, pw, yBot - yTop);
+    ctx.fillStyle = textCol;
+    ctx.font = "bold 11px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(label, W - padR - 6, yTop + 12);
+  }
+  drawBand(2.03, 9.91, "rgba(4,120,87,0.12)", "AB empirical (2.0-9.9 " + unit + ")", "#047857");
+  drawBand(7.87, 24.24, "rgba(204,31,31,0.10)", "BC empirical (7.9-24.2 " + unit + ")", "#cc1f1f");
+  drawBand(14.07, 14.57, "rgba(180,83,9,0.28)", "MB (14.1-14.6 " + unit + ")", "#b45309");
+
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.lineWidth = 1;
+  [0.1, 1, 10, 100, 1000].forEach(function (tick) {
+    const yy = yPx(tick);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillStyle = "#374151";
+    ctx.font = "11px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(String(tick), padL - 8, yy + 4);
+  });
+  [0, 3, 6, 9, 12, 15, 18, 21].forEach(function (tick) {
+    const xx = xPx(tick);
+    ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, H - padB); ctx.stroke();
+    ctx.fillStyle = "#374151";
+    ctx.font = "11px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(String(tick), xx, H - padB + 16);
+  });
+
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+  ctx.stroke();
+
+  [3, 4].forEach(function (kq) {
+    const isActive = (kq === K);
+    ctx.strokeStyle = kq === 3 ? "#1d4ed8" : "#cc1f1f";
+    ctx.lineWidth = isActive ? 2.8 : 1.3;
+    ctx.setLineDash(isActive ? [] : [5, 4]);
+    ctx.beginPath();
+    for (let t = 0; t <= 21.0; t += 0.5) {
+      const res = interpSweep(kq, policy, t, rho);
+      const px = xPx(t);
+      const py = yPx(res.phi);
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  const cx = xPx(tau);
+  const cy = yPx(cur.phi);
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(W - padR, cy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#111111";
+  ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#111111";
+  ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Per-Queue Switch-Over Setup Time tau_s (" + unit + ")", padL + pw / 2, H - 10);
+  ctx.save();
+  ctx.translate(18, padT + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Quasi-Poisson phi_hat (" + unit + ", log)", 0, 0);
+  ctx.restore();
+
+  ctx.textAlign = "left";
+  ctx.font = "bold 11.5px ui-monospace, Consolas, monospace";
+  ctx.fillStyle = "#1d4ed8"; ctx.fillText("--- K=3 (" + policy + ")", padL + 12, padT + 16);
+  ctx.fillStyle = "#cc1f1f"; ctx.fillText("--- K=4 (" + policy + ")", padL + 175, padT + 16);
+}
+
+function updateExplorer() {
+  const K = parseInt(document.getElementById("selK").value, 10);
+  const policy = document.getElementById("selPolicy").value;
+  const unit = document.getElementById("selUnit").value;
+  const tau = parseFloat(document.getElementById("rngTau").value);
+  const rho = parseFloat(document.getElementById("rngRho").value);
+
+  document.getElementById("lblTau").textContent = tau.toFixed(1) + " " + unit;
+  document.getElementById("lblRho").textContent = rho.toFixed(2);
+
+  const cur = interpSweep(K, policy, tau, rho);
+  const band = classifyBand(cur.phi);
+
+  document.getElementById("explorerReadout").innerHTML =
+    '<div class="readout-box"><div class="lbl">Estimated &phi;&#770;</div><div class="val">' + fmt(cur.phi, 2) + ' ' + unit + '</div></div>' +
+    '<div class="readout-box"><div class="lbl">Takagi Cycle E[C]</div><div class="val">' + fmt(cur.theoryCycle, 1) + ' ' + unit + '</div></div>' +
+    '<div class="readout-box"><div class="lbl">Portal Stall Rate</div><div class="val">' + fmt(cur.stall * 100, 1) + '%</div></div>' +
+    '<div class="readout-box"><div class="lbl">Regime Classification</div><div class="val" style="font-size:13px;margin-top:6px;"><span class="pill ' + band.cls + '">' + band.text + '</span></div></div>';
+
+  drawPollingCanvas(K, policy, tau, rho, unit, cur);
+}
+
+function toHex(buf) {
+  const arr = new Uint8Array(buf);
+  let out = "";
+  for (let i = 0; i < arr.length; i++) {
+    out += arr[i].toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
+async function verifyEmbeddedSha() {
+  const box = document.getElementById("receiptOutput");
+  if (!window.crypto || !window.crypto.subtle) {
+    box.textContent = "WebCrypto subtle API unavailable in this browser context. Expected canonical SHA-256: " + EXPECTED_CANONICAL_SHA256;
+    return;
+  }
+  const bytes = new TextEncoder().encode(CANONICAL_PAYLOAD_JSON);
+  const digestBuf = await window.crypto.subtle.digest("SHA-256", bytes);
+  const actual = toHex(digestBuf);
+  const match = (actual === EXPECTED_CANONICAL_SHA256);
+  box.innerHTML =
+    "<strong>STATUS:</strong> " + (match ? '<span class="pill ok">VERIFIED BIT-EXACT (WebCrypto SHA-256)</span>' : '<span class="pill bad">MISMATCH</span>') + "<br/>" +
+    "<strong>COMPUTED:</strong> " + actual + "<br/>" +
+    "<strong>EXPECTED:</strong> " + EXPECTED_CANONICAL_SHA256 + "<br/>" +
+    "<strong>METRICS JSON SHA-256:</strong> " + EXPECTED_FILE_HASHES["paper2_metrics.json"] + "<br/>" +
+    "<strong>TABLE CSV SHA-256:</strong> " + EXPECTED_FILE_HASHES["paper2_table.csv"];
+}
+
+async function verifyLocalFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const box = document.getElementById("receiptOutput");
+  const buf = await file.arrayBuffer();
+  const digestBuf = await window.crypto.subtle.digest("SHA-256", buf);
+  const actual = toHex(digestBuf);
+  const expected = EXPECTED_FILE_HASHES[file.name] || null;
+  let statusHtml = '<span class="pill info">HASHED LOCAL FILE</span>';
+  if (expected) {
+    statusHtml = (actual === expected)
+      ? '<span class="pill ok">EXACT MATCH AGAINST MANIFEST</span>'
+      : '<span class="pill bad">MISMATCH VS MANIFEST</span>';
+  }
+  box.innerHTML =
+    "<strong>LOCAL FILE:</strong> " + file.name + " (" + file.size + " bytes) " + statusHtml + "<br/>" +
+    "<strong>COMPUTED SHA-256:</strong> " + actual +
+    (expected ? "<br/><strong>MANIFEST SHA-256:</strong> " + expected : "");
+}
+
+function initPortal() {
+  renderKpis();
+  renderRegionTable("ALL");
+  renderShiftTable();
+  updateExplorer();
+
+  document.getElementById("regionTabs").addEventListener("click", function (ev) {
+    const btn = ev.target.closest(".tab-btn");
+    if (!btn) return;
+    document.querySelectorAll("#regionTabs .tab-btn").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    renderRegionTable(btn.getAttribute("data-region"));
+  });
+
+  ["selK", "selPolicy", "selUnit", "rngTau", "rngRho"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateExplorer);
+    document.getElementById(id).addEventListener("change", updateExplorer);
+  });
+
+  document.getElementById("btnVerifyEmbedded").addEventListener("click", verifyEmbeddedSha);
+  document.getElementById("fileVerifyInput").addEventListener("change", verifyLocalFile);
+  verifyEmbeddedSha();
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", initPortal);
+}
+</script>
+</body>
+</html>

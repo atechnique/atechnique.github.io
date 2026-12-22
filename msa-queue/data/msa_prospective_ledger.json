@@ -1,0 +1,104 @@
+{
+  "schema_version": "msa_prospective_ledger_v1",
+  "title": "Manitoba Student Aid Automated Friday Prospective Queue-Front Forecast Ledger",
+  "attestation": "probabilistic_structural",
+  "pii_status": "ZERO_PII_PUBLIC_CALENDAR_DATES_ONLY",
+  "source_url": "https://www.edu.gov.mb.ca/msa/thank-you.html",
+  "model_spec": {
+    "family": "quasi_poisson_periodic_tomography",
+    "n_harmonics": 3,
+    "prior_tau": 1.25,
+    "n_draws": 2500,
+    "stall_merged_monotone_slices": true,
+    "sla_threshold_days": 42.0
+  },
+  "receipts": [
+    {
+      "check_date": "2026-12-21",
+      "msa_updated": "2026-12-11",
+      "staleness_days": 10,
+      "source_url": "https://www.edu.gov.mb.ca/msa/thank-you.html",
+      "attestation": "probabilistic_structural",
+      "pii_status": "ZERO_PII_PUBLIC_CALENDAR_DATES_ONLY",
+      "output_tier": "TIER_1_PROSPECTIVE_BOOKED",
+      "model_spec": {
+        "family": "quasi_poisson_periodic_tomography",
+        "n_harmonics": 3,
+        "prior_tau": 1.25,
+        "n_draws": 2500,
+        "stall_merged_monotone_slices": true
+      },
+      "training_window": {
+        "updates": 90,
+        "first_updated": "2023-07-13",
+        "last_updated": "2026-12-11"
+      },
+      "observed_fronts": {
+        "req": "2026-10-05",
+        "reas": "2026-09-11",
+        "pt": "2026-10-28"
+      },
+      "forecasts": {
+        "req": {
+          "queue_label": "Required Documents",
+          "front_date": "2026-10-05",
+          "p10": 24.3915,
+          "p50": 77.8606,
+          "p90": 167.1734,
+          "p_gt_42d": 0.7744,
+          "naive_r1_days": 67.0,
+          "phi_days": 24.9305,
+          "time_cons": 1.000148,
+          "training_slices": 77,
+          "seed": 1683731114,
+          "output_tier": "TIER_1_PROSPECTIVE_BOOKED"
+        },
+        "reas": {
+          "queue_label": "Reassessments",
+          "front_date": "2026-09-11",
+          "p10": 41.4687,
+          "p50": 105.1324,
+          "p90": 201.3539,
+          "p_gt_42d": 0.8972,
+          "naive_r1_days": 91.0,
+          "phi_days": 23.0571,
+          "time_cons": 1.000056,
+          "training_slices": 73,
+          "seed": 1952694508,
+          "output_tier": "TIER_1_PROSPECTIVE_BOOKED"
+        },
+        "pt": {
+          "queue_label": "Part-Time Paper",
+          "front_date": "2026-10-28",
+          "p10": 2.903,
+          "p50": 26.4808,
+          "p90": 67.5327,
+          "p_gt_42d": 0.2868,
+          "naive_r1_days": 44.0,
+          "phi_days": 12.3671,
+          "time_cons": 1.000028,
+          "training_slices": 80,
+          "seed": 978967192,
+          "output_tier": "TIER_1_PROSPECTIVE_BOOKED"
+        }
+      },
+      "sha256_receipt": "f30d1e9d3df8f4e0699cc85ff23087eeb66afda12d8c45eafbc77520317d6cbd",
+      "grades": {
+        "req": null,
+        "reas": null,
+        "pt": null
+      },
+      "grading_sha256": "9c11aba3ab6206274d715ae3fa220f28293e75e56192b7bc9ee838601de8b40b"
+    }
+  ],
+  "graded_summary": {
+    "n_booked_receipts": 1,
+    "n_graded_queues": 0,
+    "n_pending_queues": 3,
+    "mae_tomo_days": null,
+    "mae_naive_days": null,
+    "coverage_80_pct": null,
+    "brier_42d": null
+  },
+  "ledger_sha256": "ee871b95ea1b80cfdf8d2166d54fe9e1b75c45ab4e9adddcdafd0e91665e1768"
+}

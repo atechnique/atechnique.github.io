@@ -1,0 +1,14 @@
+{
+  "attestation": "probabilistic_structural",
+  "files": {
+    "index.html": {
+      "bytes": 35196,
+      "sha256": "f4704fccb5f17284355689581e9363d619c99f5009a0849f7838825283bfbf62"
+    },
+    "kv_buffer_kernel.js": {
+      "bytes": 49485,
+      "sha256": "ed0f682f5e9b43a10d5a86ceb5291dc214298a5ea1327f2e225facae59a229c7"
+    }
+  },
+  "portal": "kv-buffer"
+}
