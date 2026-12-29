@@ -1,0 +1,11 @@
+{
+  "dossier": "coasean-coop-2611-05417",
+  "source_paper": "arXiv:2611.05417",
+  "attestation": "probabilistic_structural",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "index.html": "afcff99190c8772d6a4daf08a5aff9ee1f3a976f28b3e499ca23d978c6975ec9",
+    "coasean_coop_model.py": "c2354b6be6e14da21278948d76574158feb158a5e28f5fc906be2f8c4cc4690d",
+    "TECHNICAL_NOTE_IMAS_KOH_LEGG.md": "f25389b7278b6ee7a2eb24b9460dd4e64d6a90d3012aadcf4b0e21bf1f9f6d0e"
+  }
+}

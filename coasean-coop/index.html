@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
+<title>Coasean Ceiling vs. Cooperative Cloud — Imas, Koh &amp; Legg (arXiv:2611.05417) Explorer | uh-oh! TECHNIQUE</title>
+<meta name="description" content="Interactive offline explorer extending Imas, Koh & Legg (arXiv:2611.05417): org-chart decay vs. deterministic 11D scaffolding, cooperative cloud vs. Proposition 3 concentration, and Page 54 m_f = nu_H + nu_M instrumentation."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #52525b;
+    --red: #cc1f1f;
+    --red-dark: #991b1b;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #1d4ed8;
+    --blue-tint: #eff6ff;
+    --blue-border: #bfdbfe;
+    --violet: #5b21b6;
+    --violet-tint: #f5f3ff;
+    --violet-border: #ddd6fe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.56;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 76px; display: flex; flex-direction: column; gap: 18px; }
+  .crumb {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.8px; color: var(--muted);
+  }
+  .crumb a { color: var(--red); text-decoration: none; font-weight: 700; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .hero-mast {
+    background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--blue);
+    border-radius: 14px; padding: 22px 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.2px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--blue); font-weight: 800;
+  }
+  h1 {
+    margin: 6px 0 10px; font-size: 27px; line-height: 1.2; letter-spacing: -0.02em;
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .sub { margin: 0; color: var(--ink-soft); font-size: 14.6px; line-height: 1.58; max-width: 1050px; }
+
+  .epistemic-box {
+    margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+    background: var(--amber-tint); border: 1.5px solid var(--amber-border); border-left: 4px solid var(--amber);
+    font-size: 12.6px; color: var(--ink);
+  }
+
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: 12px; padding: 10px;
+  }
+  .tab-btn {
+    flex: 1 1 240px; min-height: 44px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+    border-radius: 8px; border: 1.5px solid var(--border-strong); background: #ffffff; color: var(--ink); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink) !important; color: #ffffff !important; border-color: var(--ink) !important; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  button, .btn-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 38px; background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-strong);
+    border-radius: 8px; padding: 7px 12px; font-size: 12.4px; font-weight: 700; cursor: pointer;
+    font-family: inherit; text-decoration: none;
+  }
+  button:hover, .btn-link:hover { border-color: var(--red); color: var(--red); }
+  button.active { background: var(--red) !important; color: #ffffff !important; border-color: var(--red) !important; }
+  button.btn-green { background: var(--green); color: #ffffff; border-color: var(--green); }
+  button.btn-green:hover { background: #065f46; color: #ffffff; }
+  button.btn-blue { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  button.btn-blue:hover { background: #1e40af; color: #ffffff; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+  .grid2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 960px) { .grid2, .grid2-eq { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .grid4 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .card h2 {
+    margin: 0 0 10px; font-size: 17px; color: var(--ink); font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .card h3 { margin: 14px 0 6px; font-size: 14.8px; color: var(--ink); font-weight: 800; }
+  .panel-in { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 3px 0; color: var(--ink); font-family: var(--mono); }
+  .kpi.red { color: var(--red); }
+  .kpi.green { color: var(--green); }
+  .kpi.amber { color: var(--amber); }
+  .kpi.violet { color: var(--violet); }
+  .kpi.blue { color: var(--blue); }
+  .small { font-size: 12.2px; color: var(--muted); line-height: 1.48; }
+
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    font-family: var(--mono);
+  }
+  .badge.green { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .badge.amber { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.red { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .badge.blue { background: var(--blue-tint); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge.violet { background: var(--violet-tint); color: var(--violet); border: 1px solid var(--violet-border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+  .field label { display: block; font-size: 11.4px; font-weight: 800; font-family: var(--mono); margin-bottom: 3px; color: var(--ink); }
+  .field input[type="text"], .field input[type="number"] {
+    width: 100%; min-height: 38px; padding: 7px 10px; border: 1.5px solid var(--border-strong);
+    border-radius: 7px; font-size: 13.4px; font-family: inherit; background: #ffffff; color: var(--ink);
+  }
+
+  .slider-row { margin-bottom: 9px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700;
+    color: var(--ink); margin-bottom: 2px; font-family: var(--mono);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+
+  canvas {
+    width: 100%; height: 248px; background: #ffffff; border: 1px solid var(--border-strong);
+    border-radius: 10px; display: block;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.8px; font-family: var(--mono); color: var(--ink-soft); margin: 6px 0 0; }
+  .leg-dot { display: inline-block; width: 11px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .eq-block {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; font-family: var(--mono); font-size: 12.6px; overflow-x: auto; margin: 8px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.3px; background: #ffffff; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-family: var(--mono); font-size: 10.8px; text-transform: uppercase; font-weight: 800; }
+  code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-size: 11.8px; font-family: var(--mono); }
+  .hidden { display: none !important; }
+  .seal-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--ink);
+    border-radius: 12px; padding: 14px 18px; font-size: 12.4px;
+  }
+  .seal-bar a { color: var(--red); text-decoration: none; font-weight: 700; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<!-- UHOH_GLOBAL_BAR_START -->
+<header class="uhoh-global-bar no-print">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <nav class="uhoh-nav">
+      <a href="../obb/index.html">One Big Backend</a>
+      <a href="../gambia/index.html">Farato–Brikama</a>
+      <a href="../aladdin/index.html">Open-Source Aladdin</a>
+      <a href="../honesty-layer/index.html">Honesty Layer</a>
+      <a class="uhoh-nav-cta" href="../consulting/index.html">Work With Me</a>
+    </nav>
+  </div>
+</header>
+<!-- UHOH_GLOBAL_BAR_END -->
+
+<div class="wrap">
+  <div class="crumb">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE Home</a> / <strong>Coasean Ceiling vs. Cooperative Cloud (arXiv:2611.05417)</strong></span>
+    <span>100% Offline-Ready · Zero External Dependencies · GNU AGPL-3.0</span>
+  </div>
+
+  <section class="hero-mast">
+    <div class="eyebrow">RESPONSE TO IMAS, KOH &amp; LEGG (arXiv:2611.05417, ECON.TH, OCT 31, 2026)</div>
+    <h1>Even Hyperfirms Cannot Hold Org Charts at <em>m</em> = 10<sup>4</sup> — Cooperative Cloud Shifts the Phase Transition</h1>
+    <p class="sub">
+      In <em>Organizing Intelligence</em> (<code>arXiv:2611.05417</code>), Alex Imas, Andrew Koh, and Shane Legg show that once AI coordination crosses a critical threshold (<code>&gamma;<sub>M</sub> &gt; 1</code>), firms break the Coasean ceiling and market concentration jumps toward <code>HHI &rarr; 1</code>. Yet their own empirical review (p. 53) notes that uncoordinated AI swarms scale sublinearly (<code>&gamma;<sub>M</sub> &isin; [0.48, 0.68]</code>), amplify errors up to <code>17.2&times;</code>, and degrade without <strong>substantial scaffolding</strong>. This explorer maps what happens when deterministic coordination protocols (<code>11D</code> Booked Delegation) are deployed as <strong>non-rival cooperative cloud infrastructure</strong> rather than proprietary mega-firm hierarchies.
+    </p>
+    <div class="epistemic-box">
+      <strong>Node 1 Epistemic Boundary:</strong> The baseline <em>Isolated Human</em> equation (<code>F/m = L &middot; exp(&phi;m/(1+m)) &middot; (1+m)<sup>y* &minus; 1</sup></code>, <code>&phi; = 7/4</code>) and Proposition 3 threshold (<code>&gamma;<sub>M</sub> &gt; 1</code>) come verbatim from <code>arXiv:2611.05417</code> (pp. 4–5, 34). The <em>Org-Chart Decay</em>, <em>Cooperative Cloud Lift</em>, and finite-<code>N</code> <em>HHI Proxy</em> curves are our stylized reduced-form extensions—not a proof of general equilibrium.
+    </div>
+    <div class="btns" style="margin-top:12px;margin-bottom:0;">
+      <a class="btn-link" href="./TECHNICAL_NOTE_IMAS_KOH_LEGG.md" download>Download 2-Page Technical Note (.md)</a>
+      <a class="btn-link" href="./coasean_coop_model.py" download>Download Python Reference Model (.py)</a>
+    </div>
+  </section>
+
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" id="tbtn-1">1. Coasean Ceiling, Org-Chart Decay &amp; Cooperative Cloud</button>
+    <button type="button" class="tab-btn" id="tbtn-2">2. Page 54 Scale Instrumentation (m_f = &nu;_H + &nu;_M)</button>
+    <button type="button" class="tab-btn" id="tbtn-3">3. Technical Note Digest &amp; Equations Reference</button>
+  </div>
+
+  <!-- ==================== TAB 1: SIMULATOR ==================== -->
+  <section class="card" id="tab-1">
+    <h2>
+      <span>Tab 1 — Organizational Scaling &amp; Proposition 3 Concentration Explorer</span>
+      <span class="badge blue">4 REGIMES COMPARED</span>
+    </h2>
+
+    <div class="btns" style="margin-bottom:12px;">
+      <button type="button" id="pre-baseline">IKL Fig. 1(b) Human Baseline</button>
+      <button type="button" id="pre-swarm">Page 53 Uncoordinated Swarm Wall</button>
+      <button type="button" id="pre-monopoly">Prop. 3 Monopoly Cliff</button>
+      <button type="button" class="active" id="pre-coop">Cooperative Cloud Counter-Equilibrium</button>
+    </div>
+
+    <div class="grid4" style="margin-bottom:14px;">
+      <div class="panel-in" style="border-left:4px solid var(--muted);">
+        <div class="small">Isolated Human Ceiling (<code>m*</code>)</div>
+        <div class="kpi" id="kpi-hmstar">6.0</div>
+        <div class="small" id="kpi-hmstar-sub">y_eff = 0.750 · peak F/m = 13.78</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--red);">
+        <div class="small">Effective AI Scaling (<code>y_M^eff</code>)</div>
+        <div class="kpi red" id="kpi-aieff">1.020</div>
+        <div class="small" id="kpi-aieff-sub">Prop. 3 cliff if proprietary</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--green);">
+        <div class="small">Cooperative Cloud Peak <code>F/m</code></div>
+        <div class="kpi green" id="kpi-cooppeak">21.25</div>
+        <div class="small" id="kpi-cooppeak-sub">y_coop = 0.928 · m* = 23.2</div>
+      </div>
+      <div class="panel-in" style="border-left:4px solid var(--blue);">
+        <div class="small">Ownership HHI (Prop. vs. Co-op)</div>
+        <div class="kpi blue" id="kpi-hhi">0.98 vs 0.05</div>
+        <div class="small" id="kpi-hhi-sub">K = 20 independent shops (0% skim)</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel-in">
+        <strong style="display:block;font-size:13.8px;margin-bottom:8px;">Model Parameters (Live)</strong>
+        <div class="slider-row">
+          <label><span>Team Competence <code>L</code> (IKL harmonic mean)</span><span id="lbl-L">5.0</span></label>
+          <input type="range" id="sl-L" min="1.0" max="9.0" step="0.2" value="5.0"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Human Coordination <code>y_H*</code></span><span id="lbl-yh">0.75</span></label>
+          <input type="range" id="sl-yh" min="0.50" max="0.95" step="0.01" value="0.75"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Raw AI Coordination <code>y_M,raw</code></span><span id="lbl-ym">1.02</span></label>
+          <input type="range" id="sl-ym" min="0.60" max="1.10" step="0.01" value="1.02"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Org-Chart Handoff Decay <code>&delta;_org</code></span><span id="lbl-decay">0.40</span></label>
+          <input type="range" id="sl-decay" min="0.00" max="0.55" step="0.01" value="0.40"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Deterministic Scaffolding <code>s</code> (11D Protocol)</span><span id="lbl-scaff">1.00</span></label>
+          <input type="range" id="sl-scaff" min="0.00" max="1.00" step="0.05" value="1.00"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Cooperative Independent Shops <code>K</code></span><span id="lbl-K">20</span></label>
+          <input type="range" id="sl-K" min="1" max="50" step="1" value="20"/>
+        </div>
+        <div class="slider-row">
+          <label><span>Cooperative Coupling <code>&kappa;</code></span><span id="lbl-kappa">0.85</span></label>
+          <input type="range" id="sl-kappa" min="0.00" max="1.00" step="0.05" value="0.85"/>
+        </div>
+        <div class="slider-row" style="margin-bottom:10px;">
+          <label><span>Shared Protocol Coord. <code>y_proto</code></span><span id="lbl-yproto">0.97</span></label>
+          <input type="range" id="sl-yproto" min="0.80" max="1.05" step="0.01" value="0.97"/>
+        </div>
+        <div class="btns" style="margin-bottom:0;">
+          <button type="button" class="btn-blue" id="btn-dl-json">Download Scenario Audit JSON</button>
+          <button type="button" id="btn-dl-csv">Download Curve CSV</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="panel-in">
+          <strong style="font-size:13.2px;">Output per Worker <code>F/m</code> vs. Organization Size <code>m</code> (log scale, 1–200)</strong>
+          <canvas id="cv-scale" width="660" height="248"></canvas>
+          <div class="legend">
+            <span><span class="leg-dot" style="background:#52525b;"></span>Isolated Human (IKL p. 5)</span>
+            <span><span class="leg-dot" style="background:#b45309;"></span>Unscaffolded AI (Org-Chart Decay)</span>
+            <span><span class="leg-dot" style="background:#cc1f1f;"></span>Scaffolded Proprietary AI</span>
+            <span><span class="leg-dot" style="background:#047857;"></span>Cooperative Cloud (K Shops, HHI=1/K)</span>
+          </div>
+        </div>
+        <div class="panel-in">
+          <strong style="font-size:13.2px;">Illustrative Prop. 3 Ownership HHI vs. AI Coordination <code>&gamma;_M</code> (Finite <code>N=1000</code>)</strong>
+          <canvas id="cv-hhi" width="660" height="220"></canvas>
+          <div class="legend">
+            <span><span class="leg-dot" style="background:#cc1f1f;"></span>Proprietary Firm (HHI &rarr; 1 at &gamma;_M &gt; 1)</span>
+            <span><span class="leg-dot" style="background:#047857;"></span>Cooperative Cloud Ownership (1/K)</span>
+            <span><span class="leg-dot" style="background:#1d4ed8;"></span>Prop. 3 Threshold (&gamma;_M = 1.0)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PAGE 54 INSTRUMENTATION ==================== -->
+  <section class="card hidden" id="tab-2">
+    <h2>
+      <span>Tab 2 — Page 54 Scale Instrumentation (<code>m_f = &nu;_f^H + &nu;_f^M</code>) &amp; 5-Seat Delegation Guard</span>
+      <span class="badge green">11D BOOKED DELEGATION</span>
+    </h2>
+    <p class="small" style="margin-top:0;">
+      In Section 8 (p. 54), Imas, Koh, and Legg call for firm-level datasets measuring total organizational scale <code>m_f = &nu;_f^H + &nu;_f^M</code> (human worker rolls plus rented agentic compute) and human-versus-AI spend shares. Because <code>11D</code> Booked Delegation logs every human and LLM seat alongside a mandatory human accountability seat, it instruments this metric natively.
+    </p>
+    <div class="grid2">
+      <div class="panel-in">
+        <div class="form-grid">
+          <div class="field"><label>Human Headcount (<code>&nu;_f^H</code>)</label><input type="number" id="sc-nh" min="0" step="1" value="4"/></div>
+          <div class="field"><label>Agentic AI Copies (<code>&nu;_f^M</code>)</label><input type="number" id="sc-nm" min="0" step="1" value="16"/></div>
+          <div class="field"><label>Human Wage Rate (<code>w</code> / unit)</label><input type="number" id="sc-w" min="0" step="1" value="20"/></div>
+          <div class="field"><label>AI Compute Rate (<code>r</code> / copy)</label><input type="number" id="sc-r" min="0" step="0.5" value="2"/></div>
+          <div class="field"><label>Decision Seat</label><input type="text" id="sc-dec" value="FOUNDER-LEAD"/></div>
+          <div class="field"><label>Execution Seat</label><input type="text" id="sc-exec" value="AGENT-POOL-01"/></div>
+          <div class="field"><label>Release Witness Seat</label><input type="text" id="sc-rel" value="COOP-WITNESS"/></div>
+          <div class="field"><label>Accountability Seat (Human Only)</label><input type="text" id="sc-acct" value="FOUNDER-LEAD"/></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Record Custody Seat</label><input type="text" id="sc-cust" value="SHARED-11D-BOOK"/></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+          <div class="panel-in"><div class="small">Total Scale <code>m_f</code></div><div class="kpi blue" id="out-mf">20</div><div class="small">Human + Agentic seats</div></div>
+          <div class="panel-in"><div class="small">Machine Share</div><div class="kpi" id="out-mshare">80.0%</div><div class="small" id="out-span">Span ratio: 4.00 agents/human</div></div>
+          <div class="panel-in"><div class="small">AI Spend Share</div><div class="kpi violet" id="out-spend">28.6%</div><div class="small" id="out-spend-sub">AI 32 vs Human 80</div></div>
+          <div class="panel-in"><div class="small">Accountability Check</div><div class="kpi green" id="out-acct-badge">PASS</div><div class="small" id="out-acct-sub">Human seat verified</div></div>
+        </div>
+        <div class="panel-in">
+          <strong style="font-size:13.8px;display:block;margin-bottom:6px;">Three Open-Source Proof Points</strong>
+          <div class="small" style="color:var(--ink-soft);">
+            <strong>1. <a href="../obb/index.html">One Big Backend (<code>/obb/</code>)</a>:</strong> Member-owned GNU AGPLv3 operational backend for independent shops, co-ops, and an 18-org Winnipeg food-hub pilot.<br/>
+            <strong>2. <a href="../gambia/index.html">Farato–Brikama Print Hub (<code>/gambia/</code>)</a>:</strong> Offline-capable small-shop field testbed pairing <code>11D</code> escrow (<code>0.00%</code> skim, <code>&beta;<sub>1</sub> = 0</code>) with Monte Carlo cash reserve <code>B*</code>—the human-owned counterpart to <em>Project Vend</em> (p. 53).<br/>
+            <strong>3. <a href="../honesty-layer/index.html">Honesty Layer &amp; <code>11D</code> Booked Delegation</a>:</strong> Deterministic 5-seat mandate enforcement, pinned <code>Axis 9</code> definitions, and non-erasing <code>Axis 11</code> <code>FORGIVEN</code> reversals.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: TECHNICAL NOTE DIGEST ==================== -->
+  <section class="card hidden" id="tab-3">
+    <h2>
+      <span>Tab 3 — Two-Page Technical Note Digest &amp; Equations Reference</span>
+      <span class="badge blue">arXiv:2611.05417</span>
+    </h2>
+    <div class="grid2-eq">
+      <div class="panel-in">
+        <h3>A. Verbatim Equations (Imas, Koh &amp; Legg, pp. 4–5, 34)</h3>
+        <div class="eq-block">L = 2 / (1/y_1 + 1/y_2)</div>
+        <div class="eq-block">F/m = L &middot; exp(&phi; &middot; m / (1 + m)) &middot; (1 + m)^(y* - 1), &nbsp; &phi; = 7/4</div>
+        <div class="eq-block">m*(y*) = &phi; / (1 - y*) - 1 &nbsp;&nbsp;(y* &lt; 1); &nbsp; &infin; &nbsp;(y* &ge; 1)</div>
+        <p class="small" style="color:var(--ink-soft);">
+          <strong>Table 1 check:</strong> Solo coder <code>(9, 1)</code> &rArr; <code>L = 1.8</code>; balanced coder–writer team <code>(5, 5)</code> &rArr; <code>L = 5.0</code>. At <code>y* = 0.75</code>, <code>m* = 6.0</code>; at <code>y* = 0.90</code>, <code>m* = 16.5</code>.
+        </p>
+        <h3>B. Key Citations Inside arXiv:2611.05417</h3>
+        <table>
+          <thead><tr><th>Page</th><th>Finding / Claim</th><th>Relevance</th></tr></thead>
+          <tbody>
+            <tr><td><code>p. 5</code></td><td>Coordination degrades across handoffs; incentives diverge with size.</td><td>Motives pinned <code>Axis 9</code> definitions &amp; 5-seat mandates.</td></tr>
+            <tr><td><code>p. 34</code></td><td>Proposition 3: <code>&gamma;_M &gt; 1</code> drives relaxed HHI &rarr; 1.</td><td>Concentration depends on proprietary vs. federated protocol.</td></tr>
+            <tr><td><code>p. 35</code></td><td>Regulation, AI competition, capacity &amp; contracts bound literal singularity.</td><td>Deterministic auditability satisfies institutional limits.</td></tr>
+            <tr><td><code>p. 53</code></td><td>AI swarms scale at <code>&gamma;_M &isin; [0.48, 0.68]</code>; <code>17.2&times;</code> error amplification; store degradation without scaffolding.</td><td>Direct empirical evidence that scaffolding unlocks scaling.</td></tr>
+            <tr><td><code>p. 54</code></td><td>Need datasets tracking <code>m_f = &nu;_f^H + &nu;_f^M</code> &amp; spend shares.</td><td>Native output of <code>11D</code> Booked Delegation logs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-in">
+        <h3>C. Stylized Reduced-Form Extension (Our Contribution)</h3>
+        <div class="eq-block">y_eff(y_raw, s, &delta;_org) = y_raw - (1 - s) &middot; &delta;_org</div>
+        <div class="eq-block">y_coop = y_H* + &kappa; &middot; ((K - 1)/K) &middot; (y_proto - y_H*)</div>
+        <div class="eq-block">Ownership HHI (Cooperative Federation) = 1 / K</div>
+        <p class="small" style="color:var(--ink-soft);">
+          When <code>&kappa; = 0</code> or <code>K = 1</code>, <code>y_coop = y_H*</code> and the extension collapses identically to the baseline Imas–Koh–Legg equation. When <code>&kappa; &gt; 0</code> and <code>K &ge; 2</code>, independent firms share non-rival coordination infrastructure without merging ownership—preserving decentralized human agency while capturing chain-scale productivity.
+        </p>
+        <h3>D. Full Files in This Package</h3>
+        <div class="btns" style="flex-direction:column;align-items:stretch;">
+          <a class="btn-link" href="./TECHNICAL_NOTE_IMAS_KOH_LEGG.md" download>Download TECHNICAL_NOTE_IMAS_KOH_LEGG.md</a>
+          <a class="btn-link" href="./coasean_coop_model.py" download>Download coasean_coop_model.py (Python stdlib)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>
+      <span>Offline Python Reference &amp; WebCrypto SHA-256 Receipt</span>
+      <span class="badge green">probabilistic_structural (&square;)</span>
+    </h2>
+    <div class="seal-bar">
+      <div>
+        Verify <a href="./coasean_coop_model.py" download>coasean_coop_model.py</a> against <a href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a> directly in your browser:
+        <div id="sha-status" class="small" style="font-family:var(--mono);margin-top:4px;color:var(--muted);">Click &ldquo;Verify SHA-256 in Browser&rdquo; when served over HTTP to check integrity.</div>
+      </div>
+      <button type="button" id="btn-verify-sha" class="active">Verify SHA-256 in Browser</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  var PHI = 1.75;
+  var FORBIDDEN_ACCT = { "": 1, "ai": 1, "llm": 1, "bot": 1, "agent": 1, "model": 1, "llm-agent": 1, "ai-agent": 1, "none": 1, "n/a": 1, "unnamed": 1 };
+  var SIZES = [1, 2, 3, 4, 6, 9, 12, 16.5, 25, 40, 65, 100, 150, 200];
+  var GAMMAS = [0.65, 0.72, 0.78, 0.84, 0.90, 0.94, 0.97, 0.99, 0.998, 1.002, 1.01, 1.02, 1.04, 1.06, 1.08];
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function csvCell(val) {
+    var s = String(val == null ? "" : val).replace(/"/g, '""');
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s + '"';
+  }
+  function iklOutput(m, L, y) {
+    return L * Math.exp(PHI * m / (1.0 + m)) * Math.pow(1.0 + m, y - 1.0);
+  }
+  function mStar(y) {
+    if (y >= 1.0) return Infinity;
+    return Math.max(0.0, (PHI / (1.0 - y)) - 1.0);
+  }
+  function prop3Hhi(g, N) {
+    if (g < 0.995) return Math.min(1.0, Math.max(1.0, mStar(g)) / N);
+    var base = Math.min(1.0, Math.max(1.0, mStar(0.994)) / N);
+    var z = (g - 1.0) * 180.0;
+    if (z >= 30.0) return 1.0;
+    if (z <= -30.0) return base;
+    return base + (1.0 - base) * (1.0 / (1.0 + Math.exp(-z)));
+  }
+
+  var lastScenario = null;
+
+  function readParams() {
+    return {
+      L: parseFloat(document.getElementById("sl-L").value),
+      yh: parseFloat(document.getElementById("sl-yh").value),
+      ym: parseFloat(document.getElementById("sl-ym").value),
+      decay: parseFloat(document.getElementById("sl-decay").value),
+      scaff: parseFloat(document.getElementById("sl-scaff").value),
+      K: parseInt(document.getElementById("sl-K").value, 10),
+      kappa: parseFloat(document.getElementById("sl-kappa").value),
+      yproto: parseFloat(document.getElementById("sl-yproto").value)
+    };
+  }
+
+  function renderSim() {
+    var p = readParams();
+    document.getElementById("lbl-L").textContent = p.L.toFixed(1);
+    document.getElementById("lbl-yh").textContent = p.yh.toFixed(2);
+    document.getElementById("lbl-ym").textContent = p.ym.toFixed(2);
+    document.getElementById("lbl-decay").textContent = p.decay.toFixed(2);
+    document.getElementById("lbl-scaff").textContent = p.scaff.toFixed(2);
+    document.getElementById("lbl-K").textContent = String(p.K);
+    document.getElementById("lbl-kappa").textContent = p.kappa.toFixed(2);
+    document.getElementById("lbl-yproto").textContent = p.yproto.toFixed(2);
+
+    var yUnscaff = p.ym - p.decay;
+    var yScaff = p.ym - (1.0 - p.scaff) * p.decay;
+    var yCoop = (p.K === 1 || p.kappa === 0) ? p.yh : (p.yh + p.kappa * ((p.K - 1) / p.K) * (p.yproto - p.yh));
+
+    var hMs = mStar(p.yh), hPeak = iklOutput(Number.isFinite(hMs) ? Math.max(1.0, hMs) : 200.0, p.L, p.yh);
+    var cMs = mStar(yCoop), cPeak = iklOutput(Number.isFinite(cMs) ? Math.max(1.0, cMs) : 200.0, p.L, yCoop);
+    var propHhi = prop3Hhi(yScaff, 1000);
+    var coopHhi = 1.0 / p.K;
+
+    document.getElementById("kpi-hmstar").textContent = Number.isFinite(hMs) ? hMs.toFixed(1) : "inf";
+    document.getElementById("kpi-hmstar-sub").textContent = "y_eff = " + p.yh.toFixed(3) + " · peak F/m = " + hPeak.toFixed(2);
+    document.getElementById("kpi-aieff").textContent = yScaff.toFixed(3);
+    document.getElementById("kpi-aieff").className = "kpi " + (yScaff >= 1.0 ? "red" : "amber");
+    document.getElementById("kpi-aieff-sub").textContent = yScaff >= 1.0 ? "Supercritical (>= 1.0) · Prop. 3 cliff" : "Sublinear (< 1.0) · bounded firms";
+    document.getElementById("kpi-cooppeak").textContent = cPeak.toFixed(2);
+    document.getElementById("kpi-cooppeak-sub").textContent = "y_coop = " + yCoop.toFixed(3) + " · m* = " + (Number.isFinite(cMs) ? cMs.toFixed(1) : "inf");
+    document.getElementById("kpi-hhi").textContent = propHhi.toFixed(2) + " vs " + coopHhi.toFixed(2);
+    document.getElementById("kpi-hhi-sub").textContent = "K = " + p.K + " independent shops (0% skim)";
+
+    var sizeCurve = SIZES.map(function(m) {
+      return {
+        m: m,
+        isolated_human: iklOutput(m, p.L, p.yh),
+        unscaffolded_ai: iklOutput(m, p.L, yUnscaff),
+        scaffolded_ai: iklOutput(m, p.L, yScaff),
+        cooperative_cloud: iklOutput(m, p.L, yCoop)
+      };
+    });
+    var hhiCurve = GAMMAS.map(function(g) {
+      return { gamma_m: g, proprietary_hhi: prop3Hhi(g, 1000), cooperative_hhi: coopHhi };
+    });
+
+    lastScenario = {
+      source_paper: "arXiv:2611.05417",
+      parameters: p,
+      effective_y: { isolated_human: p.yh, unscaffolded_ai: yUnscaff, scaffolded_ai: yScaff, cooperative_cloud: yCoop },
+      ownership_hhi: { proprietary_ai: propHhi, cooperative_cloud: coopHhi },
+      size_curve: sizeCurve,
+      hhi_curve: hhiCurve
+    };
+
+    drawScaleCanvas(sizeCurve);
+    drawHhiCanvas(hhiCurve);
+  }
+
+  function drawScaleCanvas(rows) {
+    var cv = document.getElementById("cv-scale");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 50, padR = 18, padT = 20, padB = 30;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var maxY = 10;
+    rows.forEach(function(r) {
+      maxY = Math.max(maxY, r.isolated_human, r.unscaffolded_ai, r.scaffolded_ai, r.cooperative_cloud);
+    });
+    maxY = Math.ceil(maxY * 1.12);
+    var logMin = Math.log10(1), logMax = Math.log10(200);
+    var xOf = function(m) { return padL + ((Math.log10(m) - logMin) / (logMax - logMin)) * pw; };
+    var yOf = function(v) { return padT + ((maxY - v) / maxY) * ph; };
+
+    ctx.strokeStyle = "#e5e7eb"; ctx.fillStyle = "#52525b"; ctx.font = "11px Consolas, monospace";
+    for (var g = 0; g <= 4; g++) {
+      var v = (g / 4.0) * maxY;
+      var y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(v.toFixed(0), 10, y + 4);
+    }
+    [1, 3, 6, 16.5, 50, 200].forEach(function(tick) {
+      var x = xOf(tick);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      ctx.fillText(String(tick), x - 8, H - 10);
+    });
+
+    function line(key, color, dash) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.6;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      rows.forEach(function(r, i) {
+        var x = xOf(r.m), y = yOf(Math.max(0, Math.min(maxY, r[key])));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke(); ctx.restore();
+    }
+    line("isolated_human", "#52525b", [4, 4]);
+    line("unscaffolded_ai", "#b45309", [6, 3]);
+    line("scaffolded_ai", "#cc1f1f", null);
+    line("cooperative_cloud", "#047857", null);
+  }
+
+  function drawHhiCanvas(rows) {
+    var cv = document.getElementById("cv-hhi");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    var padL = 50, padR = 18, padT = 18, padB = 30;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var xMin = GAMMAS[0], xMax = GAMMAS[GAMMAS.length - 1];
+    var xOf = function(g) { return padL + ((g - xMin) / (xMax - xMin)) * pw; };
+    var yOf = function(v) { return padT + (1.0 - v) * ph; };
+
+    ctx.strokeStyle = "#e5e7eb"; ctx.fillStyle = "#52525b"; ctx.font = "11px Consolas, monospace";
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(function(v) {
+      var y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(v.toFixed(2), 8, y + 4);
+    });
+    [0.65, 0.75, 0.85, 0.95, 1.00, 1.08].forEach(function(tick) {
+      var x = xOf(tick);
+      ctx.fillText(tick.toFixed(2), x - 14, H - 10);
+    });
+
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(xOf(1.0), padT); ctx.lineTo(xOf(1.0), H - padB); ctx.stroke();
+    ctx.restore();
+
+    function line(key, color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.beginPath();
+      rows.forEach(function(r, i) {
+        var x = xOf(r.gamma_m), y = yOf(r[key]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    line("proprietary_hhi", "#cc1f1f");
+    line("cooperative_hhi", "#047857");
+  }
+
+  function applyPreset(id, vals) {
+    ["pre-baseline", "pre-swarm", "pre-monopoly", "pre-coop"].forEach(function(b) {
+      document.getElementById(b).classList.toggle("active", b === id);
+    });
+    Object.keys(vals).forEach(function(k) { document.getElementById(k).value = String(vals[k]); });
+    renderSim();
+  }
+
+  document.getElementById("pre-baseline").addEventListener("click", function() {
+    applyPreset("pre-baseline", { "sl-L": 5.0, "sl-yh": 0.75, "sl-ym": 0.90, "sl-decay": 0.00, "sl-scaff": 1.00, "sl-K": 1, "sl-kappa": 0.00, "sl-yproto": 0.97 });
+  });
+  document.getElementById("pre-swarm").addEventListener("click", function() {
+    applyPreset("pre-swarm", { "sl-L": 5.0, "sl-yh": 0.75, "sl-ym": 1.02, "sl-decay": 0.40, "sl-scaff": 0.00, "sl-K": 20, "sl-kappa": 0.85, "sl-yproto": 0.97 });
+  });
+  document.getElementById("pre-monopoly").addEventListener("click", function() {
+    applyPreset("pre-monopoly", { "sl-L": 5.0, "sl-yh": 0.75, "sl-ym": 1.02, "sl-decay": 0.40, "sl-scaff": 1.00, "sl-K": 1, "sl-kappa": 0.00, "sl-yproto": 0.97 });
+  });
+  document.getElementById("pre-coop").addEventListener("click", function() {
+    applyPreset("pre-coop", { "sl-L": 5.0, "sl-yh": 0.75, "sl-ym": 1.02, "sl-decay": 0.40, "sl-scaff": 1.00, "sl-K": 20, "sl-kappa": 0.85, "sl-yproto": 0.97 });
+  });
+
+  ["sl-L", "sl-yh", "sl-ym", "sl-decay", "sl-scaff", "sl-K", "sl-kappa", "sl-yproto"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", renderSim);
+  });
+
+  document.getElementById("btn-dl-json").addEventListener("click", function() {
+    if (!lastScenario) renderSim();
+    var blob = new Blob([JSON.stringify(lastScenario, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "coasean_coop_scenario.json"; a.click();
+  });
+  document.getElementById("btn-dl-csv").addEventListener("click", function() {
+    if (!lastScenario) renderSim();
+    var lines = ["Size_m,Isolated_Human,Unscaffolded_AI,Scaffolded_AI,Cooperative_Cloud"];
+    lastScenario.size_curve.forEach(function(r) {
+      lines.push([csvCell(r.m), r.isolated_human.toFixed(4), r.unscaffolded_ai.toFixed(4), r.scaffolded_ai.toFixed(4), r.cooperative_cloud.toFixed(4)].join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "coasean_coop_curves.csv"; a.click();
+  });
+
+  function renderScale() {
+    var nh = Math.max(0, parseInt(document.getElementById("sc-nh").value, 10) || 0);
+    var nm = Math.max(0, parseInt(document.getElementById("sc-nm").value, 10) || 0);
+    var w = Math.max(0, parseFloat(document.getElementById("sc-w").value) || 0);
+    var r = Math.max(0, parseFloat(document.getElementById("sc-r").value) || 0);
+    var acctRaw = (document.getElementById("sc-acct").value || "").trim();
+    var acct = acctRaw.toLowerCase();
+    var acctOk = !(FORBIDDEN_ACCT[acct] || acct.indexOf("llm-") === 0 || acct.indexOf("ai-") === 0);
+
+    var mf = nh + nm;
+    var hSpend = nh * w, aSpend = nm * r, totSpend = hSpend + aSpend;
+    document.getElementById("out-mf").textContent = String(mf);
+    document.getElementById("out-mshare").textContent = mf > 0 ? ((nm / mf) * 100).toFixed(1) + "%" : "0.0%";
+    document.getElementById("out-span").textContent = "Span ratio: " + (nm / Math.max(1, nh)).toFixed(2) + " agents/human";
+    document.getElementById("out-spend").textContent = totSpend > 0 ? ((aSpend / totSpend) * 100).toFixed(1) + "%" : "0.0%";
+    document.getElementById("out-spend-sub").textContent = "AI " + aSpend.toFixed(0) + " vs Human " + hSpend.toFixed(0);
+    var b = document.getElementById("out-acct-badge");
+    b.textContent = acctOk ? "PASS" : "BLOCKED";
+    b.className = "kpi " + (acctOk ? "green" : "red");
+    document.getElementById("out-acct-sub").textContent = acctOk ? ("Human seat: " + acctRaw) : "Non-human or blank seat rejected";
+  }
+
+  ["sc-nh", "sc-nm", "sc-w", "sc-r", "sc-dec", "sc-exec", "sc-rel", "sc-acct", "sc-cust"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", renderScale);
+  });
+
+  [1, 2, 3].forEach(function(n) {
+    document.getElementById("tbtn-" + n).addEventListener("click", function() {
+      [1, 2, 3].forEach(function(k) {
+        document.getElementById("tbtn-" + k).classList.toggle("active", k === n);
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== n);
+      });
+      if (n === 1) renderSim();
+      if (n === 2) renderScale();
+    });
+  });
+
+  document.getElementById("btn-verify-sha").addEventListener("click", async function() {
+    var out = document.getElementById("sha-status");
+    out.textContent = "Hashing ./coasean_coop_model.py via WebCrypto SHA-256...";
+    try {
+      var mRes = await fetch("./MANIFEST_SHA256.json", { cache: "no-store" });
+      if (!mRes.ok) throw new Error("MANIFEST_SHA256.json HTTP " + mRes.status);
+      var manifest = await mRes.json();
+      var pyRes = await fetch("./coasean_coop_model.py", { cache: "no-store" });
+      if (!pyRes.ok) throw new Error("coasean_coop_model.py HTTP " + pyRes.status);
+      var buf = await pyRes.arrayBuffer();
+      var hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      var hex = Array.from(new Uint8Array(hashBuf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var expected = manifest.files["coasean_coop_model.py"];
+      if (hex === expected) { out.style.color = "#047857"; out.textContent = "PASS (SHA-256 MATCH): " + hex; }
+      else { out.style.color = "#cc1f1f"; out.textContent = "MISMATCH: " + hex + " vs " + expected; }
+    } catch (err) {
+      out.style.color = "#b45309";
+      out.textContent = "HTTP fetch required for manifest check (all interactive tabs work 100% offline): " + err.message;
+    }
+  });
+
+  renderSim();
+  renderScale();
+})();
+</script>
+</body>
+</html>
