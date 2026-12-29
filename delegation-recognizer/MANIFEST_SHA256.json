@@ -1,0 +1,22 @@
+{
+  "package": "delegation-recognizer-lean",
+  "spec_version": "DELEGATION_IR_V1",
+  "license": "Apache-2.0",
+  "attestation": "probabilistic_structural",
+  "file_count": 13,
+  "files": {
+    ".gitignore": "e54cee02d1663bd4c14558b0f5a5ae0607474262b5777933f51236912fbf8acb",
+    "delegation_mirror.js": "fb756f8e93da427341aca9f995176b80d328060b07a920e47c1bdd11c34d018e",
+    "delegation_recognizer.py": "4cbc3f6c56bb9f5e86296260f44390c470457da1bf0d9e7cacea1fd63bf66c1c",
+    "index.html": "42d9bb77db12ca3d01cdea9a75823743cb3c31ccb7939b29decb7053e115dabc",
+    "lean/lakefile.toml": "e43379fe02db6bd8fa52cec85dc048c0a9492a96e9949fc6f00567818db0e55b",
+    "lean/lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
+    "lean/SofiaDelegation/DelegationCheckMain.lean": "112f7cf0b525511dcc1e9f15104de006830b08edc58fb66b0a2dec43c9f3dc1a",
+    "lean/SofiaDelegation/DelegationCore.lean": "bbdc3b9a05f765e4ba6482340d6c7fc15557419bca45a9a173d10aa14f8ec714",
+    "lean/SofiaDelegation/LeanSha256.lean": "26e43416e5655ffec206647c75eac935f44d2b2278a02345defd2eb4456fbc8a",
+    "lean/SofiaDelegation.lean": "062db063111e6e1da00ba71dcbf2bd5a78c77353359f28c423ec8a68142ac3bb",
+    "LICENSE": "f3ec886e7387ddaecbb244d0d43d57d6da2b9370c9b41b09f16d7e409d4cb0f3",
+    "README.md": "46f2c2aac57014a0b41cc133b77cf09979f84bd0497f26941f79a1cfecbe0ee4",
+    "tests/test_standalone_parity.py": "21946418b969459305183283d2ffd11a31770512eb33b302495dcaeddd283251"
+  }
+}

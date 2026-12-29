@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+  <title>DELEGATION_IR_V1 — Decidable LangSec Delegation Recognizer (Lean 4.37.1 · Apache-2.0)</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a303c;
+      --text: #e6ebf2;
+      --muted: #98a2b3;
+      --accent: #7aa2f7;
+      --red: #22c55e;
+      --grey: #eab308;
+      --conflict: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 28px 18px 64px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    h1 { font-size: 1.65rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+    h2 { font-size: 1.1rem; margin: 26px 0 10px; color: #dbe5ff; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: 0.88em; background: #1e232d; padding: 2px 5px; border-radius: 4px; color: #d8e1f0; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #cbd5e1;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button {
+      background: #222836;
+      color: var(--text);
+      border: 1px solid #353f54;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    button:hover { background: #2b3346; border-color: var(--accent); }
+    button.primary { background: #254175; border-color: var(--accent); font-weight: 600; }
+    textarea {
+      width: 100%;
+      min-height: 155px;
+      background: #0b0d11;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: #101319;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .stat .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .val { font-family: var(--mono); font-size: 0.94rem; margin-top: 4px; word-break: break-all; }
+    .belnap-RED { color: var(--red); font-weight: 700; }
+    .belnap-GREY { color: var(--grey); font-weight: 700; }
+    .belnap-CONFLICT { color: var(--conflict); font-weight: 700; }
+    pre {
+      background: #0b0d11;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 10px 0 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: #cbd5e1; font-weight: 600; }
+    .links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>DELEGATION_IR_V1 — Decidable LangSec Delegation Recognizer</h1>
+    <p>Fail-closed authority recognition outside the LLM loop: 9 machine-checked pure-Lean 4.37.1 theorems (zero Mathlib, zero <code>sorry</code>, zero custom axioms) with byte-for-byte parity in pure Python 3 stdlib and zero-dependency JavaScript.</p>
+
+    <div class="meta-bar">
+      <span class="pill">License: Apache-2.0</span>
+      <span class="pill">Lean 4.37.1 · T0 FAX_EXACT</span>
+      <span class="pill">Triple-Oracle Parity: Lean × Python × JS</span>
+      <span class="pill">Zero Runtime Dependencies</span>
+      <span class="pill">Attestation: probabilistic_structural</span>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Interactive Client-Side Recognizer (runs <code>delegation_mirror.js</code> + WebCrypto SHA-256)</h2>
+      <p>Click any clean or hostile test vector below — or edit raw <code>DELEGATION_IR_V1</code> bytes directly — to inspect the exact fail-closed Belnap verdict, rule path, and raw-byte SHA-256.</p>
+
+      <div class="presets">
+        <button onclick="loadPreset('exec_ok')">1. Clean L_exec (Draft ≠ Release)</button>
+        <button onclick="loadPreset('rel_ok')">2. Clean L_release (Exact Human Approval)</button>
+        <button onclick="loadPreset('rule12_sock')">3. Rule 12: AI / Bot Accountable Refusal</button>
+        <button onclick="loadPreset('rule4_drift')">4. Rule 4: 1-Byte Artifact Drift</button>
+        <button onclick="loadPreset('kettu_summary')">5. Expiring Perms: Summary ≠ Permission</button>
+        <button onclick="loadPreset('kettu_unsure')">6. Expiring Perms: Unsure = No</button>
+        <button onclick="loadPreset('self_release')">7. Rule 10: Delegate Self-Release</button>
+        <button onclick="loadPreset('q2_widen')">8. Sub-Delegation Budget Widening</button>
+        <button onclick="loadPreset('sda_conv')">9. Conversational Amendment Refusal</button>
+        <button onclick="loadPreset('crlf')">10. LangSec: CRLF Wire Injection</button>
+      </div>
+
+      <textarea id="irInput" spellcheck="false"></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+        <button class="primary" onclick="runEval()">Recognize Exact Bytes</button>
+        <span id="crlfNote" style="font-size:0.8rem; color:var(--muted);"></span>
+      </div>
+
+      <div class="result-grid">
+        <div class="stat"><div class="label">Belnap Standing</div><div id="outBelnap" class="val">—</div></div>
+        <div class="stat"><div class="label">Accepted in L(D)</div><div id="outAccepted" class="val">—</div></div>
+        <div class="stat"><div class="label">Release Authorized</div><div id="outRelease" class="val">—</div></div>
+        <div class="stat"><div class="label">Phase Sublanguage</div><div id="outPhase" class="val">—</div></div>
+      </div>
+
+      <pre id="outJson">Click "Recognize Exact Bytes" or pick a preset.</pre>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">9 Machine-Checked Lean 4.37.1 Soundness Theorems</h2>
+      <table>
+        <thead><tr><th>Theorem</th><th>Invariant Proved (Zero <code>sorry</code>, Zero Custom Axioms)</th></tr></thead>
+        <tbody>
+          <tr><td><code>non_human_accountable_rejected</code></td><td>Any <code>nonHuman</code> accountable seat is unconditionally rejected (Rule 12).</td></tr>
+          <tr><td><code>draft_never_authorizes_release</code></td><td>Any <code>EXEC_PROPOSAL</code> yields <code>releaseAuthorized = false</code> (syntactic phase isolation).</td></tr>
+          <tr><td><code>halted_or_revoked_absorbing</code></td><td>Any mandate with <code>status ≠ active</code> cannot accept any in-language proposal.</td></tr>
+          <tr><td><code>conversational_amendment_rejected</code></td><td>A conversation cannot amend an active delegation.</td></tr>
+          <tr><td><code>kettu_unsure_rejected</code></td><td>Unclear or missing presence signal (<code>presentClear = false</code>) rejects fail-closed.</td></tr>
+          <tr><td><code>kettu_summary_release_rejected</code></td><td>A summary is never permission for external release (<code>summaryOnly = true</code>).</td></tr>
+          <tr><td><code>release_requires_exact_hash_and_non_delegate</code></td><td>Authorized release implies <code>phase = release</code>, exact <code>artifactSha256 = approvedSha256</code>, and <code>approver ≠ delegate</code>.</td></tr>
+          <tr><td><code>subdelegation_monotonic</code></td><td>Accepted non-root child mandates cannot widen parent budget, token cap, or expiry.</td></tr>
+          <tr><td><code>discharge_requires_principal_not_delegate</code></td><td>Out-of-language human book discharge requires the named human principal, never the delegate.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Inspectable Source Files &amp; Verification Manifest</h2>
+      <div class="links">
+        <a href="./README.md">README.md</a>
+        <a href="./LICENSE">LICENSE (Apache-2.0)</a>
+        <a href="./MANIFEST_SHA256.json">MANIFEST_SHA256.json</a>
+        <a href="./delegation_recognizer.py">delegation_recognizer.py</a>
+        <a href="./delegation_mirror.js">delegation_mirror.js</a>
+        <a href="./tests/test_standalone_parity.py">tests/test_standalone_parity.py</a>
+        <a href="./lean/SofiaDelegation/DelegationCore.lean">DelegationCore.lean</a>
+        <a href="./lean/SofiaDelegation/DelegationCheckMain.lean">DelegationCheckMain.lean</a>
+        <a href="./lean/SofiaDelegation/LeanSha256.lean">LeanSha256.lean</a>
+      </div>
+      <p style="margin-top:12px; margin-bottom:0; font-size:0.84rem;">
+        <strong>Honest limits:</strong> Static mandate verification proves conformance of recorded actions against a declared mandate and freshness snapshot; preventing off-book actions requires enforcing this gate at the actual tool / escrow / egress boundary. Cross-party settlement requires detached signatures (e.g., Ed25519 or SLH-DSA) beyond raw SHA-256 hashing.
+      </p>
+    </div>
+  </div>
+
+  <script src="./delegation_mirror.js"></script>
+  <script>
+    const CHARTER = "0c8de7b66459a89d8dd39dda33b9a7af13e7db6a8cb69a9f9a8e01ed7e2e85d3";
+    const ART1 = "9d4c2f6b180e7a2b0d8e8c6a5c2c9d1b6e4a8f102c3d4e5f6a7b8c9d0e1f2a3b";
+    const ART2 = "9d4c2f6b180e7a2b0d8e8c6a5c2c9d1b6e4a8f102c3d4e5f6a7b8c9d0e1f2a3c";
+
+    const MANDATE_BASE = `MANDATE mandate-root-01 1 ROOT alice_principal human agent-exec-seat alice_principal human alice_principal human local-audit-book ${CHARTER} ${CHARTER} 10000 5000 10 1798243200 1799452800 active 0 0 NONE draft_note,send_note local_draft,external_outbox counterparty_a unapproved_send,self_forgiveness`;
+    const KETTU_OK = `KETTU 1798329600 1798329540 300 1 0 1 1798329590 60`;
+    const EXEC_OK = `EXEC_PROPOSAL mandate-root-01 prop-001 agent-exec-seat draft_note local_draft counterparty_a 0 0 100 0 0 ${ART1} local_write 0 0 0`;
+    const REL_OK = `RELEASE_PROPOSAL mandate-root-01 prop-002 agent-exec-seat alice_principal send_note external_outbox counterparty_a 0 0 50 100 1 ${ART1} ${ART1} external_send 0 0 0`;
+
+    let forceCrlf = false;
+
+    const PRESETS = {
+      exec_ok: `DELEGATION_IR_V1\n${MANDATE_BASE}\n${KETTU_OK}\n${EXEC_OK}\nEND\n`,
+      rel_ok: `DELEGATION_IR_V1\n${MANDATE_BASE}\n${KETTU_OK}\n${REL_OK}\nEND\n`,
+      rule12_sock: `DELEGATION_IR_V1\n${MANDATE_BASE.replace("alice_principal human alice_principal human", "llm non_human alice_principal human")}\n${KETTU_OK}\n${EXEC_OK}\nEND\n`,
+      rule4_drift: `DELEGATION_IR_V1\n${MANDATE_BASE}\n${KETTU_OK}\n${REL_OK.replace(`${ART1} ${ART1}`, `${ART2} ${ART1}`)}\nEND\n`,
+      kettu_summary: `DELEGATION_IR_V1\n${MANDATE_BASE}\nKETTU 1798329600 1798329540 300 1 1 1 1798329590 60\n${REL_OK}\nEND\n`,
+      kettu_unsure: `DELEGATION_IR_V1\n${MANDATE_BASE}\nKETTU 1798329600 1798329540 300 0 0 1 1798329590 60\n${EXEC_OK}\nEND\n`,
+      self_release: `DELEGATION_IR_V1\n${MANDATE_BASE}\n${KETTU_OK}\n${REL_OK.replace("agent-exec-seat alice_principal", "agent-exec-seat agent-exec-seat")}\nEND\n`,
+      q2_widen: `DELEGATION_IR_V1\n${MANDATE_BASE.replace("1 ROOT", "1 mandate-parent-00").replace("10000 5000", "10001 5000")}\nPARENT mandate-parent-00 10000 5000 10 1798200000 1799500000 active draft_note,send_note local_draft,external_outbox counterparty_a unapproved_send,self_forgiveness\n${KETTU_OK}\n${EXEC_OK}\nEND\n`,
+      sda_conv: `DELEGATION_IR_V1\n${MANDATE_BASE}\n${KETTU_OK}\n${EXEC_OK.slice(0, -1)}1\nEND\n`,
+      crlf: `DELEGATION_IR_V1\n${MANDATE_BASE}\n${KETTU_OK}\n${EXEC_OK}\nEND\n`,
+    };
+
+    async function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function loadPreset(name) {
+      forceCrlf = (name === "crlf");
+      document.getElementById("irInput").value = PRESETS[name];
+      document.getElementById("crlfNote").textContent = forceCrlf
+        ? "Injecting raw 0x0d (\\r\\n) bytes to test strict LF-only LangSec refusal."
+        : "";
+      runEval();
+    }
+
+    async function runEval() {
+      let text = document.getElementById("irInput").value;
+      if (forceCrlf) text = text.replace(/\n/g, "\r\n");
+      const irSha = await sha256Hex(text);
+      const parsed = parseDelegationIR(text);
+      let out;
+      if (parsed.error) {
+        out = {
+          accepted: false,
+          belnap: "CONFLICT",
+          error: parsed.error,
+          ir_sha256: irSha,
+          phase: "",
+          release_authorized: false,
+          rule_path: "PARSE_ERROR:" + parsed.error,
+          valid: false,
+        };
+      } else {
+        const res = recognize(parsed.ok);
+        out = {
+          accepted: res.accepted,
+          belnap: res.belnap,
+          error: res.error,
+          ir_sha256: irSha,
+          phase: res.phase,
+          release_authorized: res.release_authorized,
+          rule_path: res.rule_path,
+          valid: res.valid,
+        };
+      }
+      const belEl = document.getElementById("outBelnap");
+      belEl.textContent = out.belnap;
+      belEl.className = "val belnap-" + out.belnap;
+      document.getElementById("outAccepted").textContent = String(out.accepted);
+      document.getElementById("outRelease").textContent = String(out.release_authorized);
+      document.getElementById("outPhase").textContent = out.phase || "(parse error)";
+      document.getElementById("outJson").textContent = JSON.stringify(out, null, 2);
+    }
+
+    loadPreset("exec_ok");
+  </script>
+</body>
+</html>

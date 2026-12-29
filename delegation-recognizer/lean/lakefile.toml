@@ -1,0 +1,10 @@
+name = "sofia_delegation"
+version = "0.1.0"
+defaultTargets = ["SofiaDelegation", "delegation_lean_check"]
+
+[[lean_lib]]
+name = "SofiaDelegation"
+
+[[lean_exe]]
+name = "delegation_lean_check"
+root = "SofiaDelegation.DelegationCheckMain"
