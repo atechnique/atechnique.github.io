@@ -89,16 +89,93 @@
         "pt": null
       },
       "grading_sha256": "9c11aba3ab6206274d715ae3fa220f28293e75e56192b7bc9ee838601de8b40b"
+    },
+    {
+      "check_date": "2026-12-28",
+      "msa_updated": "2026-12-18",
+      "staleness_days": 10,
+      "source_url": "https://www.edu.gov.mb.ca/msa/thank-you.html",
+      "attestation": "probabilistic_structural",
+      "pii_status": "ZERO_PII_PUBLIC_CALENDAR_DATES_ONLY",
+      "output_tier": "TIER_1_PROSPECTIVE_BOOKED",
+      "model_spec": {
+        "family": "quasi_poisson_periodic_tomography",
+        "n_harmonics": 3,
+        "prior_tau": 1.25,
+        "n_draws": 2500,
+        "stall_merged_monotone_slices": true
+      },
+      "training_window": {
+        "updates": 90,
+        "first_updated": "2023-07-13",
+        "last_updated": "2026-12-11"
+      },
+      "observed_fronts": {
+        "req": "2026-10-05",
+        "reas": "2026-10-01",
+        "pt": "2026-10-28"
+      },
+      "forecasts": {
+        "req": {
+          "queue_label": "Required Documents",
+          "front_date": "2026-10-05",
+          "p10": 25.8561,
+          "p50": 80.3036,
+          "p90": 178.5538,
+          "p_gt_42d": 0.792,
+          "naive_r1_days": 74.0,
+          "phi_days": 24.9305,
+          "time_cons": 1.000148,
+          "training_slices": 77,
+          "seed": 1994205367,
+          "output_tier": "TIER_1_PROSPECTIVE_BOOKED"
+        },
+        "reas": {
+          "queue_label": "Reassessments",
+          "front_date": "2026-10-01",
+          "p10": 21.5822,
+          "p50": 71.5684,
+          "p90": 152.9957,
+          "p_gt_42d": 0.7552,
+          "naive_r1_days": 78.0,
+          "phi_days": 23.0571,
+          "time_cons": 1.000056,
+          "training_slices": 73,
+          "seed": 1186388661,
+          "output_tier": "TIER_1_PROSPECTIVE_BOOKED"
+        },
+        "pt": {
+          "queue_label": "Part-Time Paper",
+          "front_date": "2026-10-28",
+          "p10": 7.8342,
+          "p50": 34.9467,
+          "p90": 81.2428,
+          "p_gt_42d": 0.4192,
+          "naive_r1_days": 51.0,
+          "phi_days": 12.3671,
+          "time_cons": 1.000028,
+          "training_slices": 80,
+          "seed": 805382095,
+          "output_tier": "TIER_1_PROSPECTIVE_BOOKED"
+        }
+      },
+      "sha256_receipt": "ed08e698036d627d7bc3c12b47f600e5bb8125f32113bac82dcbb084e2209af5",
+      "grades": {
+        "req": null,
+        "reas": null,
+        "pt": null
+      },
+      "grading_sha256": "c3cf60d4392c3ac3e66f018da93ce7179c0299223a4e0f0adcec93e7d8075f33"
     }
   ],
   "graded_summary": {
-    "n_booked_receipts": 1,
+    "n_booked_receipts": 2,
     "n_graded_queues": 0,
-    "n_pending_queues": 3,
+    "n_pending_queues": 6,
     "mae_tomo_days": null,
     "mae_naive_days": null,
     "coverage_80_pct": null,
     "brier_42d": null
   },
-  "ledger_sha256": "ee871b95ea1b80cfdf8d2166d54fe9e1b75c45ab4e9adddcdafd0e91665e1768"
+  "ledger_sha256": "8e523271eaf4b4d6a578d725b3b436dbc61c2b1aa05ab56a1585b19a99013712"
 }

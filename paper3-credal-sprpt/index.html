@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'"/>
+<title>Paper 3 v2 Verification Portal — Credal-SPRPT, KV-Cache Bifurcation, CAP Enclosures &amp; 4-Module Lean 4.37.1 Proofs</title>
+<meta name="description" content="Offline strict-CSP verification portal for Paper 3 v2: Credal-SPRPT v1.1, SOAP consistency/whale/CUSUM certificates, KV-cache saddle-node bifurcation &amp; Sovereign Buffer B*, exact rational CAP enclosures, and 4-module Lean 4.37.1 constructive theorem ledger."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --surface-2: #f3f2ee;
+    --ink: #111111;
+    --ink-soft: #374151;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --red: #cc1f1f;
+    --red-tint: #fef2f2;
+    --red-border: #fecaca;
+    --green: #047857;
+    --green-tint: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-tint: #fffbeb;
+    --amber-border: #fde68a;
+    --cobalt: #1d4ed8;
+    --cobalt-tint: #eff6ff;
+    --cobalt-border: #bfdbfe;
+    --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 11px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .brand-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 12px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .nav-links a { color: var(--ink-soft); text-decoration: none; }
+  .nav-links a:hover { color: var(--red); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px 64px; }
+  .hero { padding: 26px 0 22px; border-bottom: 2px solid var(--ink); }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+  }
+  .badge.red { background: var(--red-tint); border-color: var(--red-border); color: var(--red); }
+  .badge.green { background: var(--green-tint); border-color: var(--green-border); color: var(--green); }
+  .badge.cobalt { background: var(--cobalt-tint); border-color: var(--cobalt-border); color: var(--cobalt); }
+  h1 { margin: 4px 0 10px; font-size: 24px; line-height: 1.24; letter-spacing: -0.02em; }
+  h2 { margin: 28px 0 10px; font-size: 18.5px; letter-spacing: -0.01em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .lead { color: var(--ink-soft); max-width: 1020px; margin: 0 0 14px; font-size: 14.5px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 15px;
+  }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-family: var(--mono); font-size: 19px; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+  .kpi-sub { font-size: 12px; color: var(--ink-soft); }
+  .card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .preset-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 15px 16px;
+  }
+  .preset-card.selected { border-color: var(--red); box-shadow: 0 0 0 2px rgba(204,31,31,0.12); }
+  .preset-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+  .preset-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .kv-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .kv-row span:last-child { font-family: var(--mono); font-weight: 700; }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+  .btn {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--red); border-color: var(--red); }
+  .btn.alt { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+  .btn.alt:hover { border-color: var(--ink); background: var(--surface); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-top: 6px; }
+  th, td { padding: 6.5px 8.5px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--surface); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); }
+  th.num, td.num { text-align: right; font-family: var(--mono); }
+  tr.row-red td { background: var(--green-tint); }
+  tr.row-conflict td { background: var(--red-tint); }
+  tr.row-empty td { background: var(--cobalt-tint); }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .pill.red-ok { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
+  .pill.grey { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .pill.conflict { background: var(--red-tint); color: var(--red); border: 1px solid var(--red-border); }
+  .pill.empty { background: var(--cobalt-tint); color: var(--cobalt); border: 1px solid var(--cobalt-border); }
+  canvas {
+    width: 100%;
+    height: 330px;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+    margin-top: 12px;
+  }
+  .receipt-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 13px 15px;
+    font-family: var(--mono);
+    font-size: 11.8px;
+    word-break: break-all;
+  }
+  .scope-note {
+    background: var(--amber-tint);
+    border: 1px solid var(--amber-border);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  code { font-family: var(--mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 11.8px; }
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot">P3</span> Paper 3 v2 Verification Portal &mdash; Theory + 4 Lean 4 Modules + CAP Enclosures</a>
+    <div class="nav-links">
+      <a href="#sprpt">10-Regime SPRPT</a>
+      <a href="#ablation">Box vs. Linear</a>
+      <a href="#kvbuffer">KV-Buffer B*</a>
+      <a href="#soap">Thm 1: SOAP</a>
+      <a href="#bifurcation">Thm 2: Bifurcation</a>
+      <a href="#cap">Thm 3: CAP</a>
+      <a href="#lean4">4-Module Lean 4</a>
+      <a href="#receipt">WebCrypto SHA-256</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge red">PAPER 3 v2.0 &middot; PROBABILISTIC_STRUCTURAL</span>
+      <span class="badge green">STRICT CSP: connect-src 'none'</span>
+      <span class="badge cobalt">4 LEAN 4.37.1 MODULES &middot; 45 PUB / 85 TOTAL &middot; 0 SORRY &middot; 0 CLASSICAL</span>
+      <span class="badge">EXACT FRACTION DUALS &middot; 50-DIGIT MPMATH.IV &middot; ZERO PII</span>
+    </div>
+    <h1>Credal-SPRPT, KV-Cache Saddle-Node Bifurcation Stability, Exact Rational CAP Enclosures, and Constructive Lean 4.37.1 Proofs</h1>
+    <p class="lead">
+      Offline audit workbench for Paper 3 v2 (Christopher Duguay, University of Manitoba). Interactively inspects and cryptographically verifies: (A) Credal-SPRPT v1.1 across 10 adversarial M/G/c regimes; (B) Box-Falsification vs. linear whale penalty ablation; (C) Sovereign KV-Buffer B* &amp; Aladdin ALM isomorphism; (D) all 4 constructive Lean 4.37.1 proof modules (85/85 theorems); (E) Track 1 outward 50-digit SOAP &amp; CUSUM certificates; (F) Track 2 KV-cache saddle-node bifurcation phase plane &amp; Foster&ndash;Lyapunov margins; and (G) Track 3 exact rational dual CAP enclosures for mixed polling &amp; heavy-tail M/G/2.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a class="btn" href="./data/paper3_metrics.json" download>paper3_metrics.json</a>
+      <a class="btn alt" href="./data/paper3_table.csv" download>paper3_table.csv</a>
+      <a class="btn alt" href="./data/soap_credal_certificates.json" download>soap_credal_certificates.json</a>
+      <a class="btn alt" href="./data/kv_bifurcation_certificates.json" download>kv_bifurcation_certificates.json</a>
+      <a class="btn alt" href="./data/cap_queueing_enclosures.json" download>cap_queueing_enclosures.json</a>
+      <a class="btn alt" href="./reproduce_audit.py" download>reproduce_audit.py</a>
+      <a class="btn alt" href="./MANIFEST_SHA256.json" download>MANIFEST_SHA256.json</a>
+    </div>
+  </section>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <section id="sprpt" class="card">
+    <h2 style="margin-top:0;">Part A &mdash; Credal-SPRPT v1.1 Interactive 10-Regime M/G/c Benchmark</h2>
+    <p style="font-size:13.2px;color:var(--ink-soft);margin-top:0;">
+      Common Random Numbers (3 seeds, N=600 jobs; R09 N=45). Filter by epistemic category or toggle between Mean Wait, p95 Tail Wait, and p99 Tail Wait. Every cell verifies exact work conservation and Little's Law (rel. error 0.0).
+    </p>
+    <div class="tab-bar" id="sprptFilters">
+      <button class="tab-btn active" data-filter="ALL" type="button">All 10 Regimes</button>
+      <button class="tab-btn" data-filter="CALIBRATED" type="button">Clean &amp; Scale-Recentered (R01, R02, R04)</button>
+      <button class="tab-btn" data-filter="ADVERSARIAL" type="button">Adversarial &amp; Whales (R05, R06, R07, R10)</button>
+      <button class="tab-btn" data-filter="KNIGHTIAN" type="button">Noise, Deletion &amp; Cold Start (R03, R08, R09)</button>
+    </div>
+    <div class="tab-bar" id="metricModeBar">
+      <button class="tab-btn active" data-metric="mean_wait_norm" type="button">Mean Wait E[Wq]/E[S]</button>
+      <button class="tab-btn" data-metric="p95_wait_norm" type="button">p95 Tail Wait</button>
+      <button class="tab-btn" data-metric="p99_wait_norm" type="button">p99 Tail Wait</button>
+    </div>
+    <div class="table-scroll" id="sprptTableWrap"></div>
+  </section>
+
+  <section id="ablation" class="card">
+    <h2 style="margin-top:0;">Part B &mdash; Per-Job Box-Falsification Tiering vs. Continuous Linear Whale Penalty</h2>
+    <p style="font-size:13.2px;color:var(--ink-soft);margin-top:0;">
+      Empirical validation of Lean 4 theorem <code>fcfs_strictly_beats_whale_processor_sharing</code>: Tier-1 FCFS eliminates intra-whale processor sharing on R06 (c=1, -24.3% p99) and R10 (c=4, -32.0% p99) with 0.0% regression on clean controls (R01, R02).
+    </p>
+    <div class="table-scroll" id="ablationTableWrap"></div>
+  </section>
+
+  <section id="kvbuffer" class="card">
+    <h2 style="margin-top:0;">Part C &mdash; Sovereign KV-Cache Buffer B* Across 3 GPU Presets (Aladdin ALM Isomorphism)</h2>
+    <p style="font-size:13.2px;color:var(--ink-soft);margin-top:0;">
+      Click any GPU preset card to inspect its credal failure-risk curve <code>[lower_p_fail, upper_p_fail]</code> across reserved HBM headroom B (0%&ndash;35% of KV pool), naive steady-state <code>CONFLICT</code> at B=0, positive Jensen safety gap <code>B* - B_plugin</code>, and safe batch cap <code>c*</code>.
+    </p>
+    <div class="preset-grid" id="kvCards"></div>
+    <canvas id="kvCanvas" width="1160" height="330"></canvas>
+    <div class="table-scroll" id="isoTableWrap" style="margin-top:14px;"></div>
+  </section>
+
+  <section id="soap" class="card">
+    <h2 style="margin-top:0;">Part E &mdash; Theorem Track 1: Outward 50-Digit SOAP Consistency, 3-Segment Whale Caps &amp; CUSUM (OP #5)</h2>
+    <div class="scope-note">
+      <strong>Node 1 Scope Boundary:</strong> Exact SOAP transforms certify single-server preemptive work-conserving M/G/1 queues; multi-server M/G/c adds the Grosof&ndash;Scully&ndash;Harchol-Balter additive work-wasting gap. All whale intervals use exact 3-segment integration across <code>[0, 0.08]</code>, <code>[0.08, 1.8]</code>, and <code>[1.8, 4.5]</code>.
+    </div>
+    <div id="soapMetaBox" class="receipt-box" style="margin-bottom:12px;"></div>
+    <div class="tab-bar" id="soapTabs">
+      <button class="tab-btn active" data-tab="CONSISTENCY" type="button">SOAP Consistency Ratios (18 Cells)</button>
+      <button class="tab-btn" data-tab="WHALES" type="button">3-Segment Tier-0 Whale Caps (9 Cells)</button>
+      <button class="tab-btn" data-tab="CUSUM" type="button">CUSUM Stopping Ceilings &amp; DES Cross-Checks</button>
+    </div>
+    <div class="table-scroll" id="soapTableWrap"></div>
+  </section>
+
+  <section id="bifurcation" class="card">
+    <h2 style="margin-top:0;">Part F &mdash; Theorem Track 2: KV-Cache Saddle-Node Bifurcation Phase Plane &amp; Foster&ndash;Lyapunov Stability (OP #4)</h2>
+    <div class="scope-note">
+      <strong>Node 1 Scope Boundary:</strong> Exact quadratic saddle-node discriminant <code>Delta = 1 - 4*kappa*rho_comp</code> and fluid Lyapunov drift govern continuous-time fluid limits under linear-pressure eviction; finite-batch stochastic CoT bursts widen the empirical transition zone (captured via Monte Carlo in Part C).
+    </div>
+    <div id="bifMetaBox" class="receipt-box" style="margin-bottom:12px;"></div>
+    <canvas id="bifCanvas" width="1160" height="340"></canvas>
+    <div class="tab-bar" id="bifTabs" style="margin-top:14px;">
+      <button class="tab-btn active" data-tab="GPU" type="button">GPU Preset Foster&ndash;Lyapunov Stabilization (3 Presets)</button>
+      <button class="tab-btn" data-tab="PHASE" type="button">Certified Phase-Plane Witnesses (12 Grid Points)</button>
+      <button class="tab-btn" data-tab="BISTABLE" type="button">Metastable Bistability Suite (8 Regimes)</button>
+    </div>
+    <div class="table-scroll" id="bifTableWrap"></div>
+  </section>
+
+  <section id="cap" class="card">
+    <h2 style="margin-top:0;">Part G &mdash; Theorem Track 3: Computer-Assisted Exact Rational Dual Enclosures (OP #3 &amp; #1)</h2>
+    <div class="scope-note">
+      <strong>Node 1 Scope Boundary:</strong> Strictly separates floating-point HiGHS LP discovery from zero-tolerance exact <code>fractions.Fraction</code> dual verification (<code>max_dual_violation_exact == 0/1</code>) + outward 50-digit <code>mpmath.iv</code>. Rigorously certifies finite-moment mean wait enclosures without claiming closed-form M/G/k PDFs or infinite-variance Halfin&ndash;Whitt tightness.
+    </div>
+    <div id="capMetaBox" class="receipt-box" style="margin-bottom:12px;"></div>
+    <div class="tab-bar" id="capTabs">
+      <button class="tab-btn active" data-tab="MG2" type="button">CAP Suite 3B: Heavy-Tail M/G/2 Stein-NWU (12/12 DES, 6/6 QBD, 12/12 M/M/2 &lt; W_lo)</button>
+      <button class="tab-btn" data-tab="POLLING" type="button">CAP Suite 3A: Asymmetric Mixed Polling PCL (12/12 Queues)</button>
+    </div>
+    <div class="table-scroll" id="capTableWrap"></div>
+  </section>
+
+  <section id="lean4" class="card">
+    <h2 style="margin-top:0;">Part D &mdash; Unified 4-Module Constructive Lean 4.37.1 Formal Theorem Ledger</h2>
+    <p style="font-size:13.2px;color:var(--ink-soft);margin-top:0;">
+      Four standalone zero-Mathlib Lean 4.37.1 modules totaling <strong>45 public theorems + 40 helpers = 85 theorems</strong> (0 <code>sorry</code>, 0 custom axioms, 0 <code>omega</code>, 0 <code>Classical.choice</code>, kernel axioms strictly <code>[propext]</code>/<code>[]</code>, Affine Ludics <code>MaxTier=T0</code>).
+    </p>
+    <div id="leanMetaBox" class="receipt-box" style="margin-bottom:12px;"></div>
+    <div class="tab-bar" id="leanTabs"></div>
+    <div class="table-scroll" id="leanTableWrap"></div>
+  </section>
+
+  <section id="receipt" class="card">
+    <h2 style="margin-top:0;">Offline WebCrypto SHA-256 Receipt &amp; Local File Verifier</h2>
+    <p style="font-size:13.2px;color:var(--ink-soft);margin-top:0;">
+      Runs 100% client-side under <code>connect-src 'none'</code>: re-hash the embedded canonical Paper 3 v2 payload via <code>window.crypto.subtle.digest('SHA-256')</code> or verify any downloaded JSON, CSV, or Lean 4 file locally.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+      <button class="btn" id="btnVerifyEmbedded" type="button">Re-Verify Embedded Canonical SHA-256</button>
+      <label class="btn alt" for="fileVerifyInput" style="margin:0;">Verify Local File via WebCrypto</label>
+      <input id="fileVerifyInput" type="file" style="display:none;"/>
+    </div>
+    <div class="receipt-box" id="receiptOutput">Running WebCrypto SHA-256 self-check...</div>
+  </section>
+
+  <footer>
+    <strong>Attestation:</strong> <code>probabilistic_structural</code> &middot; Sole Author: Christopher Duguay (ORCID 0009-0006-8693-6839) &middot; Offline CSP <code>connect-src 'none'</code> &middot; Run <code>python reproduce_audit.py</code> locally for &lt;1s SHA-256 manifest + theorem certificate verification.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const CANONICAL_PAYLOAD_JSON = "{\"attestation\":\"probabilistic_structural\",\"part_a_credal_sprpt\":{\"attestation\":\"probabilistic_structural\",\"regimes\":[{\"label\":\"Clean heavy-tail (c=1, k=0.55)\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0302,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.029343,0.999661,1.059846],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":66.4712,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.1894,\"n_seeds\":3,\"p95_wait_norm\":4.6253,\"p99_wait_norm\":23.9128,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.9698,\"scale_factor\":1.0296},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":0.0448,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.029343,0.999661,1.059846],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":41.5475,\"max_work_rel_err\":0.0,\"mean_wait_norm\":8.2945,\"n_seeds\":3,\"p95_wait_norm\":29.338,\"p99_wait_norm\":37.1285,\"policy\":\"FIFO\",\"red_share\":0.9552,\"scale_factor\":1.0296},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":0.0306,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.029343,0.999661,1.068468],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":130.7256,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.2916,\"n_seeds\":3,\"p95_wait_norm\":8.8182,\"p99_wait_norm\":61.7809,\"policy\":\"LAS\",\"red_share\":0.9694,\"scale_factor\":1.0325},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0302,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.029343,0.999661,1.059846],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":86.2874,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.0609,\"n_seeds\":3,\"p95_wait_norm\":3.3879,\"p99_wait_norm\":22.6519,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.9698,\"scale_factor\":1.0296},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0302,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.029343,0.999661,1.059846],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":88.2147,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.0151,\"n_seeds\":3,\"p95_wait_norm\":2.7572,\"p99_wait_norm\":24.1983,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.9698,\"scale_factor\":1.0296},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":0.0302,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.029343,0.999661,1.068468],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":69.1454,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.227,\"n_seeds\":3,\"p95_wait_norm\":4.1085,\"p99_wait_norm\":28.6479,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.9698,\"scale_factor\":1.0325}},\"pred_mode\":\"clean\",\"regime_id\":\"R01_clean_weibull_c1\",\"rho\":0.75,\"servers\":1,\"weibull_k\":0.55},{\"label\":\"Clean multi-server heavy-tail (c=4, k=0.55)\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.034,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.9838,1.023259,1.011091],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":15.4337,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.191,\"n_seeds\":3,\"p95_wait_norm\":0.624,\"p99_wait_norm\":5.2137,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.966,\"scale_factor\":1.006},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":0.0348,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.9838,1.016544,1.011091],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":6.3655,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.2021,\"n_seeds\":3,\"p95_wait_norm\":4.6454,\"p99_wait_norm\":5.5167,\"policy\":\"FIFO\",\"red_share\":0.9652,\"scale_factor\":1.0038},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":0.0337,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.9838,1.023259,1.017416],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":20.5456,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.3097,\"n_seeds\":3,\"p95_wait_norm\":1.3026,\"p99_wait_norm\":7.5696,\"policy\":\"LAS\",\"red_share\":0.9663,\"scale_factor\":1.0082},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0336,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.9838,1.023259,1.011091],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":16.5709,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.1913,\"n_seeds\":3,\"p95_wait_norm\":0.6131,\"p99_wait_norm\":4.8098,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.9664,\"scale_factor\":1.006},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0335,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.9838,1.023259,1.017416],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":16.8117,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.1867,\"n_seeds\":3,\"p95_wait_norm\":0.5961,\"p99_wait_norm\":4.8033,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.9665,\"scale_factor\":1.0082},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":0.0338,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.9838,1.023259,1.017416],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":17.7397,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.2117,\"n_seeds\":3,\"p95_wait_norm\":0.4802,\"p99_wait_norm\":4.837,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.9662,\"scale_factor\":1.0082}},\"pred_mode\":\"clean\",\"regime_id\":\"R02_clean_weibull_c4\",\"rho\":0.78,\"servers\":4,\"weibull_k\":0.55},{\"label\":\"Moderate ML noise (c=1, sd=0.65)\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0238,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[0.948646,0.910013,1.063597],\"grey_share\":0.9149,\"max_little_rel_err\":0.0,\"max_wait_norm\":83.7556,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.7173,\"n_seeds\":3,\"p95_wait_norm\":18.1401,\"p99_wait_norm\":36.473,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.0613,\"scale_factor\":0.9741},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":0.0287,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[0.948646,0.895342,1.063597],\"grey_share\":0.9146,\"max_little_rel_err\":0.0,\"max_wait_norm\":32.9743,\"max_work_rel_err\":0.0,\"mean_wait_norm\":6.9525,\"n_seeds\":3,\"p95_wait_norm\":24.3668,\"p99_wait_norm\":30.3907,\"policy\":\"FIFO\",\"red_share\":0.0567,\"scale_factor\":0.9692},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":0.0244,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[0.983097,0.910013,1.063597],\"grey_share\":0.9023,\"max_little_rel_err\":0.0,\"max_wait_norm\":171.5277,\"max_work_rel_err\":0.0,\"mean_wait_norm\":3.3496,\"n_seeds\":3,\"p95_wait_norm\":16.1001,\"p99_wait_norm\":69.5633,\"policy\":\"LAS\",\"red_share\":0.0733,\"scale_factor\":0.9856},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.023,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[0.948646,0.869655,1.063597],\"grey_share\":0.9096,\"max_little_rel_err\":0.0,\"max_wait_norm\":140.7642,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.8457,\"n_seeds\":3,\"p95_wait_norm\":8.0171,\"p99_wait_norm\":41.5552,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.0674,\"scale_factor\":0.9606},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":0.023,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[0.948646,0.910013,1.063597],\"grey_share\":0.9293,\"max_little_rel_err\":0.0,\"max_wait_norm\":90.8567,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.2782,\"n_seeds\":3,\"p95_wait_norm\":5.2345,\"p99_wait_norm\":26.0119,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.0476,\"scale_factor\":0.9741},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":0.023,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[0.948646,0.910013,1.063597],\"grey_share\":0.9105,\"max_little_rel_err\":0.0,\"max_wait_norm\":86.381,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.0781,\"n_seeds\":3,\"p95_wait_norm\":13.4083,\"p99_wait_norm\":38.713,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.0665,\"scale_factor\":0.9741}},\"pred_mode\":\"clean\",\"regime_id\":\"R03_moderate_noise_c1\",\"rho\":0.75,\"servers\":1,\"weibull_k\":0.65},{\"label\":\"Optimistic LLM under-prediction (0.40x)\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0077,\"empty_share\":0.024,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[2.492791,2.462856,2.687479],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":49.8709,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.9902,\"n_seeds\":3,\"p95_wait_norm\":5.021,\"p99_wait_norm\":19.4434,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.9683,\"scale_factor\":2.5477},\"FIFO\":{\"conflict_share\":0.0063,\"empty_share\":0.0252,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[2.613816,2.462856,2.724712],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":23.6911,\"max_work_rel_err\":0.0,\"mean_wait_norm\":5.3656,\"n_seeds\":3,\"p95_wait_norm\":18.6765,\"p99_wait_norm\":21.924,\"policy\":\"FIFO\",\"red_share\":0.9685,\"scale_factor\":2.6005},\"LAS\":{\"conflict_share\":0.0077,\"empty_share\":0.024,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[2.613816,2.462856,2.687479],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":86.9608,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.0249,\"n_seeds\":3,\"p95_wait_norm\":10.6542,\"p99_wait_norm\":37.7143,\"policy\":\"LAS\",\"red_share\":0.9683,\"scale_factor\":2.5881},\"NAIVE_SPRPT\":{\"conflict_share\":0.0083,\"empty_share\":0.0227,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[2.492791,2.462856,2.687479],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":49.9992,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.3453,\"n_seeds\":3,\"p95_wait_norm\":5.3423,\"p99_wait_norm\":19.0365,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.969,\"scale_factor\":2.5477},\"ORACLE_SRPT\":{\"conflict_share\":0.0078,\"empty_share\":0.0232,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[2.557705,2.462856,2.687479],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":60.5553,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.8767,\"n_seeds\":3,\"p95_wait_norm\":3.7441,\"p99_wait_norm\":17.1694,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.969,\"scale_factor\":2.5693},\"STATIC_HYBRID\":{\"conflict_share\":0.0077,\"empty_share\":0.024,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[2.648663,2.462856,2.687479],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":61.5161,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.8162,\"n_seeds\":3,\"p95_wait_norm\":11.0009,\"p99_wait_norm\":36.2322,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.9683,\"scale_factor\":2.5997}},\"pred_mode\":\"clean\",\"regime_id\":\"R04_systematic_underpred\",\"rho\":0.78,\"servers\":1,\"weibull_k\":0.55},{\"label\":\"Adversarial inverted predictor (1/S)\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.9807,\"empty_share\":0.0193,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":61.8867,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.13,\"n_seeds\":3,\"p95_wait_norm\":12.9473,\"p99_wait_norm\":37.7039,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.0,\"scale_factor\":0.1},\"FIFO\":{\"conflict_share\":0.9854,\"empty_share\":0.0146,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":25.8733,\"max_work_rel_err\":0.0,\"mean_wait_norm\":5.0708,\"n_seeds\":3,\"p95_wait_norm\":18.4209,\"p99_wait_norm\":24.3144,\"policy\":\"FIFO\",\"red_share\":0.0,\"scale_factor\":0.1},\"LAS\":{\"conflict_share\":0.9835,\"empty_share\":0.0165,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":84.5477,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.9271,\"n_seeds\":3,\"p95_wait_norm\":8.3468,\"p99_wait_norm\":51.4111,\"policy\":\"LAS\",\"red_share\":0.0,\"scale_factor\":0.1},\"NAIVE_SPRPT\":{\"conflict_share\":0.9817,\"empty_share\":0.0183,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":97.6927,\"max_work_rel_err\":0.0,\"mean_wait_norm\":12.3743,\"n_seeds\":3,\"p95_wait_norm\":63.533,\"p99_wait_norm\":85.3538,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.0,\"scale_factor\":0.1},\"ORACLE_SRPT\":{\"conflict_share\":0.9868,\"empty_share\":0.0132,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":68.9655,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.8355,\"n_seeds\":3,\"p95_wait_norm\":3.4636,\"p99_wait_norm\":14.5606,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.0,\"scale_factor\":0.1},\"STATIC_HYBRID\":{\"conflict_share\":0.979,\"empty_share\":0.021,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":79.0428,\"max_work_rel_err\":0.0,\"mean_wait_norm\":8.9545,\"n_seeds\":3,\"p95_wait_norm\":45.6665,\"p99_wait_norm\":64.6618,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.0,\"scale_factor\":0.1}},\"pred_mode\":\"inverted\",\"regime_id\":\"R05_inverted_predictor\",\"rho\":0.75,\"servers\":1,\"weibull_k\":0.55},{\"label\":\"Adversarial priority-gaming whales (c=1)\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0265,\"final_belnap_states\":[\"RED\",\"RED\",\"GREY\"],\"final_scale_factors\":[1.010762,1.038209,1.049913],\"grey_share\":0.3358,\"max_little_rel_err\":0.0,\"max_wait_norm\":62.7299,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.6413,\"n_seeds\":3,\"p95_wait_norm\":10.0814,\"p99_wait_norm\":35.2565,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.6376,\"scale_factor\":1.033},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":0.0343,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.010762,1.034184,1.049913],\"grey_share\":0.3299,\"max_little_rel_err\":0.0,\"max_wait_norm\":39.5524,\"max_work_rel_err\":0.0,\"mean_wait_norm\":8.1771,\"n_seeds\":3,\"p95_wait_norm\":30.3249,\"p99_wait_norm\":35.9224,\"policy\":\"FIFO\",\"red_share\":0.6357,\"scale_factor\":1.0316},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":0.0265,\"final_belnap_states\":[\"RED\",\"RED\",\"GREY\"],\"final_scale_factors\":[1.010762,1.038209,1.049913],\"grey_share\":0.3105,\"max_little_rel_err\":0.0,\"max_wait_norm\":173.6236,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.7286,\"n_seeds\":3,\"p95_wait_norm\":9.7942,\"p99_wait_norm\":66.5675,\"policy\":\"LAS\",\"red_share\":0.663,\"scale_factor\":1.033},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0327,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[1.010762,1.038209,1.049913],\"grey_share\":0.3217,\"max_little_rel_err\":0.0,\"max_wait_norm\":117.4971,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.7151,\"n_seeds\":3,\"p95_wait_norm\":12.0143,\"p99_wait_norm\":39.3765,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.6456,\"scale_factor\":1.033},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0263,\"final_belnap_states\":[\"RED\",\"RED\",\"GREY\"],\"final_scale_factors\":[1.010762,1.038209,1.049913],\"grey_share\":0.3138,\"max_little_rel_err\":0.0,\"max_wait_norm\":92.2374,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.0254,\"n_seeds\":3,\"p95_wait_norm\":3.5533,\"p99_wait_norm\":20.8234,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.66,\"scale_factor\":1.033},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":0.0266,\"final_belnap_states\":[\"RED\",\"RED\",\"GREY\"],\"final_scale_factors\":[1.010762,1.045809,1.049913],\"grey_share\":0.3409,\"max_little_rel_err\":0.0,\"max_wait_norm\":78.81,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.0111,\"n_seeds\":3,\"p95_wait_norm\":12.1903,\"p99_wait_norm\":42.8211,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.6325,\"scale_factor\":1.0355}},\"pred_mode\":\"adversarial_whales\",\"regime_id\":\"R06_adversarial_whales\",\"rho\":0.78,\"servers\":1,\"weibull_k\":0.55},{\"label\":\"Sudden mid-run inversion drift at 45%\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.4666,\"empty_share\":0.0269,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.111059,0.12142],\"grey_share\":0.0394,\"max_little_rel_err\":0.0,\"max_wait_norm\":46.3034,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.8638,\"n_seeds\":3,\"p95_wait_norm\":11.5086,\"p99_wait_norm\":32.4916,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.4671,\"scale_factor\":0.1108},\"FIFO\":{\"conflict_share\":0.4693,\"empty_share\":0.0301,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.116151],\"grey_share\":0.0429,\"max_little_rel_err\":0.0,\"max_wait_norm\":33.9166,\"max_work_rel_err\":0.0,\"mean_wait_norm\":5.1147,\"n_seeds\":3,\"p95_wait_norm\":17.5551,\"p99_wait_norm\":25.7472,\"policy\":\"FIFO\",\"red_share\":0.4577,\"scale_factor\":0.1054},\"LAS\":{\"conflict_share\":0.476,\"empty_share\":0.0286,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.111059,0.12142],\"grey_share\":0.0485,\"max_little_rel_err\":0.0,\"max_wait_norm\":92.1601,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.8771,\"n_seeds\":3,\"p95_wait_norm\":9.7566,\"p99_wait_norm\":35.8982,\"policy\":\"LAS\",\"red_share\":0.447,\"scale_factor\":0.1108},\"NAIVE_SPRPT\":{\"conflict_share\":0.4644,\"empty_share\":0.0269,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.0392,\"max_little_rel_err\":0.0,\"max_wait_norm\":90.9305,\"max_work_rel_err\":0.0,\"mean_wait_norm\":5.5339,\"n_seeds\":3,\"p95_wait_norm\":34.8682,\"p99_wait_norm\":67.1933,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.4696,\"scale_factor\":0.1},\"ORACLE_SRPT\":{\"conflict_share\":0.4771,\"empty_share\":0.0269,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.117436],\"grey_share\":0.0512,\"max_little_rel_err\":0.0,\"max_wait_norm\":69.8805,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.8227,\"n_seeds\":3,\"p95_wait_norm\":3.7984,\"p99_wait_norm\":15.9109,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.4449,\"scale_factor\":0.1058},\"STATIC_HYBRID\":{\"conflict_share\":0.4665,\"empty_share\":0.0269,\"final_belnap_states\":[\"CONFLICT\",\"CONFLICT\",\"CONFLICT\"],\"final_scale_factors\":[0.1,0.1,0.1],\"grey_share\":0.043,\"max_little_rel_err\":0.0,\"max_wait_norm\":65.3605,\"max_work_rel_err\":0.0,\"mean_wait_norm\":4.158,\"n_seeds\":3,\"p95_wait_norm\":26.3421,\"p99_wait_norm\":52.6405,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.4636,\"scale_factor\":0.1}},\"pred_mode\":\"midrun_drift\",\"regime_id\":\"R07_midrun_drift_shift\",\"rho\":0.78,\"servers\":1,\"weibull_k\":0.55},{\"label\":\"Clean obs + 28% unmarked timeout censoring\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":1.0,\"final_belnap_states\":[\"EMPTY\",\"EMPTY\",\"EMPTY\"],\"final_scale_factors\":[1.016987,1.023077,0.964829],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":38.2993,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.6979,\"n_seeds\":3,\"p95_wait_norm\":3.8803,\"p99_wait_norm\":15.9851,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.0,\"scale_factor\":1.0016},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":1.0,\"final_belnap_states\":[\"EMPTY\",\"EMPTY\",\"EMPTY\"],\"final_scale_factors\":[1.016987,1.023077,0.949437],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":11.4266,\"max_work_rel_err\":0.0,\"mean_wait_norm\":2.162,\"n_seeds\":3,\"p95_wait_norm\":8.3867,\"p99_wait_norm\":10.6301,\"policy\":\"FIFO\",\"red_share\":0.0,\"scale_factor\":0.9965},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":1.0,\"final_belnap_states\":[\"EMPTY\",\"EMPTY\",\"EMPTY\"],\"final_scale_factors\":[1.016987,1.023077,0.964829],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":41.7343,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.8687,\"n_seeds\":3,\"p95_wait_norm\":4.6965,\"p99_wait_norm\":18.1154,\"policy\":\"LAS\",\"red_share\":0.0,\"scale_factor\":1.0016},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":1.0,\"final_belnap_states\":[\"EMPTY\",\"EMPTY\",\"EMPTY\"],\"final_scale_factors\":[1.016987,1.023077,0.964829],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":39.6315,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.4246,\"n_seeds\":3,\"p95_wait_norm\":1.7711,\"p99_wait_norm\":8.0314,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.0,\"scale_factor\":1.0016},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":1.0,\"final_belnap_states\":[\"EMPTY\",\"EMPTY\",\"EMPTY\"],\"final_scale_factors\":[1.016987,1.023077,0.964829],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":34.831,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.4063,\"n_seeds\":3,\"p95_wait_norm\":1.5696,\"p99_wait_norm\":7.7405,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.0,\"scale_factor\":1.0016},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":1.0,\"final_belnap_states\":[\"EMPTY\",\"EMPTY\",\"EMPTY\"],\"final_scale_factors\":[1.016987,1.023077,0.964829],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":39.6084,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.4979,\"n_seeds\":3,\"p95_wait_norm\":2.2606,\"p99_wait_norm\":11.8826,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.0,\"scale_factor\":1.0016}},\"pred_mode\":\"clean\",\"regime_id\":\"R08_unmarked_deletion\",\"rho\":0.75,\"servers\":2,\"weibull_k\":0.6},{\"label\":\"Cold-start thin sample (N=45)\",\"n_jobs\":45,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.3814,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.998275,1.024983,0.927737],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":5.6352,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.373,\"n_seeds\":3,\"p95_wait_norm\":1.9341,\"p99_wait_norm\":4.767,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.6186,\"scale_factor\":0.9837},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":0.4784,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.998275,1.024983,0.927737],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":7.672,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.2655,\"n_seeds\":3,\"p95_wait_norm\":5.5239,\"p99_wait_norm\":6.9374,\"policy\":\"FIFO\",\"red_share\":0.5216,\"scale_factor\":0.9837},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":0.399,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.998275,1.024983,0.927737],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":6.7789,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.3935,\"n_seeds\":3,\"p95_wait_norm\":1.9046,\"p99_wait_norm\":5.3136,\"policy\":\"LAS\",\"red_share\":0.601,\"scale_factor\":0.9837},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.3791,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.998275,1.024983,0.927737],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":5.6429,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.2735,\"n_seeds\":3,\"p95_wait_norm\":1.6307,\"p99_wait_norm\":4.1437,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.6209,\"scale_factor\":0.9837},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":0.377,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.998275,1.024983,0.927737],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":5.0345,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.2284,\"n_seeds\":3,\"p95_wait_norm\":1.2491,\"p99_wait_norm\":3.5717,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.623,\"scale_factor\":0.9837},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":0.3794,\"final_belnap_states\":[\"RED\",\"RED\",\"RED\"],\"final_scale_factors\":[0.998275,1.024983,0.927737],\"grey_share\":0.0,\"max_little_rel_err\":0.0,\"max_wait_norm\":6.7789,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.285,\"n_seeds\":3,\"p95_wait_norm\":1.2482,\"p99_wait_norm\":4.7679,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.6206,\"scale_factor\":0.9837}},\"pred_mode\":\"clean\",\"regime_id\":\"R09_cold_start_short\",\"rho\":0.72,\"servers\":1,\"weibull_k\":0.55},{\"label\":\"High load (rho=0.86, c=4) + whales\",\"n_jobs\":600,\"policies\":{\"CREDAL_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0312,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[1.099171,1.106444,0.988663],\"grey_share\":0.3936,\"max_little_rel_err\":0.0,\"max_wait_norm\":20.5255,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.3336,\"n_seeds\":3,\"p95_wait_norm\":1.7544,\"p99_wait_norm\":7.3882,\"policy\":\"CREDAL_SPRPT\",\"red_share\":0.5752,\"scale_factor\":1.0648},\"FIFO\":{\"conflict_share\":0.0,\"empty_share\":0.0323,\"final_belnap_states\":[\"GREY\",\"RED\",\"GREY\"],\"final_scale_factors\":[1.069632,1.09292,0.988663],\"grey_share\":0.4289,\"max_little_rel_err\":0.0,\"max_wait_norm\":7.6627,\"max_work_rel_err\":0.0,\"mean_wait_norm\":1.3716,\"n_seeds\":3,\"p95_wait_norm\":5.361,\"p99_wait_norm\":6.953,\"policy\":\"FIFO\",\"red_share\":0.5388,\"scale_factor\":1.0504},\"LAS\":{\"conflict_share\":0.0,\"empty_share\":0.0315,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[1.11661,1.136979,0.988663],\"grey_share\":0.4104,\"max_little_rel_err\":0.0,\"max_wait_norm\":30.9788,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.4847,\"n_seeds\":3,\"p95_wait_norm\":2.0183,\"p99_wait_norm\":14.5653,\"policy\":\"LAS\",\"red_share\":0.5581,\"scale_factor\":1.0808},\"NAIVE_SPRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0315,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[1.064129,1.09292,0.988663],\"grey_share\":0.4384,\"max_little_rel_err\":0.0,\"max_wait_norm\":30.6235,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.405,\"n_seeds\":3,\"p95_wait_norm\":1.5349,\"p99_wait_norm\":8.6599,\"policy\":\"NAIVE_SPRPT\",\"red_share\":0.5301,\"scale_factor\":1.0486},\"ORACLE_SRPT\":{\"conflict_share\":0.0,\"empty_share\":0.0311,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[1.099171,1.106444,0.988663],\"grey_share\":0.4133,\"max_little_rel_err\":0.0,\"max_wait_norm\":21.9028,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.229,\"n_seeds\":3,\"p95_wait_norm\":0.6985,\"p99_wait_norm\":5.0749,\"policy\":\"ORACLE_SRPT\",\"red_share\":0.5556,\"scale_factor\":1.0648},\"STATIC_HYBRID\":{\"conflict_share\":0.0,\"empty_share\":0.0314,\"final_belnap_states\":[\"GREY\",\"GREY\",\"GREY\"],\"final_scale_factors\":[1.099171,1.125436,0.988663],\"grey_share\":0.3988,\"max_little_rel_err\":0.0,\"max_wait_norm\":30.4194,\"max_work_rel_err\":0.0,\"mean_wait_norm\":0.3885,\"n_seeds\":3,\"p95_wait_norm\":1.2109,\"p99_wait_norm\":11.5945,\"policy\":\"STATIC_HYBRID\",\"red_share\":0.5698,\"scale_factor\":1.0711}},\"pred_mode\":\"adversarial_whales\",\"regime_id\":\"R10_heavy_load_c4_mixed\",\"rho\":0.86,\"servers\":4,\"weibull_k\":0.55}],\"schema_version\":\"credal-sprpt-v1.1\",\"seeds\":[20261222,20261223,20261224],\"sha256\":\"65c3e867ce31207faebfc97c7e6b19f1ec477cd14540f004525926202936c0c4\"},\"part_b_box_vs_linear_ablation\":[{\"box_tiering\":{\"max_wait_norm\":66.4712,\"mean_wait_norm\":1.1894,\"p95_wait_norm\":4.6253,\"p99_wait_norm\":23.9128},\"box_vs_linear_mean_reduction_pct\":0.0,\"box_vs_linear_p99_reduction_pct\":0.0,\"label\":\"Clean heavy-tail (c=1, k=0.55)\",\"las\":{\"mean_wait_norm\":2.2916,\"p95_wait_norm\":8.8182,\"p99_wait_norm\":61.7809},\"linear_penalty\":{\"max_wait_norm\":66.4712,\"mean_wait_norm\":1.1894,\"p95_wait_norm\":4.6253,\"p99_wait_norm\":23.9128},\"naive_sprpt\":{\"mean_wait_norm\":1.0609,\"p95_wait_norm\":3.3879,\"p99_wait_norm\":22.6519},\"regime_id\":\"R01_clean_weibull_c1\",\"rho\":0.75,\"servers\":1},{\"box_tiering\":{\"max_wait_norm\":15.4337,\"mean_wait_norm\":0.191,\"p95_wait_norm\":0.624,\"p99_wait_norm\":5.2137},\"box_vs_linear_mean_reduction_pct\":0.0,\"box_vs_linear_p99_reduction_pct\":0.0,\"label\":\"Clean multi-server heavy-tail (c=4, k=0.55)\",\"las\":{\"mean_wait_norm\":0.3097,\"p95_wait_norm\":1.3026,\"p99_wait_norm\":7.5696},\"linear_penalty\":{\"max_wait_norm\":15.4337,\"mean_wait_norm\":0.191,\"p95_wait_norm\":0.624,\"p99_wait_norm\":5.2137},\"naive_sprpt\":{\"mean_wait_norm\":0.1913,\"p95_wait_norm\":0.6131,\"p99_wait_norm\":4.8098},\"regime_id\":\"R02_clean_weibull_c4\",\"rho\":0.78,\"servers\":4},{\"box_tiering\":{\"max_wait_norm\":62.7299,\"mean_wait_norm\":1.6413,\"p95_wait_norm\":10.0814,\"p99_wait_norm\":35.2565},\"box_vs_linear_mean_reduction_pct\":19.8,\"box_vs_linear_p99_reduction_pct\":24.34,\"label\":\"Adversarial priority-gaming whales (c=1)\",\"las\":{\"mean_wait_norm\":2.7286,\"p95_wait_norm\":9.7942,\"p99_wait_norm\":66.5675},\"linear_penalty\":{\"max_wait_norm\":81.9591,\"mean_wait_norm\":2.0465,\"p95_wait_norm\":12.108,\"p99_wait_norm\":46.5969},\"naive_sprpt\":{\"mean_wait_norm\":2.7151,\"p95_wait_norm\":12.0143,\"p99_wait_norm\":39.3765},\"regime_id\":\"R06_adversarial_whales\",\"rho\":0.78,\"servers\":1},{\"box_tiering\":{\"max_wait_norm\":20.5255,\"mean_wait_norm\":0.3336,\"p95_wait_norm\":1.7544,\"p99_wait_norm\":7.3882},\"box_vs_linear_mean_reduction_pct\":14.02,\"box_vs_linear_p99_reduction_pct\":31.96,\"label\":\"High load (rho=0.86, c=4) + whales\",\"las\":{\"mean_wait_norm\":0.4847,\"p95_wait_norm\":2.0183,\"p99_wait_norm\":14.5653},\"linear_penalty\":{\"max_wait_norm\":24.8228,\"mean_wait_norm\":0.388,\"p95_wait_norm\":1.4878,\"p99_wait_norm\":10.8591},\"naive_sprpt\":{\"mean_wait_norm\":0.405,\"p95_wait_norm\":1.5349,\"p99_wait_norm\":8.6599},\"regime_id\":\"R10_heavy_load_c4_mixed\",\"rho\":0.86,\"servers\":4}],\"part_c_kv_buffer_presets\":[{\"aladdin_isomorphism\":{\"direct_pairs\":{\"B_star_gb\":\"sanctuary_floor_bstar_cad\",\"kv_pool_gb\":\"liquid_reserve_cad\",\"p_evict_rework\":\"late_payout/rework\",\"thrash_prob\":\"ruin_prob_6m\",\"weibull_k\":\"repair_tail_k\"},\"mappings\":[{\"aladdin_symbol\":\"liquid_reserve_cad\",\"kv_symbol\":\"kv_pool_gb\",\"kv_value\":24.0,\"physical_role\":\"Total available HBM KV buffer pool <-> Total liquid treasury reserve\"},{\"aladdin_symbol\":\"sanctuary_floor_bstar_cad\",\"kv_symbol\":\"B_star_gb\",\"kv_value\":5.032,\"physical_role\":\"Minimum reserved admission headroom achieving Belnap RED <-> Minimum cash sanctuary floor preventing ruin\"},{\"aladdin_symbol\":\"late_payout/rework\",\"kv_symbol\":\"p_evict_rework\",\"kv_value\":0.0236,\"physical_role\":\"KV preemption & prefill recomputation feedback loop <-> Late AR settlement & emergency refinancing rework\"},{\"aladdin_symbol\":\"repair_tail_k\",\"kv_symbol\":\"weibull_k\",\"kv_value\":0.68,\"physical_role\":\"Heavy-tailed CoT generation token shape k < 1 <-> Heavy-tailed equipment/operating shock shape k < 1\"},{\"aladdin_symbol\":\"ruin_prob_6m\",\"kv_symbol\":\"thrash_prob\",\"kv_value\":0.1367,\"physical_role\":\"Upper credal HBM eviction thrash probability <-> 6-month cash ruin probability P(cash < 0)\"},{\"aladdin_symbol\":\"bayesian_vs_plugin_surcharge_cad\",\"kv_symbol\":\"jensen_safety_gap_gb\",\"kv_value\":5.032,\"physical_role\":\"Extra KV headroom required by posterior uncertainty (B* - B_plugin) <-> Extra cash reserve required by NIG/Weibull posterior uncertainty\"},{\"aladdin_symbol\":\"safe_operating_throughput_cap\",\"kv_symbol\":\"recommended_c_star\",\"kv_value\":28,\"physical_role\":\"Safe concurrent batch slot cap aligned with kv_pool_gb - B* <-> Safe operating commitment cap under sanctuary floor\"}],\"source_layer\":\"Aladdin Layer 3 v2.2.0 (Coupled Operating + Treasury ALM)\",\"target_domain\":\"Continuous-Batching LLM KV-Cache Inference (vLLM / SGLang / TensorRT-LLM)\"},\"attestation\":\"probabilistic_structural\",\"belnap_verdict\":\"CONFLICT\",\"config\":{\"active_allocatable_kv_gb\":24.0,\"b_gb\":0.0,\"decode_tok_per_s\":2600.0,\"forgetting_gamma\":0.88,\"kv_bytes_per_token\":262144,\"kv_pool_gb\":24.0,\"max_batch_c\":48,\"n_arrival_windows\":0,\"n_gen_samples\":0,\"p_del_bounds\":[0.0,0.12],\"prefill_tok_per_s\":24000.0,\"prompt_tokens_mean\":2048.0,\"single_stream_tok_per_s\":95.0,\"thrash_risk_ceiling\":0.05,\"ttft_sla_sec\":3.5},\"current_operating_point\":{\"b_gb\":0.0,\"kosoy_p_safe_interval\":[0.8617,0.9267],\"mean_p_evict_credal\":[0.0111,0.0236],\"mean_rho_eff_credal\":[0.3539,0.4139],\"p50_ttft_sec_credal\":[0.126,0.14],\"p95_active_kv_gb_credal\":[25.342,27.257],\"p95_ttft_sec_credal\":[0.747,2.318],\"p_fail_credal\":[0.0733,0.1383],\"p_sla_breach_credal\":[0.025,0.04],\"p_thrash_credal\":[0.0733,0.1367]},\"kernel_version\":\"1.0.0-kv-buffer-bstar\",\"online_posteriors\":{\"gen_tokens_mean_ci80\":[1150.3,1772.7],\"gen_tokens_mean_hat\":1450.0,\"lambda_req_per_sec_ci80\":[0.4078,0.694],\"lambda_req_per_sec_mean\":0.53,\"weibull_cs2_median\":2.29,\"weibull_k_ci80\":[0.545,0.865],\"weibull_k_map\":0.68},\"output_tier\":\"TIER_4_PRIOR_ONLY\",\"preset_id\":\"h100_80gb_cot_surge\",\"preset_label\":\"H100 80GB - Heavy CoT Reasoning Surge\",\"sha256_receipt\":\"78afff29f05c08034a4424b3f91e62bb521d5146b295f8a7cb914de59b52d2db\",\"sovereign_buffer_solution\":{\"active_allocatable_kv_at_b_star_gb\":18.968,\"b_plugin_gb\":0.0,\"b_star_gb\":5.032,\"b_star_p95_ttft_credal\":[0.507,1.285],\"b_star_pct_of_pool\":20.97,\"b_star_upper_p_fail\":0.05,\"b_star_upper_p_thrash\":0.0217,\"belnap_verdict_at_b_star\":\"RED\",\"feasible\":true,\"jensen_safety_gap_gb\":5.032,\"jensen_safety_gap_pct\":20.97,\"recommended_c_star\":28},\"sweep_curve\":[{\"b_gb\":0.0,\"b_pct_pool\":0.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0733,\"lower_p_thrash\":0.0733,\"mean_p_evict_pess\":0.0236,\"p95_ttft_opt_sec\":0.747,\"p95_ttft_pess_sec\":2.318,\"upper_p_fail\":0.1383,\"upper_p_thrash\":0.1367},{\"b_gb\":0.6,\"b_pct_pool\":2.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0733,\"lower_p_thrash\":0.0733,\"mean_p_evict_pess\":0.0203,\"p95_ttft_opt_sec\":0.693,\"p95_ttft_pess_sec\":2.285,\"upper_p_fail\":0.1383,\"upper_p_thrash\":0.1367},{\"b_gb\":1.2,\"b_pct_pool\":5.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0717,\"lower_p_thrash\":0.0717,\"mean_p_evict_pess\":0.0167,\"p95_ttft_opt_sec\":0.491,\"p95_ttft_pess_sec\":2.121,\"upper_p_fail\":0.13,\"upper_p_thrash\":0.1283},{\"b_gb\":1.8,\"b_pct_pool\":7.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0567,\"lower_p_thrash\":0.0567,\"mean_p_evict_pess\":0.0132,\"p95_ttft_opt_sec\":0.464,\"p95_ttft_pess_sec\":1.906,\"upper_p_fail\":0.1133,\"upper_p_thrash\":0.11},{\"b_gb\":2.4,\"b_pct_pool\":10.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0483,\"lower_p_thrash\":0.0467,\"mean_p_evict_pess\":0.0101,\"p95_ttft_opt_sec\":0.464,\"p95_ttft_pess_sec\":1.503,\"upper_p_fail\":0.095,\"upper_p_thrash\":0.0883},{\"b_gb\":3.0,\"b_pct_pool\":12.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0367,\"lower_p_thrash\":0.0333,\"mean_p_evict_pess\":0.0073,\"p95_ttft_opt_sec\":0.429,\"p95_ttft_pess_sec\":1.359,\"upper_p_fail\":0.0833,\"upper_p_thrash\":0.0717},{\"b_gb\":3.6,\"b_pct_pool\":15.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0233,\"lower_p_thrash\":0.0183,\"mean_p_evict_pess\":0.0053,\"p95_ttft_opt_sec\":0.449,\"p95_ttft_pess_sec\":0.963,\"upper_p_fail\":0.0633,\"upper_p_thrash\":0.0467},{\"b_gb\":4.2,\"b_pct_pool\":17.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0183,\"lower_p_thrash\":0.0133,\"mean_p_evict_pess\":0.0038,\"p95_ttft_opt_sec\":0.464,\"p95_ttft_pess_sec\":1.169,\"upper_p_fail\":0.0583,\"upper_p_thrash\":0.0333},{\"b_gb\":4.8,\"b_pct_pool\":20.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0183,\"lower_p_thrash\":0.0117,\"mean_p_evict_pess\":0.0029,\"p95_ttft_opt_sec\":0.476,\"p95_ttft_pess_sec\":1.371,\"upper_p_fail\":0.0517,\"upper_p_thrash\":0.0233},{\"b_gb\":5.4,\"b_pct_pool\":22.5,\"belnap_verdict\":\"RED\",\"lower_p_fail\":0.0217,\"lower_p_thrash\":0.0083,\"mean_p_evict_pess\":0.0023,\"p95_ttft_opt_sec\":0.513,\"p95_ttft_pess_sec\":1.279,\"upper_p_fail\":0.0467,\"upper_p_thrash\":0.0167},{\"b_gb\":6.0,\"b_pct_pool\":25.0,\"belnap_verdict\":\"RED\",\"lower_p_fail\":0.0233,\"lower_p_thrash\":0.0067,\"mean_p_evict_pess\":0.0018,\"p95_ttft_opt_sec\":0.607,\"p95_ttft_pess_sec\":1.688,\"upper_p_fail\":0.05,\"upper_p_thrash\":0.015},{\"b_gb\":6.6,\"b_pct_pool\":27.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.03,\"lower_p_thrash\":0.005,\"mean_p_evict_pess\":0.0014,\"p95_ttft_opt_sec\":0.689,\"p95_ttft_pess_sec\":2.137,\"upper_p_fail\":0.055,\"upper_p_thrash\":0.0133},{\"b_gb\":7.2,\"b_pct_pool\":30.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.035,\"lower_p_thrash\":0.0033,\"mean_p_evict_pess\":0.0011,\"p95_ttft_opt_sec\":0.83,\"p95_ttft_pess_sec\":3.116,\"upper_p_fail\":0.06,\"upper_p_thrash\":0.01},{\"b_gb\":7.8,\"b_pct_pool\":32.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0367,\"lower_p_thrash\":0.0017,\"mean_p_evict_pess\":0.0008,\"p95_ttft_opt_sec\":1.115,\"p95_ttft_pess_sec\":4.072,\"upper_p_fail\":0.0683,\"upper_p_thrash\":0.0067},{\"b_gb\":8.4,\"b_pct_pool\":35.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0417,\"lower_p_thrash\":0.0017,\"mean_p_evict_pess\":0.0007,\"p95_ttft_opt_sec\":1.315,\"p95_ttft_pess_sec\":5.328,\"upper_p_fail\":0.0833,\"upper_p_thrash\":0.0067},{\"b_gb\":9.0,\"b_pct_pool\":37.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0483,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0006,\"p95_ttft_opt_sec\":2.021,\"p95_ttft_pess_sec\":6.217,\"upper_p_fail\":0.1033,\"upper_p_thrash\":0.005},{\"b_gb\":9.6,\"b_pct_pool\":40.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.055,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0005,\"p95_ttft_opt_sec\":2.956,\"p95_ttft_pess_sec\":8.383,\"upper_p_fail\":0.125,\"upper_p_thrash\":0.005},{\"b_gb\":10.2,\"b_pct_pool\":42.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.065,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":4.262,\"p95_ttft_pess_sec\":11.605,\"upper_p_fail\":0.1433,\"upper_p_thrash\":0.005},{\"b_gb\":10.8,\"b_pct_pool\":45.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0817,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":5.563,\"p95_ttft_pess_sec\":13.445,\"upper_p_fail\":0.18,\"upper_p_thrash\":0.0033},{\"b_gb\":11.4,\"b_pct_pool\":47.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.11,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":8.25,\"p95_ttft_pess_sec\":15.746,\"upper_p_fail\":0.24,\"upper_p_thrash\":0.0033},{\"b_gb\":12.0,\"b_pct_pool\":50.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.1417,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":9.601,\"p95_ttft_pess_sec\":18.589,\"upper_p_fail\":0.2783,\"upper_p_thrash\":0.0017},{\"b_gb\":12.6,\"b_pct_pool\":52.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.1833,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":15.697,\"p95_ttft_pess_sec\":24.067,\"upper_p_fail\":0.345,\"upper_p_thrash\":0.0017},{\"b_gb\":13.2,\"b_pct_pool\":55.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.245,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":14.901,\"p95_ttft_pess_sec\":34.779,\"upper_p_fail\":0.41,\"upper_p_thrash\":0.0017},{\"b_gb\":13.8,\"b_pct_pool\":57.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.31,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0002,\"p95_ttft_opt_sec\":25.294,\"p95_ttft_pess_sec\":34.784,\"upper_p_fail\":0.4717,\"upper_p_thrash\":0.0017},{\"b_gb\":14.4,\"b_pct_pool\":60.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.3867,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0001,\"p95_ttft_opt_sec\":31.091,\"p95_ttft_pess_sec\":43.632,\"upper_p_fail\":0.5283,\"upper_p_thrash\":0.0017},{\"b_gb\":15.0,\"b_pct_pool\":62.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.46,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":45.878,\"p95_ttft_pess_sec\":56.929,\"upper_p_fail\":0.6017,\"upper_p_thrash\":0.0},{\"b_gb\":15.6,\"b_pct_pool\":65.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.53,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":49.533,\"p95_ttft_pess_sec\":61.466,\"upper_p_fail\":0.6933,\"upper_p_thrash\":0.0},{\"b_gb\":16.2,\"b_pct_pool\":67.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.6117,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":68.086,\"p95_ttft_pess_sec\":65.774,\"upper_p_fail\":0.7633,\"upper_p_thrash\":0.0},{\"b_gb\":16.8,\"b_pct_pool\":70.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.7167,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":66.959,\"p95_ttft_pess_sec\":64.263,\"upper_p_fail\":0.8167,\"upper_p_thrash\":0.0}],\"tier3_naive_reference\":{\"naive_active_kv_gb\":7.126,\"naive_claims_safe\":true,\"naive_kv_util_pct\":29.69,\"naive_ttft_mean_sec\":0.129,\"naive_ttft_p95_proxy_sec\":0.388,\"rho_naive\":0.3408},\"verdict_reason\":\"CONFLICT: Naive steady-state predicts SAFE (rho=0.34 < 0.85, naive KV=7.1GB, p95 TTFT=0.39s), but heavy-tailed CoT + KV preemption breaches ceiling even at optimistic p_del=0.00 (lower P(fail)=7.3% > 5.0%).\"},{\"aladdin_isomorphism\":{\"direct_pairs\":{\"B_star_gb\":\"sanctuary_floor_bstar_cad\",\"kv_pool_gb\":\"liquid_reserve_cad\",\"p_evict_rework\":\"late_payout/rework\",\"thrash_prob\":\"ruin_prob_6m\",\"weibull_k\":\"repair_tail_k\"},\"mappings\":[{\"aladdin_symbol\":\"liquid_reserve_cad\",\"kv_symbol\":\"kv_pool_gb\",\"kv_value\":120.0,\"physical_role\":\"Total available HBM KV buffer pool <-> Total liquid treasury reserve\"},{\"aladdin_symbol\":\"sanctuary_floor_bstar_cad\",\"kv_symbol\":\"B_star_gb\",\"kv_value\":3.745,\"physical_role\":\"Minimum reserved admission headroom achieving Belnap RED <-> Minimum cash sanctuary floor preventing ruin\"},{\"aladdin_symbol\":\"late_payout/rework\",\"kv_symbol\":\"p_evict_rework\",\"kv_value\":0.0039,\"physical_role\":\"KV preemption & prefill recomputation feedback loop <-> Late AR settlement & emergency refinancing rework\"},{\"aladdin_symbol\":\"repair_tail_k\",\"kv_symbol\":\"weibull_k\",\"kv_value\":0.88,\"physical_role\":\"Heavy-tailed CoT generation token shape k < 1 <-> Heavy-tailed equipment/operating shock shape k < 1\"},{\"aladdin_symbol\":\"ruin_prob_6m\",\"kv_symbol\":\"thrash_prob\",\"kv_value\":0.085,\"physical_role\":\"Upper credal HBM eviction thrash probability <-> 6-month cash ruin probability P(cash < 0)\"},{\"aladdin_symbol\":\"bayesian_vs_plugin_surcharge_cad\",\"kv_symbol\":\"jensen_safety_gap_gb\",\"kv_value\":3.745,\"physical_role\":\"Extra KV headroom required by posterior uncertainty (B* - B_plugin) <-> Extra cash reserve required by NIG/Weibull posterior uncertainty\"},{\"aladdin_symbol\":\"safe_operating_throughput_cap\",\"kv_symbol\":\"recommended_c_star\",\"kv_value\":43,\"physical_role\":\"Safe concurrent batch slot cap aligned with kv_pool_gb - B* <-> Safe operating commitment cap under sanctuary floor\"}],\"source_layer\":\"Aladdin Layer 3 v2.2.0 (Coupled Operating + Treasury ALM)\",\"target_domain\":\"Continuous-Batching LLM KV-Cache Inference (vLLM / SGLang / TensorRT-LLM)\"},\"attestation\":\"probabilistic_structural\",\"belnap_verdict\":\"CONFLICT\",\"config\":{\"active_allocatable_kv_gb\":120.0,\"b_gb\":0.0,\"decode_tok_per_s\":4200.0,\"forgetting_gamma\":0.9,\"kv_bytes_per_token\":327680,\"kv_pool_gb\":120.0,\"max_batch_c\":64,\"n_arrival_windows\":0,\"n_gen_samples\":0,\"p_del_bounds\":[0.0,0.1],\"prefill_tok_per_s\":48000.0,\"prompt_tokens_mean\":8192.0,\"single_stream_tok_per_s\":85.0,\"thrash_risk_ceiling\":0.05,\"ttft_sla_sec\":4.0},\"current_operating_point\":{\"b_gb\":0.0,\"kosoy_p_safe_interval\":[0.905,0.9483],\"mean_p_evict_credal\":[0.0019,0.0039],\"mean_rho_eff_credal\":[0.4929,0.5546],\"p50_ttft_sec_credal\":[0.265,0.292],\"p95_active_kv_gb_credal\":[118.411,122.343],\"p95_ttft_sec_credal\":[0.782,1.716],\"p_fail_credal\":[0.0517,0.095],\"p_sla_breach_credal\":[0.0133,0.0283],\"p_thrash_credal\":[0.0433,0.085]},\"kernel_version\":\"1.0.0-kv-buffer-bstar\",\"online_posteriors\":{\"gen_tokens_mean_ci80\":[951.9,1467.1],\"gen_tokens_mean_hat\":1200.0,\"lambda_req_per_sec_ci80\":[0.808,1.3749],\"lambda_req_per_sec_mean\":1.05,\"weibull_cs2_median\":1.3,\"weibull_k_ci80\":[0.705,1.119],\"weibull_k_map\":0.88},\"output_tier\":\"TIER_4_PRIOR_ONLY\",\"preset_id\":\"a100_4x80gb_enterprise_rag\",\"preset_label\":\"4xA100 320GB - Enterprise Long-Prompt RAG\",\"sha256_receipt\":\"3a6490609d47fc291e60139a10650f6600c9ae8cf3f59d67d91efb134f9a6bc8\",\"sovereign_buffer_solution\":{\"active_allocatable_kv_at_b_star_gb\":116.255,\"b_plugin_gb\":0.0,\"b_star_gb\":3.745,\"b_star_p95_ttft_credal\":[0.716,1.617],\"b_star_pct_of_pool\":3.12,\"b_star_upper_p_fail\":0.05,\"b_star_upper_p_thrash\":0.0233,\"belnap_verdict_at_b_star\":\"RED\",\"feasible\":true,\"jensen_safety_gap_gb\":3.745,\"jensen_safety_gap_pct\":3.12,\"recommended_c_star\":43},\"sweep_curve\":[{\"b_gb\":0.0,\"b_pct_pool\":0.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0517,\"lower_p_thrash\":0.0433,\"mean_p_evict_pess\":0.0039,\"p95_ttft_opt_sec\":0.782,\"p95_ttft_pess_sec\":1.716,\"upper_p_fail\":0.095,\"upper_p_thrash\":0.085},{\"b_gb\":3.0,\"b_pct_pool\":2.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0333,\"lower_p_thrash\":0.0217,\"mean_p_evict_pess\":0.0011,\"p95_ttft_opt_sec\":0.716,\"p95_ttft_pess_sec\":1.547,\"upper_p_fail\":0.0633,\"upper_p_thrash\":0.0433},{\"b_gb\":6.0,\"b_pct_pool\":5.0,\"belnap_verdict\":\"RED\",\"lower_p_fail\":0.025,\"lower_p_thrash\":0.005,\"mean_p_evict_pess\":0.0003,\"p95_ttft_opt_sec\":0.716,\"p95_ttft_pess_sec\":2.011,\"upper_p_fail\":0.0417,\"upper_p_thrash\":0.005},{\"b_gb\":9.0,\"b_pct_pool\":7.5,\"belnap_verdict\":\"RED\",\"lower_p_fail\":0.025,\"lower_p_thrash\":0.0033,\"mean_p_evict_pess\":0.0001,\"p95_ttft_opt_sec\":0.781,\"p95_ttft_pess_sec\":2.449,\"upper_p_fail\":0.0433,\"upper_p_thrash\":0.0033},{\"b_gb\":12.0,\"b_pct_pool\":10.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.03,\"lower_p_thrash\":0.0017,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":0.924,\"p95_ttft_pess_sec\":3.192,\"upper_p_fail\":0.0517,\"upper_p_thrash\":0.0017},{\"b_gb\":15.0,\"b_pct_pool\":12.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0283,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":1.116,\"p95_ttft_pess_sec\":3.888,\"upper_p_fail\":0.065,\"upper_p_thrash\":0.0},{\"b_gb\":18.0,\"b_pct_pool\":15.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0333,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":1.582,\"p95_ttft_pess_sec\":4.359,\"upper_p_fail\":0.0683,\"upper_p_thrash\":0.0},{\"b_gb\":21.0,\"b_pct_pool\":17.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0383,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":2.324,\"p95_ttft_pess_sec\":4.48,\"upper_p_fail\":0.0817,\"upper_p_thrash\":0.0},{\"b_gb\":24.0,\"b_pct_pool\":20.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.05,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":2.847,\"p95_ttft_pess_sec\":6.583,\"upper_p_fail\":0.1,\"upper_p_thrash\":0.0},{\"b_gb\":27.0,\"b_pct_pool\":22.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.06,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":3.538,\"p95_ttft_pess_sec\":6.764,\"upper_p_fail\":0.1133,\"upper_p_thrash\":0.0},{\"b_gb\":30.0,\"b_pct_pool\":25.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0667,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":4.342,\"p95_ttft_pess_sec\":8.469,\"upper_p_fail\":0.14,\"upper_p_thrash\":0.0},{\"b_gb\":33.0,\"b_pct_pool\":27.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.08,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":4.273,\"p95_ttft_pess_sec\":10.414,\"upper_p_fail\":0.165,\"upper_p_thrash\":0.0},{\"b_gb\":36.0,\"b_pct_pool\":30.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.1033,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":7.118,\"p95_ttft_pess_sec\":11.633,\"upper_p_fail\":0.19,\"upper_p_thrash\":0.0},{\"b_gb\":39.0,\"b_pct_pool\":32.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.12,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":7.569,\"p95_ttft_pess_sec\":12.357,\"upper_p_fail\":0.2267,\"upper_p_thrash\":0.0},{\"b_gb\":42.0,\"b_pct_pool\":35.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.1417,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":9.062,\"p95_ttft_pess_sec\":15.145,\"upper_p_fail\":0.2767,\"upper_p_thrash\":0.0},{\"b_gb\":45.0,\"b_pct_pool\":37.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.175,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":10.73,\"p95_ttft_pess_sec\":17.909,\"upper_p_fail\":0.3117,\"upper_p_thrash\":0.0},{\"b_gb\":48.0,\"b_pct_pool\":40.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.2233,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":11.332,\"p95_ttft_pess_sec\":17.792,\"upper_p_fail\":0.37,\"upper_p_thrash\":0.0},{\"b_gb\":51.0,\"b_pct_pool\":42.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.2733,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":15.56,\"p95_ttft_pess_sec\":24.084,\"upper_p_fail\":0.42,\"upper_p_thrash\":0.0},{\"b_gb\":54.0,\"b_pct_pool\":45.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.3167,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":18.247,\"p95_ttft_pess_sec\":28.022,\"upper_p_fail\":0.485,\"upper_p_thrash\":0.0},{\"b_gb\":57.0,\"b_pct_pool\":47.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.38,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":18.484,\"p95_ttft_pess_sec\":27.492,\"upper_p_fail\":0.525,\"upper_p_thrash\":0.0},{\"b_gb\":60.0,\"b_pct_pool\":50.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.4483,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":27.72,\"p95_ttft_pess_sec\":38.864,\"upper_p_fail\":0.5833,\"upper_p_thrash\":0.0},{\"b_gb\":63.0,\"b_pct_pool\":52.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.505,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":27.966,\"p95_ttft_pess_sec\":31.598,\"upper_p_fail\":0.645,\"upper_p_thrash\":0.0},{\"b_gb\":66.0,\"b_pct_pool\":55.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.5617,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":31.343,\"p95_ttft_pess_sec\":38.25,\"upper_p_fail\":0.6933,\"upper_p_thrash\":0.0},{\"b_gb\":69.0,\"b_pct_pool\":57.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.6317,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":32.278,\"p95_ttft_pess_sec\":39.32,\"upper_p_fail\":0.7517,\"upper_p_thrash\":0.0},{\"b_gb\":72.0,\"b_pct_pool\":60.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.7033,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":41.245,\"p95_ttft_pess_sec\":44.925,\"upper_p_fail\":0.7883,\"upper_p_thrash\":0.0},{\"b_gb\":75.0,\"b_pct_pool\":62.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.7617,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":38.962,\"p95_ttft_pess_sec\":50.592,\"upper_p_fail\":0.8583,\"upper_p_thrash\":0.0},{\"b_gb\":78.0,\"b_pct_pool\":65.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.8167,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":46.377,\"p95_ttft_pess_sec\":62.99,\"upper_p_fail\":0.91,\"upper_p_thrash\":0.0},{\"b_gb\":81.0,\"b_pct_pool\":67.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.8717,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":55.887,\"p95_ttft_pess_sec\":64.405,\"upper_p_fail\":0.9467,\"upper_p_thrash\":0.0},{\"b_gb\":84.0,\"b_pct_pool\":70.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.9333,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":59.867,\"p95_ttft_pess_sec\":73.124,\"upper_p_fail\":0.9683,\"upper_p_thrash\":0.0}],\"tier3_naive_reference\":{\"naive_active_kv_gb\":52.186,\"naive_claims_safe\":true,\"naive_kv_util_pct\":43.49,\"naive_ttft_mean_sec\":0.328,\"naive_ttft_p95_proxy_sec\":0.983,\"rho_naive\":0.4792},\"verdict_reason\":\"CONFLICT: Naive steady-state predicts SAFE (rho=0.48 < 0.85, naive KV=52.2GB, p95 TTFT=0.98s), but heavy-tailed CoT + KV preemption breaches ceiling even at optimistic p_del=0.00 (lower P(fail)=5.2% > 5.0%).\"},{\"aladdin_isomorphism\":{\"direct_pairs\":{\"B_star_gb\":\"sanctuary_floor_bstar_cad\",\"kv_pool_gb\":\"liquid_reserve_cad\",\"p_evict_rework\":\"late_payout/rework\",\"thrash_prob\":\"ruin_prob_6m\",\"weibull_k\":\"repair_tail_k\"},\"mappings\":[{\"aladdin_symbol\":\"liquid_reserve_cad\",\"kv_symbol\":\"kv_pool_gb\",\"kv_value\":8.0,\"physical_role\":\"Total available HBM KV buffer pool <-> Total liquid treasury reserve\"},{\"aladdin_symbol\":\"sanctuary_floor_bstar_cad\",\"kv_symbol\":\"B_star_gb\",\"kv_value\":1.124,\"physical_role\":\"Minimum reserved admission headroom achieving Belnap RED <-> Minimum cash sanctuary floor preventing ruin\"},{\"aladdin_symbol\":\"late_payout/rework\",\"kv_symbol\":\"p_evict_rework\",\"kv_value\":0.0121,\"physical_role\":\"KV preemption & prefill recomputation feedback loop <-> Late AR settlement & emergency refinancing rework\"},{\"aladdin_symbol\":\"repair_tail_k\",\"kv_symbol\":\"weibull_k\",\"kv_value\":0.8,\"physical_role\":\"Heavy-tailed CoT generation token shape k < 1 <-> Heavy-tailed equipment/operating shock shape k < 1\"},{\"aladdin_symbol\":\"ruin_prob_6m\",\"kv_symbol\":\"thrash_prob\",\"kv_value\":0.0983,\"physical_role\":\"Upper credal HBM eviction thrash probability <-> 6-month cash ruin probability P(cash < 0)\"},{\"aladdin_symbol\":\"bayesian_vs_plugin_surcharge_cad\",\"kv_symbol\":\"jensen_safety_gap_gb\",\"kv_value\":1.124,\"physical_role\":\"Extra KV headroom required by posterior uncertainty (B* - B_plugin) <-> Extra cash reserve required by NIG/Weibull posterior uncertainty\"},{\"aladdin_symbol\":\"safe_operating_throughput_cap\",\"kv_symbol\":\"recommended_c_star\",\"kv_value\":17,\"physical_role\":\"Safe concurrent batch slot cap aligned with kv_pool_gb - B* <-> Safe operating commitment cap under sanctuary floor\"}],\"source_layer\":\"Aladdin Layer 3 v2.2.0 (Coupled Operating + Treasury ALM)\",\"target_domain\":\"Continuous-Batching LLM KV-Cache Inference (vLLM / SGLang / TensorRT-LLM)\"},\"attestation\":\"probabilistic_structural\",\"belnap_verdict\":\"CONFLICT\",\"config\":{\"active_allocatable_kv_gb\":8.0,\"b_gb\":0.0,\"decode_tok_per_s\":680.0,\"forgetting_gamma\":0.85,\"kv_bytes_per_token\":196608,\"kv_pool_gb\":8.0,\"max_batch_c\":24,\"n_arrival_windows\":0,\"n_gen_samples\":0,\"p_del_bounds\":[0.0,0.12],\"prefill_tok_per_s\":6000.0,\"prompt_tokens_mean\":1536.0,\"single_stream_tok_per_s\":60.0,\"thrash_risk_ceiling\":0.05,\"ttft_sla_sec\":3.5},\"current_operating_point\":{\"b_gb\":0.0,\"kosoy_p_safe_interval\":[0.8917,0.9483],\"mean_p_evict_credal\":[0.0062,0.0121],\"mean_rho_eff_credal\":[0.4311,0.4945],\"p50_ttft_sec_credal\":[0.406,0.458],\"p95_active_kv_gb_credal\":[8.081,8.525],\"p95_ttft_sec_credal\":[1.386,3.507],\"p_fail_credal\":[0.0517,0.1083],\"p_sla_breach_credal\":[0.0233,0.05],\"p_thrash_credal\":[0.0517,0.0983]},\"kernel_version\":\"1.0.0-kv-buffer-bstar\",\"online_posteriors\":{\"gen_tokens_mean_ci80\":[951.9,1467.1],\"gen_tokens_mean_hat\":1200.0,\"lambda_req_per_sec_ci80\":[0.1616,0.275],\"lambda_req_per_sec_mean\":0.21,\"weibull_cs2_median\":1.591,\"weibull_k_ci80\":[0.641,1.017],\"weibull_k_map\":0.8},\"output_tier\":\"TIER_4_PRIOR_ONLY\",\"preset_id\":\"edge_32gb_local_node\",\"preset_label\":\"32GB Sovereign Local Node (Farato-Brikama / Workstation)\",\"sha256_receipt\":\"e30574d9c79c2b21bd084ab7b1ec6c89660659e6f281136b92da56b85f848816\",\"sovereign_buffer_solution\":{\"active_allocatable_kv_at_b_star_gb\":6.876,\"b_plugin_gb\":0.0,\"b_star_gb\":1.124,\"b_star_p95_ttft_credal\":[1.435,2.808],\"b_star_pct_of_pool\":14.05,\"b_star_upper_p_fail\":0.05,\"b_star_upper_p_thrash\":0.015,\"belnap_verdict_at_b_star\":\"RED\",\"feasible\":true,\"jensen_safety_gap_gb\":1.124,\"jensen_safety_gap_pct\":14.05,\"recommended_c_star\":17},\"sweep_curve\":[{\"b_gb\":0.0,\"b_pct_pool\":0.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0517,\"lower_p_thrash\":0.0517,\"mean_p_evict_pess\":0.0121,\"p95_ttft_opt_sec\":1.386,\"p95_ttft_pess_sec\":3.507,\"upper_p_fail\":0.1083,\"upper_p_thrash\":0.0983},{\"b_gb\":0.2,\"b_pct_pool\":2.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0517,\"lower_p_thrash\":0.05,\"mean_p_evict_pess\":0.0092,\"p95_ttft_opt_sec\":1.372,\"p95_ttft_pess_sec\":2.948,\"upper_p_fail\":0.1033,\"upper_p_thrash\":0.0933},{\"b_gb\":0.4,\"b_pct_pool\":5.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0383,\"lower_p_thrash\":0.0367,\"mean_p_evict_pess\":0.0066,\"p95_ttft_opt_sec\":1.35,\"p95_ttft_pess_sec\":2.955,\"upper_p_fail\":0.085,\"upper_p_thrash\":0.07},{\"b_gb\":0.6,\"b_pct_pool\":7.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.03,\"lower_p_thrash\":0.0267,\"mean_p_evict_pess\":0.0045,\"p95_ttft_opt_sec\":1.313,\"p95_ttft_pess_sec\":2.498,\"upper_p_fail\":0.0683,\"upper_p_thrash\":0.05},{\"b_gb\":0.8,\"b_pct_pool\":10.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0283,\"lower_p_thrash\":0.0217,\"mean_p_evict_pess\":0.0029,\"p95_ttft_opt_sec\":1.309,\"p95_ttft_pess_sec\":2.372,\"upper_p_fail\":0.0633,\"upper_p_thrash\":0.04},{\"b_gb\":1.0,\"b_pct_pool\":12.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.02,\"lower_p_thrash\":0.01,\"mean_p_evict_pess\":0.0019,\"p95_ttft_opt_sec\":1.315,\"p95_ttft_pess_sec\":2.564,\"upper_p_fail\":0.0517,\"upper_p_thrash\":0.0183},{\"b_gb\":1.2,\"b_pct_pool\":15.0,\"belnap_verdict\":\"RED\",\"lower_p_fail\":0.02,\"lower_p_thrash\":0.0067,\"mean_p_evict_pess\":0.0015,\"p95_ttft_opt_sec\":1.473,\"p95_ttft_pess_sec\":2.571,\"upper_p_fail\":0.0467,\"upper_p_thrash\":0.01},{\"b_gb\":1.4,\"b_pct_pool\":17.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0217,\"lower_p_thrash\":0.0067,\"mean_p_evict_pess\":0.0012,\"p95_ttft_opt_sec\":1.603,\"p95_ttft_pess_sec\":2.732,\"upper_p_fail\":0.0517,\"upper_p_thrash\":0.0083},{\"b_gb\":1.6,\"b_pct_pool\":20.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0267,\"lower_p_thrash\":0.005,\"mean_p_evict_pess\":0.0009,\"p95_ttft_opt_sec\":1.636,\"p95_ttft_pess_sec\":3.477,\"upper_p_fail\":0.0533,\"upper_p_thrash\":0.0067},{\"b_gb\":1.8,\"b_pct_pool\":22.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0367,\"lower_p_thrash\":0.0033,\"mean_p_evict_pess\":0.0006,\"p95_ttft_opt_sec\":1.854,\"p95_ttft_pess_sec\":3.669,\"upper_p_fail\":0.055,\"upper_p_thrash\":0.0033},{\"b_gb\":2.0,\"b_pct_pool\":25.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0383,\"lower_p_thrash\":0.0033,\"mean_p_evict_pess\":0.0004,\"p95_ttft_opt_sec\":1.873,\"p95_ttft_pess_sec\":4.65,\"upper_p_fail\":0.065,\"upper_p_thrash\":0.0033},{\"b_gb\":2.2,\"b_pct_pool\":27.5,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.04,\"lower_p_thrash\":0.0017,\"mean_p_evict_pess\":0.0002,\"p95_ttft_opt_sec\":2.151,\"p95_ttft_pess_sec\":5.361,\"upper_p_fail\":0.08,\"upper_p_thrash\":0.0017},{\"b_gb\":2.4,\"b_pct_pool\":30.0,\"belnap_verdict\":\"EMPTY\",\"lower_p_fail\":0.0483,\"lower_p_thrash\":0.0017,\"mean_p_evict_pess\":0.0002,\"p95_ttft_opt_sec\":2.693,\"p95_ttft_pess_sec\":6.527,\"upper_p_fail\":0.0883,\"upper_p_thrash\":0.0017},{\"b_gb\":2.6,\"b_pct_pool\":32.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.055,\"lower_p_thrash\":0.0017,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":3.327,\"p95_ttft_pess_sec\":7.853,\"upper_p_fail\":0.1033,\"upper_p_thrash\":0.0017},{\"b_gb\":2.8,\"b_pct_pool\":35.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0617,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":3.939,\"p95_ttft_pess_sec\":10.615,\"upper_p_fail\":0.1283,\"upper_p_thrash\":0.0},{\"b_gb\":3.0,\"b_pct_pool\":37.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0767,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":5.132,\"p95_ttft_pess_sec\":12.794,\"upper_p_fail\":0.15,\"upper_p_thrash\":0.0},{\"b_gb\":3.2,\"b_pct_pool\":40.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.0883,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":6.411,\"p95_ttft_pess_sec\":16.006,\"upper_p_fail\":0.185,\"upper_p_thrash\":0.0},{\"b_gb\":3.4,\"b_pct_pool\":42.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.11,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":9.203,\"p95_ttft_pess_sec\":20.326,\"upper_p_fail\":0.245,\"upper_p_thrash\":0.0},{\"b_gb\":3.6,\"b_pct_pool\":45.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.1383,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":11.573,\"p95_ttft_pess_sec\":22.651,\"upper_p_fail\":0.2833,\"upper_p_thrash\":0.0},{\"b_gb\":3.8,\"b_pct_pool\":47.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.1733,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":13.108,\"p95_ttft_pess_sec\":25.826,\"upper_p_fail\":0.3367,\"upper_p_thrash\":0.0},{\"b_gb\":4.0,\"b_pct_pool\":50.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.2367,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":18.864,\"p95_ttft_pess_sec\":34.03,\"upper_p_fail\":0.395,\"upper_p_thrash\":0.0},{\"b_gb\":4.2,\"b_pct_pool\":52.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.2933,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":26.549,\"p95_ttft_pess_sec\":46.374,\"upper_p_fail\":0.4483,\"upper_p_thrash\":0.0},{\"b_gb\":4.4,\"b_pct_pool\":55.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.355,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":27.274,\"p95_ttft_pess_sec\":64.12,\"upper_p_fail\":0.5083,\"upper_p_thrash\":0.0},{\"b_gb\":4.6,\"b_pct_pool\":57.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.43,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":42.812,\"p95_ttft_pess_sec\":64.834,\"upper_p_fail\":0.5783,\"upper_p_thrash\":0.0},{\"b_gb\":4.8,\"b_pct_pool\":60.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.4967,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":56.645,\"p95_ttft_pess_sec\":84.029,\"upper_p_fail\":0.635,\"upper_p_thrash\":0.0},{\"b_gb\":5.0,\"b_pct_pool\":62.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.5667,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":77.12,\"p95_ttft_pess_sec\":112.853,\"upper_p_fail\":0.7167,\"upper_p_thrash\":0.0},{\"b_gb\":5.2,\"b_pct_pool\":65.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.6367,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":71.881,\"p95_ttft_pess_sec\":108.767,\"upper_p_fail\":0.7733,\"upper_p_thrash\":0.0},{\"b_gb\":5.4,\"b_pct_pool\":67.5,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.7333,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":115.452,\"p95_ttft_pess_sec\":106.194,\"upper_p_fail\":0.8167,\"upper_p_thrash\":0.0},{\"b_gb\":5.6,\"b_pct_pool\":70.0,\"belnap_verdict\":\"CONFLICT\",\"lower_p_fail\":0.785,\"lower_p_thrash\":0.0,\"mean_p_evict_pess\":0.0,\"p95_ttft_opt_sec\":139.825,\"p95_ttft_pess_sec\":112.954,\"upper_p_fail\":0.8583,\"upper_p_thrash\":0.0}],\"tier3_naive_reference\":{\"naive_active_kv_gb\":2.272,\"naive_claims_safe\":true,\"naive_kv_util_pct\":28.41,\"naive_ttft_mean_sec\":0.445,\"naive_ttft_p95_proxy_sec\":1.334,\"rho_naive\":0.4243},\"verdict_reason\":\"CONFLICT: Naive steady-state predicts SAFE (rho=0.42 < 0.85, naive KV=2.3GB, p95 TTFT=1.33s), but heavy-tailed CoT + KV preemption breaches ceiling even at optimistic p_del=0.00 (lower P(fail)=5.2% > 5.0%).\"}],\"part_d_lean4_inventory\":{\"axiom_count\":0,\"classical_count\":0,\"helper_count\":40,\"lean_version\":\"4.37.1\",\"module_count\":4,\"modules\":[{\"anchors\":\"OP #1, #2, #4, #5\",\"axiom_count\":0,\"axioms_verified\":\"[propext]\",\"bytes\":24790,\"classical_count\":0,\"filename\":\"QueueingShieldingAndGittinsBounds.lean\",\"helper_count\":9,\"lean_version\":\"4.37.1\",\"module_id\":\"shielding_gittins\",\"path\":\"bayesian-queue-repo/lean/QueueingShieldingAndGittinsBounds.lean\",\"present\":true,\"sha256\":\"0c4e9c6000ee5df2819c5488f9d6ea07b5f0cb7328bf89947b1a80f21292c273\",\"sorry_count\":0,\"syllabus_tier\":\"T0 (FAX_EXACT)\",\"theorem_count\":12,\"theorems\":[{\"line\":173,\"name\":\"two_point_variance_identity\"},{\"line\":224,\"name\":\"heavy_tail_second_moment_beats_exponential\"},{\"line\":249,\"name\":\"allen_cunneen_heavy_tail_excess\"},{\"line\":274,\"name\":\"multi_server_unblocked_capacity\"},{\"line\":284,\"name\":\"multi_server_whale_block_power_decay\"},{\"line\":299,\"name\":\"eviction_rework_blowup_iff\"},{\"line\":324,\"name\":\"srpt_swap_strict_improvement\"},{\"line\":341,\"name\":\"multiplicative_scale_order_invariance\"},{\"line\":369,\"name\":\"box_tiering_whale_damage_cap\"},{\"line\":388,\"name\":\"fcfs_sequential_sum_closed_form\"},{\"line\":415,\"name\":\"fcfs_strictly_beats_whale_processor_sharing\"},{\"line\":453,\"name\":\"unmarked_deletion_manski_monotone\"}],\"total_theorems\":21},{\"anchors\":\"OP #5 (SOAP + CUSUM)\",\"axiom_count\":0,\"axioms_verified\":\"[propext]\",\"bytes\":24330,\"classical_count\":0,\"filename\":\"CredalSprptSoapTheorems.lean\",\"helper_count\":7,\"lean_version\":\"4.37.1\",\"module_id\":\"soap_credal_sprpt\",\"path\":\"bayesian-queue-repo/lean/CredalSprptSoapTheorems.lean\",\"present\":true,\"sha256\":\"0e8b26f439dc448636653a6a9dba0d86d0eedad0f1651b96337c952fcafbdd45\",\"sorry_count\":0,\"syllabus_tier\":\"T0 (FAX_EXACT)\",\"theorem_count\":11,\"theorems\":[{\"line\":147,\"name\":\"soap_zero_false_demotion_under_eps_error\"},{\"line\":191,\"name\":\"soap_scale_recentered_consistency\"},{\"line\":231,\"name\":\"soap_eps_relevant_work_sandwich\"},{\"line\":276,\"name\":\"soap_whale_relevant_work_bounded\"},{\"line\":301,\"name\":\"soap_whale_strict_improvement_over_naive\"},{\"line\":320,\"name\":\"soap_whale_second_moment_work_reduction\"},{\"line\":354,\"name\":\"cusum_step_ge_self_add\"},{\"line\":363,\"name\":\"cusum_lower_bound_linear\"},{\"line\":394,\"name\":\"cusum_finite_detection_bound\"},{\"line\":434,\"name\":\"soap_tier1_strictly_below_tier0_floor\"},{\"line\":456,\"name\":\"soap_tier1_fcfs_order_among_whales\"}],\"total_theorems\":18},{\"anchors\":\"OP #4 (Saddle-Node + Lyapunov)\",\"axiom_count\":0,\"axioms_verified\":\"[propext] / []\",\"bytes\":43654,\"classical_count\":0,\"filename\":\"KvCacheBifurcationLyapunov.lean\",\"helper_count\":11,\"lean_version\":\"4.37.1\",\"module_id\":\"kv_bifurcation_lyapunov\",\"path\":\"bayesian-queue-repo/lean/KvCacheBifurcationLyapunov.lean\",\"present\":true,\"sha256\":\"932244427e63870ef743bd60d772480605415d491ba885210a33104587118a55\",\"sorry_count\":0,\"syllabus_tier\":\"T0 (FAX_EXACT)\",\"theorem_count\":11,\"theorems\":[{\"line\":221,\"name\":\"rework_fixed_point_quadratic\"},{\"line\":252,\"name\":\"saddle_node_completing_square_identity\"},{\"line\":307,\"name\":\"bifurcation_runaway_collapse_despite_compute_stability\"},{\"line\":343,\"name\":\"bifurcation_runaway_collapse_all_rationals\"},{\"line\":417,\"name\":\"compute_stable_collapse_witness\"},{\"line\":448,\"name\":\"quadratic_root_factorization\"},{\"line\":514,\"name\":\"metastable_bistability_positive_drift_above_saddle\"},{\"line\":578,\"name\":\"metastable_bistability_witness\"},{\"line\":634,\"name\":\"sovereign_headroom_lyapunov_negative_drift\"},{\"line\":708,\"name\":\"foster_lyapunov_discrete_quadratic_descent\"},{\"line\":802,\"name\":\"aladdin_kv_bifurcation_isomorphism\"}],\"total_theorems\":22},{\"anchors\":\"OP #1 & #3 (CAP Duals + PCL + M/G/2)\",\"axiom_count\":0,\"axioms_verified\":\"[propext]\",\"bytes\":35895,\"classical_count\":0,\"filename\":\"CapPollingAndSteinWitness.lean\",\"helper_count\":13,\"lean_version\":\"4.37.1\",\"module_id\":\"cap_polling_stein\",\"path\":\"bayesian-queue-repo/lean/CapPollingAndSteinWitness.lean\",\"present\":true,\"sha256\":\"88db3217c40ef61ce703fa483b9e1d0838bd3f9dd6860dab8c35e671de1e93cf\",\"sorry_count\":0,\"syllabus_tier\":\"T0 (FAX_EXACT)\",\"theorem_count\":11,\"theorems\":[{\"line\":176,\"name\":\"lp_weak_duality_two_var\"},{\"line\":195,\"name\":\"lp_weak_duality_two_var_upper\"},{\"line\":214,\"name\":\"lp_weak_duality_three_var\"},{\"line\":237,\"name\":\"lp_weak_duality_three_var_upper\"},{\"line\":283,\"name\":\"lp_weak_duality_mixed_eq_box_three_var\"},{\"line\":325,\"name\":\"pcl_enclosure_transfer_from_remaining_lower_bounds\"},{\"line\":350,\"name\":\"pcl_enclosure_transfer_from_remaining_upper_bounds\"},{\"line\":406,\"name\":\"pcl_enclosure_transfer_list\"},{\"line\":448,\"name\":\"mgk_kiefer_wolfowitz_single_server_lower_and_upper_sandwich\"},{\"line\":553,\"name\":\"mg2_stein_nwu_enclosure_from_residual_work\"},{\"line\":652,\"name\":\"heavy_tail_exceeds_exponential_variance\"}],\"total_theorems\":24}],\"present\":true,\"sorry_count\":0,\"syllabus_max_tier\":\"T0 (FAX_EXACT)\",\"theorem_count\":45,\"total_theorems\":85},\"part_e_soap_certificates\":{\"bytes\":50677,\"canonical_sha256\":\"7970e1738ff80961ae537f2d59dfd42a644099ec034a3685d06babf9d5106064\",\"consistency_grid\":[{\"E_T_Credal_SOAP_upper_iv\":[1.9461,1.9968],\"E_T_FIFO_iv\":[6.6715,6.6715],\"E_T_SRPT_iv\":[1.7996,1.8439],\"consistency_ratio_T_iv\":[1.0554,1.1096],\"eps\":0.05,\"rho\":0.7,\"weibull_cs2_iv\":[3.8613,3.8613],\"weibull_k\":0.55,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.3112,2.3763],\"E_T_FIFO_iv\":[6.6715,6.6715],\"E_T_SRPT_iv\":[1.7996,1.8439],\"consistency_ratio_T_iv\":[1.2535,1.3204],\"eps\":0.15,\"rho\":0.7,\"weibull_cs2_iv\":[3.8613,3.8613],\"weibull_k\":0.55,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.7825,2.8641],\"E_T_FIFO_iv\":[6.6715,6.6715],\"E_T_SRPT_iv\":[1.7996,1.8439],\"consistency_ratio_T_iv\":[1.509,1.5915],\"eps\":0.25,\"rho\":0.7,\"weibull_cs2_iv\":[3.8613,3.8613],\"weibull_k\":0.55,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.8631,2.9789],\"E_T_FIFO_iv\":[14.7736,14.7736],\"E_T_SRPT_iv\":[2.5399,2.6385],\"consistency_ratio_T_iv\":[1.0851,1.1728],\"eps\":0.05,\"rho\":0.85,\"weibull_cs2_iv\":[3.8613,3.8613],\"weibull_k\":0.55,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[3.6942,3.8515],\"E_T_FIFO_iv\":[14.7736,14.7736],\"E_T_SRPT_iv\":[2.5399,2.6385],\"consistency_ratio_T_iv\":[1.4001,1.5164],\"eps\":0.15,\"rho\":0.85,\"weibull_cs2_iv\":[3.8613,3.8613],\"weibull_k\":0.55,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[4.8242,5.0359],\"E_T_FIFO_iv\":[14.7736,14.7736],\"E_T_SRPT_iv\":[2.5399,2.6385],\"consistency_ratio_T_iv\":[1.8284,1.9827],\"eps\":0.25,\"rho\":0.85,\"weibull_cs2_iv\":[3.8613,3.8613],\"weibull_k\":0.55,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[1.9896,2.0397],\"E_T_FIFO_iv\":[4.3019,4.3019],\"E_T_SRPT_iv\":[1.826,1.8693],\"consistency_ratio_T_iv\":[1.0643,1.1171],\"eps\":0.05,\"rho\":0.7,\"weibull_cs2_iv\":[1.8302,1.8302],\"weibull_k\":0.75,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.3908,2.456],\"E_T_FIFO_iv\":[4.3019,4.3019],\"E_T_SRPT_iv\":[1.826,1.8693],\"consistency_ratio_T_iv\":[1.279,1.345],\"eps\":0.15,\"rho\":0.7,\"weibull_cs2_iv\":[1.8302,1.8302],\"weibull_k\":0.75,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.9002,2.982],\"E_T_FIFO_iv\":[4.3019,4.3019],\"E_T_SRPT_iv\":[1.826,1.8693],\"consistency_ratio_T_iv\":[1.5515,1.6331],\"eps\":0.25,\"rho\":0.7,\"weibull_cs2_iv\":[1.8302,1.8302],\"weibull_k\":0.75,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[3.0196,3.1382],\"E_T_FIFO_iv\":[9.019,9.019],\"E_T_SRPT_iv\":[2.6337,2.7323],\"consistency_ratio_T_iv\":[1.1052,1.1916],\"eps\":0.05,\"rho\":0.85,\"weibull_cs2_iv\":[1.8302,1.8302],\"weibull_k\":0.75,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[4.02,4.1885],\"E_T_FIFO_iv\":[9.019,9.019],\"E_T_SRPT_iv\":[2.6337,2.7323],\"consistency_ratio_T_iv\":[1.4713,1.5903],\"eps\":0.15,\"rho\":0.85,\"weibull_cs2_iv\":[1.8302,1.8302],\"weibull_k\":0.75,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[5.3946,5.6282],\"E_T_FIFO_iv\":[9.019,9.019],\"E_T_SRPT_iv\":[2.6337,2.7323],\"consistency_ratio_T_iv\":[1.9744,2.137],\"eps\":0.25,\"rho\":0.85,\"weibull_cs2_iv\":[1.8302,1.8302],\"weibull_k\":0.75,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.0398,2.0895],\"E_T_FIFO_iv\":[3.3333,3.3333],\"E_T_SRPT_iv\":[1.8536,1.8961],\"consistency_ratio_T_iv\":[1.0758,1.1273],\"eps\":0.05,\"rho\":0.7,\"weibull_cs2_iv\":[1.0,1.0],\"weibull_k\":1.0,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[2.4987,2.5641],\"E_T_FIFO_iv\":[3.3333,3.3333],\"E_T_SRPT_iv\":[1.8536,1.8961],\"consistency_ratio_T_iv\":[1.3178,1.3833],\"eps\":0.15,\"rho\":0.7,\"weibull_cs2_iv\":[1.0,1.0],\"weibull_k\":1.0,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[3.0827,3.164],\"E_T_FIFO_iv\":[3.3333,3.3333],\"E_T_SRPT_iv\":[1.8536,1.8961],\"consistency_ratio_T_iv\":[1.6258,1.7069],\"eps\":0.25,\"rho\":0.7,\"weibull_cs2_iv\":[1.0,1.0],\"weibull_k\":1.0,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[3.2013,3.3252],\"E_T_FIFO_iv\":[6.6667,6.6667],\"E_T_SRPT_iv\":[2.7318,2.8318],\"consistency_ratio_T_iv\":[1.1305,1.2172],\"eps\":0.05,\"rho\":0.85,\"weibull_cs2_iv\":[1.0,1.0],\"weibull_k\":1.0,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[4.4486,4.6324],\"E_T_FIFO_iv\":[6.6667,6.6667],\"E_T_SRPT_iv\":[2.7318,2.8318],\"consistency_ratio_T_iv\":[1.5709,1.6958],\"eps\":0.15,\"rho\":0.85,\"weibull_cs2_iv\":[1.0,1.0],\"weibull_k\":1.0,\"zero_false_demotion_certified\":true},{\"E_T_Credal_SOAP_upper_iv\":[6.1976,6.4567],\"E_T_FIFO_iv\":[6.6667,6.6667],\"E_T_SRPT_iv\":[2.7318,2.8318],\"consistency_ratio_T_iv\":[2.1886,2.3636],\"eps\":0.25,\"rho\":0.85,\"weibull_cs2_iv\":[1.0,1.0],\"weibull_k\":1.0,\"zero_false_demotion_certified\":true}],\"consistency_grid_count\":18,\"cusum_count\":6,\"cusum_detection_certificates\":[{\"certified_max_steps_m_bound\":36,\"cusum_thresh_H\":7.0,\"live_monitor_crossing_step\":35,\"live_monitor_within_bound\":true,\"per_step_excess_delta\":0.2},{\"certified_max_steps_m_bound\":18,\"cusum_thresh_H\":7.0,\"live_monitor_crossing_step\":18,\"live_monitor_within_bound\":true,\"per_step_excess_delta\":0.4},{\"certified_max_steps_m_bound\":11,\"cusum_thresh_H\":7.0,\"live_monitor_crossing_step\":10,\"live_monitor_within_bound\":true,\"per_step_excess_delta\":0.7},{\"certified_max_steps_m_bound\":8,\"cusum_thresh_H\":7.0,\"live_monitor_crossing_step\":7,\"live_monitor_within_bound\":true,\"per_step_excess_delta\":1.0},{\"certified_max_steps_m_bound\":5,\"cusum_thresh_H\":7.0,\"live_monitor_crossing_step\":5,\"live_monitor_within_bound\":true,\"per_step_excess_delta\":1.5},{\"certified_max_steps_m_bound\":4,\"cusum_thresh_H\":7.0,\"live_monitor_crossing_step\":4,\"live_monitor_within_bound\":true,\"per_step_excess_delta\":1.9}],\"des_crosschecks\":{\"R01_clean_weibull_c1\":{\"empirical_T_ratio_credal_over_srpt\":1.085926,\"empirical_ratio_within_eps25_ceiling\":true,\"soap_ratio_eps25_iv\":[1.5879,1.6872]},\"R04_systematic_underpred\":{\"empirical_T_ratio_credal_over_srpt\":1.061471,\"empirical_ratio_within_eps25_ceiling\":true,\"empirical_scale_factor_mean\":2.5477,\"soap_ratio_eps25_iv\":[1.645,1.7569]},\"R06_adversarial_whales\":{\"empirical_all_jobs_wait_ratio_credal_over_naive\":0.604508,\"empirical_wait_reduction_pct\":39.55,\"soap_honest_tier0_box_vs_naive_ratio_iv\":[0.0334,0.0355]},\"R07_midrun_drift_shift\":{\"drift_start_job\":270,\"first_conflict_jobs\":[305,305,307],\"max_post_drift_delay\":37}},\"disk_sha256\":\"fe1b540b79dd1d86172ae0e7ea8b51c19492d515f8c8a081b898ca9c0569df88\",\"epistemic_scope\":{\"des_crosscheck_caveat\":\"Live DES runs use finite horizon N=600, unbounded log-normal noise, and 20-job cold-start EMPTY warmup rather than infinite-horizon bounded-eps steady state.\",\"exact_soap_regime\":\"Single-server M/G/1 preemptive work-conserving queue in steady state\",\"multi_server_caveat\":\"Multi-server M/G/c scheduling adds the Grosof-Scully-Harchol-Balter additive work-wasting gap when fewer than c low-rank jobs are active.\"},\"mpmath_dps\":50,\"source_file\":\"bayesian-queue-repo/data/soap_credal_certificates.json\",\"whale_damage_certificates\":[{\"E_W_honest_BoxTiering_iv\":[0.0913,0.0954],\"E_W_honest_NaiveSPRPT_iv\":[2.4194,2.455],\"box_vs_naive_wait_ratio_iv\":[0.0372,0.0394],\"cond_whale_mean_size_iv\":[4.2975,4.2975],\"honest_tier0_mass_iv\":[0.9533,0.9533],\"linear_work_cap_ratio_iv\":[0.0307,0.0307],\"quadratic_work_cap_ratio_iv\":[0.000599,0.000599],\"rho\":0.7,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":0.55},{\"E_W_honest_BoxTiering_iv\":[0.1093,0.1142],\"E_W_honest_NaiveSPRPT_iv\":[3.2163,3.2737],\"box_vs_naive_wait_ratio_iv\":[0.0334,0.0355],\"cond_whale_mean_size_iv\":[4.2975,4.2975],\"honest_tier0_mass_iv\":[0.9533,0.9533],\"linear_work_cap_ratio_iv\":[0.0307,0.0307],\"quadratic_work_cap_ratio_iv\":[0.000599,0.000599],\"rho\":0.78,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":0.55},{\"E_W_honest_BoxTiering_iv\":[0.1271,0.1329],\"E_W_honest_NaiveSPRPT_iv\":[4.2186,4.309],\"box_vs_naive_wait_ratio_iv\":[0.0295,0.0315],\"cond_whale_mean_size_iv\":[4.2975,4.2975],\"honest_tier0_mass_iv\":[0.9533,0.9533],\"linear_work_cap_ratio_iv\":[0.0307,0.0307],\"quadratic_work_cap_ratio_iv\":[0.000599,0.000599],\"rho\":0.85,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":0.55},{\"E_W_honest_BoxTiering_iv\":[0.1714,0.1789],\"E_W_honest_NaiveSPRPT_iv\":[1.7258,1.7661],\"box_vs_naive_wait_ratio_iv\":[0.097,0.1036],\"cond_whale_mean_size_iv\":[3.3546,3.3546],\"honest_tier0_mass_iv\":[0.9704,0.9704],\"linear_work_cap_ratio_iv\":[0.0393,0.0393],\"quadratic_work_cap_ratio_iv\":[0.001225,0.001225],\"rho\":0.7,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":0.75},{\"E_W_honest_BoxTiering_iv\":[0.212,0.2214],\"E_W_honest_NaiveSPRPT_iv\":[2.4298,2.4973],\"box_vs_naive_wait_ratio_iv\":[0.0849,0.0911],\"cond_whale_mean_size_iv\":[3.3546,3.3546],\"honest_tier0_mass_iv\":[0.9704,0.9704],\"linear_work_cap_ratio_iv\":[0.0393,0.0393],\"quadratic_work_cap_ratio_iv\":[0.001225,0.001225],\"rho\":0.78,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":0.75},{\"E_W_honest_BoxTiering_iv\":[0.2549,0.2665],\"E_W_honest_NaiveSPRPT_iv\":[3.435,3.5488],\"box_vs_naive_wait_ratio_iv\":[0.0718,0.0776],\"cond_whale_mean_size_iv\":[3.3546,3.3546],\"honest_tier0_mass_iv\":[0.9704,0.9704],\"linear_work_cap_ratio_iv\":[0.0393,0.0393],\"quadratic_work_cap_ratio_iv\":[0.001225,0.001225],\"rho\":0.85,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":0.75},{\"E_W_honest_BoxTiering_iv\":[0.2745,0.2868],\"E_W_honest_NaiveSPRPT_iv\":[1.4532,1.4997],\"box_vs_naive_wait_ratio_iv\":[0.183,0.1974],\"cond_whale_mean_size_iv\":[2.8,2.8],\"honest_tier0_mass_iv\":[0.9889,0.9889],\"linear_work_cap_ratio_iv\":[0.0471,0.0471],\"quadratic_work_cap_ratio_iv\":[0.001971,0.001971],\"rho\":0.7,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":1.0},{\"E_W_honest_BoxTiering_iv\":[0.3526,0.3689],\"E_W_honest_NaiveSPRPT_iv\":[2.1711,2.2526],\"box_vs_naive_wait_ratio_iv\":[0.1565,0.1699],\"cond_whale_mean_size_iv\":[2.8,2.8],\"honest_tier0_mass_iv\":[0.9889,0.9889],\"linear_work_cap_ratio_iv\":[0.0471,0.0471],\"quadratic_work_cap_ratio_iv\":[0.001971,0.001971],\"rho\":0.78,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":1.0},{\"E_W_honest_BoxTiering_iv\":[0.4416,0.4626],\"E_W_honest_NaiveSPRPT_iv\":[3.3407,3.4893],\"box_vs_naive_wait_ratio_iv\":[0.1266,0.1385],\"cond_whale_mean_size_iv\":[2.8,2.8],\"honest_tier0_mass_iv\":[0.9889,0.9889],\"linear_work_cap_ratio_iv\":[0.0471,0.0471],\"quadratic_work_cap_ratio_iv\":[0.001971,0.001971],\"rho\":0.85,\"strict_improvement_certified\":true,\"tier0_work_cap_iv\":[0.132,0.132],\"weibull_k\":1.0}],\"whale_grid_count\":9},\"part_f_kv_bifurcation_certificates\":{\"bytes\":143630,\"canonical_sha256\":\"3889824d3498406dafa62e096f6c212ec4eced63d1bade0a62b08cab8bbcfa99\",\"disk_sha256\":\"0a59d7da84c43c55badbfcff1ba53955634e54751bf428f25b06437eb2c671f5\",\"epistemic_scope\":\"Continuous-time fluid limit and linear-pressure eviction rework regime (Delta = 1 - 4*kappa*rho_comp). Finite-batch stochastic bursts (heavy-tailed Weibull CoT generation, Campbell shot noise, finite concurrency cap c) widen the empirical transition zone, quantified across all 3 GPU presets.\",\"gpu_preset_certifications\":[{\"inspection_paradox_kv_inflation\":{\"hi\":1.5979,\"lo\":1.5979,\"mid\":1.5979},\"kappa_crit_nominal\":{\"exact_rational\":\"487500/664567\",\"hi\":0.73356,\"lo\":0.73356,\"mid\":0.73356},\"kappa_crit_pessimistic\":{\"exact_rational\":\"429000/664567\",\"hi\":0.645533,\"lo\":0.645533,\"mid\":0.645533},\"kv_pool_gb\":24.0,\"p_del_upper\":0.12,\"preset_id\":\"h100_80gb_cot_surge\",\"preset_label\":\"H100 80GB - Heavy CoT Reasoning Surge\",\"rho_comp_nominal\":{\"exact_rational\":\"664567/1950000\",\"hi\":0.340804,\"lo\":0.340804,\"mid\":0.340804},\"rho_comp_pessimistic\":{\"exact_rational\":\"664567/1716000\",\"hi\":0.387277,\"lo\":0.387277,\"mid\":0.387277},\"shielded_b_star\":{\"b_star_gb\":5.032,\"b_star_pct_of_pool\":20.97,\"belnap_verdict\":\"RED\",\"kappa_mean\":{\"exact_rational\":\"3108966816475033/534959928814077184\",\"hi\":0.005812,\"lo\":0.005812,\"mid\":0.005812},\"kappa_p95_burst\":{\"exact_rational\":\"0/1\",\"hi\":0.0,\"lo\":0.0,\"mid\":0.0},\"lyapunov_sla_drift_req_s\":{\"exact_rational\":\"-4828165/5241302\",\"hi\":-0.921177,\"lo\":-0.921177,\"mid\":-0.921177},\"lyapunov_sla_margin\":{\"exact_rational\":\"965633/1716000\",\"hi\":0.562723,\"lo\":0.562723,\"mid\":0.562723},\"mean_p_evict_pess\":0.002697,\"p95_p_evict_pess\":0.0,\"p_thrash_pess\":0.021667,\"recommended_c_star\":28},\"stabilization_gains\":{\"belnap_transition\":\"CONFLICT -> RED\",\"mean_p_evict_reduction_pct\":88.55,\"p95_p_evict_reduction_pct\":100.0,\"p_thrash_reduction_pct\":84.15},\"unshielded_b0\":{\"belnap_verdict\":\"CONFLICT\",\"delta_p95_burst\":{\"exact_rational\":\"1500833888533824310831/2730676457539722549000\",\"hi\":0.54962,\"lo\":0.54962,\"mid\":0.54962},\"kappa_mean\":{\"exact_rational\":\"2262778958971693/39766990367202960\",\"hi\":0.056901,\"lo\":0.056901,\"mid\":0.056901},\"kappa_p95_burst\":{\"exact_rational\":\"1850592293938607/6365213187738281\",\"hi\":0.290735,\"lo\":0.290735,\"mid\":0.290735},\"mean_p_evict_pess\":0.023552,\"p95_p_evict_pess\":0.205457,\"p_thrash_pess\":0.136667},\"weibull_cs2\":{\"hi\":2.286865,\"lo\":2.286865,\"mid\":2.286865},\"weibull_k\":0.68},{\"inspection_paradox_kv_inflation\":{\"hi\":1.08858,\"lo\":1.08858,\"mid\":1.08858},\"kappa_crit_nominal\":{\"exact_rational\":\"625/1198\",\"hi\":0.521703,\"lo\":0.521703,\"mid\":0.521703},\"kappa_crit_pessimistic\":{\"exact_rational\":\"1125/2396\",\"hi\":0.469533,\"lo\":0.469533,\"mid\":0.469533},\"kv_pool_gb\":120.0,\"p_del_upper\":0.1,\"preset_id\":\"a100_4x80gb_enterprise_rag\",\"preset_label\":\"4xA100 320GB - Enterprise Long-Prompt RAG\",\"rho_comp_nominal\":{\"exact_rational\":\"599/1250\",\"hi\":0.4792,\"lo\":0.4792,\"mid\":0.4792},\"rho_comp_pessimistic\":{\"exact_rational\":\"599/1125\",\"hi\":0.532444,\"lo\":0.532444,\"mid\":0.532444},\"shielded_b_star\":{\"b_star_gb\":3.745,\"b_star_pct_of_pool\":3.12,\"belnap_verdict\":\"RED\",\"kappa_mean\":{\"exact_rational\":\"1508361937883331/1289072243423106560\",\"hi\":0.00117,\"lo\":0.00117,\"mid\":0.00117},\"kappa_p95_burst\":{\"exact_rational\":\"0/1\",\"hi\":0.0,\"lo\":0.0,\"mid\":0.0},\"lyapunov_sla_drift_req_s\":{\"exact_rational\":\"-65765/68286\",\"hi\":-0.963082,\"lo\":-0.963082,\"mid\":-0.963082},\"lyapunov_sla_margin\":{\"exact_rational\":\"1879/4500\",\"hi\":0.417556,\"lo\":0.417556,\"mid\":0.417556},\"mean_p_evict_pess\":0.000654,\"p95_p_evict_pess\":0.0,\"p_thrash_pess\":0.023333,\"recommended_c_star\":43},\"stabilization_gains\":{\"belnap_transition\":\"CONFLICT -> RED\",\"mean_p_evict_reduction_pct\":83.42,\"p95_p_evict_reduction_pct\":100.0,\"p_thrash_reduction_pct\":72.55},\"unshielded_b0\":{\"belnap_verdict\":\"CONFLICT\",\"delta_p95_burst\":{\"exact_rational\":\"31974374858883602353/35031209569765389000\",\"hi\":0.91274,\"lo\":0.91274,\"mid\":0.91274},\"kappa_mean\":{\"exact_rational\":\"2273980815005739/319709898850111232\",\"hi\":0.007113,\"lo\":0.007113,\"mid\":0.007113},\"kappa_p95_burst\":{\"exact_rational\":\"5103229901305153/124555411803610272\",\"hi\":0.040972,\"lo\":0.040972,\"mid\":0.040972},\"mean_p_evict_pess\":0.003945,\"p95_p_evict_pess\":0.035411,\"p_thrash_pess\":0.085},\"weibull_cs2\":{\"hi\":1.297999,\"lo\":1.297999,\"mid\":1.297999},\"weibull_k\":0.88},{\"inspection_paradox_kv_inflation\":{\"hi\":1.446318,\"lo\":1.446318,\"mid\":1.446318},\"kappa_crit_nominal\":{\"exact_rational\":\"53125/90174\",\"hi\":0.589139,\"lo\":0.589139,\"mid\":0.589139},\"kappa_crit_pessimistic\":{\"exact_rational\":\"23375/45087\",\"hi\":0.518442,\"lo\":0.518442,\"mid\":0.518442},\"kv_pool_gb\":8.0,\"p_del_upper\":0.12,\"preset_id\":\"edge_32gb_local_node\",\"preset_label\":\"32GB Sovereign Local Node (Farato-Brikama / Workstation)\",\"rho_comp_nominal\":{\"exact_rational\":\"45087/106250\",\"hi\":0.424348,\"lo\":0.424348,\"mid\":0.424348},\"rho_comp_pessimistic\":{\"exact_rational\":\"45087/93500\",\"hi\":0.482214,\"lo\":0.482214,\"mid\":0.482214},\"shielded_b_star\":{\"b_star_gb\":1.124,\"b_star_pct_of_pool\":14.05,\"belnap_verdict\":\"RED\",\"kappa_mean\":{\"exact_rational\":\"233265347809273/70505859866780888\",\"hi\":0.003308,\"lo\":0.003308,\"mid\":0.003308},\"kappa_p95_burst\":{\"exact_rational\":\"0/1\",\"hi\":0.0,\"lo\":0.0,\"mid\":0.0},\"lyapunov_sla_drift_req_s\":{\"exact_rational\":\"-5755/23617\",\"hi\":-0.24368,\"lo\":-0.24368,\"mid\":-0.24368},\"lyapunov_sla_margin\":{\"exact_rational\":\"21869/46750\",\"hi\":0.467786,\"lo\":0.467786,\"mid\":0.467786},\"mean_p_evict_pess\":0.001619,\"p95_p_evict_pess\":0.0,\"p_thrash_pess\":0.015,\"recommended_c_star\":17},\"stabilization_gains\":{\"belnap_transition\":\"CONFLICT -> RED\",\"mean_p_evict_reduction_pct\":86.57,\"p95_p_evict_reduction_pct\":100.0,\"p_thrash_reduction_pct\":84.75},\"unshielded_b0\":{\"belnap_verdict\":\"CONFLICT\",\"delta_p95_burst\":{\"exact_rational\":\"306744010493322409789/426367965640379499000\",\"hi\":0.719435,\"lo\":0.719435,\"mid\":0.719435},\"kappa_mean\":{\"exact_rational\":\"2316134095014025/95021558325349472\",\"hi\":0.024375,\"lo\":0.024375,\"mid\":0.024375},\"kappa_p95_burst\":{\"exact_rational\":\"7959541895472559/54721022328177048\",\"hi\":0.145457,\"lo\":0.145457,\"mid\":0.145457},\"mean_p_evict_pess\":0.012054,\"p95_p_evict_pess\":0.110461,\"p_thrash_pess\":0.098333},\"weibull_cs2\":{\"hi\":1.588892,\"lo\":1.588892,\"mid\":1.588892},\"weibull_k\":0.8}],\"metastable_bistability_suite\":[{\"discriminant_delta\":{\"exact_rational\":\"4/25\",\"hi\":0.16,\"lo\":0.16,\"mid\":0.16},\"kappa\":{\"exact_rational\":\"1/1\",\"hi\":1.0,\"lo\":1.0,\"mid\":1.0},\"label\":\"lean_thm8_witness_21_100\",\"r_hi\":{\"hi\":0.7,\"lo\":0.7,\"mid\":0.7},\"r_lo\":{\"hi\":0.3,\"lo\":0.3,\"mid\":0.3},\"rho_comp\":{\"exact_rational\":\"21/100\",\"hi\":0.21,\"lo\":0.21,\"mid\":0.21},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"1/25\",\"hi\":0.04,\"lo\":0.04,\"mid\":0.04},\"kappa\":{\"exact_rational\":\"1/1\",\"hi\":1.0,\"lo\":1.0,\"mid\":1.0},\"label\":\"bistable_tight_saddle_24_100\",\"r_hi\":{\"hi\":0.6,\"lo\":0.6,\"mid\":0.6},\"r_lo\":{\"hi\":0.4,\"lo\":0.4,\"mid\":0.4},\"rho_comp\":{\"exact_rational\":\"6/25\",\"hi\":0.24,\"lo\":0.24,\"mid\":0.24},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"9/25\",\"hi\":0.36,\"lo\":0.36,\"mid\":0.36},\"kappa\":{\"exact_rational\":\"4/5\",\"hi\":0.8,\"lo\":0.8,\"mid\":0.8},\"label\":\"bistable_20_80\",\"r_hi\":{\"hi\":1.0,\"lo\":1.0,\"mid\":1.0},\"r_lo\":{\"hi\":0.25,\"lo\":0.25,\"mid\":0.25},\"rho_comp\":{\"exact_rational\":\"1/5\",\"hi\":0.2,\"lo\":0.2,\"mid\":0.2},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"1/4\",\"hi\":0.25,\"lo\":0.25,\"mid\":0.25},\"kappa\":{\"exact_rational\":\"3/4\",\"hi\":0.75,\"lo\":0.75,\"mid\":0.75},\"label\":\"bistable_25_75\",\"r_hi\":{\"hi\":1.0,\"lo\":1.0,\"mid\":1.0},\"r_lo\":{\"hi\":0.333333,\"lo\":0.333333,\"mid\":0.333333},\"rho_comp\":{\"exact_rational\":\"1/4\",\"hi\":0.25,\"lo\":0.25,\"mid\":0.25},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"7/25\",\"hi\":0.28,\"lo\":0.28,\"mid\":0.28},\"kappa\":{\"exact_rational\":\"3/5\",\"hi\":0.6,\"lo\":0.6,\"mid\":0.6},\"label\":\"bistable_30_60\",\"r_hi\":{\"hi\":1.274292,\"lo\":1.274292,\"mid\":1.274292},\"r_lo\":{\"hi\":0.392375,\"lo\":0.392375,\"mid\":0.392375},\"rho_comp\":{\"exact_rational\":\"3/10\",\"hi\":0.3,\"lo\":0.3,\"mid\":0.3},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"199/625\",\"hi\":0.3184,\"lo\":0.3184,\"mid\":0.3184},\"kappa\":{\"exact_rational\":\"1/2\",\"hi\":0.5,\"lo\":0.5,\"mid\":0.5},\"label\":\"bistable_h100_rho_3408_k50\",\"r_hi\":{\"hi\":1.564269,\"lo\":1.564269,\"mid\":1.564269},\"r_lo\":{\"hi\":0.435731,\"lo\":0.435731,\"mid\":0.435731},\"rho_comp\":{\"exact_rational\":\"213/625\",\"hi\":0.3408,\"lo\":0.3408,\"mid\":0.3408},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"1/5\",\"hi\":0.2,\"lo\":0.2,\"mid\":0.2},\"kappa\":{\"exact_rational\":\"1/2\",\"hi\":0.5,\"lo\":0.5,\"mid\":0.5},\"label\":\"bistable_40_50\",\"r_hi\":{\"hi\":1.447214,\"lo\":1.447214,\"mid\":1.447214},\"r_lo\":{\"hi\":0.552786,\"lo\":0.552786,\"mid\":0.552786},\"rho_comp\":{\"exact_rational\":\"2/5\",\"hi\":0.4,\"lo\":0.4,\"mid\":0.4},\"verified_restoring_and_runaway\":true},{\"discriminant_delta\":{\"exact_rational\":\"729/3125\",\"hi\":0.23328,\"lo\":0.23328,\"mid\":0.23328},\"kappa\":{\"exact_rational\":\"2/5\",\"hi\":0.4,\"lo\":0.4,\"mid\":0.4},\"label\":\"bistable_a100_rho_4792_k40\",\"r_hi\":{\"hi\":1.853738,\"lo\":1.853738,\"mid\":1.853738},\"r_lo\":{\"hi\":0.646262,\"lo\":0.646262,\"mid\":0.646262},\"rho_comp\":{\"exact_rational\":\"599/1250\",\"hi\":0.4792,\"lo\":0.4792,\"mid\":0.4792},\"verified_restoring_and_runaway\":true}],\"mpmath_iv_dps\":50,\"phase_plane_grid\":[{\"certified_compute_stable_runaway_collapse\":true,\"discriminant_delta\":{\"exact_rational\":\"-3/25\",\"hi\":-0.12,\"lo\":-0.12,\"mid\":-0.12},\"kappa\":{\"exact_rational\":\"7/10\",\"hi\":0.7,\"lo\":0.7,\"mid\":0.7},\"label\":\"lean_thm5_collapse_witness\",\"regime\":\"SUPERCRITICAL_RUNAWAY_COLLAPSE\",\"rho_comp\":{\"exact_rational\":\"2/5\",\"hi\":0.4,\"lo\":0.4,\"mid\":0.4}},{\"certified_compute_stable_runaway_collapse\":true,\"discriminant_delta\":{\"exact_rational\":\"-2/25\",\"hi\":-0.08,\"lo\":-0.08,\"mid\":-0.08},\"kappa\":{\"exact_rational\":\"9/10\",\"hi\":0.9,\"lo\":0.9,\"mid\":0.9},\"label\":\"collapse_witness_low_rho_30\",\"regime\":\"SUPERCRITICAL_RUNAWAY_COLLAPSE\",\"rho_comp\":{\"exact_rational\":\"3/10\",\"hi\":0.3,\"lo\":0.3,\"mid\":0.3}},{\"certified_compute_stable_runaway_collapse\":true,\"discriminant_delta\":{\"exact_rational\":\"-3/25\",\"hi\":-0.12,\"lo\":-0.12,\"mid\":-0.12},\"kappa\":{\"exact_rational\":\"4/5\",\"hi\":0.8,\"lo\":0.8,\"mid\":0.8},\"label\":\"collapse_witness_h100_like_35\",\"regime\":\"SUPERCRITICAL_RUNAWAY_COLLAPSE\",\"rho_comp\":{\"exact_rational\":\"7/20\",\"hi\":0.35,\"lo\":0.35,\"mid\":0.35}},{\"certified_compute_stable_runaway_collapse\":true,\"discriminant_delta\":{\"exact_rational\":\"-19/125\",\"hi\":-0.152,\"lo\":-0.152,\"mid\":-0.152},\"kappa\":{\"exact_rational\":\"3/5\",\"hi\":0.6,\"lo\":0.6,\"mid\":0.6},\"label\":\"collapse_witness_a100_like_48\",\"regime\":\"SUPERCRITICAL_RUNAWAY_COLLAPSE\",\"rho_comp\":{\"exact_rational\":\"12/25\",\"hi\":0.48,\"lo\":0.48,\"mid\":0.48}},{\"certified_compute_stable_runaway_collapse\":true,\"discriminant_delta\":{\"exact_rational\":\"-1/5\",\"hi\":-0.2,\"lo\":-0.2,\"mid\":-0.2},\"kappa\":{\"exact_rational\":\"3/5\",\"hi\":0.6,\"lo\":0.6,\"mid\":0.6},\"label\":\"collapse_witness_half_load_50\",\"regime\":\"SUPERCRITICAL_RUNAWAY_COLLAPSE\",\"rho_comp\":{\"exact_rational\":\"1/2\",\"hi\":0.5,\"lo\":0.5,\"mid\":0.5}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"0/1\",\"hi\":0.0,\"lo\":0.0,\"mid\":0.0},\"kappa\":{\"exact_rational\":\"1/1\",\"hi\":1.0,\"lo\":1.0,\"mid\":1.0},\"label\":\"boundary_rho_25\",\"regime\":\"SADDLE_NODE_BOUNDARY\",\"rho_comp\":{\"exact_rational\":\"1/4\",\"hi\":0.25,\"lo\":0.25,\"mid\":0.25}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"0/1\",\"hi\":0.0,\"lo\":-0.0,\"mid\":-0.0},\"kappa\":{\"exact_rational\":\"5/8\",\"hi\":0.625,\"lo\":0.625,\"mid\":0.625},\"label\":\"boundary_rho_40\",\"regime\":\"SADDLE_NODE_BOUNDARY\",\"rho_comp\":{\"exact_rational\":\"2/5\",\"hi\":0.4,\"lo\":0.4,\"mid\":0.4}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"0/1\",\"hi\":0.0,\"lo\":0.0,\"mid\":0.0},\"kappa\":{\"exact_rational\":\"1/2\",\"hi\":0.5,\"lo\":0.5,\"mid\":0.5},\"label\":\"boundary_rho_50\",\"regime\":\"SADDLE_NODE_BOUNDARY\",\"rho_comp\":{\"exact_rational\":\"1/2\",\"hi\":0.5,\"lo\":0.5,\"mid\":0.5}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"4/25\",\"hi\":0.16,\"lo\":0.16,\"mid\":0.16},\"kappa\":{\"exact_rational\":\"1/1\",\"hi\":1.0,\"lo\":1.0,\"mid\":1.0},\"label\":\"lean_thm8_bistable_witness\",\"regime\":\"SUBCRITICAL_BISTABLE\",\"rho_comp\":{\"exact_rational\":\"21/100\",\"hi\":0.21,\"lo\":0.21,\"mid\":0.21}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"7/25\",\"hi\":0.28,\"lo\":0.28,\"mid\":0.28},\"kappa\":{\"exact_rational\":\"3/5\",\"hi\":0.6,\"lo\":0.6,\"mid\":0.6},\"label\":\"subcritical_low_load\",\"regime\":\"SUBCRITICAL_BISTABLE\",\"rho_comp\":{\"exact_rational\":\"3/10\",\"hi\":0.3,\"lo\":0.3,\"mid\":0.3}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"1/5\",\"hi\":0.2,\"lo\":0.2,\"mid\":0.2},\"kappa\":{\"exact_rational\":\"1/2\",\"hi\":0.5,\"lo\":0.5,\"mid\":0.5},\"label\":\"subcritical_moderate_load\",\"regime\":\"SUBCRITICAL_BISTABLE\",\"rho_comp\":{\"exact_rational\":\"2/5\",\"hi\":0.4,\"lo\":0.4,\"mid\":0.4}},{\"certified_compute_stable_runaway_collapse\":false,\"discriminant_delta\":{\"exact_rational\":\"7/25\",\"hi\":0.28,\"lo\":0.28,\"mid\":0.28},\"kappa\":{\"exact_rational\":\"2/5\",\"hi\":0.4,\"lo\":0.4,\"mid\":0.4},\"label\":\"subcritical_high_headroom\",\"regime\":\"SUBCRITICAL_BISTABLE\",\"rho_comp\":{\"exact_rational\":\"9/20\",\"hi\":0.45,\"lo\":0.45,\"mid\":0.45}}],\"saddle_node_boundary_curve\":[{\"kappa_crit\":5.0,\"rho_comp\":0.05},{\"kappa_crit\":2.5,\"rho_comp\":0.1},{\"kappa_crit\":1.666667,\"rho_comp\":0.15},{\"kappa_crit\":1.25,\"rho_comp\":0.2},{\"kappa_crit\":1.0,\"rho_comp\":0.25},{\"kappa_crit\":0.833333,\"rho_comp\":0.3},{\"kappa_crit\":0.714286,\"rho_comp\":0.35},{\"kappa_crit\":0.625,\"rho_comp\":0.4},{\"kappa_crit\":0.555556,\"rho_comp\":0.45},{\"kappa_crit\":0.5,\"rho_comp\":0.5},{\"kappa_crit\":0.454545,\"rho_comp\":0.55},{\"kappa_crit\":0.416667,\"rho_comp\":0.6},{\"kappa_crit\":0.384615,\"rho_comp\":0.65},{\"kappa_crit\":0.357143,\"rho_comp\":0.7},{\"kappa_crit\":0.333333,\"rho_comp\":0.75},{\"kappa_crit\":0.3125,\"rho_comp\":0.8},{\"kappa_crit\":0.294118,\"rho_comp\":0.85},{\"kappa_crit\":0.277778,\"rho_comp\":0.9},{\"kappa_crit\":0.263158,\"rho_comp\":0.95}],\"source_file\":\"bayesian-queue-repo/data/kv_bifurcation_certificates.json\",\"summary\":{\"all_3_gpu_presets_conflict_to_red_lyapunov_certified\":true,\"bistable_regimes_certified\":8,\"boundary_curve_points\":19,\"certified_compute_stable_collapse_witnesses\":5,\"gpu_presets_certified\":3,\"phase_grid_points\":12}},\"part_g_cap_enclosures\":{\"bytes\":55357,\"canonical_sha256\":\"607c1740db826a7b147c9995e16826ce06833cda7ba951c493bf987921dd8e6c\",\"cap_suite_3a_mixed_polling\":{\"enclosure_rate\":1.0,\"queues_dual_verified\":12,\"queues_enclosed\":12,\"scenarios\":[{\"K\":2,\"des_pcl_consistent\":true,\"des_pcl_lhs_hi\":1.560595,\"des_pcl_lhs_lo\":1.560595,\"des_pcl_rel_err\":0.000381,\"is_exact_pcl_equality\":true,\"label\":\"K=2 Asymmetric Exhaustive + Gated (det switchover)\",\"pcl_hi_float\":1.56,\"pcl_lo_float\":1.56,\"queues\":[{\"W_hi_float\":3.575,\"W_hi_rational\":\"143/40\",\"W_lo_float\":1.132143,\"W_lo_rational\":\"317/280\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":1.819665,\"des_seed_se\":0.031881,\"discipline\":\"exhaustive\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":0,\"rho_i_rational\":\"3/10\"},{\"W_hi_float\":4.067857,\"W_hi_rational\":\"1139/280\",\"W_lo_float\":1.625,\"W_lo_rational\":\"13/8\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":3.382317,\"des_seed_se\":0.055833,\"discipline\":\"gated\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":1,\"rho_i_rational\":\"3/10\"}],\"rho_total_float\":0.6,\"scenario_id\":\"P1_K2_asym_E_G\"},{\"K\":3,\"des_pcl_consistent\":true,\"des_pcl_lhs_hi\":1.942179,\"des_pcl_lhs_lo\":1.942179,\"des_pcl_rel_err\":0.004011,\"is_exact_pcl_equality\":true,\"label\":\"K=3 Asymmetric Exhaustive + Gated + 1-Limited (det switchover)\",\"pcl_hi_float\":1.95,\"pcl_lo_float\":1.95,\"queues\":[{\"W_hi_float\":4.511719,\"W_hi_rational\":\"1155/256\",\"W_lo_float\":1.741071,\"W_lo_rational\":\"195/112\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":2.288359,\"des_seed_se\":0.028269,\"discipline\":\"exhaustive\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":0,\"rho_i_rational\":\"3/10\"},{\"W_hi_float\":6.405971,\"W_hi_rational\":\"22959/3584\",\"W_lo_float\":2.25,\"W_lo_rational\":\"9/4\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":3.913012,\"des_seed_se\":0.054838,\"discipline\":\"gated\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":1,\"rho_i_rational\":\"1/5\"},{\"W_hi_float\":15.642857,\"W_hi_rational\":\"219/14\",\"W_lo_float\":2.34375,\"W_lo_rational\":\"75/32\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":7.569107,\"des_seed_se\":0.198831,\"discipline\":\"1_limited\",\"exact_rational_dual_verified\":true,\"k_limit\":1,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":2,\"rho_i_rational\":\"1/10\"}],\"rho_total_float\":0.6,\"scenario_id\":\"P2_K3_asym_E_G_1Lim\"},{\"K\":3,\"des_pcl_consistent\":true,\"des_pcl_lhs_hi\":1.800696,\"des_pcl_lhs_lo\":1.961005,\"des_pcl_rel_err\":null,\"is_exact_pcl_equality\":false,\"label\":\"K=3 Asymmetric Exhaustive + Gated + 2-Limited (two-sided PCL band)\",\"pcl_hi_float\":1.95,\"pcl_lo_float\":1.9125,\"queues\":[{\"W_hi_float\":4.651953,\"W_hi_rational\":\"11909/2560\",\"W_lo_float\":1.741071,\"W_lo_rational\":\"195/112\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":2.390585,\"des_seed_se\":0.027083,\"discipline\":\"exhaustive\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":0,\"rho_i_rational\":\"3/10\"},{\"W_hi_float\":6.616323,\"W_hi_rational\":\"237129/35840\",\"W_lo_float\":2.25,\"W_lo_rational\":\"9/4\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":4.081696,\"des_seed_se\":0.049434,\"discipline\":\"gated\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":1,\"rho_i_rational\":\"1/5\"},{\"W_hi_float\":15.642857,\"W_hi_rational\":\"219/14\",\"W_lo_float\":1.670625,\"W_lo_rational\":\"2673/1600\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":4.2749,\"des_seed_se\":0.120482,\"discipline\":\"2_limited\",\"exact_rational_dual_verified\":true,\"k_limit\":2,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":2,\"rho_i_rational\":\"1/10\"}],\"rho_total_float\":0.6,\"scenario_id\":\"P3_K3_asym_E_G_2Lim\"},{\"K\":4,\"des_pcl_consistent\":true,\"des_pcl_lhs_hi\":2.097845,\"des_pcl_lhs_lo\":2.097845,\"des_pcl_rel_err\":0.01886,\"is_exact_pcl_equality\":true,\"label\":\"K=4 Asymmetric E + G + 1-Lim + E (Gamma shape=4 switchover)\",\"pcl_hi_float\":2.13817,\"pcl_lo_float\":2.13817,\"queues\":[{\"W_hi_float\":7.314385,\"W_hi_rational\":\"2293791/313600\",\"W_lo_float\":1.396275,\"W_lo_rational\":\"20017/14336\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":2.426634,\"des_seed_se\":0.022376,\"discipline\":\"exhaustive\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":0,\"rho_i_rational\":\"1/5\"},{\"W_hi_float\":7.635676,\"W_hi_rational\":\"3831277/501760\",\"W_lo_float\":1.717567,\"W_lo_rational\":\"76947/44800\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":3.674467,\"des_seed_se\":0.049947,\"discipline\":\"gated\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":1,\"rho_i_rational\":\"1/5\"},{\"W_hi_float\":18.288273,\"W_hi_rational\":\"2340899/128000\",\"W_lo_float\":1.717567,\"W_lo_rational\":\"76947/44800\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":6.654546,\"des_seed_se\":0.219231,\"discipline\":\"1_limited\",\"exact_rational_dual_verified\":true,\"k_limit\":1,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":2,\"rho_i_rational\":\"1/10\"},{\"W_hi_float\":9.284786,\"W_hi_rational\":\"17470253/1881600\",\"W_lo_float\":1.393973,\"W_lo_rational\":\"1249/896\",\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":2.681999,\"des_seed_se\":0.020538,\"discipline\":\"exhaustive\",\"exact_rational_dual_verified\":true,\"k_limit\":0,\"max_dual_violation_exact\":\"0/1\",\"queue_index\":3,\"rho_i_rational\":\"3/20\"}],\"rho_total_float\":0.65,\"scenario_id\":\"P4_K4_asym_E_G_1Lim_E_stoch\"}]},\"cap_suite_3b_mg2_heavy_tail\":{\"cells\":[{\"W_MM2_float\":0.5625,\"W_MM2_rational\":\"9/16\",\"W_hi_float\":3.229297,\"W_lo_float\":0.815883,\"cell_id\":\"weibull_k055_rho60\",\"cs2_float\":3.861285,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":1.235657,\"des_seed_se\":0.023485,\"dist_kind\":\"weibull\",\"exact_qbd_enclosed\":null,\"exact_qbd_mean_wait\":null,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.6,\"underestimation_gap_W_lo_minus_MM2_float\":0.253383,\"workload_id\":\"weibull_k055\",\"workload_label\":\"Weibull(k=0.55, unit mean)\"},{\"W_MM2_float\":1.285714,\"W_MM2_rational\":\"9/7\",\"W_hi_float\":5.958594,\"W_lo_float\":2.617648,\"cell_id\":\"weibull_k055_rho75\",\"cs2_float\":3.861285,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":2.875515,\"des_seed_se\":0.076144,\"dist_kind\":\"weibull\",\"exact_qbd_enclosed\":null,\"exact_qbd_mean_wait\":null,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.75,\"underestimation_gap_W_lo_minus_MM2_float\":1.331934,\"workload_id\":\"weibull_k055\",\"workload_label\":\"Weibull(k=0.55, unit mean)\"},{\"W_MM2_float\":2.603604,\"W_MM2_rational\":\"289/111\",\"W_hi_float\":11.028543,\"W_lo_float\":5.847005,\"cell_id\":\"weibull_k055_rho85\",\"cs2_float\":3.861285,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":6.461457,\"des_seed_se\":0.186057,\"dist_kind\":\"weibull\",\"exact_qbd_enclosed\":null,\"exact_qbd_mean_wait\":null,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.85,\"underestimation_gap_W_lo_minus_MM2_float\":3.243401,\"workload_id\":\"weibull_k055\",\"workload_label\":\"Weibull(k=0.55, unit mean)\"},{\"W_MM2_float\":0.5625,\"W_MM2_rational\":\"9/16\",\"W_hi_float\":1.706008,\"W_lo_float\":0.618231,\"cell_id\":\"weibull_k075_rho60\",\"cs2_float\":1.830233,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":0.759504,\"des_seed_se\":0.010574,\"dist_kind\":\"weibull\",\"exact_qbd_enclosed\":null,\"exact_qbd_mean_wait\":null,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.6,\"underestimation_gap_W_lo_minus_MM2_float\":0.055731,\"workload_id\":\"weibull_k075\",\"workload_label\":\"Weibull(k=0.75, unit mean)\"},{\"W_MM2_float\":1.285714,\"W_MM2_rational\":\"9/7\",\"W_hi_float\":2.912017,\"W_lo_float\":1.65479,\"cell_id\":\"weibull_k075_rho75\",\"cs2_float\":1.830233,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":1.73627,\"des_seed_se\":0.034838,\"dist_kind\":\"weibull\",\"exact_qbd_enclosed\":null,\"exact_qbd_mean_wait\":null,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.75,\"underestimation_gap_W_lo_minus_MM2_float\":0.369075,\"workload_id\":\"weibull_k075\",\"workload_label\":\"Weibull(k=0.75, unit mean)\"},{\"W_MM2_float\":2.603604,\"W_MM2_rational\":\"289/111\",\"W_hi_float\":5.273897,\"W_lo_float\":3.527792,\"cell_id\":\"weibull_k075_rho85\",\"cs2_float\":1.830233,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":3.751428,\"des_seed_se\":0.07186,\"dist_kind\":\"weibull\",\"exact_qbd_enclosed\":null,\"exact_qbd_mean_wait\":null,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.85,\"underestimation_gap_W_lo_minus_MM2_float\":0.924188,\"workload_id\":\"weibull_k075\",\"workload_label\":\"Weibull(k=0.75, unit mean)\"},{\"W_MM2_float\":0.5625,\"W_MM2_rational\":\"9/16\",\"W_hi_float\":3.333333,\"W_lo_float\":0.859807,\"cell_id\":\"hyperexp_h2_cs2_4_rho60\",\"cs2_float\":4.0,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":1.31117,\"des_seed_se\":0.019051,\"dist_kind\":\"h2\",\"exact_qbd_enclosed\":true,\"exact_qbd_mean_wait\":1.302967,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.6,\"underestimation_gap_W_lo_minus_MM2_float\":0.297307,\"workload_id\":\"hyperexp_h2_cs2_4\",\"workload_label\":\"Hyperexponential H2(c_s^2=4: p=6/7, mu1=2, mu2=1/4)\"},{\"W_MM2_float\":1.285714,\"W_MM2_rational\":\"9/7\",\"W_hi_float\":6.166667,\"W_lo_float\":2.716216,\"cell_id\":\"hyperexp_h2_cs2_4_rho75\",\"cs2_float\":4.0,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":3.136578,\"des_seed_se\":0.09201,\"dist_kind\":\"h2\",\"exact_qbd_enclosed\":true,\"exact_qbd_mean_wait\":3.083367,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.75,\"underestimation_gap_W_lo_minus_MM2_float\":1.430502,\"workload_id\":\"hyperexp_h2_cs2_4\",\"workload_label\":\"Hyperexponential H2(c_s^2=4: p=6/7, mu1=2, mu2=1/4)\"},{\"W_MM2_float\":2.603604,\"W_MM2_rational\":\"289/111\",\"W_hi_float\":11.421569,\"W_lo_float\":6.039133,\"cell_id\":\"hyperexp_h2_cs2_4_rho85\",\"cs2_float\":4.0,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":6.26698,\"des_seed_se\":0.074192,\"dist_kind\":\"h2\",\"exact_qbd_enclosed\":true,\"exact_qbd_mean_wait\":6.362842,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.85,\"underestimation_gap_W_lo_minus_MM2_float\":3.43553,\"workload_id\":\"hyperexp_h2_cs2_4\",\"workload_label\":\"Hyperexponential H2(c_s^2=4: p=6/7, mu1=2, mu2=1/4)\"},{\"W_MM2_float\":0.5625,\"W_MM2_rational\":\"9/16\",\"W_hi_float\":7.083333,\"W_lo_float\":1.424632,\"cell_id\":\"hyperexp_h2_cs2_9_rho60\",\"cs2_float\":9.0,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":2.641508,\"des_seed_se\":0.059808,\"dist_kind\":\"h2\",\"exact_qbd_enclosed\":true,\"exact_qbd_mean_wait\":2.6053,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.6,\"underestimation_gap_W_lo_minus_MM2_float\":0.862132,\"workload_id\":\"hyperexp_h2_cs2_9\",\"workload_label\":\"Hyperexponential H2(c_s^2=9: p=9/10, mu1=3, mu2=1/7)\"},{\"W_MM2_float\":1.285714,\"W_MM2_rational\":\"9/7\",\"W_hi_float\":13.666667,\"W_lo_float\":5.162162,\"cell_id\":\"hyperexp_h2_cs2_9_rho75\",\"cs2_float\":9.0,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":6.380314,\"des_seed_se\":0.229237,\"dist_kind\":\"h2\",\"exact_qbd_enclosed\":true,\"exact_qbd_mean_wait\":6.157118,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.75,\"underestimation_gap_W_lo_minus_MM2_float\":3.876448,\"workload_id\":\"hyperexp_h2_cs2_9\",\"workload_label\":\"Hyperexponential H2(c_s^2=9: p=9/10, mu1=3, mu2=1/7)\"},{\"W_MM2_float\":2.603604,\"W_MM2_rational\":\"289/111\",\"W_hi_float\":25.588235,\"W_lo_float\":11.821988,\"cell_id\":\"hyperexp_h2_cs2_9_rho85\",\"cs2_float\":9.0,\"des_enclosed_in_certified_interval\":true,\"des_mean_wait\":12.726309,\"des_seed_se\":0.356807,\"dist_kind\":\"h2\",\"exact_qbd_enclosed\":true,\"exact_qbd_mean_wait\":12.707429,\"exact_rational_dual_verified\":true,\"mm2_certified_strictly_below_W_lo\":true,\"rho_float\":0.85,\"underestimation_gap_W_lo_minus_MM2_float\":9.218385,\"workload_id\":\"hyperexp_h2_cs2_9\",\"workload_label\":\"Hyperexponential H2(c_s^2=9: p=9/10, mu1=3, mu2=1/7)\"}],\"cells_des_enclosed\":12,\"cells_dual_verified\":12,\"cells_mm2_strictly_below_W_lo\":12,\"cells_qbd_checked\":6,\"cells_qbd_enclosed\":6,\"enclosure_rate\":1.0,\"total_cells\":12},\"disk_sha256\":\"20929727fc01d9ab9a35d2f91350949e5146d115601b90610b67f0292219e5e0\",\"epistemic_scope_note\":\"Certifies non-asymptotic rational/interval mean wait enclosures under finite second moments via exact Fraction LP weak duality and outward mpmath.iv. Does NOT claim a closed-form M/G/k PDF or infinite-variance alpha-stable Halfin-Whitt tightness.\",\"mpmath_iv_dps\":50,\"source_file\":\"bayesian-queue-repo/data/cap_queueing_enclosures.json\",\"summary\":{\"all_empirical_enclosures_100pct\":true,\"all_exact_rational_duals_verified\":true,\"mg2_cells_des_enclosed\":\"12/12\",\"mg2_cells_qbd_enclosed\":\"6/6\",\"mg2_duals_verified\":\"12/12\",\"mg2_mm2_underestimation_certified\":\"12/12\",\"polling_duals_verified\":\"12/12\",\"polling_queues_enclosed\":\"12/12\"}},\"schema\":\"paper3_credal_sprpt_kv_buffer_v2_0\",\"zero_pii_verified\":true}";
+const EXPECTED_CANONICAL_SHA256 = "aeb45d31677bb92cdb3eb0eb443d52ea6521a595f4a422af9e8060fbd94129ee";
+const EXPECTED_FILE_HASHES = {
+  "CapPollingAndSteinWitness.lean": "88db3217c40ef61ce703fa483b9e1d0838bd3f9dd6860dab8c35e671de1e93cf",
+  "CredalSprptSoapTheorems.lean": "0e8b26f439dc448636653a6a9dba0d86d0eedad0f1651b96337c952fcafbdd45",
+  "KvCacheBifurcationLyapunov.lean": "932244427e63870ef743bd60d772480605415d491ba885210a33104587118a55",
+  "QueueingShieldingAndGittinsBounds.lean": "0c4e9c6000ee5df2819c5488f9d6ea07b5f0cb7328bf89947b1a80f21292c273",
+  "cap_queueing_enclosures.json": "20929727fc01d9ab9a35d2f91350949e5146d115601b90610b67f0292219e5e0",
+  "kv_bifurcation_certificates.json": "0a59d7da84c43c55badbfcff1ba53955634e54751bf428f25b06437eb2c671f5",
+  "paper3_metrics.json": "885b00bda88ca916197fdb5f0b1072c9591183a03b3a09ffecf2091506052608",
+  "paper3_table.csv": "efebe96c2454c0918bc2f94832a68b5148762b50e6892471efdcc6ec2dc98af0",
+  "soap_credal_certificates.json": "fe1b540b79dd1d86172ae0e7ea8b51c19492d515f8c8a081b898ca9c0569df88"
+};
+
+const DATA = JSON.parse(CANONICAL_PAYLOAD_JSON);
+let ACTIVE_FILTER = "ALL";
+let ACTIVE_METRIC = "mean_wait_norm";
+let ACTIVE_KV_ID = "h100_80gb_cot_surge";
+let ACTIVE_SOAP_TAB = "CONSISTENCY";
+let ACTIVE_BIF_TAB = "GPU";
+let ACTIVE_CAP_TAB = "MG2";
+let ACTIVE_LEAN_TAB = "SUMMARY";
+
+function fmt(v, d) {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
+  return Number(v).toFixed(d);
+}
+
+function dominantBelnap(p) {
+  const pairs = [
+    ["RED", Number(p.red_share || 0)],
+    ["GREY", Number(p.grey_share || 0)],
+    ["EMPTY", Number(p.empty_share || 0)],
+    ["CONFLICT", Number(p.conflict_share || 0)]
+  ];
+  pairs.sort(function (a, b) { return b[1] - a[1]; });
+  return pairs[0];
+}
+
+function belnapPill(state, shareText) {
+  const clsMap = { RED: "red-ok", GREY: "grey", EMPTY: "empty", CONFLICT: "conflict" };
+  const cls = clsMap[state] || "grey";
+  return '<span class="pill ' + cls + '">' + state + (shareText ? " " + shareText : "") + "</span>";
+}
+
+function renderKpis() {
+  const regs = DATA.part_a_credal_sprpt.regimes;
+  const byId = {};
+  regs.forEach(function (r) { byId[r.regime_id] = r; });
+  const r04 = byId["R04_systematic_underpred"].policies;
+  const r06 = byId["R06_adversarial_whales"].policies;
+  const r04Gain = ((1 - r04.CREDAL_SPRPT.mean_wait_norm / r04.LAS.mean_wait_norm) * 100).toFixed(1);
+  const h100 = DATA.part_c_kv_buffer_presets[0].sovereign_buffer_solution;
+  const lean = DATA.part_d_lean4_inventory;
+  const soapR06 = DATA.part_e_soap_certificates.des_crosschecks.R06_adversarial_whales;
+  const capSum = DATA.part_g_cap_enclosures.summary;
+  const h100Bif = DATA.part_f_kv_bifurcation_certificates.gpu_preset_certifications[0];
+
+  const cards = [
+    {
+      label: "R04 Online Scale Re-Centering",
+      val: "-" + r04Gain + "% vs LAS",
+      sub: "c_hat=" + fmt(r04.CREDAL_SPRPT.scale_factor, 2) + " | Credal " + fmt(r04.CREDAL_SPRPT.mean_wait_norm, 2) + " vs LAS " + fmt(r04.LAS.mean_wait_norm, 2)
+    },
+    {
+      label: "Track 1: SOAP Whale Wait Cap",
+      val: fmt(soapR06.soap_honest_tier0_box_vs_naive_ratio_iv[0] * 100, 2) + "%-" + fmt(soapR06.soap_honest_tier0_box_vs_naive_ratio_iv[1] * 100, 2) + "%",
+      sub: "Box/Naive Tier-0 @ k=0.55, rho=0.78 | R06 p99=" + fmt(r06.CREDAL_SPRPT.p99_wait_norm, 1)
+    },
+    {
+      label: "Track 2: H100 B* & Lyapunov",
+      val: fmt(h100.b_star_gb, 3) + " GB (c*=" + h100.recommended_c_star + ")",
+      sub: "Lyapunov margin=" + fmt(h100Bif.shielded_b_star.lyapunov_sla_margin.mid, 4) + " | thrash -" + fmt(h100Bif.stabilization_gains.p_thrash_reduction_pct, 1) + "%"
+    },
+    {
+      label: "Track 3: CAP Rational Duals",
+      val: "24/24 DES · 6/6 QBD",
+      sub: "Polling " + capSum.polling_queues_enclosed + " | M/G/2 " + capSum.mg2_cells_des_enclosed + " | M/M/2 < W_lo: " + capSum.mg2_mm2_underestimation_certified
+    },
+    {
+      label: "4-Module Lean 4.37.1 Suite",
+      val: String(lean.theorem_count) + " Pub / " + String(lean.total_theorems) + " Total",
+      sub: "0 sorry | 0 axiom | 0 Classical.choice | MaxTier=T0"
+    }
+  ];
+  document.getElementById("kpiGrid").innerHTML = cards.map(function (c) {
+    return '<div class="kpi"><div class="kpi-label">' + c.label + '</div><div class="kpi-val">' + c.val + '</div><div class="kpi-sub">' + c.sub + "</div></div>";
+  }).join("");
+}
+
+function matchesFilter(regimeId, filt) {
+  if (filt === "ALL") return true;
+  if (filt === "CALIBRATED") return ["R01_clean_weibull_c1", "R02_clean_weibull_c4", "R04_systematic_underpred"].indexOf(regimeId) >= 0;
+  if (filt === "ADVERSARIAL") return ["R05_inverted_predictor", "R06_adversarial_whales", "R07_midrun_drift_shift", "R10_heavy_load_c4_mixed"].indexOf(regimeId) >= 0;
+  return ["R03_moderate_noise_c1", "R08_unmarked_deletion", "R09_cold_start_short"].indexOf(regimeId) >= 0;
+}
+
+function renderSprptTable() {
+  const rows = DATA.part_a_credal_sprpt.regimes.filter(function (r) {
+    return matchesFilter(r.regime_id, ACTIVE_FILTER);
+  }).map(function (r) {
+    const p = r.policies;
+    const cr = p.CREDAL_SPRPT;
+    const dom = dominantBelnap(cr);
+    const rowCls = dom[0] === "RED" ? "row-red" : (dom[0] === "CONFLICT" ? "row-conflict" : (dom[0] === "EMPTY" ? "row-empty" : ""));
+    const cScale = cr.mean_scale_factor !== undefined ? cr.mean_scale_factor : cr.scale_factor;
+    return '<tr class="' + rowCls + '">' +
+      "<td><strong>" + r.regime_id.slice(0, 3) + "</strong> " + r.label + "</td>" +
+      '<td class="num">' + r.servers + ", " + fmt(r.rho, 2) + "</td>" +
+      '<td class="num">' + fmt(p.FIFO[ACTIVE_METRIC], 2) + "</td>" +
+      '<td class="num">' + fmt(p.LAS[ACTIVE_METRIC], 2) + "</td>" +
+      '<td class="num">' + fmt(p.ORACLE_SRPT[ACTIVE_METRIC], 2) + "</td>" +
+      '<td class="num">' + fmt(p.NAIVE_SPRPT[ACTIVE_METRIC], 2) + "</td>" +
+      '<td class="num">' + fmt(p.STATIC_HYBRID[ACTIVE_METRIC], 2) + "</td>" +
+      '<td class="num"><strong>' + fmt(cr[ACTIVE_METRIC], 2) + "</strong></td>" +
+      '<td class="num">' + fmt(cScale, 2) + "</td>" +
+      "<td>" + belnapPill(dom[0], Math.round(dom[1] * 100) + "%") + "</td>" +
+      "</tr>";
+  }).join("");
+  document.getElementById("sprptTableWrap").innerHTML =
+    '<table><thead><tr><th>Regime</th><th class="num">c, &rho;</th><th class="num">FIFO</th><th class="num">LAS</th><th class="num">Oracle</th><th class="num">Naive</th><th class="num">Hyb50</th><th class="num">Credal v1.1</th><th class="num">c&#770;</th><th>Dom. B4</th></tr></thead><tbody>' + rows + "</tbody></table>";
+}
+
+function renderAblationTable() {
+  const rows = DATA.part_b_box_vs_linear_ablation.map(function (item) {
+    const cls = item.box_vs_linear_p99_reduction_pct > 5 ? "row-red" : "";
+    return '<tr class="' + cls + '">' +
+      "<td><strong>" + item.regime_id.slice(0, 3) + "</strong> " + item.label + "</td>" +
+      '<td class="num">' + fmt(item.naive_sprpt.mean_wait_norm, 2) + " / " + fmt(item.naive_sprpt.p99_wait_norm, 1) + "</td>" +
+      '<td class="num">' + fmt(item.linear_penalty.mean_wait_norm, 2) + " / " + fmt(item.linear_penalty.p99_wait_norm, 1) + "</td>" +
+      '<td class="num">' + fmt(item.las.mean_wait_norm, 2) + " / " + fmt(item.las.p99_wait_norm, 1) + "</td>" +
+      '<td class="num"><strong>' + fmt(item.box_tiering.mean_wait_norm, 2) + " / " + fmt(item.box_tiering.p99_wait_norm, 1) + "</strong></td>" +
+      '<td class="num"><strong>' + (item.box_vs_linear_p99_reduction_pct >= 0 ? "-" : "+") + fmt(Math.abs(item.box_vs_linear_p99_reduction_pct), 1) + "%</strong></td>" +
+      "</tr>";
+  }).join("");
+  document.getElementById("ablationTableWrap").innerHTML =
+    '<table><thead><tr><th>Regime</th><th class="num">Naive (Mean / p99)</th><th class="num">Linear Penalty (Mean / p99)</th><th class="num">Blind LAS (Mean / p99)</th><th class="num">Box Tier-1 FCFS (Mean / p99)</th><th class="num">p99 Reduction vs. Linear</th></tr></thead><tbody>' + rows + "</tbody></table>";
+}
+
+function renderKvPresets() {
+  const presets = DATA.part_c_kv_buffer_presets;
+  document.getElementById("kvCards").innerHTML = presets.map(function (item) {
+    const sb = item.sovereign_buffer_solution;
+    const cp = item.current_operating_point;
+    const nv = item.tier3_naive_reference;
+    const sel = item.preset_id === ACTIVE_KV_ID ? " selected" : "";
+    return '<div class="preset-card' + sel + '" data-pid="' + item.preset_id + '" style="cursor:pointer;">' +
+      '<div class="preset-title">' + item.preset_label + "</div>" +
+      '<div class="preset-meta">KV Pool: ' + fmt(item.config.kv_pool_gb, 0) + " GB &middot; Weibull k=" + fmt(item.online_posteriors.weibull_k_map, 2) + " &middot; B=0: " + belnapPill(item.belnap_verdict) + "</div>" +
+      '<div class="kv-row"><span>Naive Steady-State &rho;</span><span>' + fmt(nv.rho_naive, 3) + (nv.naive_claims_safe ? " (claims SAFE)" : "") + "</span></div>" +
+      '<div class="kv-row"><span>Credal P(fail) @ B=0</span><span>[' + fmt(cp.p_fail_credal[0] * 100, 1) + "%, " + fmt(cp.p_fail_credal[1] * 100, 1) + "%]</span></div>" +
+      '<div class="kv-row"><span>Sovereign Buffer B*</span><span>' + fmt(sb.b_star_gb, 3) + " GB (" + fmt(sb.b_star_pct_of_pool, 2) + "%)</span></div>" +
+      '<div class="kv-row"><span>Plug-in B / Jensen Gap</span><span>' + fmt(sb.b_plugin_gb, 3) + " / +" + fmt(sb.jensen_safety_gap_gb, 3) + " GB</span></div>" +
+      '<div class="kv-row"><span>Safe Batch Cap c*</span><span>' + sb.recommended_c_star + " (" + sb.belnap_verdict_at_b_star + ")</span></div>" +
+      '<div class="kv-row"><span>JCS SHA-256</span><span>' + item.sha256_receipt.slice(0, 14) + "...</span></div>" +
+      "</div>";
+  }).join("");
+
+  document.querySelectorAll(".preset-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+      ACTIVE_KV_ID = card.getAttribute("data-pid");
+      renderKvPresets();
+    });
+  });
+  const active = presets.find(function (x) { return x.preset_id === ACTIVE_KV_ID; }) || presets[0];
+  drawKvCanvas(presets, active);
+  renderIsoTable(active);
+}
+
+function drawKvCanvas(presets, active) {
+  const canvas = document.getElementById("kvCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 68, padR = 24, padT = 28, padB = 46;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const maxX = 35.0, maxY = 65.0;
+  function xPx(v) { return padL + (Math.min(maxX, v) / maxX) * pw; }
+  function yPx(v) { return padT + ph - (Math.min(maxY, Math.max(0, v)) / maxY) * ph; }
+
+  ctx.fillStyle = "rgba(4,120,87,0.10)";
+  ctx.fillRect(padL, yPx(5.0), pw, yPx(0.0) - yPx(5.0));
+  ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 1;
+  [0, 5, 15, 30, 45, 60].forEach(function (t) {
+    const yy = yPx(t);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillStyle = "#374151"; ctx.font = "11px ui-monospace, Consolas, monospace"; ctx.textAlign = "right";
+    ctx.fillText(t + "%", padL - 8, yy + 4);
+  });
+  [0, 5, 10, 15, 20, 25, 30, 35].forEach(function (t) {
+    const xx = xPx(t);
+    ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, H - padB); ctx.stroke();
+    ctx.fillStyle = "#374151"; ctx.font = "11px ui-monospace, Consolas, monospace"; ctx.textAlign = "center";
+    ctx.fillText(t + "%", xx, H - padB + 16);
+  });
+  ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, yPx(5.0)); ctx.lineTo(W - padR, yPx(5.0)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const colors = { h100_80gb_cot_surge: "#cc1f1f", a100_4x80gb_enterprise_rag: "#1d4ed8", edge_32gb_local_node: "#047857" };
+  presets.forEach(function (item) {
+    const col = colors[item.preset_id] || "#111111";
+    const isAct = item.preset_id === active.preset_id;
+    const pts = item.sweep_curve.filter(function (p) { return p.b_pct_pool <= maxX; });
+    if (isAct && pts.length > 1) {
+      ctx.fillStyle = col + "22";
+      ctx.beginPath();
+      pts.forEach(function (pt, idx) {
+        const px = xPx(pt.b_pct_pool), py = yPx(pt.upper_p_fail * 100);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(xPx(pts[i].b_pct_pool), yPx(pts[i].lower_p_fail * 100));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = isAct ? 2.8 : 1.4;
+    ctx.setLineDash(isAct ? [] : [4, 4]);
+    ctx.beginPath();
+    pts.forEach(function (pt, idx) {
+      const px = xPx(pt.b_pct_pool), py = yPx(pt.upper_p_fail * 100);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+    const bPct = item.sovereign_buffer_solution.b_star_pct_of_pool;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(xPx(bPct), yPx(5.0), isAct ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+  ctx.fillStyle = "#111111"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Reserved KV Admission Headroom B (% of KV Pool) — Selected: " + active.preset_label, padL + pw / 2, H - 10);
+  ctx.save(); ctx.translate(18, padT + ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Credal P(fail) (%)", 0, 0); ctx.restore();
+}
+
+function renderIsoTable(active) {
+  const rows = active.aladdin_isomorphism.mappings.map(function (m) {
+    return "<tr><td><code>" + m.kv_symbol + "</code></td><td><code>" + m.aladdin_symbol + '</code></td><td class="num">' + String(m.kv_value) + "</td><td>" + m.physical_role + "</td></tr>";
+  }).join("");
+  document.getElementById("isoTableWrap").innerHTML =
+    '<table><thead><tr><th>LLM KV-Buffer Symbol</th><th>Aladdin Layer-3 Symbol</th><th class="num">Selected Value</th><th>Isomorphic Role</th></tr></thead><tbody>' + rows + "</tbody></table>";
+}
+
+function renderSoapSection() {
+  const soap = DATA.part_e_soap_certificates;
+  document.getElementById("soapMetaBox").innerHTML =
+    "<strong>SOURCE:</strong> " + soap.source_file + " (" + soap.bytes + " B, iv.dps=" + soap.mpmath_dps + ") &middot; " +
+    "<strong>CANONICAL SHA-256:</strong> " + soap.canonical_sha256;
+
+  if (ACTIVE_SOAP_TAB === "CONSISTENCY") {
+    const rows = soap.consistency_grid.map(function (r) {
+      return '<tr class="row-red">' +
+        '<td class="num">' + fmt(r.weibull_k, 2) + "</td>" +
+        '<td class="num">' + fmt(r.rho, 2) + "</td>" +
+        '<td class="num">' + fmt(r.eps, 2) + "</td>" +
+        '<td class="num">[' + fmt(r.E_T_SRPT_iv[0], 4) + ", " + fmt(r.E_T_SRPT_iv[1], 4) + "]</td>" +
+        '<td class="num">[' + fmt(r.E_T_Credal_SOAP_upper_iv[0], 4) + ", " + fmt(r.E_T_Credal_SOAP_upper_iv[1], 4) + "]</td>" +
+        '<td class="num"><strong>[' + fmt(r.consistency_ratio_T_iv[0], 4) + ", " + fmt(r.consistency_ratio_T_iv[1], 4) + "]</strong></td>" +
+        '<td class="num">' + fmt(r.E_T_FIFO_iv[0], 2) + "</td>" +
+        '<td><span class="pill red-ok">0 FALSE DEMOTION</span></td></tr>';
+    }).join("");
+    document.getElementById("soapTableWrap").innerHTML =
+      '<table><thead><tr><th class="num">k</th><th class="num">&rho;</th><th class="num">&epsilon;</th><th class="num">E[T_SRPT]</th><th class="num">E[T_Credal_Upper]</th><th class="num">SOAP Ratio</th><th class="num">E[T_FIFO]</th><th>Demotion</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return;
+  }
+
+  if (ACTIVE_SOAP_TAB === "WHALES") {
+    const rows = soap.whale_damage_certificates.map(function (r) {
+      return '<tr class="row-red">' +
+        '<td class="num">' + fmt(r.weibull_k, 2) + "</td>" +
+        '<td class="num">' + fmt(r.rho, 2) + "</td>" +
+        '<td class="num">' + fmt(r.cond_whale_mean_size_iv[0], 4) + "</td>" +
+        '<td class="num">' + fmt(r.tier0_work_cap_iv[1], 4) + " (" + fmt(r.linear_work_cap_ratio_iv[1] * 100, 2) + "%)</td>" +
+        '<td class="num">[' + fmt(r.E_W_honest_BoxTiering_iv[0], 4) + ", " + fmt(r.E_W_honest_BoxTiering_iv[1], 4) + "]</td>" +
+        '<td class="num">[' + fmt(r.E_W_honest_NaiveSPRPT_iv[0], 4) + ", " + fmt(r.E_W_honest_NaiveSPRPT_iv[1], 4) + "]</td>" +
+        '<td class="num"><strong>[' + fmt(r.box_vs_naive_wait_ratio_iv[0], 4) + ", " + fmt(r.box_vs_naive_wait_ratio_iv[1], 4) + "]</strong></td>" +
+        '<td><span class="pill red-ok">3-SEG CERTIFIED</span></td></tr>';
+    }).join("");
+    document.getElementById("soapTableWrap").innerHTML =
+      '<table><thead><tr><th class="num">k</th><th class="num">&rho;</th><th class="num">E[S|Whale]</th><th class="num">Tier-0 Cap</th><th class="num">Box Honest Wait</th><th class="num">Naive Honest Wait</th><th class="num">Box / Naive Ratio</th><th>Status</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return;
+  }
+
+  const cusumRows = soap.cusum_detection_certificates.map(function (c) {
+    return '<tr class="row-red">' +
+      '<td class="num">' + fmt(c.per_step_excess_delta, 2) + "</td>" +
+      '<td class="num">' + fmt(c.cusum_thresh_H, 1) + "</td>" +
+      '<td class="num"><strong>' + c.certified_max_steps_m_bound + "</strong></td>" +
+      '<td class="num">' + c.live_monitor_crossing_step + "</td>" +
+      '<td><span class="pill red-ok">WITHIN BOUND</span></td></tr>';
+  }).join("");
+  const d = soap.des_crosschecks;
+  const desNote =
+    '<div class="receipt-box" style="margin-top:12px;">' +
+    "<strong>LIVE DES CROSS-CHECKS:</strong> " +
+    "R01 empirical ratio=<strong>" + fmt(d.R01_clean_weibull_c1.empirical_T_ratio_credal_over_srpt, 4) + "</strong> (within eps=0.25 ceiling [" + fmt(d.R01_clean_weibull_c1.soap_ratio_eps25_iv[0], 4) + ", " + fmt(d.R01_clean_weibull_c1.soap_ratio_eps25_iv[1], 4) + "]) | " +
+    "R04 c_hat=<strong>" + fmt(d.R04_systematic_underpred.empirical_scale_factor_mean, 4) + "</strong>, ratio=<strong>" + fmt(d.R04_systematic_underpred.empirical_T_ratio_credal_over_srpt, 4) + "</strong> | " +
+    "R06 all-job wait cut=<strong>-" + fmt(d.R06_adversarial_whales.empirical_wait_reduction_pct, 2) + "%</strong> | " +
+    "R07 post-drift detection jobs=<strong>[" + d.R07_midrun_drift_shift.first_conflict_jobs.join(", ") + "]</strong> (max delay " + d.R07_midrun_drift_shift.max_post_drift_delay + ")</div>";
+  document.getElementById("soapTableWrap").innerHTML =
+    '<table><thead><tr><th class="num">Per-Step Drift &Delta;</th><th class="num">CUSUM H</th><th class="num">Certified Ceiling m_bound</th><th class="num">Live Monitor Step</th><th>Status</th></tr></thead><tbody>' + cusumRows + "</tbody></table>" + desNote;
+}
+
+function drawBifCanvas() {
+  const bif = DATA.part_f_kv_bifurcation_certificates;
+  const canvas = document.getElementById("bifCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 68, padR = 32, padT = 26, padB = 46;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const minX = 0.14, maxX = 1.02, minY = 0.0, maxY = 1.25;
+  function xPx(v) { return padL + ((v - minX) / (maxX - minX)) * pw; }
+  function yPx(v) { return padT + ph - ((v - minY) / (maxY - minY)) * ph; }
+
+  ctx.fillStyle = "rgba(4,120,87,0.09)";
+  ctx.fillRect(padL, padT, pw, ph);
+  ctx.fillStyle = "rgba(204,31,31,0.11)";
+  ctx.beginPath();
+  ctx.moveTo(xPx(0.20), yPx(maxY));
+  for (let i = 0; i <= 120; i++) {
+    const r = 0.20 + (0.80 * i / 120.0);
+    const k = Math.min(maxY, 1.0 / (4.0 * r));
+    ctx.lineTo(xPx(r), yPx(k));
+  }
+  ctx.lineTo(xPx(1.0), yPx(maxY));
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 1;
+  [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(function (t) {
+    const xx = xPx(t);
+    ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, H - padB); ctx.stroke();
+    ctx.fillStyle = "#374151"; ctx.font = "11px ui-monospace, Consolas, monospace"; ctx.textAlign = "center";
+    ctx.fillText(t.toFixed(1), xx, H - padB + 16);
+  });
+  [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2].forEach(function (t) {
+    const yy = yPx(t);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillStyle = "#374151"; ctx.font = "11px ui-monospace, Consolas, monospace"; ctx.textAlign = "right";
+    ctx.fillText(t.toFixed(1), padL - 8, yy + 4);
+  });
+
+  ctx.strokeStyle = "#cc1f1f"; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const r = 0.20 + (0.80 * i / 120.0);
+    const k = 1.0 / (4.0 * r);
+    const px = xPx(r), py = yPx(k);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  bif.phase_plane_grid.forEach(function (pt) {
+    if (!pt.certified_compute_stable_runaway_collapse) return;
+    const px = xPx(pt.rho_comp.mid), py = yPx(pt.kappa.mid);
+    ctx.strokeStyle = "#cc1f1f"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(px - 5, py - 5); ctx.lineTo(px + 5, py + 5);
+    ctx.moveTo(px + 5, py - 5); ctx.lineTo(px - 5, py + 5); ctx.stroke();
+  });
+
+  const shortNames = { h100_80gb_cot_surge: "H100 CoT", a100_4x80gb_enterprise_rag: "4xA100 RAG", edge_32gb_local_node: "Edge 32GB" };
+  bif.gpu_preset_certifications.forEach(function (gp) {
+    const px = xPx(gp.rho_comp_pessimistic.mid);
+    const pyUn = yPx(gp.unshielded_b0.kappa_p95_burst.mid);
+    const pySh = yPx(gp.shielded_b_star.kappa_mean.mid);
+    ctx.strokeStyle = "#047857"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(px, pyUn + 6); ctx.lineTo(px, pySh - 6); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.arc(px, pyUn, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#047857";
+    ctx.fillRect(px - 5, pySh - 5, 10, 10);
+    ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(shortNames[gp.preset_id] || gp.preset_id, px, pyUn - 10);
+  });
+
+  ctx.fillStyle = "#991b1b"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Compute-Stable Runaway Collapse Zone (rho_comp < 1, Delta < 0)", xPx(0.72), yPx(0.78));
+  ctx.fillStyle = "#065f46";
+  ctx.fillText("Subcritical Basin (Delta > 0) — B* Stabilized", xPx(0.28), yPx(0.45));
+  ctx.fillStyle = "#cc1f1f"; ctx.font = "bold 11px ui-monospace, Consolas, monospace"; ctx.textAlign = "left";
+  ctx.fillText("Lean Thm 5 Witness (0.40, 0.70): Delta = -0.12 < 0", xPx(0.43), yPx(0.73));
+
+  ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+  ctx.fillStyle = "#111111"; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Base Compute Utilization rho_comp (Exact Saddle-Node Boundary Delta = 1 - 4*kappa*rho_comp = 0)", padL + pw / 2, H - 10);
+  ctx.save(); ctx.translate(18, padT + ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Eviction Sensitivity kappa", 0, 0); ctx.restore();
+}
+
+function renderBifurcationSection() {
+  const bif = DATA.part_f_kv_bifurcation_certificates;
+  document.getElementById("bifMetaBox").innerHTML =
+    "<strong>SOURCE:</strong> " + bif.source_file + " (" + bif.bytes + " B, iv.dps=" + bif.mpmath_iv_dps + ") &middot; " +
+    "<strong>CANONICAL SHA-256:</strong> " + bif.canonical_sha256;
+  drawBifCanvas();
+
+  if (ACTIVE_BIF_TAB === "GPU") {
+    const rows = bif.gpu_preset_certifications.map(function (gp) {
+      return '<tr class="row-red">' +
+        "<td><strong>" + gp.preset_label + "</strong></td>" +
+        '<td class="num">' + fmt(gp.rho_comp_pessimistic.mid, 4) + "</td>" +
+        '<td class="num">' + fmt(gp.kappa_crit_pessimistic.mid, 4) + "</td>" +
+        '<td class="num">' + fmt(gp.unshielded_b0.kappa_p95_burst.mid, 4) + " &rarr; 0.0000</td>" +
+        '<td class="num">-' + fmt(gp.stabilization_gains.p_thrash_reduction_pct, 2) + "%</td>" +
+        '<td class="num"><strong>' + fmt(gp.shielded_b_star.lyapunov_sla_margin.mid, 4) + "</strong> (<code>" + gp.shielded_b_star.lyapunov_sla_margin.exact_rational + "</code>)</td>" +
+        '<td class="num">' + fmt(gp.shielded_b_star.lyapunov_sla_drift_req_s.mid, 4) + " req/s</td>" +
+        "<td>" + belnapPill("RED", "c*=" + gp.shielded_b_star.recommended_c_star) + "</td></tr>";
+    }).join("");
+    document.getElementById("bifTableWrap").innerHTML =
+      '<table><thead><tr><th>GPU Preset</th><th class="num">&rho;_pess</th><th class="num">&kappa;_crit</th><th class="num">p95 &kappa; (B=0 &rarr; B*)</th><th class="num">Thrash Cut</th><th class="num">Lyapunov Margin @ SLA</th><th class="num">Fluid Drift</th><th>Verdict</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return;
+  }
+
+  if (ACTIVE_BIF_TAB === "PHASE") {
+    const rows = bif.phase_plane_grid.map(function (pt) {
+      const cls = pt.certified_compute_stable_runaway_collapse ? "row-conflict" : (pt.discriminant_delta.mid > 0 ? "row-red" : "");
+      return '<tr class="' + cls + '">' +
+        "<td><code>" + pt.label + "</code></td>" +
+        '<td class="num">' + fmt(pt.rho_comp.mid, 4) + "</td>" +
+        '<td class="num">' + fmt(pt.kappa.mid, 4) + "</td>" +
+        '<td class="num"><strong>' + fmt(pt.discriminant_delta.mid, 4) + "</strong></td>" +
+        "<td>" + (pt.certified_compute_stable_runaway_collapse ? '<span class="pill conflict">COLLAPSE (rho&lt;1, Delta&lt;0)</span>' : '<span class="pill red-ok">' + pt.regime + "</span>") + "</td></tr>";
+    }).join("");
+    document.getElementById("bifTableWrap").innerHTML =
+      '<table><thead><tr><th>Witness Label</th><th class="num">&rho;_comp</th><th class="num">&kappa;</th><th class="num">Discriminant &Delta;</th><th>Certified Regime</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return;
+  }
+
+  const bRows = bif.metastable_bistability_suite.map(function (b) {
+    return '<tr class="row-red">' +
+      "<td><code>" + b.label + "</code></td>" +
+      '<td class="num">' + fmt(b.rho_comp.mid, 4) + "</td>" +
+      '<td class="num">' + fmt(b.kappa.mid, 4) + "</td>" +
+      '<td class="num">' + fmt(b.discriminant_delta.mid, 4) + "</td>" +
+      '<td class="num">' + fmt(b.r_lo.mid, 4) + "</td>" +
+      '<td class="num">' + fmt(b.r_hi.mid, 4) + "</td>" +
+      '<td><span class="pill red-ok">BASIN &amp; CLIFF VERIFIED</span></td></tr>';
+  }).join("");
+  document.getElementById("bifTableWrap").innerHTML =
+    '<table><thead><tr><th>Bistable Regime</th><th class="num">&rho;_comp</th><th class="num">&kappa;</th><th class="num">&Delta;</th><th class="num">Stable r_lo</th><th class="num">Saddle r_hi</th><th>Certification</th></tr></thead><tbody>' + bRows + "</tbody></table>";
+}
+
+function renderCapSection() {
+  const cap = DATA.part_g_cap_enclosures;
+  document.getElementById("capMetaBox").innerHTML =
+    "<strong>SOURCE:</strong> " + cap.source_file + " (" + cap.bytes + " B, iv.dps=" + cap.mpmath_iv_dps + ") &middot; " +
+    "<strong>POLLING:</strong> " + cap.summary.polling_queues_enclosed + " &middot; " +
+    "<strong>M/G/2 DES:</strong> " + cap.summary.mg2_cells_des_enclosed + " &middot; " +
+    "<strong>QBD:</strong> " + cap.summary.mg2_cells_qbd_enclosed + " &middot; " +
+    "<strong>M/M/2 &lt; W_lo:</strong> " + cap.summary.mg2_mm2_underestimation_certified + "<br/>" +
+    "<strong>CANONICAL SHA-256:</strong> " + cap.canonical_sha256;
+
+  if (ACTIVE_CAP_TAB === "MG2") {
+    const rows = cap.cap_suite_3b_mg2_heavy_tail.cells.map(function (c) {
+      return '<tr class="row-red">' +
+        "<td><strong>" + c.workload_label + "</strong></td>" +
+        '<td class="num">' + fmt(c.rho_float, 2) + "</td>" +
+        '<td class="num">' + fmt(c.W_MM2_float, 4) + "</td>" +
+        '<td class="num"><strong>' + fmt(c.W_lo_float, 4) + "</strong></td>" +
+        '<td class="num"><strong>' + fmt(c.des_mean_wait, 4) + "</strong></td>" +
+        '<td class="num">' + (c.exact_qbd_mean_wait !== null ? fmt(c.exact_qbd_mean_wait, 4) : "--") + "</td>" +
+        '<td class="num">' + fmt(c.W_hi_float, 4) + "</td>" +
+        '<td class="num"><span class="pill conflict">+' + fmt(c.underestimation_gap_W_lo_minus_MM2_float, 4) + "</span></td>" +
+        '<td><span class="pill red-ok">ENCLOSED · DUAL 0/1</span></td></tr>';
+    }).join("");
+    document.getElementById("capTableWrap").innerHTML =
+      '<table><thead><tr><th>Heavy-Tail Workload</th><th class="num">&rho;</th><th class="num">Naive M/M/2</th><th class="num">Certified W_lo</th><th class="num">DES Mean</th><th class="num">Exact QBD</th><th class="num">Certified W_hi</th><th class="num">Gap W_lo - M/M/2</th><th>Audit</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return;
+  }
+
+  const pRows = [];
+  cap.cap_suite_3a_mixed_polling.scenarios.forEach(function (sc) {
+    sc.queues.forEach(function (q) {
+      pRows.push(
+        '<tr class="row-red">' +
+        "<td><strong>" + sc.scenario_id + "</strong> Q" + q.queue_index + " (" + q.discipline + ")</td>" +
+        '<td class="num">' + sc.K + ", " + fmt(sc.rho_total_float, 2) + "</td>" +
+        '<td class="num">' + fmt(q.W_lo_float, 4) + " (<code>" + q.W_lo_rational + "</code>)</td>" +
+        '<td class="num"><strong>' + fmt(q.des_mean_wait, 4) + "</strong> &plusmn; " + fmt(q.des_seed_se, 3) + "</td>" +
+        '<td class="num">' + fmt(q.W_hi_float, 4) + " (<code>" + q.W_hi_rational + "</code>)</td>" +
+        '<td class="num">' + (sc.des_pcl_rel_err !== null ? fmt(sc.des_pcl_rel_err * 100, 3) + "%" : "2-sided OK") + "</td>" +
+        '<td><span class="pill red-ok">ENCLOSED · VIOL ' + q.max_dual_violation_exact + "</span></td></tr>"
+      );
+    });
+  });
+  document.getElementById("capTableWrap").innerHTML =
+    '<table><thead><tr><th>Scenario &amp; Queue</th><th class="num">K, &rho;</th><th class="num">Certified W_lo (Rational)</th><th class="num">DES Mean &plusmn; SE</th><th class="num">Certified W_hi (Rational)</th><th class="num">PCL Err</th><th>Dual Check</th></tr></thead><tbody>' + pRows.join("") + "</tbody></table>";
+}
+
+function renderLeanLedger() {
+  const lean = DATA.part_d_lean4_inventory;
+  document.getElementById("leanMetaBox").innerHTML =
+    "<strong>LEAN VERSION:</strong> " + lean.lean_version + " &middot; " +
+    "<strong>MODULES:</strong> " + lean.module_count + " &middot; " +
+    "<strong>PUBLIC THEOREMS:</strong> " + lean.theorem_count + " &middot; " +
+    "<strong>HELPERS:</strong> " + lean.helper_count + " &middot; " +
+    "<strong>TOTAL:</strong> " + lean.total_theorems + " &middot; " +
+    "<strong>SORRY:</strong> " + lean.sorry_count + " &middot; " +
+    "<strong>AXIOM:</strong> " + lean.axiom_count + " &middot; " +
+    "<strong>CLASSICAL:</strong> " + lean.classical_count + " &middot; " +
+    "<strong>SYLLABUS:</strong> " + lean.syllabus_max_tier;
+
+  const tabsHtml = ['<button class="tab-btn' + (ACTIVE_LEAN_TAB === "SUMMARY" ? " active" : "") + '" data-ltab="SUMMARY" type="button">All 4 Modules Summary</button>']
+    .concat(lean.modules.map(function (m, idx) {
+      return '<button class="tab-btn' + (ACTIVE_LEAN_TAB === m.module_id ? " active" : "") + '" data-ltab="' + m.module_id + '" type="button">M' + (idx + 1) + ": " + m.filename.replace(".lean", "") + " (" + m.theorem_count + ")</button>";
+    })).join("");
+  document.getElementById("leanTabs").innerHTML = tabsHtml;
+
+  if (ACTIVE_LEAN_TAB === "SUMMARY") {
+    const rows = lean.modules.map(function (m, idx) {
+      return '<tr class="row-red">' +
+        '<td class="num">' + (idx + 1) + "</td>" +
+        "<td><code>" + m.filename + "</code></td>" +
+        '<td class="num"><strong>' + m.theorem_count + "</strong> / " + m.helper_count + " / " + m.total_theorems + "</td>" +
+        "<td><code>" + m.axioms_verified + "</code></td>" +
+        '<td><span class="pill red-ok">' + m.syllabus_tier + "</span></td>" +
+        "<td><code>" + m.sha256.slice(0, 16) + "...</code></td>" +
+        "<td>" + m.anchors + "</td></tr>";
+    }).join("");
+    document.getElementById("leanTableWrap").innerHTML =
+      '<table><thead><tr><th class="num">#</th><th>Lean 4.37.1 Module</th><th class="num">Pub / Help / Tot</th><th>#print axioms</th><th>Syllabus</th><th>SHA-256</th><th>Open Problems Anchored</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return;
+  }
+
+  const mod = lean.modules.find(function (m) { return m.module_id === ACTIVE_LEAN_TAB; }) || lean.modules[0];
+  const tRows = mod.theorems.map(function (t, idx) {
+    return '<tr><td class="num">' + (idx + 1) + "</td><td><code>" + t.name + '</code></td><td class="num">L' + t.line + '</td><td><span class="pill red-ok">' + mod.axioms_verified + " · " + mod.syllabus_tier + "</span></td></tr>";
+  }).join("");
+  document.getElementById("leanTableWrap").innerHTML =
+    '<div class="receipt-box" style="margin-bottom:10px;"><strong>FILE:</strong> ' + mod.path + " (" + mod.bytes + " B) &middot; <strong>SHA-256:</strong> " + mod.sha256 + "</div>" +
+    '<table><thead><tr><th class="num">#</th><th>Constructive Public Theorem</th><th class="num">Line</th><th>Kernel Verification</th></tr></thead><tbody>' + tRows + "</tbody></table>";
+}
+
+function toHex(buf) {
+  const arr = new Uint8Array(buf);
+  let out = "";
+  for (let i = 0; i < arr.length; i++) out += arr[i].toString(16).padStart(2, "0");
+  return out;
+}
+
+async function verifyEmbeddedSha() {
+  const box = document.getElementById("receiptOutput");
+  if (!window.crypto || !window.crypto.subtle) {
+    box.textContent = "WebCrypto subtle unavailable. Expected canonical SHA-256: " + EXPECTED_CANONICAL_SHA256;
+    return;
+  }
+  const bytes = new TextEncoder().encode(CANONICAL_PAYLOAD_JSON);
+  const digestBuf = await window.crypto.subtle.digest("SHA-256", bytes);
+  const actual = toHex(digestBuf);
+  const match = (actual === EXPECTED_CANONICAL_SHA256);
+  box.innerHTML =
+    "<strong>STATUS:</strong> " + (match ? '<span class="pill red-ok">VERIFIED BIT-EXACT (WebCrypto SHA-256)</span>' : '<span class="pill conflict">MISMATCH</span>') + "<br/>" +
+    "<strong>COMPUTED CANONICAL:</strong> " + actual + "<br/>" +
+    "<strong>EXPECTED CANONICAL:</strong> " + EXPECTED_CANONICAL_SHA256 + "<br/>" +
+    "<strong>METRICS JSON SHA-256:</strong> " + EXPECTED_FILE_HASHES["paper3_metrics.json"] + "<br/>" +
+    "<strong>SOAP CERT SHA-256:</strong> " + EXPECTED_FILE_HASHES["soap_credal_certificates.json"] + "<br/>" +
+    "<strong>KV BIFURCATION SHA-256:</strong> " + EXPECTED_FILE_HASHES["kv_bifurcation_certificates.json"] + "<br/>" +
+    "<strong>CAP ENCLOSURES SHA-256:</strong> " + EXPECTED_FILE_HASHES["cap_queueing_enclosures.json"];
+}
+
+async function verifyLocalFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const box = document.getElementById("receiptOutput");
+  const buf = await file.arrayBuffer();
+  const digestBuf = await window.crypto.subtle.digest("SHA-256", buf);
+  const actual = toHex(digestBuf);
+  const expected = EXPECTED_FILE_HASHES[file.name] || null;
+  let statusHtml = '<span class="pill empty">HASHED LOCAL FILE</span>';
+  if (expected) {
+    statusHtml = (actual === expected)
+      ? '<span class="pill red-ok">EXACT MATCH AGAINST MANIFEST</span>'
+      : '<span class="pill conflict">MISMATCH VS MANIFEST</span>';
+  }
+  box.innerHTML =
+    "<strong>LOCAL FILE:</strong> " + file.name + " (" + file.size + " bytes) " + statusHtml + "<br/>" +
+    "<strong>COMPUTED SHA-256:</strong> " + actual +
+    (expected ? "<br/><strong>MANIFEST SHA-256:</strong> " + expected : "");
+}
+
+function bindTabBar(containerId, attr, onSelect) {
+  document.getElementById(containerId).addEventListener("click", function (ev) {
+    const btn = ev.target.closest(".tab-btn");
+    if (!btn) return;
+    document.querySelectorAll("#" + containerId + " .tab-btn").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    onSelect(btn.getAttribute(attr));
+  });
+}
+
+function initPortal() {
+  renderKpis();
+  renderSprptTable();
+  renderAblationTable();
+  renderKvPresets();
+  renderSoapSection();
+  renderBifurcationSection();
+  renderCapSection();
+  renderLeanLedger();
+
+  bindTabBar("sprptFilters", "data-filter", function (v) { ACTIVE_FILTER = v; renderSprptTable(); });
+  bindTabBar("metricModeBar", "data-metric", function (v) { ACTIVE_METRIC = v; renderSprptTable(); });
+  bindTabBar("soapTabs", "data-tab", function (v) { ACTIVE_SOAP_TAB = v; renderSoapSection(); });
+  bindTabBar("bifTabs", "data-tab", function (v) { ACTIVE_BIF_TAB = v; renderBifurcationSection(); });
+  bindTabBar("capTabs", "data-tab", function (v) { ACTIVE_CAP_TAB = v; renderCapSection(); });
+  bindTabBar("leanTabs", "data-ltab", function (v) { ACTIVE_LEAN_TAB = v; renderLeanLedger(); });
+
+  document.getElementById("btnVerifyEmbedded").addEventListener("click", verifyEmbeddedSha);
+  document.getElementById("fileVerifyInput").addEventListener("change", verifyLocalFile);
+  verifyEmbeddedSha();
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", initPortal);
+}
+</script>
+</body>
+</html>

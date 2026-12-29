@@ -1,0 +1,37 @@
+{
+  "attestation": "probabilistic_structural",
+  "files": {
+    "data/cap_queueing_enclosures.json": {
+      "bytes": 55357,
+      "sha256": "20929727fc01d9ab9a35d2f91350949e5146d115601b90610b67f0292219e5e0"
+    },
+    "data/kv_bifurcation_certificates.json": {
+      "bytes": 143630,
+      "sha256": "0a59d7da84c43c55badbfcff1ba53955634e54751bf428f25b06437eb2c671f5"
+    },
+    "data/paper3_metrics.json": {
+      "bytes": 176701,
+      "sha256": "885b00bda88ca916197fdb5f0b1072c9591183a03b3a09ffecf2091506052608"
+    },
+    "data/paper3_table.csv": {
+      "bytes": 17561,
+      "sha256": "efebe96c2454c0918bc2f94832a68b5148762b50e6892471efdcc6ec2dc98af0"
+    },
+    "data/soap_credal_certificates.json": {
+      "bytes": 50677,
+      "sha256": "fe1b540b79dd1d86172ae0e7ea8b51c19492d515f8c8a081b898ca9c0569df88"
+    },
+    "index.html": {
+      "bytes": 168421,
+      "sha256": "73dc39eed7b1ffff7ef70927c205a5741af2d4c26ff382aa440cb52daac25fe5"
+    },
+    "reproduce_audit.py": {
+      "bytes": 8529,
+      "sha256": "7e8f3be76e89447254890cb90e4100f0da5546ca4ee9c7f20c364255dd99cc4f"
+    }
+  },
+  "generated_utc": "2026-12-22T20:38:35Z",
+  "pii_status": "ZERO_PII_SYNTHETIC_AND_FORMAL_PROOFS_ONLY",
+  "slug": "paper3-credal-sprpt",
+  "title": "Paper 3 v2 \u2014 Credal-SPRPT v1.1, KV-Cache Bifurcation Stability, Exact Rational CAP Enclosures, and 4-Module Lean 4.37.1 Proofs"
+}
