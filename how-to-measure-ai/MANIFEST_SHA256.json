@@ -1,0 +1,11 @@
+{
+  "schema": "sweetbrier.explainer.manifest.v1",
+  "slug": "how-to-measure-ai",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "index.html": "3e9c86e17c80077e241ca90439cafa410ddfbdcbf360fffa9631663d5494e380"
+  },
+  "bytes": {
+    "index.html": 72276
+  }
+}

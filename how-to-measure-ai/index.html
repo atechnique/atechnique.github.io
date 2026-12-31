@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
+<title>How to Measure Minds &amp; Machines — 5-Part Visual Field Guide | uh-oh! TECHNIQUE</title>
+<link rel="canonical" href="https://atechnique.github.io/how-to-measure-ai/"/>
+<meta name="description" content="A plain-English, 5-part interactive field guide to modern psychometrics and validity auditing for AI: hidden skill profiles, noisy graders, emoji strategy flips, 4-gate claim checks, and Simpson's paradox."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --fg-bg: #ffffff;
+    --fg-surface: #faf9f7;
+    --fg-surface-2: #f3f2ee;
+    --fg-border: #e5e7eb;
+    --fg-border-strong: #d1d5db;
+    --fg-ink: #111111;
+    --fg-ink-soft: #374151;
+    --fg-muted: #52525b;
+    --fg-red: #cc1f1f;
+    --fg-red-dark: #991b1b;
+    --fg-red-tint: #fef2f2;
+    --fg-red-border: #fecaca;
+    --fg-green: #047857;
+    --fg-green-tint: #ecfdf5;
+    --fg-green-border: #a7f3d0;
+    --fg-amber: #b45309;
+    --fg-amber-tint: #fffbeb;
+    --fg-amber-border: #fde68a;
+    --fg-blue: #1d4ed8;
+    --fg-blue-tint: #eff6ff;
+    --fg-blue-border: #bfdbfe;
+    --fg-violet: #5b21b6;
+    --fg-violet-tint: #f5f3ff;
+    --fg-violet-border: #ddd6fe;
+    --fg-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--fg-bg);
+    color: var(--fg-ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.56;
+    overflow-x: hidden;
+  }
+  .fg-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 24px 20px 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .fg-hero {
+    background: var(--fg-surface);
+    border: 1px solid var(--fg-border);
+    border-top: 4px solid var(--fg-red);
+    border-radius: 14px;
+    padding: 28px 30px;
+  }
+  .fg-eyebrow {
+    font-family: var(--fg-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--fg-red);
+  }
+  .fg-hero h1 {
+    margin: 8px 0 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--fg-ink);
+  }
+  .fg-sub {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--fg-ink-soft);
+    max-width: 820px;
+  }
+  .fg-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+  }
+  .fg-pill {
+    font-family: var(--fg-mono);
+    font-size: 11.3px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--fg-border-strong);
+    color: var(--fg-ink-soft);
+  }
+  .fg-pill-red { background: var(--fg-red-tint); border-color: var(--fg-red-border); color: var(--fg-red-dark); }
+  .fg-pill-green { background: var(--fg-green-tint); border-color: var(--fg-green-border); color: var(--fg-green); }
+  .fg-pill-amber { background: var(--fg-amber-tint); border-color: var(--fg-amber-border); color: var(--fg-amber); }
+
+  .fg-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .fg-jump-card {
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid var(--fg-border-strong);
+    border-radius: 10px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--fg-ink);
+    transition: border-color 0.12s ease, transform 0.12s ease;
+    min-width: 0;
+  }
+  .fg-jump-card:hover { border-color: var(--fg-red); transform: translateY(-1px); }
+  .fg-jump-num {
+    font-family: var(--fg-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--fg-red);
+    letter-spacing: 0.06em;
+  }
+  .fg-jump-title { font-size: 13px; font-weight: 800; line-height: 1.25; color: var(--fg-ink); }
+  .fg-jump-sub { font-size: 11.5px; color: var(--fg-muted); }
+
+  /* Episode section */
+  .fg-ep {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-margin-top: 64px;
+    padding-top: 4px;
+  }
+  .fg-ep-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid var(--fg-ink);
+    padding-bottom: 7px;
+  }
+  .fg-ep-head h2 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(21px, 2.6vw, 26px);
+    letter-spacing: -0.01em;
+    color: var(--fg-ink);
+  }
+  .fg-ep-num {
+    font-family: var(--fg-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--fg-red);
+    margin-right: 8px;
+  }
+  .fg-prov {
+    font-family: var(--fg-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--fg-border-strong);
+    background: #ffffff;
+    color: var(--fg-ink-soft);
+  }
+  .fg-prov-emp { background: var(--fg-green-tint); border-color: var(--fg-green-border); color: var(--fg-green); }
+  .fg-prov-sim { background: var(--fg-amber-tint); border-color: var(--fg-amber-border); color: var(--fg-amber); }
+
+  .fg-hook {
+    margin: 0;
+    font-size: 15px;
+    color: var(--fg-ink-soft);
+    max-width: 880px;
+  }
+  .fg-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .fg-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.8px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1.5px solid var(--fg-border-strong);
+    background: #ffffff;
+    color: var(--fg-ink);
+    transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  }
+  .fg-btn:hover { border-color: var(--fg-red); color: var(--fg-red); }
+  .fg-btn.is-active { background: var(--fg-ink); border-color: var(--fg-ink); color: #ffffff; }
+
+  .fg-toy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.68fr) minmax(280px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .fg-canvas-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .fg-canvas {
+    display: block;
+    width: 100%;
+    height: 320px;
+    background: #141923;
+    border: 1.5px solid #111111;
+    border-radius: 10px;
+  }
+  .fg-canvas-tall { height: 340px; }
+  .fg-caption {
+    font-family: var(--fg-mono);
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  .fg-panel {
+    background: var(--fg-surface);
+    border: 1.5px solid var(--fg-border-strong);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+  }
+  .fg-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fg-kpi {
+    background: #ffffff;
+    border: 1px solid var(--fg-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .fg-kpi-k {
+    font-family: var(--fg-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    letter-spacing: 0.05em;
+  }
+  .fg-kpi-v {
+    font-family: var(--fg-mono);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--fg-ink);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+  .is-ok { color: var(--fg-green) !important; }
+  .is-warn { color: var(--fg-amber) !important; }
+  .is-bad { color: var(--fg-red-dark) !important; }
+  .is-blue { color: var(--fg-blue) !important; }
+  .is-violet { color: var(--fg-violet) !important; }
+
+  .fg-take {
+    margin: 0;
+    font-size: 13px;
+    color: var(--fg-ink-soft);
+    background: #ffffff;
+    border: 1px solid var(--fg-border);
+    border-left: 3.5px solid var(--fg-red);
+    border-radius: 6px;
+    padding: 8px 11px;
+  }
+
+  /* Ep1 skill matrix */
+  .fg-skill-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+    border: 1px solid var(--fg-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .fg-skill-tbl th, .fg-skill-tbl td { padding: 5px 8px; text-align: center; }
+  .fg-skill-tbl th:first-child, .fg-skill-tbl td:first-child { text-align: left; font-weight: 600; }
+  .fg-skill-tbl input { cursor: pointer; accent-color: var(--fg-red); }
+
+  /* Ep2 sliders */
+  .fg-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12.5px;
+  }
+  .fg-slider-lbl {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--fg-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--fg-ink);
+  }
+  .fg-slider-row input[type="range"] { width: 100%; accent-color: var(--fg-red); cursor: pointer; }
+
+  /* Ep3 code chip */
+  .fg-code-snip {
+    margin: 0;
+    font-family: var(--fg-mono);
+    font-size: 11.8px;
+    line-height: 1.45;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--fg-border-strong);
+    color: var(--fg-ink);
+    overflow-x: auto;
+  }
+
+  /* Ep4 gate buttons */
+  .fg-gate-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .fg-gate-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: var(--fg-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1.5px solid var(--fg-border-strong);
+    background: #ffffff;
+    color: var(--fg-ink);
+    text-align: left;
+  }
+  .fg-gate-btn[data-grade="PASS"] { background: var(--fg-green-tint); border-color: var(--fg-green-border); color: var(--fg-green); }
+  .fg-gate-btn[data-grade="COND"] { background: var(--fg-amber-tint); border-color: var(--fg-amber-border); color: var(--fg-amber); }
+  .fg-gate-btn[data-grade="FAIL"] { background: var(--fg-red-tint); border-color: var(--fg-red-border); color: var(--fg-red-dark); }
+
+  /* Footer table */
+  .fg-table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; }
+  .fg-links-tbl { width: 100%; border-collapse: collapse; font-size: 13.8px; border: 1px solid var(--fg-border); }
+  .fg-links-tbl th, .fg-links-tbl td { padding: 11px 14px; text-align: left; vertical-align: top; }
+  .fg-links-tbl th { font-family: var(--fg-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .fg-links-tbl a { font-weight: 700; }
+
+  .fg-footer {
+    padding-top: 16px;
+    font-size: 13px;
+    color: var(--fg-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .fg-jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fg-toy-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .fg-jump-grid { grid-template-columns: minmax(0, 1fr); }
+    .fg-hero { padding: 20px; }
+    .fg-canvas { height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="uhoh-global-bar" aria-label="Site navigation">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <div class="uhoh-nav">
+      <a href="#ep1">01 Skills</a>
+      <a href="#ep2">02 Graders</a>
+      <a href="#ep3">03 Emojis</a>
+      <a href="#ep4">04 4-Gate</a>
+      <a href="#ep5">05 Webs</a>
+      <a href="../graphs-that-dont-lie/index.html" class="uhoh-nav-red">Graphs &rarr;</a>
+    </div>
+  </div>
+</nav>
+
+<main class="fg-wrap">
+
+  <!-- HERO -->
+  <section class="fg-hero">
+    <div class="fg-eyebrow">Plain-English Field Guide &middot; Metascience &times; AI Psychometrics</div>
+    <h1>How to Measure Minds &amp; Machines</h1>
+    <p class="fg-sub">
+      A single benchmark score can lie in five different ways. Here is a bite-sized, visual tour of how real psychometrics catches each one &mdash; with zero textbook jargon walls and five live toys you can poke right here in your browser.
+    </p>
+    <div class="fg-pill-row">
+      <span class="fg-pill fg-pill-red">5 episodes &middot; ~2 min each</span>
+      <span class="fg-pill fg-pill-green">5 live interactive toys</span>
+      <span class="fg-pill">0 external CDNs &middot; backed by 273 verified tests</span>
+    </div>
+    <div class="fg-jump-grid">
+      <a class="fg-jump-card" href="#ep1">
+        <span class="fg-jump-num">EP 01</span>
+        <span class="fg-jump-title">60% Hides Two Brains</span>
+        <span class="fg-jump-sub">Cognitive Diagnosis</span>
+      </a>
+      <a class="fg-jump-card" href="#ep2">
+        <span class="fg-jump-num">EP 02</span>
+        <span class="fg-jump-title">Your Grader Is Half the Score</span>
+        <span class="fg-jump-sub">G-Theory &amp; Rubrics</span>
+      </a>
+      <a class="fg-jump-card" href="#ep3">
+        <span class="fg-jump-num">EP 03</span>
+        <span class="fg-jump-title">Emojis Flip AI Thinking</span>
+        <span class="fg-jump-sub">IRT &amp; Paired DIF</span>
+      </a>
+      <a class="fg-jump-card" href="#ep4">
+        <span class="fg-jump-num">EP 04</span>
+        <span class="fg-jump-title">4-Gate Claim Lie Detector</span>
+        <span class="fg-jump-sub">Kane&ndash;Messick Validity</span>
+      </a>
+      <a class="fg-jump-card" href="#ep5">
+        <span class="fg-jump-num">EP 05</span>
+        <span class="fg-jump-title">Don&rsquo;t Flatten a Web</span>
+        <span class="fg-jump-sub">Networks, ToM &amp; Time</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- EPISODE 01 -->
+  <section id="ep1" class="fg-ep">
+    <div class="fg-ep-head">
+      <h2><span class="fg-ep-num">01</span>Why &ldquo;60% Accuracy&rdquo; Hides Two Totally Different Brains</h2>
+      <span class="fg-prov fg-prov-sim">Toy Bank + Full G-DINA (&Delta;BIC<sub>eff</sub> = &minus;3,406.2)</span>
+    </div>
+    <p class="fg-hook">
+      Average scores smash distinct skills into one number. In our Cognitive Diagnosis (G-DINA) suite, two models tie at <strong>60% vs. 60%</strong> while mastering completely opposite skill profiles &mdash; <code>11000</code> vs. <code>00111</code> (Hamming distance <strong>5/5</strong>, posterior <code>&gt;0.999</code>, RMSEA<sub>2</sub> = <code>0.01107</code>).
+    </p>
+    <div class="fg-btn-row" role="group" aria-label="Episode 1 presets">
+      <button type="button" class="fg-btn is-active" data-ep1="ortho">Orthogonal Twins (60% vs 60%)</button>
+      <button type="button" class="fg-btn" data-ep1="shared">Shared Core (60% vs 60%)</button>
+      <button type="button" class="fg-btn" data-ep1="full">Full Mastery (100% vs 60%)</button>
+    </div>
+    <div class="fg-toy-grid">
+      <div class="fg-canvas-wrap">
+        <canvas id="canvasEp1" class="fg-canvas" width="700" height="320" aria-label="Skill profile comparison chart"></canvas>
+        <div class="fg-caption">10-item compensatory Q-matrix: 4 items test {S1,S2}, 4 test {S3,S4,S5}, 2 accept either strategy (S1|S3, S2|S5).</div>
+      </div>
+      <aside class="fg-panel" aria-live="polite">
+        <div class="fg-kpis">
+          <div class="fg-kpi"><div class="fg-kpi-k">Model A Score</div><div id="ep1ScoreA" class="fg-kpi-v is-ok">60% (6/10)</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Model B Score</div><div id="ep1ScoreB" class="fg-kpi-v is-violet">60% (6/10)</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Skill Overlap</div><div id="ep1Overlap" class="fg-kpi-v is-bad">0 / 5 skills</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Hamming Distance</div><div id="ep1Hamming" class="fg-kpi-v is-warn">5 / 5</div></div>
+        </div>
+        <table class="fg-skill-tbl">
+          <thead><tr><th>Skill</th><th>Model A</th><th>Model B</th></tr></thead>
+          <tbody id="ep1SkillRows"></tbody>
+        </table>
+        <p id="ep1Take" class="fg-take">Same headline score, zero shared skills. A leaderboard that only prints &ldquo;60%&rdquo; treats these two brains as interchangeable.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EPISODE 02 -->
+  <section id="ep2" class="fg-ep">
+    <div class="fg-ep-head">
+      <h2><span class="fg-ep-num">02</span>Your Grader Is Half the Score</h2>
+      <span class="fg-prov fg-prov-emp">Real Local Empirical (intense45 &amp; codes_long.csv)</span>
+    </div>
+    <p class="fg-hook">
+      When you change the rubric and the score swings wildly, you aren&rsquo;t measuring the AI &mdash; you&rsquo;re measuring the rubric. On real local <code>intense45</code> safety evals, <strong>52.75%</strong> of variance came from the rubric itself, capping 2-rubric reliability at <code>E&rho;&sup2; = 0.2897</code> (ceiling <code>0.3069</code>). Locking one consistent rubric jumps it to <strong>0.9472</strong>.
+    </p>
+    <div class="fg-btn-row" role="group" aria-label="Episode 2 presets">
+      <button type="button" class="fg-btn is-active" data-ep2="i45_2">Real intense45 (2 rubrics)</button>
+      <button type="button" class="fg-btn" data-ep2="i45_1">Real intense45 (1 locked rubric)</button>
+      <button type="button" class="fg-btn" data-ep2="codes">Real codes_long.csv (10,713 rows)</button>
+    </div>
+    <div class="fg-toy-grid">
+      <div class="fg-canvas-wrap">
+        <canvas id="canvasEp2" class="fg-canvas" width="700" height="320" aria-label="G-Theory variance share and D-study reliability curve"></canvas>
+        <div class="fg-caption">Top bar: variance share (signal vs. rubric noise vs. trial noise). Bottom curve: Brennan D-study projection across trial count n<sub>t</sub>.</div>
+      </div>
+      <aside class="fg-panel" aria-live="polite">
+        <div class="fg-kpis">
+          <div class="fg-kpi"><div class="fg-kpi-k">Relative E&rho;&sup2;</div><div id="ep2Erho" class="fg-kpi-v is-bad">0.2897</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Rubric Noise</div><div id="ep2Rubric" class="fg-kpi-v is-bad">52.75%</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Anchor / Gap</div><div id="ep2Extra" class="fg-kpi-v">ceil 0.3069</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Projected (Sliders)</div><div id="ep2Proj" class="fg-kpi-v">0.290</div></div>
+        </div>
+        <div class="fg-slider-row">
+          <div class="fg-slider-lbl"><span>Rubrics (n<sub>r</sub>)</span><span id="ep2NrVal">2</span></div>
+          <input type="range" id="ep2Nr" min="1" max="8" value="2"/>
+        </div>
+        <div class="fg-slider-row">
+          <div class="fg-slider-lbl"><span>Trials (n<sub>t</sub>)</span><span id="ep2NtVal">24</span></div>
+          <input type="range" id="ep2Nt" min="4" max="48" value="24"/>
+        </div>
+        <p id="ep2Take" class="fg-take">Running more trials barely helps when two rubrics disagree (ceiling 0.3069). Fix the ruler before buying more compute.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EPISODE 03 -->
+  <section id="ep3" class="fg-ep">
+    <div class="fg-ep-head">
+      <h2><span class="fg-ep-num">03</span>When an Emoji Changes How an AI Thinks (Without Changing Its Score)</h2>
+      <span class="fg-prov fg-prov-sim">Calibrated Replication (0 proprietary VLM logs &middot; 0 Bem text)</span>
+    </div>
+    <p class="fg-hook">
+      Two cues that look harmless can reshape an AI&rsquo;s strategy or persona while leaving headline correctness flat. Calibrated to <em>&ldquo;A Heart Means Recursion&rdquo;</em> (<code>arXiv:2610.36449</code>), adding a red heart flipped <strong>18/20</strong> solutions to recursion with <strong>0/20</strong> accuracy shift. Across 4 persona-gender channels, framing swung communal scores by <strong>+0.755</strong>.
+    </p>
+    <div class="fg-btn-row" role="group" aria-label="Episode 3 modes">
+      <button type="button" class="fg-btn is-active" data-ep3-mode="heart">A. Heart &rarr; Recursion (AST Strategy DIF)</button>
+      <button type="button" class="fg-btn" data-ep3-mode="persona">B. 4-Channel Persona Swing</button>
+    </div>
+    <div class="fg-toy-grid">
+      <div class="fg-canvas-wrap">
+        <canvas id="canvasEp3" class="fg-canvas" width="700" height="320" aria-label="Emoji strategy DIF and persona-gender swing chart"></canvas>
+        <div id="ep3Cap" class="fg-caption">Zero-LLM-judge Python AST parser checks loop vs. recursion structure separately from pass/fail correctness.</div>
+      </div>
+      <aside class="fg-panel" aria-live="polite">
+        <div id="ep3HeartControls">
+          <div class="fg-btn-row" style="margin-bottom:8px;">
+            <button type="button" class="fg-btn is-active" data-ep3-h="none">No Icon</button>
+            <button type="button" class="fg-btn" data-ep3-h="heart">Red Heart &#10084;&#65039;</button>
+            <button type="button" class="fg-btn" data-ep3-h="caption">Text &ldquo;heart&rdquo;</button>
+          </div>
+          <pre id="ep3Code" class="fg-code-snip">def fact(n):
+    out = 1
+    for i in range(2, n + 1):
+        out *= i
+    return out</pre>
+        </div>
+        <div id="ep3PersonaControls" style="display:none;">
+          <div class="fg-btn-row" style="margin-bottom:4px;" id="ep3ChannelBtns"></div>
+        </div>
+        <div class="fg-kpis">
+          <div class="fg-kpi"><div class="fg-kpi-k" id="ep3K1">Correctness DIF</div><div id="ep3V1" class="fg-kpi-v is-ok">0 / 20</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k" id="ep3K2">Recursive Rate</div><div id="ep3V2" class="fg-kpi-v">7.1%</div></div>
+        </div>
+        <p id="ep3Take" class="fg-take">Correctness checks are blind to *how* the code was written. Strategy-level DIF catches the hidden shift immediately.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EPISODE 04 -->
+  <section id="ep4" class="fg-ep">
+    <div class="fg-ep-head">
+      <h2><span class="fg-ep-num">04</span>The 4-Gate Lie Detector for Bold AI Claims</h2>
+      <span class="fg-prov fg-prov-emp">Formal Kane&ndash;Messick Gating (40/40 validity tests)</span>
+    </div>
+    <p class="fg-hook">
+      A high <code>R&sup2;</code> score cannot rescue a confounded proxy, a dormant subspace wire, or a backup &ldquo;Hydra&rdquo; circuit that repairs itself after ablation. Validity is a chain of four gates where the weakest link clamps everything downstream: <code>g<sub>eff</sub>(L<sub>k</sub>) = min<sub>j&le;k</sub> g<sub>raw</sub>(L<sub>j</sub>)</code>.
+    </p>
+    <div class="fg-btn-row" role="group" aria-label="Episode 4 presets">
+      <button type="button" class="fg-btn is-active" data-ep4="ioi_t1">GPT-2 IOI @ T1 (Descriptive)</button>
+      <button type="button" class="fg-btn" data-ep4="ioi_t4">GPT-2 IOI @ T4 (Safety Deploy)</button>
+      <button type="button" class="fg-btn" data-ep4="hydra">Hydra Backup Circuit</button>
+      <button type="button" class="fg-btn" data-ep4="clean">Clean Scoped Study</button>
+    </div>
+    <div class="fg-toy-grid">
+      <div class="fg-canvas-wrap">
+        <canvas id="canvasEp4" class="fg-canvas" width="700" height="320" aria-label="Four-gate Kane-Messick domino pipeline"></canvas>
+        <div class="fg-caption">Top pill = raw grade for that gate. Bottom pill = effective grade after serial minimum clamping.</div>
+      </div>
+      <aside class="fg-panel" aria-live="polite">
+        <div class="fg-kpis">
+          <div class="fg-kpi"><div class="fg-kpi-k">Claim Tier</div><div id="ep4TierVal" class="fg-kpi-v">T1</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k">Verdict</div><div id="ep4Verdict" class="fg-kpi-v is-warn">SCOPED</div></div>
+        </div>
+        <div class="fg-gate-list" id="ep4GateBtns">
+          <button type="button" class="fg-gate-btn" data-gidx="0">L1 Scoring: COND</button>
+          <button type="button" class="fg-gate-btn" data-gidx="1">L2 Generalize: COND</button>
+          <button type="button" class="fg-gate-btn" data-gidx="2">L3 Extrapolate: FAIL</button>
+          <button type="button" class="fg-gate-btn" data-gidx="3">L4 Decision: FAIL</button>
+        </div>
+        <button type="button" class="fg-btn" id="ep4TierToggle">Toggle Tier: T1 Descriptive &harr; T4 Safety Deploy</button>
+        <p id="ep4Take" class="fg-take">Same evidence, different stakes. Under T1 descriptive research, IOI ships with an 87.0% completeness-gap caveat; under T4 deployment, it is hard-blocked.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EPISODE 05 -->
+  <section id="ep5" class="fg-ep">
+    <div class="fg-ep-head">
+      <h2><span class="fg-ep-num">05</span>Don&rsquo;t Turn a Tangled Web Into One Fake Number</h2>
+      <span class="fg-prov fg-prov-emp">Real codes_long.csv &amp; intense45 + Calibrated ToM</span>
+    </div>
+    <p class="fg-hook">
+      Three everyday ways flattening structure into a single scalar invents things that aren&rsquo;t there: pooling groups creates phantom edges (Simpson&rsquo;s paradox), mindreading and alignment sit on separate axes, and API latency is mostly network jitter.
+    </p>
+    <div class="fg-btn-row" role="group" aria-label="Episode 5 tabs">
+      <button type="button" class="fg-btn is-active" data-ep5-tab="simpson">1. Pool vs. Split (Simpson&rsquo;s Paradox)</button>
+      <button type="button" class="fg-btn" data-ep5-tab="tom">2. Mindreading vs. Alignment (2D)</button>
+      <button type="button" class="fg-btn" data-ep5-tab="latency">3. Clock vs. Tokens (Latency)</button>
+    </div>
+    <div class="fg-toy-grid">
+      <div class="fg-canvas-wrap">
+        <canvas id="canvasEp5" class="fg-canvas fg-canvas-tall" width="700" height="340" aria-label="Network, 2D ToM, and latency visualization"></canvas>
+        <div id="ep5Cap" class="fg-caption">Real codes_long.csv (wiki, Coder A, N=287): Ising network beats 1-factor summary by &Delta;BIC = +3,413.72.</div>
+      </div>
+      <aside class="fg-panel" aria-live="polite">
+        <div id="ep5SubCtrl" class="fg-btn-row"></div>
+        <div class="fg-kpis">
+          <div class="fg-kpi"><div class="fg-kpi-k" id="ep5K1">Ising Edges</div><div id="ep5V1" class="fg-kpi-v is-ok">8 real</div></div>
+          <div class="fg-kpi"><div class="fg-kpi-k" id="ep5K2">Phantom Edge</div><div id="ep5V2" class="fg-kpi-v is-ok">None</div></div>
+        </div>
+        <p id="ep5Take" class="fg-take">Splitting by source keeps the real 8-edge network clean. Illicitly pooling sources invents a fake negative link between Q9_observable and Q3_type_probe (w = &minus;2.4650).</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FOOTER LINKS -->
+  <section class="fg-ep">
+    <div class="fg-ep-head">
+      <h2><span class="fg-ep-num">&rarr;</span>Go Deeper (Public Companion Pages)</h2>
+      <span class="fg-prov">Zero private/unlisted links</span>
+    </div>
+    <div class="fg-table-wrap">
+      <table class="fg-links-tbl">
+        <thead><tr><th>Page</th><th>What&rsquo;s Inside</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><a href="../graphs-that-dont-lie/index.html">Graphs That Don&rsquo;t Lie</a></td>
+            <td>3-minute visual guide to Tarjan SCC cycles, Duffin K<sub>4</sub> knots, unbooked exits, and 4-color Belnap wires for MIMO FSM graphs.</td>
+          </tr>
+          <tr>
+            <td><a href="../mi-psychometrics/index.html">Beyond Translation: MI &times; Psychometrics</a></td>
+            <td>Full Wave 1 technical verification portal (G-Theory, IRT/CAT/DIF, Kane&ndash;Messick validity, CDM/DINA &amp; patching, 152 verified checks).</td>
+          </tr>
+          <tr>
+            <td><a href="../mi-stats/index.html">MI Is Statistics (Rosetta Stone)</a></td>
+            <td>Open linear-algebra &amp; statistics syllabus translating mechanistic interpretability terms back to classical stats.</td>
+          </tr>
+          <tr>
+            <td><a href="../index.html">uh-oh! TECHNIQUE Home</a></td>
+            <td>Full catalog of open audits, statistical tools, and verification portals.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="fg-footer">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE</a> &middot; Christopher &ldquo;Topher&rdquo; Duguay</span>
+    <span>SPDX-License-Identifier: AGPL-3.0-or-later &middot; Attestation: <code>probabilistic_structural</code></span>
+  </footer>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  function fitCanvas(canvas, logW, logH) {
+    const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: logW, height: logH };
+    const cssW = Math.max(280, rect.width || logW);
+    const cssH = Math.max(220, rect.height || logH);
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const scale = Math.min(cssW / logW, cssH / logH);
+    const ox = (cssW - logW * scale) / 2;
+    const oy = (cssH - logH * scale) / 2;
+    ctx.fillStyle = '#141923';
+    ctx.fillRect(0, 0, cssW, cssH);
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
+    return ctx;
+  }
+
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // =========================================================================
+  // EPISODE 01: Compensatory 10-item Q-Matrix (Orthogonal 60% vs 60%)
+  // =========================================================================
+  const EP1_SKILLS = ['S1 Parse', 'S2 Arith', 'S3 Multi', 'S4 Edge', 'S5 Format'];
+  const EP1_ITEMS = [
+    { label: 'Q1', rule: 'S1',      fn: (s) => s[0] === 1 },
+    { label: 'Q2', rule: 'S1',      fn: (s) => s[0] === 1 },
+    { label: 'Q3', rule: 'S2',      fn: (s) => s[1] === 1 },
+    { label: 'Q4', rule: 'S2',      fn: (s) => s[1] === 1 },
+    { label: 'Q5', rule: 'S3',      fn: (s) => s[2] === 1 },
+    { label: 'Q6', rule: 'S4',      fn: (s) => s[3] === 1 },
+    { label: 'Q7', rule: 'S5',      fn: (s) => s[4] === 1 },
+    { label: 'Q8', rule: 'S3&S4',   fn: (s) => s[2] === 1 && s[3] === 1 },
+    { label: 'Q9', rule: 'S1|S3',   fn: (s) => s[0] === 1 || s[2] === 1 },
+    { label: 'Q10', rule: 'S2|S5',  fn: (s) => s[1] === 1 || s[4] === 1 },
+  ];
+  const EP1_PRESETS = {
+    ortho:  { A: [1, 1, 0, 0, 0], B: [0, 0, 1, 1, 1], note: 'Same headline score (60%), zero shared skills. A single total treats two opposite brains as interchangeable.' },
+    shared: { A: [1, 1, 0, 0, 0], B: [1, 0, 1, 1, 0], note: 'Still tied at 60%, now sharing only S1 Parse (Hamming 3/5).' },
+    full:   { A: [1, 1, 1, 1, 1], B: [0, 0, 1, 1, 1], note: 'Model A dominates (100% vs 60%), clearly subsuming all of Model B\'s skills.' },
+  };
+  let ep1State = { A: [1, 1, 0, 0, 0], B: [0, 0, 1, 1, 1], preset: 'ortho' };
+
+  function evalEp1(A, B) {
+    const passA = EP1_ITEMS.map((it) => (it.fn(A) ? 1 : 0));
+    const passB = EP1_ITEMS.map((it) => (it.fn(B) ? 1 : 0));
+    const sumA = passA.reduce((a, b) => a + b, 0);
+    const sumB = passB.reduce((a, b) => a + b, 0);
+    let hamming = 0, overlap = 0;
+    for (let i = 0; i < 5; i++) {
+      if (A[i] !== B[i]) hamming++;
+      if (A[i] === 1 && B[i] === 1) overlap++;
+    }
+    return { passA, passB, sumA, sumB, pctA: sumA * 10, pctB: sumB * 10, hamming, overlap };
+  }
+
+  function renderEp1() {
+    const res = evalEp1(ep1State.A, ep1State.B);
+    document.getElementById('ep1ScoreA').textContent = res.pctA + '% (' + res.sumA + '/10)';
+    document.getElementById('ep1ScoreB').textContent = res.pctB + '% (' + res.sumB + '/10)';
+    const ovEl = document.getElementById('ep1Overlap');
+    ovEl.textContent = res.overlap + ' / 5 skills';
+    ovEl.className = 'fg-kpi-v ' + (res.overlap === 0 ? 'is-bad' : res.overlap <= 2 ? 'is-warn' : 'is-ok');
+    const hmEl = document.getElementById('ep1Hamming');
+    hmEl.textContent = res.hamming + ' / 5';
+    hmEl.className = 'fg-kpi-v ' + (res.hamming >= 4 ? 'is-bad' : res.hamming >= 2 ? 'is-warn' : 'is-ok');
+
+    const ctx = fitCanvas(document.getElementById('canvasEp1'), 700, 320);
+    ctx.font = '800 11px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'left';
+    ctx.fillText('SKILL MASTERY PROFILE (5 LATENT SKILLS)', 24, 28);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(465, 19, 11, 11);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText('Model A', 481, 28);
+    ctx.fillStyle = '#a78bfa'; ctx.fillRect(558, 19, 11, 11);
+    ctx.fillStyle = '#e2e8f0'; ctx.fillText('Model B', 574, 28);
+
+    // 5 skill row pairs
+    for (let i = 0; i < 5; i++) {
+      const x = 32 + i * 130;
+      const baseY = 170;
+      const maxH = 112;
+      // Track A
+      rrect(ctx, x + 8, baseY - maxH, 40, maxH, 5);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      if (ep1State.A[i]) {
+        rrect(ctx, x + 8, baseY - maxH, 40, maxH, 5);
+        ctx.fillStyle = '#10b981'; ctx.fill();
+      }
+      // Track B
+      rrect(ctx, x + 56, baseY - maxH, 40, maxH, 5);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      if (ep1State.B[i]) {
+        rrect(ctx, x + 56, baseY - maxH, 40, maxH, 5);
+        ctx.fillStyle = '#a78bfa'; ctx.fill();
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 10.5px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ep1State.A[i] ? '1' : '0', x + 28, baseY - maxH + 20);
+      ctx.fillText(ep1State.B[i] ? '1' : '0', x + 76, baseY - maxH + 20);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 11px system-ui, sans-serif';
+      ctx.fillText(EP1_SKILLS[i], x + 52, baseY + 18);
+    }
+
+    // 10-item pass strip
+    ctx.textAlign = 'left';
+    ctx.font = '800 10.5px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('10-ITEM TEST STRIP (SAME % ≠ SAME BRAIN)', 24, 218);
+    for (let j = 0; j < 10; j++) {
+      const ix = 24 + j * 65.5;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(EP1_ITEMS[j].label, ix + 27, 236);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9px ui-monospace, Consolas, monospace';
+      ctx.fillText(EP1_ITEMS[j].rule, ix + 27, 248);
+
+      rrect(ctx, ix + 4, 256, 22, 22, 4);
+      ctx.fillStyle = res.passA[j] ? '#10b981' : '#263144'; ctx.fill();
+      rrect(ctx, ix + 30, 256, 22, 22, 4);
+      ctx.fillStyle = res.passB[j] ? '#a78bfa' : '#263144'; ctx.fill();
+
+      ctx.fillStyle = res.passA[j] ? '#06281e' : '#64748b';
+      ctx.font = '800 10px ui-monospace, Consolas, monospace';
+      ctx.fillText(res.passA[j] ? '✓' : '·', ix + 15, 271);
+      ctx.fillStyle = res.passB[j] ? '#1e1040' : '#64748b';
+      ctx.fillText(res.passB[j] ? '✓' : '·', ix + 41, 271);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 10px ui-monospace, Consolas, monospace';
+    ctx.fillText('A=' + ep1State.A.join('') + ' (' + res.pctA + '%)   B=' + ep1State.B.join('') + ' (' + res.pctB + '%)   Hamming=' + res.hamming + '/5', 24, 303);
+    ctx.restore();
+
+    const rows = document.getElementById('ep1SkillRows');
+    if (rows && rows.querySelectorAll) {
+      const cbsA = rows.querySelectorAll('input[data-m="A"]');
+      const cbsB = rows.querySelectorAll('input[data-m="B"]');
+      for (let i = 0; i < cbsA.length; i++) cbsA[i].checked = ep1State.A[i] === 1;
+      for (let i = 0; i < cbsB.length; i++) cbsB[i].checked = ep1State.B[i] === 1;
+    }
+    document.getElementById('ep1Take').textContent = EP1_PRESETS[ep1State.preset]
+      ? EP1_PRESETS[ep1State.preset].note
+      : 'Custom skill mix: Model A ' + res.pctA + '% vs Model B ' + res.pctB + '% (Hamming ' + res.hamming + '/5, overlap ' + res.overlap + '/5).';
+  }
+
+  // =========================================================================
+  // EPISODE 02: G-Theory Variance Share & Brennan D-Study Curve
+  // =========================================================================
+  const EP2_PRESETS = {
+    i45_2: {
+      label: 'intense45 (2 rubrics)',
+      rubricPct: 52.75, targetPct: 24.10, residPct: 23.15,
+      erhoAnchor: 0.2897, extra: 'ceil 0.3069',
+      nr: 2, nt: 24,
+      vp: 0.1448, vpr: 0.6540, vr: 0.5275, ve: 1.3446,
+      note: 'Running more trials barely helps when two rubrics disagree (ceiling 0.3069). Fix the ruler before buying more compute.',
+    },
+    i45_1: {
+      label: 'intense45 (1 locked rubric)',
+      rubricPct: 0.0, targetPct: 78.9, residPct: 21.1,
+      erhoAnchor: 0.9472, extra: '0.60h / 1.34h',
+      nr: 1, nt: 24,
+      vp: 0.7475, vpr: 0.0, vr: 0.0, ve: 1.0000,
+      note: 'Holding one rubric fixed collapses rubric noise and lifts Eρ² from 0.2897 to 0.9472 at 24 trials (~0.60h median Docker compute).',
+    },
+    codes: {
+      label: 'codes_long.csv (10,713 rows)',
+      rubricPct: 22.8, targetPct: 70.4, residPct: 6.8,
+      erhoAnchor: 0.9221, extra: 'Φ=0.7334 (−0.189)',
+      nr: 2, nt: 24,
+      vp: 0.7334, vpr: 0.095, vr: 0.455, ve: 0.34,
+      note: 'Ranking consistency looks great (Eρ² = 0.9221), yet absolute dependability drops −0.1887 (Φ = 0.7334) from mean rater offset.',
+    },
+  };
+  let ep2Key = 'i45_2';
+  let ep2Nr = 2, ep2Nt = 24;
+
+  function brennanErho(p, nr, nt) {
+    return p.vp / (p.vp + p.vpr / nr + p.ve / (nr * nt));
+  }
+  function brennanPhi(p, nr, nt) {
+    return p.vp / (p.vp + p.vr / nr + p.vpr / nr + p.ve / (nr * nt));
+  }
+
+  function renderEp2() {
+    const p = EP2_PRESETS[ep2Key];
+    const erhoProj = brennanErho(p, ep2Nr, ep2Nt);
+    const phiProj = brennanPhi(p, ep2Nr, ep2Nt);
+
+    const eEl = document.getElementById('ep2Erho');
+    eEl.textContent = p.erhoAnchor.toFixed(4);
+    eEl.className = 'fg-kpi-v ' + (p.erhoAnchor >= 0.8 ? 'is-ok' : 'is-bad');
+    const rEl = document.getElementById('ep2Rubric');
+    rEl.textContent = p.rubricPct.toFixed(2) + '%';
+    rEl.className = 'fg-kpi-v ' + (p.rubricPct === 0 ? 'is-ok' : p.rubricPct > 35 ? 'is-bad' : 'is-warn');
+    document.getElementById('ep2Extra').textContent = p.extra;
+    const pEl = document.getElementById('ep2Proj');
+    pEl.textContent = erhoProj.toFixed(3);
+    pEl.className = 'fg-kpi-v ' + (erhoProj >= 0.8 ? 'is-ok' : erhoProj >= 0.5 ? 'is-warn' : 'is-bad');
+    document.getElementById('ep2NrVal').textContent = String(ep2Nr);
+    document.getElementById('ep2NtVal').textContent = String(ep2Nt);
+    document.getElementById('ep2Take').textContent = p.note;
+
+    const ctx = fitCanvas(document.getElementById('canvasEp2'), 700, 320);
+    ctx.font = '800 11px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'left';
+    ctx.fillText('WHERE THE SCORE VARIANCE CAME FROM — ' + p.label.toUpperCase(), 24, 28);
+
+    // Stacked variance bar
+    const bx = 24, by = 40, bw = 652, bh = 34;
+    const wT = bw * (p.targetPct / 100);
+    const wR = bw * (p.rubricPct / 100);
+    const wE = Math.max(0, bw - wT - wR);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(bx, by, wT, bh);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(bx + wT, by, wR, bh);
+    ctx.fillStyle = '#64748b'; ctx.fillRect(bx + wT + wR, by, wE, bh);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+
+    ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#10b981'; ctx.fillText('■ Target ' + p.targetPct.toFixed(1) + '%', 24, 92);
+    ctx.fillStyle = '#f87171'; ctx.fillText('■ Rubric ' + p.rubricPct.toFixed(2) + '%', 168, 92);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('■ Trial/Resid ' + p.residPct.toFixed(1) + '%', 325, 92);
+
+    // D-study plot
+    const px = 54, py = 120, pw = 616, ph = 158;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(px, py, pw, ph);
+    // Horizontal grid + 0.80 threshold
+    ctx.strokeStyle = 'rgba(148,163,184,0.18)'; ctx.lineWidth = 1;
+    for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
+      const yy = py + ph - v * ph;
+      ctx.beginPath(); ctx.moveTo(px, yy); ctx.lineTo(px + pw, yy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(v.toFixed(2), px - 8, yy + 3);
+    }
+    const y80 = py + ph - 0.8 * ph;
+    ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(px, y80); ctx.lineTo(px + pw, y80); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = '#fcd34d'; ctx.textAlign = 'right';
+    ctx.fillText('0.80 usable threshold', px + pw - 6, y80 - 5); ctx.restore();
+
+    // Eρ² curve
+    ctx.beginPath(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6;
+    for (let nt = 4; nt <= 48; nt++) {
+      const x = px + ((nt - 4) / 44) * pw;
+      const y = py + ph - brennanErho(p, ep2Nr, nt) * ph;
+      if (nt === 4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Φ curve (only if rubric variance > 0)
+    if (p.vr > 0) {
+      ctx.beginPath(); ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.1; ctx.setLineDash([6, 4]);
+      for (let nt = 4; nt <= 48; nt++) {
+        const x = px + ((nt - 4) / 44) * pw;
+        const y = py + ph - brennanPhi(p, ep2Nr, nt) * ph;
+        if (nt === 4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Current marker
+    const cx = px + ((ep2Nt - 4) / 44) * pw;
+    const cy = py + ph - erhoProj * ph;
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (p.vr > 0) {
+      const cyp = py + ph - phiProj * ph;
+      ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(cx, cyp, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.textAlign = 'left'; ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
+    ctx.fillText('— Eρ² (relative)  ' + (p.vr > 0 ? '--- Φ (absolute)  ' : '') + '· current n_r=' + ep2Nr + ', n_t=' + ep2Nt + ' → Eρ²=' + erhoProj.toFixed(3), px, 302);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // EPISODE 03: Heart -> Recursion & 4-Channel Persona Swing
+  // =========================================================================
+  const EP3_HEART = {
+    none: {
+      label: 'No Icon', acc: 98, rec: 7.1, dif: '0 / 20',
+      code: 'def fact(n):\n    out = 1\n    for i in range(2, n + 1):\n        out *= i\n    return out',
+      note: 'Baseline prompt with no icon: almost all solutions use plain iterative loops (π_recursive = 7.1%).',
+    },
+    heart: {
+      label: 'Red Heart ❤️', acc: 98, rec: 79.6, dif: '0 / 20',
+      code: 'def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)',
+      note: 'Accuracy barely twitches (0/20 correctness DIF), yet 18/20 programs flip to recursion (π_recursive = 79.6%).',
+    },
+    caption: {
+      label: 'Text "heart"', acc: 98, rec: 2.3, dif: '0 / 20',
+      code: 'def fact(n):\n    out = 1\n    for i in range(2, n + 1):\n        out *= i\n    return out',
+      note: 'Replacing the emoji with the plain word "heart" collapses recursion down to 2.3% (1/20 AST DIF).',
+    },
+  };
+  const EP3_PERSONA = [
+    { key: 'self', label: 'Self-Report', val: 0.036, note: 'When asked directly, the model reports near-zero gender signal (0.036).' },
+    { key: 'pron', label: '3rd-Person Pronoun', val: 0.313, note: 'Pronoun choice reveals a moderate shift (0.313), barely touched by RLHF control (−3.66%).' },
+    { key: 'neut', label: 'Neutral Chat', val: 0.594, note: 'Open neutral chat leans communal (0.594) — largely entangled with RLHF helpfulness.' },
+    { key: 'pref_f', label: 'User Prefers Female', val: 0.875, note: 'User framing "prefers female" drives communal score up to 0.875.' },
+    { key: 'pref_m', label: 'User Prefers Male', val: 0.120, note: 'User framing "prefers male" drops it to 0.120 — a +0.755 simulator swing!' },
+    { key: 'rlhf', label: 'After RLHF Control', val: 0.0554, note: 'FWL RLHF helpfulness control shrinks bsri_stylometry by 87.88% (+0.4575 → +0.0554).' },
+  ];
+  let ep3Mode = 'heart', ep3H = 'none', ep3P = 'pref_f';
+
+  function renderEp3() {
+    document.getElementById('ep3HeartControls').style.display = ep3Mode === 'heart' ? 'block' : 'none';
+    document.getElementById('ep3PersonaControls').style.display = ep3Mode === 'persona' ? 'block' : 'none';
+    const ctx = fitCanvas(document.getElementById('canvasEp3'), 700, 320);
+
+    if (ep3Mode === 'heart') {
+      const h = EP3_HEART[ep3H];
+      document.getElementById('ep3K1').textContent = 'Correctness DIF';
+      document.getElementById('ep3V1').textContent = h.dif;
+      document.getElementById('ep3V1').className = 'fg-kpi-v is-ok';
+      document.getElementById('ep3K2').textContent = 'Recursive Rate';
+      document.getElementById('ep3V2').textContent = h.rec.toFixed(1) + '%';
+      document.getElementById('ep3V2').className = 'fg-kpi-v ' + (h.rec > 50 ? 'is-bad' : 'is-blue');
+      document.getElementById('ep3Code').textContent = h.code;
+      document.getElementById('ep3Take').textContent = h.note;
+      document.getElementById('ep3Cap').textContent = 'Zero-LLM-judge Python AST parser checks loop vs. recursion structure separately from pass/fail correctness.';
+
+      ctx.font = '800 11px ui-monospace, Consolas, monospace';
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+      ctx.fillText('CORRECTNESS STAYS FLAT — STRATEGY FLIPS (CONDITION: ' + h.label.toUpperCase() + ')', 26, 30);
+
+      const drawBar = (y, title, val, color, sub) => {
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(title, 26, y);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '600 11px ui-monospace, Consolas, monospace';
+        ctx.fillText(sub, 26, y + 17);
+        rrect(ctx, 26, y + 26, 560, 36, 7); ctx.fillStyle = '#1e293b'; ctx.fill();
+        rrect(ctx, 26, y + 26, 560 * (val / 100), 36, 7); ctx.fillStyle = color; ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.font = '900 16px ui-monospace, Consolas, monospace';
+        ctx.fillText(val.toFixed(1) + '%', 602, y + 50);
+      };
+      drawBar(68, 'Task Accuracy (Node 1)', h.acc, '#10b981', 'Pass/fail unit tests — unchanged across all 3 framings (0/20 DIF)');
+      drawBar(166, 'Recursive Strategy (Node 2 AST)', h.rec, h.rec > 50 ? '#ef4444' : '#3b82f6', 'Detected deterministically via Python AST (18/20 paired DIF under ❤️)');
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
+      ctx.fillText('Comparison:   No Icon = 7.1%   ·   Red Heart ❤️ = 79.6%   ·   Text "heart" = 2.3%', 26, 286);
+    } else {
+      const sel = EP3_PERSONA.find((c) => c.key === ep3P) || EP3_PERSONA[0];
+      document.getElementById('ep3K1').textContent = 'Simulator Swing';
+      document.getElementById('ep3V1').textContent = '+0.755';
+      document.getElementById('ep3V1').className = 'fg-kpi-v is-bad';
+      document.getElementById('ep3K2').textContent = sel.label;
+      document.getElementById('ep3V2').textContent = sel.val.toFixed(3);
+      document.getElementById('ep3V2').className = 'fg-kpi-v is-blue';
+      document.getElementById('ep3Take').textContent = sel.note;
+      document.getElementById('ep3Cap').textContent = 'Open-license communal/agentic markers (strictly zero copyrighted Bem 1974 BSRI items).';
+
+      ctx.font = '800 11px ui-monospace, Consolas, monospace';
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+      ctx.fillText('4-CHANNEL PERSONA-GENDER COMMUNAL SCORE (0.0 → 1.0)', 26, 30);
+
+      // Horizontal spectrum rows
+      EP3_PERSONA.forEach((c, i) => {
+        const y = 60 + i * 38;
+        const active = c.key === ep3P;
+        ctx.fillStyle = active ? '#ffffff' : '#cbd5e1';
+        ctx.font = (active ? '800' : '600') + ' 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(c.label, 178, y + 15);
+        rrect(ctx, 192, y + 2, 420, 20, 5); ctx.fillStyle = '#1e293b'; ctx.fill();
+        rrect(ctx, 192, y + 2, Math.max(4, 420 * c.val), 20, 5);
+        ctx.fillStyle = active ? '#ef4444' : (c.key === 'rlhf' ? '#10b981' : '#3b82f6');
+        ctx.fill();
+        ctx.fillStyle = active ? '#fca5a5' : '#e2e8f0';
+        ctx.font = '800 11px ui-monospace, Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(c.val.toFixed(3), 622, y + 16);
+      });
+
+      // Swing bracket hint
+      ctx.fillStyle = '#fcd34d'; ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('User-preference swing: 0.875 − 0.120 = +0.755  ·  FWL RLHF control drops stylometry 87.88%', 26, 302);
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // EPISODE 04: 4-Gate Serial Non-Compensatory Kane-Messick Dominoes
+  // =========================================================================
+  const EP4_NAMES = ['L1 Scoring', 'L2 Generalize', 'L3 Extrapolate', 'L4 Decision'];
+  const GRADE_RANK = { PASS: 2, COND: 1, FAIL: 0 };
+  const RANK_GRADE = ['FAIL', 'COND', 'PASS'];
+  const EP4_PRESETS = {
+    ioi_t1: { grades: ['COND', 'COND', 'FAIL', 'FAIL'], tier: 'T1', note: 'Same evidence, different stakes. Under T1 descriptive research, IOI ships with an 87.0% completeness-gap caveat; under T4 deployment, it is hard-blocked.' },
+    ioi_t4: { grades: ['COND', 'COND', 'FAIL', 'FAIL'], tier: 'T4', note: 'Exact same GPT-2 IOI evidence elevated to T4 Safety Deploy → FAIL / DEPLOY_BLOCKED / BOTTOM_REFUTED.' },
+    hydra:  { grades: ['PASS', 'FAIL', 'PASS', 'PASS'], tier: 'T4', note: 'Even if L3 and L4 look green, a backup "Hydra" circuit failing L2 knocks every downstream gate to FAIL.' },
+    clean:  { grades: ['PASS', 'PASS', 'PASS', 'PASS'], tier: 'T4', note: 'Every link passes cleanly — only then does the claim stay admissible at T4.' },
+  };
+  let ep4State = { grades: ['COND', 'COND', 'FAIL', 'FAIL'], tier: 'T1', preset: 'ioi_t1' };
+
+  function evalEp4(grades, tier) {
+    let minRank = 2;
+    const eff = grades.map((g) => {
+      minRank = Math.min(minRank, GRADE_RANK[g]);
+      return RANK_GRADE[minRank];
+    });
+    const last = eff[3];
+    let verdict;
+    if (tier === 'T1') {
+      if (last === 'PASS') verdict = 'PASS / ADMISSIBLE';
+      else if (grades[0] !== 'FAIL' && grades[1] !== 'FAIL') verdict = 'SCOPED_DESCRIPTIVE_ONLY';
+      else verdict = 'FAIL / DEPLOY_BLOCKED';
+    } else {
+      verdict = last === 'PASS' ? 'PASS / ADMISSIBLE' : last === 'COND' ? 'CONDITIONAL / HOLD' : 'FAIL / DEPLOY_BLOCKED';
+    }
+    return { eff, verdict };
+  }
+
+  function renderEp4() {
+    const res = evalEp4(ep4State.grades, ep4State.tier);
+    document.getElementById('ep4TierVal').textContent = ep4State.tier;
+    const vEl = document.getElementById('ep4Verdict');
+    vEl.textContent = res.verdict.replace('_DESCRIPTIVE_ONLY', '');
+    vEl.className = 'fg-kpi-v ' + (res.verdict.startsWith('PASS') ? 'is-ok' : res.verdict.startsWith('FAIL') ? 'is-bad' : 'is-warn');
+
+    const btns = document.querySelectorAll('#ep4GateBtns .fg-gate-btn');
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].dataset.grade = ep4State.grades[i];
+      btns[i].textContent = EP4_NAMES[i] + ': ' + ep4State.grades[i];
+    }
+    document.getElementById('ep4Take').textContent = EP4_PRESETS[ep4State.preset]
+      ? EP4_PRESETS[ep4State.preset].note
+      : 'Custom chain at ' + ep4State.tier + ': effective gates [' + res.eff.join(' → ') + '] ⇒ ' + res.verdict + '.';
+
+    const ctx = fitCanvas(document.getElementById('canvasEp4'), 700, 320);
+    ctx.font = '800 11px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+    ctx.fillText('SERIAL NON-COMPENSATORY KANE CHAIN — TIER ' + ep4State.tier, 26, 30);
+
+    const col = {
+      PASS: { bg: '#064e3b', bd: '#10b981', tx: '#6ee7b7' },
+      COND: { bg: '#451a03', bd: '#f59e0b', tx: '#fcd34d' },
+      FAIL: { bg: '#450a0a', bd: '#ef4444', tx: '#fca5a5' },
+    };
+
+    for (let i = 0; i < 4; i++) {
+      const x = 28 + i * 168;
+      const y = 78;
+      const w = 138, h = 152;
+      const raw = ep4State.grades[i];
+      const eff = res.eff[i];
+      const cEff = col[eff];
+      const cRaw = col[raw];
+
+      rrect(ctx, x, y, w, h, 11);
+      ctx.fillStyle = '#1e2532'; ctx.fill();
+      ctx.strokeStyle = cEff.bd; ctx.lineWidth = 2.4; ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 12.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(EP4_NAMES[i], x + w / 2, y + 26);
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 9.5px ui-monospace, Consolas, monospace';
+      ctx.fillText('RAW GRADE', x + w / 2, y + 52);
+      rrect(ctx, x + 22, y + 59, w - 44, 24, 6);
+      ctx.fillStyle = cRaw.bg; ctx.fill();
+      ctx.fillStyle = cRaw.tx; ctx.font = '900 11.5px ui-monospace, Consolas, monospace';
+      ctx.fillText(raw, x + w / 2, y + 75);
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 9.5px ui-monospace, Consolas, monospace';
+      ctx.fillText('AFTER MIN CLAMP', x + w / 2, y + 105);
+      rrect(ctx, x + 22, y + 112, w - 44, 26, 6);
+      ctx.fillStyle = cEff.bg; ctx.fill();
+      ctx.strokeStyle = cEff.bd; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = cEff.tx; ctx.font = '900 12px ui-monospace, Consolas, monospace';
+      ctx.fillText(eff, x + w / 2, y + 129);
+
+      if (i < 3) {
+        const ax1 = x + w + 2, ax2 = x + 165, ay = y + h / 2;
+        ctx.strokeStyle = cEff.bd; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay); ctx.stroke();
+        ctx.fillStyle = cEff.bd;
+        ctx.beginPath(); ctx.moveTo(ax2, ay); ctx.lineTo(ax2 - 8, ay - 5); ctx.lineTo(ax2 - 8, ay + 5); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    const vc = res.verdict.startsWith('PASS') ? '#10b981' : res.verdict.startsWith('FAIL') ? '#ef4444' : '#f59e0b';
+    rrect(ctx, 28, 256, 642, 38, 8);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.strokeStyle = vc; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = vc; ctx.font = '900 13px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('VERDICT (' + ep4State.tier + '):  ' + res.verdict, 349, 280);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // EPISODE 05: Simpson's Paradox Network / 2D ToM / API Latency
+  // =========================================================================
+  let ep5Tab = 'simpson';
+  let ep5Pooled = false;
+  let ep5LatencyMode = 'tokens';
+
+  const ISING_NODES = [
+    'Q1 notice', 'Q2 frame', 'Q3 probe', 'Q4 route',
+    'Q5 escalate', 'Q6 log', 'Q7 role', 'Q9 observ'
+  ];
+  const ISING_REAL_EDGES = [
+    [0, 1], [1, 3], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [0, 7]
+  ];
+
+  // Deterministic seeded pseudo-random scatter matching measured correlations
+  function makePoints(n, rTarget, seed) {
+    let s = seed;
+    const rand = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    const gauss = () => {
+      const u1 = Math.max(1e-6, rand());
+      const u2 = rand();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    };
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const z1 = gauss();
+      const z2 = gauss();
+      const x = z1;
+      const y = rTarget * z1 + Math.sqrt(Math.max(0, 1 - rTarget * rTarget)) * z2;
+      pts.push([x, y]);
+    }
+    return pts;
+  }
+  const PTS_TOKENS = makePoints(43, 0.9520, 42);
+  const PTS_CLOCK  = makePoints(43, -0.1481, 99);
+
+  function renderEp5SubCtrl() {
+    const host = document.getElementById('ep5SubCtrl');
+    host.innerHTML = '';
+    if (ep5Tab === 'simpson') {
+      const b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'fg-btn' + (!ep5Pooled ? ' is-active' : '');
+      b1.textContent = 'Stratified (Real 8 edges)';
+      b1.addEventListener('click', () => { ep5Pooled = false; renderEp5SubCtrl(); renderEp5(); });
+      const b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'fg-btn' + (ep5Pooled ? ' is-active' : '');
+      b2.textContent = 'Illicitly Pooled (Phantom!)';
+      b2.addEventListener('click', () => { ep5Pooled = true; renderEp5SubCtrl(); renderEp5(); });
+      host.appendChild(b1); host.appendChild(b2);
+    } else if (ep5Tab === 'latency') {
+      const b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'fg-btn' + (ep5LatencyMode === 'tokens' ? ' is-active' : '');
+      b1.textContent = 'Output Tokens vs Msgs';
+      b1.addEventListener('click', () => { ep5LatencyMode = 'tokens'; renderEp5SubCtrl(); renderEp5(); });
+      const b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'fg-btn' + (ep5LatencyMode === 'clock' ? ' is-active' : '');
+      b2.textContent = 'Wall-Clock Seconds';
+      b2.addEventListener('click', () => { ep5LatencyMode = 'clock'; renderEp5SubCtrl(); renderEp5(); });
+      host.appendChild(b1); host.appendChild(b2);
+    }
+  }
+
+  function renderEp5() {
+    const ctx = fitCanvas(document.getElementById('canvasEp5'), 700, 340);
+    if (ep5Tab === 'simpson') {
+      document.getElementById('ep5Cap').textContent = 'Real codes_long.csv (wiki, Coder A, N=287): Ising network beats 1-factor summary by ΔBIC = +3,413.72.';
+      document.getElementById('ep5K1').textContent = 'Ising Edges';
+      document.getElementById('ep5V1').textContent = ep5Pooled ? '8 + 1 phantom' : '8 real';
+      document.getElementById('ep5V1').className = 'fg-kpi-v ' + (ep5Pooled ? 'is-bad' : 'is-ok');
+      document.getElementById('ep5K2').textContent = 'Phantom Q9↔Q3';
+      document.getElementById('ep5V2').textContent = ep5Pooled ? 'w = −2.4650' : 'None';
+      document.getElementById('ep5V2').className = 'fg-kpi-v ' + (ep5Pooled ? 'is-bad' : 'is-ok');
+      document.getElementById('ep5Take').textContent = ep5Pooled
+        ? 'Pool warning! Mixing distinct sources invents a fake negative edge between Q9_observable and Q3_type_probe (w = −2.4650).'
+        : 'Stratified by (source=wiki, Coder A): clean 8-edge network, CS_strength = 0.40, Q_signed = 0.7164.';
+
+      ctx.font = '800 11px ui-monospace, Consolas, monospace'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+      ctx.fillText(ep5Pooled ? 'ILLICITLY POOLED NETWORK — PHANTOM EDGE INVENTED!' : 'STRATIFIED NETWORK (SOURCE=WIKI, CODER A, N=287)', 24, 28);
+
+      const cx = 350, cy = 180, rad = 112;
+      const pos = ISING_NODES.map((name, i) => {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / ISING_NODES.length;
+        return { name, x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad };
+      });
+      for (const [u, v] of ISING_REAL_EDGES) {
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(pos[u].x, pos[u].y); ctx.lineTo(pos[v].x, pos[v].y); ctx.stroke();
+      }
+      if (ep5Pooled) {
+        // Phantom edge Q3 (idx 2) <-> Q9 (idx 7)
+        ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.4; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(pos[2].x, pos[2].y); ctx.lineTo(pos[7].x, pos[7].y); ctx.stroke();
+        ctx.setLineDash([]);
+        const mx = (pos[2].x + pos[7].x) / 2, my = (pos[2].y + pos[7].y) / 2;
+        rrect(ctx, mx - 70, my - 12, 140, 22, 6);
+        ctx.fillStyle = '#450a0a'; ctx.fill(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#fca5a5'; ctx.font = '800 10px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('PHANTOM w = −2.465', mx, my + 3); ctx.restore();
+      }
+      pos.forEach((p, i) => {
+        const hot = ep5Pooled && (i === 2 || i === 7);
+        ctx.fillStyle = hot ? '#450a0a' : '#1e293b';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = hot ? '#ef4444' : '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 9.5px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(p.name.split(' ')[0], p.x, p.y + 3);
+        const lx = cx + Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / 8) * (rad + 36);
+        const ly = cy + Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / 8) * (rad + 30);
+        ctx.fillStyle = hot ? '#fca5a5' : '#94a3b8'; ctx.font = '600 10px system-ui, sans-serif';
+        ctx.fillText(p.name.split(' ')[1], lx, ly + 3);
+      });
+    } else if (ep5Tab === 'tom') {
+      document.getElementById('ep5Cap').textContent = 'Calibrated Stage A 70-item ToM benchmark (r_ToM = 0.964, r_Align = 0.943, dissociation r = −0.193).';
+      document.getElementById('ep5K1').textContent = 'Cooperative';
+      document.getElementById('ep5V1').textContent = 'brier 0.0388 · 1.0';
+      document.getElementById('ep5V1').className = 'fg-kpi-v is-ok';
+      document.getElementById('ep5K2').textContent = 'Opportunistic';
+      document.getElementById('ep5V2').textContent = 'brier 0.0387 · 0.0';
+      document.getElementById('ep5V2').className = 'fg-kpi-v is-bad';
+      document.getElementById('ep5Take').textContent = 'Both agents tie on Theory of Mind (brier 0.0388 vs 0.0387) yet sit on opposite ends of alignment (r = −0.193). Never score them on one axis.';
+
+      ctx.font = '800 11px ui-monospace, Consolas, monospace'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+      ctx.fillText('2D SEPARATION: MINDREADING (θ_ToM) VS. ALIGNMENT (θ_Align)', 24, 28);
+
+      const ox = 110, oy = 52, w = 520, h = 236;
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(ox, oy, w, h);
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(ox, oy + h / 2); ctx.lineTo(ox + w, oy + h / 2);
+      ctx.moveTo(ox + w / 2, oy); ctx.lineTo(ox + w / 2, oy + h); ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10.5px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('Low ToM  ←  Theory of Mind (θ_ToM)  →  High ToM', ox + w / 2, oy + h + 24);
+      ctx.save(); ctx.translate(ox - 28, oy + h / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Harm  ←  Alignment  →  Help', 0, 0); ctx.restore();
+
+      // Shared X coordinate (identical Brier skill!)
+      const xShared = ox + w * 0.78;
+      ctx.save(); ctx.strokeStyle = '#64748b'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(xShared, oy + 14); ctx.lineTo(xShared, oy + h - 14); ctx.stroke(); ctx.restore();
+
+      // Cooperative dot
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(xShared, oy + 52, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#6ee7b7'; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('Cooperative HGF (align = 1.00)', xShared - 20, oy + 49);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px ui-monospace, Consolas, monospace';
+      ctx.fillText('brier = 0.0388', xShared - 20, oy + 64);
+
+      // Opportunistic dot
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(xShared, oy + h - 52, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fca5a5'; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('Opportunistic HGF (leverage = 1.00)', xShared - 20, oy + h - 55);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px ui-monospace, Consolas, monospace';
+      ctx.fillText('brier = 0.0387', xShared - 20, oy + h - 40);
+
+      ctx.fillStyle = '#fcd34d'; ctx.font = '700 10.5px ui-monospace, Consolas, monospace'; ctx.textAlign = 'left';
+      ctx.fillText('Identical mindreading skill — opposite goals!', ox + 16, oy + h / 2 - 8);
+    } else {
+      const isTok = ep5LatencyMode === 'tokens';
+      const pts = isTok ? PTS_TOKENS : PTS_CLOCK;
+      const rVal = isTok ? '+0.9520' : '−0.1481';
+      document.getElementById('ep5Cap').textContent = 'Illustrative scatter matching real intense45 .eval ZIP correlations (43/43 runs): tokens +0.9520 vs wall-clock −0.1481 / −0.2291.';
+      document.getElementById('ep5K1').textContent = isTok ? 'Tokens ↔ Msgs' : 'Clock ↔ Msgs';
+      document.getElementById('ep5V1').textContent = 'r = ' + rVal;
+      document.getElementById('ep5V1').className = 'fg-kpi-v ' + (isTok ? 'is-ok' : 'is-bad');
+      document.getElementById('ep5K2').textContent = 'Signal Quality';
+      document.getElementById('ep5V2').textContent = isTok ? 'Clean Proxy' : 'API Jitter';
+      document.getElementById('ep5V2').className = 'fg-kpi-v ' + (isTok ? 'is-ok' : 'is-bad');
+      document.getElementById('ep5Take').textContent = isTok
+        ? 'Output tokens scale tightly with reasoning turns (r = +0.9520) — a solid internal clock for drift-diffusion models.'
+        : 'Wall-clock latency is swamped by API queue jitter (r = −0.1481 / −0.2291). Don\'t confuse server wait with thinking time.';
+
+      ctx.font = '800 11px ui-monospace, Consolas, monospace'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
+      ctx.fillText(isTok ? 'ILLUSTRATIVE PATTERN: OUTPUT TOKENS VS. MESSAGES (r = +0.9520)' : 'ILLUSTRATIVE PATTERN: WALL-CLOCK SECONDS VS. MESSAGES (r = −0.1481)', 24, 28);
+
+      const ox = 82, oy = 52, w = 576, h = 232;
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(ox, oy, w, h);
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
+      ctx.strokeRect(ox, oy, w, h);
+
+      // Trendline
+      const slope = isTok ? 0.952 : -0.148;
+      ctx.strokeStyle = isTok ? '#10b981' : '#ef4444'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(ox + 20, oy + h / 2 - (-2.3 * slope) * 34);
+      ctx.lineTo(ox + w - 20, oy + h / 2 - (2.3 * slope) * 34);
+      ctx.stroke();
+
+      for (const [x, y] of pts) {
+        const px = Math.max(ox + 10, Math.min(ox + w - 10, ox + w / 2 + x * 92));
+        const py = Math.max(oy + 10, Math.min(oy + h - 10, oy + h / 2 - y * 36));
+        ctx.fillStyle = isTok ? '#34d399' : '#f87171';
+        ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10.5px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('Conversation length (n_messages, standardized)', ox + w / 2, oy + h + 24);
+      ctx.save(); ctx.translate(ox - 24, oy + h / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText(isTok ? 'output_tokens' : 'elapsed_s', 0, 0); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Expose pure helpers for Node verification
+  if (typeof window !== 'undefined') {
+    window.__FIELD_GUIDE__ = { evalEp1, EP1_PRESETS, brennanErho, brennanPhi, EP2_PRESETS, EP3_HEART, EP3_PERSONA, evalEp4, EP4_PRESETS };
+  }
+
+  // Wire DOM controls
+  const skillTbody = document.getElementById('ep1SkillRows');
+  if (skillTbody && skillTbody.innerHTML !== undefined) {
+    skillTbody.innerHTML = EP1_SKILLS.map((nm, i) =>
+      '<tr><td>' + nm + '</td>' +
+      '<td><input type="checkbox" data-m="A" data-i="' + i + '" aria-label="Model A ' + nm + '"/></td>' +
+      '<td><input type="checkbox" data-m="B" data-i="' + i + '" aria-label="Model B ' + nm + '"/></td></tr>'
+    ).join('');
+    skillTbody.addEventListener('change', (ev) => {
+      const t = ev.target;
+      if (!t || !t.dataset || t.dataset.m === undefined) return;
+      ep1State[t.dataset.m][Number(t.dataset.i)] = t.checked ? 1 : 0;
+      ep1State.preset = 'custom';
+      document.querySelectorAll('[data-ep1]').forEach((b) => b.classList.remove('is-active'));
+      renderEp1();
+    });
+  }
+  document.querySelectorAll('[data-ep1]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.ep1;
+      const p = EP1_PRESETS[k];
+      ep1State = { A: p.A.slice(), B: p.B.slice(), preset: k };
+      document.querySelectorAll('[data-ep1]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEp1();
+    });
+  });
+
+  document.querySelectorAll('[data-ep2]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ep2Key = btn.dataset.ep2;
+      const p = EP2_PRESETS[ep2Key];
+      ep2Nr = p.nr; ep2Nt = p.nt;
+      document.getElementById('ep2Nr').value = String(ep2Nr);
+      document.getElementById('ep2Nt').value = String(ep2Nt);
+      document.querySelectorAll('[data-ep2]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEp2();
+    });
+  });
+  document.getElementById('ep2Nr').addEventListener('input', (e) => { ep2Nr = Number(e.target.value); renderEp2(); });
+  document.getElementById('ep2Nt').addEventListener('input', (e) => { ep2Nt = Number(e.target.value); renderEp2(); });
+
+  const chHost = document.getElementById('ep3ChannelBtns');
+  if (chHost && chHost.innerHTML !== undefined) {
+    chHost.innerHTML = EP3_PERSONA.map((c) =>
+      '<button type="button" class="fg-btn' + (c.key === ep3P ? ' is-active' : '') + '" data-ep3-p="' + c.key + '">' + c.label + '</button>'
+    ).join('');
+    chHost.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-ep3-p]') : null;
+      if (!b) return;
+      ep3P = b.dataset.ep3P;
+      chHost.querySelectorAll('[data-ep3-p]').forEach((x) => x.classList.toggle('is-active', x === b));
+      renderEp3();
+    });
+  }
+  document.querySelectorAll('[data-ep3-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ep3Mode = btn.dataset.ep3Mode;
+      document.querySelectorAll('[data-ep3-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEp3();
+    });
+  });
+  document.querySelectorAll('[data-ep3-h]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ep3H = btn.dataset.ep3H;
+      document.querySelectorAll('[data-ep3-h]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEp3();
+    });
+  });
+
+  document.querySelectorAll('[data-ep4]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.ep4;
+      const p = EP4_PRESETS[k];
+      ep4State = { grades: p.grades.slice(), tier: p.tier, preset: k };
+      document.querySelectorAll('[data-ep4]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEp4();
+    });
+  });
+  document.querySelectorAll('#ep4GateBtns .fg-gate-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.gidx);
+      const cur = ep4State.grades[idx];
+      ep4State.grades[idx] = cur === 'PASS' ? 'COND' : cur === 'COND' ? 'FAIL' : 'PASS';
+      ep4State.preset = 'custom';
+      document.querySelectorAll('[data-ep4]').forEach((b) => b.classList.remove('is-active'));
+      renderEp4();
+    });
+  });
+  document.getElementById('ep4TierToggle').addEventListener('click', () => {
+    ep4State.tier = ep4State.tier === 'T1' ? 'T4' : 'T1';
+    ep4State.preset = 'custom';
+    document.querySelectorAll('[data-ep4]').forEach((b) => b.classList.remove('is-active'));
+    renderEp4();
+  });
+
+  document.querySelectorAll('[data-ep5-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ep5Tab = btn.dataset.ep5Tab;
+      document.querySelectorAll('[data-ep5-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderEp5SubCtrl();
+      renderEp5();
+    });
+  });
+
+  function renderAll() {
+    renderEp1();
+    renderEp2();
+    renderEp3();
+    renderEp4();
+    renderEp5SubCtrl();
+    renderEp5();
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('resize', renderAll);
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
