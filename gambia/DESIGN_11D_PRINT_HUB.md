@@ -1,79 +1,87 @@
-# Farato–Brikama Multi-Service Print Hub — Short Design (`11D` Pool + Milestone #0 + Grant Controls Pack)
+# Farato–Brikama Multi-Service Print Hub — Short Design (`11D` Virtual Pledge Book `v2` + Milestone #0 + Grant Controls Pack)
 
-> **Status:** Approved short design (`2026-12-22`) | **Attestation:** `probabilistic_structural`  
-> **Ownership:** `100%` Gambian founder-owned grants (`0.00%` platform fee or equity skim)  
-> **Scope:** Local upgrade inside `atechnique_site/gambia/` — **100% offline-capable**, zero-SaaS, zero external dependencies, strict CSP (`default-src 'none'`).
+> **Status:** Upgraded `v2` Non-Custodial Specification (`2026-12-31`, clearing Cycle `#47` Council audit) | **Attestation:** `probabilistic_structural`  
+> **Ownership:** `100%` Gambian founder-owned grants (`0.00%` platform fee or equity skim; `0` funds touched by software)  
+> **Scope:** Local upgrade inside `atechnique_site/gambia/` — **100% offline-capable**, zero-SaaS, zero external dependencies, strict CSP (`default-src 'none'`).  
+> *Note: Engineering guardrails only — not legal advice or formal legal counsel.*
 
 ## 1. Intent & Why
 
 Grant reviewers for **Tony Elumelu Foundation (`TEFConnect`, $5,000 USD, opening Jan 1, 2027)**, **WIDU Africa via GYIN Gambia (25% founder + 25% diaspora + 50% grant)**, and **MoHERST SIE Fund** reject most print-shop applications because grants routinely fail from:
 1. Commingled cash where household/rainy-season shortfalls eat equipment capital;
-2. Unverified payouts, missing supplier invoices, or duplicate receipts;
+2. Unverified payouts, missing supplier invoices, WhatsApp summary drift, or duplicate receipts;
 3. NAWEC power outages and unbudgeted inverter/printer repair shocks;
 4. Unfocused Day-1 capex trying to buy every machine at once.
 
-This upgrade turns the offline **Farato–Brikama workbench** into a concrete financial-controls reference frame for a **multi-service print hub** covering everyday school/USET documents & photocopying, lamination/binding, T-shirt heat-press printing, and staged expansion into large-format banners & signage.
+This `v2` upgrade turns the offline **Farato–Brikama workbench** into a **100% non-custodial Two-Rail cooperative-cloud virtual pledge & receipt book** for a multi-service print hub (everyday school/USET documents & photocopying, lamination/binding, T-shirt heat-press printing, and staged expansion into large-format banners & signage).
 
-## 2. Architecture & Sweetbrier Master DAG Gates
+## 2. Two-Rail Non-Custodial Firewall & Sweetbrier Master DAG Gates
 
 ```mermaid
 flowchart TD
-    N0["Node 0: Human Dignity\n100% Gambian Founder-Owned | 0% Skim | Zero PII"]
-    N1["Node 1: Phenomenological Truth\nEditable Placeholder Tag | Invoice Required | No Self-Cert"]
-    N2["Node 2: Subsidiarity & Reversibility\n100% Offline HTML+Python | 1-Click Iqalah Undo | Explicit FORGIVEN"]
+    N0["Node 0: Human Dignity\n100% Gambian Founder-Owned | 0% Skim | Zero PII | Zero Custody"]
+    N1["Node 1: Phenomenological Truth\nInteger Bututs | Invoice SHA-256 Match | Kettu unsure=no | EXEC != RELEASE"]
+    N2["Node 2: Subsidiarity & Reversibility\n100% Offline HTML+Python | Pure-JS SHA-256 | 1-Click Undo | Q4 FORGIVEN"]
     N0 --> N1 --> N2
 
-    subgraph POOLS["3 Segregated Cash Envelopes (No Commingling)"]
+    subgraph RAIL_B["Rail B: Virtual Pledge & Receipt Book (Zero Money Touched)"]
         P1["Envelope 1: Compound Floor B*\n(Rice, CashPower, School Fees, Repair Shocks)"]
         P2["Envelope 2: Daily Shop Working Float\n(Paper, Toner, Blank Tees, Routine Ops)"]
-        P3["Envelope 3: Ring-Fenced 11D Grant / WIDU Pool\n(Milestone-Locked Equipment & Expansion)"]
+        P3["Envelope 3: Ring-Fenced 11D Virtual Pledge Book\n(Milestone-Locked Equipment & Expansion)"]
     end
 
-    N2 --> POOLS
+    subgraph RAIL_A["Rail A: Regulated Direct-Pay Money Rail (Software = Zero Touch)"]
+        S["Diaspora Sender / Grantmaker\n(Keeps Own Funds)"] -->|"Direct Push ONLY AFTER Release Gate\nWave / AfriMoney / QMoney / Bank / WIDU"| SUP["Gambian Supplier or\nPrint-Shop Owner"]
+    end
 
-    P3 --> GATE{"11D Checker & Booked Delegation Gate\n0% Skim | Pinned Terms | Invoice Checked\nNo Duplicate ID | Cycle beta_1 = 0"}
-    GATE -->|"Missing Invoice / Witness"| HOLD["ESCROWED / HOLD (UNKNOWN)"]
-    GATE -->|"Riba / Over Cap / Dup / Cycle"| BLOCK["BLOCKED / QUARANTINED"]
-    GATE -->|"Verified Receipt + Witness Release"| S1["Stage 1 SETTLED\n(Docs/Photocopy + Heat-Press + Solar)"]
-    GATE -->|"Genuine Shock / Supplier Cancel"| FORG["FORGIVEN\n(Auditable Non-Erasing Reversal)"]
+    N2 --> RAIL_B
+
+    P3 --> GATE{"11D v2 + DELEGATION_IR_V1 / Kettu Gate\n0 Butut Skim | non_effects Clean | beta_1 = 0\nphase=release | approver != execution | hash match\npresent_clear=true | summary_only=false | TTL valid"}
+    GATE -->|"Missing Proof / Hash / Unsure / Expired /\nphase=exec / Stage 2 Locked"| HOLD["PLEDGE_HELD_BY_SENDER\n(Money Stays With Sender)"]
+    GATE -->|"Riba / Over Cap / Dup / Cycle /\nnon_effects / Summary / Hash Drift / SDA Amend"| BLOCK["BLOCKED / QUARANTINED"]
+    GATE -->|"Verified Release Gate"| S1["Stage 1 SETTLED Book Entry\n(Opaque external_rail_ref_sha256)"]
+    GATE -->|"Genuine Shock / Supplier Cancel"| FORG["FORGIVEN\n(Q4 discharge_record: grants_delegate_authority=false)"]
+
+    S1 -.->|"Human decides to pay directly"| S
+    SUP -.->|"Hashed external TX ref only"| S1
 
     S1 --> EXP{"Stage 2 Expansion Gate\nB* Sheltered <= 5% AND Stage 1 Settled"}
     P1 --> EXP
     EXP -->|"Unlocked"| S2["Stage 2 Tranche\n(Large-Format Banners & Signage)"]
-
-    S1 --> PACK["Grant Controls Pack Exporter\nTEFConnect / WIDU / SIE Copy-Ready Text\n+ 26-Wk CSV + SHA-256 11D Audit Bundle"]
-    P1 --> PACK
-    S2 --> PACK
 ```
 
-## 3. Core Design Components
+## 3. Core `v2` Non-Custodial & `DELEGATION_IR_V1` / Kettu Components
 
-1. **Three Segregated Cash Envelopes:**
-   - **Envelope 1 (`B*` Compound Sanctuary Reserve):** Untouchable rice, CashPower, Week-6 school fees, and equipment-repair shock cushion (synced live from Tab 3).
-   - **Envelope 2 (Daily Shop Working Float):** `max(0, total_cash - B*)` for paper, toner, blank shirts, and routine ops.
-   - **Envelope 3 (Ring-Fenced `11D` Grant/WIDU Pool):** Strictly separated project-equipment pool enforced by deterministic invariants (`commingling_blocked = True`, `admin_skim_gmd == 0`).
+1. **Two-Rail Zero-Touch Money Firewall (`VIRTUAL_PLEDGE_AND_RECEIPT_BOOK_ONLY`):**
+   - **Rail A (Regulated Money Rail):** Diaspora sender or grantmaker keeps funds in their own custody (`PLEDGE_HELD_BY_SENDER`) and pays Gambian suppliers or founders directly via Wave, AfriMoney, QMoney, bank, or WIDU official channels. The software author never holds, pools, or forwards funds, and never touches payment PINs or credentials.
+   - **Rail B (Offline Verification & Receipt Book):** Tracks pledges, locally hashed stamped pro-forma invoices (`artifact_sha256`), witness verification, clear human release confirmation, and opaque hashed external TX references (`external_rail_ref_sha256` — raw phone/account numbers are rejected!).
+   - **Pinned `non_effects`:** `["hold_funds", "forward_funds", "hold_payment_creds", "unilateral_fund_freeze", "self_release", "off_book_amend"]`. Any milestone claiming a forbidden effect is immediately `BLOCKED` (`NON_EFFECT_BREACH:<effect>`).
 
-2. **Staged 3-Line Multi-Service Print Hub (`DEFAULT_PRINT_HUB_MILESTONES`):**
-   - **Stage 0 (`M0-QUOTES`):** Paid field-scouting micro-bounty along Brikama / Westfield / Kairaba Ave to gather stamped written pro-forma invoices before any grant submission.
-   - **Stage 1 (Core Cashflow — TEF / NEDI):** Heavy-duty A4/A3 copier/printer + paper/toner (`S1-COPIER`), laminator & spiral binder (`S1-FINISH`), T-shirt heat-press & blanks (`S1-HEATPRESS`), solar + LiFePO4 battery + inverter (`S1-SOLAR`). **Banner demand on Day 1:** outsourced wholesale per m² to Kairaba Ave banner shops to build customer demand before buying wide-format hardware.
-   - **Stage 2 (Expansion Tranche — WIDU / SIE / Reinvested Float):** Large-format banner & vinyl printer (`S2-BANNER`), **locked** until `B*` is sheltered (`<= 5.0%` 6-month shortfall risk) **AND** all active (non-`FORGIVEN`) Stage 1 milestones are `SETTLED`.
+2. **Exact Integer Minor Units (`bututs`, `1 GMD = 100 bututs`):**
+   - All accounting totals and canonical SHA-256 digests (`ir_sha256`, `pool_sha256`) hash **exact integers (`*_bututs`)**, strings, and booleans—zero floating-point drift between Python and Browser JavaScript.
 
-3. **`11D` Checker & 5-Seat Booked Delegation Invariants:**
-   - Exact cent zero-skim check (`admin_skim_gmd == 0`).
-   - Duplicate `milestone_id` quarantine (`CONTRADICTORY`).
-   - 5 mandatory delegation seats (`decision`, `execution`, `release`, `accountability`, `custody`); rejects empty or `"AI"`/`"LLM"` accountability seats.
-   - Zero-riba (`riba_apr_pct == 0`), cap (`amount_gmd <= cap_gmd`), and finite positive amount guards (`BLOCKED`).
-   - Invoice + witness release + non-empty `proof_ref` required for `SETTLED` (otherwise clamped to `ESCROWED`).
-   - Topological cycle-genus $\beta_1 = 0$ check (`funding_source -> supplier_code`) preventing circular kickbacks.
-   - Non-erasing `FORGIVEN` discharge (`Axis 11`) requiring reason and non-`execution` authority (no self-forgiveness), blocking duplicate re-settlement.
-   - Pinned `Axis 9` `definition_version_sha256` and deterministic `pool_sha256` digest.
+3. **5-Seat Booked Delegation (`record_custody`, Rule 12 Anti-Outsider & Anti-AI Guard):**
+   - Seats required: `decision`, `execution`, `release`, `accountability`, `record_custody` (replacing ambiguous `custody`).
+   - Rejects empty, AI/LLM/bot, or external software-author identities on `decision`, `release`, and `accountability`.
 
-4. **Copy-Ready Grant Financial Controls Pack (Tab 3 + Python):**
-   - Plain-English, founder-voice answers tailored to `TEFConnect 2027`, `WIDU Africa (GYIN Gambia)`, `MoHERST SIE`, plus the `Milestone #0` WhatsApp quote-hunting script.
-   - Explicit `SAMPLE PLACEHOLDER` notice until `has_real_quotes=True`.
+4. **7-Field `DELEGATION_IR_V1` / Kettu Gate & Cisneros SDA Invariant:**
+   - `phase` (`"exec"` | `"release"`): enforces `EXEC != RELEASE`; an `"exec"` proposal can never settle (`EXEC_CANNOT_SETTLE`).
+   - `artifact_sha256` & `approved_sha256`: exact 64-hex match required on settlement (`ARTIFACT_HASH_MISMATCH` blocks 1-byte drift).
+   - `present_clear` (`bool`, default `False`): Kettu `unsure = no` holds payout in `PLEDGE_HELD_BY_SENDER` (`KETTU_UNSURE_NO`).
+   - `summary_only` (`bool`, default `False`): Kettu `summary != permission` blocks settlement (`KETTU_SUMMARY_NOT_PERMISSION`).
+   - `valid_until_unix` (`int`, `silence_renews = False`): expired leases hold payout (`KETTU_LEASE_EXPIRED`).
+   - `approver_seat`: must equal `decision` or `release` and must never equal `execution` (`SELF_RELEASE_BLOCKED`).
+   - `conversational_amend_attempt` (`bool`): Cisneros SDA invariant blocks off-book chat amendments (`SDA_CONVERSATIONAL_AMEND_BLOCKED`).
+
+5. **Q4 Non-Erasing Human Principal Discharge (`FORGIVEN`):**
+   - Only a non-`execution` human authority (`decision` or `release`) with an explicit reason may record `FORGIVEN`.
+   - Emits a SHA-256-sealed `discharge_record` with `book_entry_kind = "OUT_OF_LANGUAGE_PRINCIPAL_DISCHARGE"` and `grants_delegate_authority = False`.
+
+6. **Staged 3-Line Print Hub & Copy-Ready Grant Controls Pack:**
+   - **Stage 0 (`M0-QUOTES`), Stage 1 (Docs/Photocopy, Lamination/Binding, Heat-Press, Solar + LiFePO4; wholesale Kairaba Ave banner brokering), Stage 2 (Wide-format Banner Printer, locked until `B* <= 5%` AND active Stage 1 `SETTLED`).**
+   - Offline Android Airplane Mode safe: pure-JS FIPS 180-4 SHA-256 ensures receipts and local photo hashing work even on `file://` without HTTPS or mobile data.
 
 ## 4. Non-Goals, Anti-Goals & Constraints
 
-- **Non-goals:** No backend server, login, money custody, portal auto-submission, or `git push`.
-- **Anti-goals:** Never present placeholder GMD prices as verified supplier quotes; never imply outside ownership or skim of Gambian grants; never break offline Save-Page-As use or strict CSP (`default-src 'none'`, zero inline `onclick` handlers).
-- **Approaches Considered:** **A (Picked)** — Upgrade the existing Farato–Brikama offline kit + grant-application controls pack; **B (Queued 2nd)** — broader `11D` VC/risk-capital addendum; **C (Queued 3rd)** — civic/municipal reference workbench alongside local Gambian partners.
+- **Non-goals:** No backend server, no login, no money custody, no payment forwarding, no portal auto-submission, and no legal advice claims.
+- **Anti-goals:** Never present placeholder GMD prices as verified supplier quotes; never store raw phone/bank PII in exported receipts; never break offline Save-Page-As use or strict CSP (`default-src 'none'`, zero inline `onclick` handlers).

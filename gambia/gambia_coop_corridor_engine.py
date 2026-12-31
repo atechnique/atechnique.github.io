@@ -5,10 +5,10 @@
 Farato-Brikama Co-op, GMD-CFA Corridor & Grant Readiness Engine (`gambia_coop_corridor_engine.py`)
 Attestation: probabilistic_structural | 100% Zero-Dependency Offline Python 3
 
-Implements three operational & financial safeguards for partner enterprises in
+Implements four operational & financial safeguards for partner enterprises in
 Farato & Brikama (West Coast Region, The Gambia):
 
-1. Belnap 4-State Zero-Riba Osusu, Shop & Diaspora Milestone Escrow Gate:
+1. Belnap 4-State Zero-Riba Osusu, Shop & Diaspora Milestone Gate:
    - Blocks riba (interest > 0%) entries in FALSE (F), prompting zero-riba
      Murabaha (transparent cost-plus) or Mudarabah (profit-share) terms.
    - Blocks payouts exceeding approved milestone / osusu caps in FALSE (F).
@@ -29,6 +29,17 @@ Farato & Brikama (West Coast Region, The Gambia):
    - Solves in 1 closed-form pass for the untouchable Compound Sanctuary Floor B*
      (<=5.0% 6-month shortfall) and Safe Business Working Capital Float.
 
+4. Non-Custodial 11D Print Hub Virtual Pledge & Receipt Book (v2):
+   - Two-Rail Non-Custodial Firewall: virtual pledge & receipt book ONLY (never holds,
+     pools, or forwards funds; money moves directly on regulated rails like Wave,
+     AfriMoney, QMoney, Bank, direct supplier payment, or WIDU).
+   - Exact integer minor units (`bututs`, 1 GMD = 100 bututs) with zero floats in hashes.
+   - Pinned `non_effects`, 5-seat Booked Delegation (`record_custody`, no AI/outsider
+     authority seats), 7-field `DELEGATION_IR_V1` / Kettu (`EXEC != RELEASE`,
+     `unsure = no`, `summary != permission`, `silence_renews = False`), Cisneros SDA
+     (`conversational_amend_attempt = False`), and Q4 principal-only `FORGIVEN`
+     `discharge_record` (`grants_delegate_authority = False`).
+
 Run:
     python3 gambia_coop_corridor_engine.py
     python3 gambia_coop_corridor_engine.py --json
@@ -38,8 +49,14 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import sys
-from typing import Any, Dict, List, Optional, Sequence
+import time
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+DEFAULT_VALID_UNTIL_UNIX: int = 1804032000  # 2027-03-03T00:00:00Z (post-TEFConnect Mar 1, 2027 window)
 
 
 class Mulberry32:
@@ -57,11 +74,64 @@ class Mulberry32:
         return t / 4294967296.0
 
 
+def _belnap_contradiction_reason(
+    rid: str,
+    amt: float,
+    cap_raw: Any,
+    riba_raw: Any,
+    seen_receipt_ids: Optional[set],
+) -> Optional[str]:
+    reason: Optional[str] = None
+    cap_f = None if cap_raw is None else float(cap_raw)
+    riba_f = 0.0 if riba_raw is None else float(riba_raw)
+    if not math.isfinite(amt) or amt <= 0.0:
+        reason = "Corrupted, zero, or negative Dalasi (GMD) amount—quarantined."
+    elif seen_receipt_ids is not None and rid and rid in seen_receipt_ids:
+        reason = f"Duplicate receipt tag '{rid}'—quarantined against double-payout."
+    elif cap_f is not None and (not math.isfinite(cap_f) or cap_f <= 0.0):
+        reason = "Invalid or non-positive milestone budget cap—quarantined."
+    elif not math.isfinite(riba_f) or riba_f < 0.0 or riba_f > 500.0:
+        reason = "Corrupted interest/markup field—quarantined."
+    return reason
+
+
+def _belnap_false_reason(
+    mode: str,
+    amt: float,
+    cap_f: Optional[float],
+    riba_f: float,
+) -> Optional[str]:
+    reason: Optional[str] = None
+    if riba_f > 0.0 or mode == "interest_loan":
+        reason = (
+            f"Interest-bearing debt ({riba_f:.1f}% APR) blocked under zero-riba co-op rule—"
+            "re-quote as fixed Murabaha cost-plus or Mudarabah profit-share."
+        )
+    elif cap_f is not None and amt > cap_f:
+        reason = f"Amount D{amt:,.0f} exceeds approved cap D{cap_f:,.0f}—trim quote or split milestone."
+    return reason
+
+
+def _belnap_missing_fields(
+    rid: str,
+    party: str,
+    cap_f: Optional[float],
+    invoice_ok: Any,
+) -> List[str]:
+    checks = (
+        (not rid, "receipt tag"),
+        (not party, "member/supplier code"),
+        (cap_f is None, "approved milestone cap"),
+        (invoice_ok is not True, "supplier invoice / milestone photo proof"),
+    )
+    return [label for is_missing, label in checks if is_missing]
+
+
 def classify_entry_belnap(
     entry: Dict[str, Any],
     seen_receipt_ids: Optional[set] = None,
 ) -> Dict[str, Any]:
-    """Classify a co-op, osusu, or diaspora-escrow entry into Belnap {TRUE, FALSE, UNKNOWN, CONTRADICTORY}."""
+    """Classify a co-op, osusu, or diaspora-pledge entry into Belnap {TRUE, FALSE, UNKNOWN, CONTRADICTORY}."""
     rid = str(entry.get("receipt_id", "")).strip()
     party = str(entry.get("party_code", "")).strip()
     mode = str(entry.get("contract_mode", "osusu_share")).strip()
@@ -70,101 +140,42 @@ def classify_entry_belnap(
     if raw_amt is None:
         raise ValueError("amount_gmd is required.")
     amt = float(raw_amt)
-    if not math.isfinite(amt) or amt <= 0.0:
-        return {
-            "receipt_id": rid,
-            "belnap": "CONTRADICTORY",
-            "reason": "Corrupted, zero, or negative Dalasi (GMD) amount—quarantined.",
-            "cleared": False,
-        }
+    cap_raw = entry.get("budget_cap_gmd")
+    riba_raw = entry.get("riba_apr_pct", 0.0)
 
-    if seen_receipt_ids is not None and rid and rid in seen_receipt_ids:
-        return {
-            "receipt_id": rid,
-            "belnap": "CONTRADICTORY",
-            "reason": f"Duplicate receipt tag '{rid}'—quarantined against double-payout.",
-            "cleared": False,
-        }
+    contra = _belnap_contradiction_reason(rid, amt, cap_raw, riba_raw, seen_receipt_ids)
+    cap_f = None if cap_raw is None else float(cap_raw)
+    riba_f = 0.0 if riba_raw is None else float(riba_raw)
+    false_reason = None if contra is not None else _belnap_false_reason(mode, amt, cap_f, riba_f)
+    missing = [] if (contra is not None or false_reason is not None) else _belnap_missing_fields(
+        rid, party, cap_f, entry.get("invoice_verified")
+    )
 
-    cap = entry.get("budget_cap_gmd")
-    if cap is not None:
-        cap_f = float(cap)
-        if not math.isfinite(cap_f) or cap_f <= 0.0:
-            return {
-                "receipt_id": rid,
-                "belnap": "CONTRADICTORY",
-                "reason": "Invalid or non-positive milestone budget cap—quarantined.",
-                "cleared": False,
-            }
-    else:
-        cap_f = None
-
-    riba_apr = entry.get("riba_apr_pct", 0.0)
-    if riba_apr is not None:
-        riba_f = float(riba_apr)
-        if not math.isfinite(riba_f) or riba_f < 0.0 or riba_f > 500.0:
-            return {
-                "receipt_id": rid,
-                "belnap": "CONTRADICTORY",
-                "reason": "Corrupted interest/markup field—quarantined.",
-                "cleared": False,
-            }
-    else:
-        riba_f = 0.0
-
-    # FALSE (F): Riba interest (>0%) or over milestone budget cap
-    if riba_f > 0.0 or mode == "interest_loan":
-        return {
-            "receipt_id": rid,
-            "belnap": "FALSE",
-            "reason": (
-                f"Interest-bearing debt ({riba_f:.1f}% APR) blocked under zero-riba co-op rule—"
-                "re-quote as fixed Murabaha cost-plus or Mudarabah profit-share."
-            ),
-            "cleared": False,
-        }
-
-    if cap_f is not None and amt > cap_f:
-        return {
-            "receipt_id": rid,
-            "belnap": "FALSE",
-            "reason": f"Amount D{amt:,.0f} exceeds approved cap D{cap_f:,.0f}—trim quote or split milestone.",
-            "cleared": False,
-        }
-
-    # UNKNOWN (0): Missing verification inputs (never guess!)
-    invoice_ok = entry.get("invoice_verified")
-    missing: List[str] = []
-    if not rid:
-        missing.append("receipt tag")
-    if not party:
-        missing.append("member/supplier code")
-    if cap_f is None:
-        missing.append("approved milestone cap")
-    if invoice_ok is not True:
-        missing.append("supplier invoice / milestone photo proof")
-
-    if missing:
-        return {
+    if contra is not None:
+        result = {"receipt_id": rid, "belnap": "CONTRADICTORY", "reason": contra, "cleared": False}
+    elif false_reason is not None:
+        result = {"receipt_id": rid, "belnap": "FALSE", "reason": false_reason, "cleared": False}
+    elif missing:
+        result = {
             "receipt_id": rid,
             "belnap": "UNKNOWN",
-            "reason": "Hold in escrow—missing: " + ", ".join(missing) + ".",
+            "reason": "Hold unverified — missing: " + ", ".join(missing) + ".",
             "cleared": False,
         }
-
-    if seen_receipt_ids is not None and rid:
-        seen_receipt_ids.add(rid)
-
-    return {
-        "receipt_id": rid,
-        "belnap": "TRUE",
-        "reason": f"Zero-riba verified ({mode}, D{amt:,.0f} <= D{cap_f:,.0f} cap, proof attached).",
-        "cleared": True,
-    }
+    else:
+        if seen_receipt_ids is not None and rid:
+            seen_receipt_ids.add(rid)
+        result = {
+            "receipt_id": rid,
+            "belnap": "TRUE",
+            "reason": f"Zero-riba verified ({mode}, D{amt:,.0f} <= D{cap_f:,.0f} cap, proof attached).",
+            "cleared": True,
+        }
+    return result
 
 
 def audit_coop_ledger(entries: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
-    """Audit a batch of co-op/escrow entries and compute a SHA-256 receipt over cleared TRUE items."""
+    """Audit a batch of co-op/pledge entries and compute a SHA-256 receipt over cleared TRUE items."""
     seen: set = set()
     cleared_gmd = hold_gmd = blocked_gmd = conflict_gmd = 0.0
     cleared_records: List[Dict[str, Any]] = []
@@ -379,11 +390,11 @@ def build_demo_report() -> Dict[str, Any]:
     b_audit = solve_compound_sanctuary_buffer()
     ph_audit = audit_11d_print_hub_pool(
         DEFAULT_PRINT_HUB_MILESTONES,
-        pool_budget_gmd=360_000.0,
+        pool_budget_bututs=36_000_000,
         b_star_sheltered=b_audit["is_compound_sheltered"],
         b_star_gmd=b_audit["compound_sanctuary_b_star_gmd"],
         safe_float_gmd=b_audit["max_safe_working_float_gmd"],
-        admin_skim_gmd=0.0,
+        admin_skim_bututs=0,
     )
     return {
         "dossier": "013-gambia-kombo-coop",
@@ -396,28 +407,69 @@ def build_demo_report() -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 4. Ring-Fenced 11D Print Hub Project Pool & Grant Controls Pack
+# 4. Non-Custodial 11D Print Hub Virtual Pledge & Receipt Book (v2)
 # ---------------------------------------------------------------------------
 PRINT_HUB_PLACEHOLDER_NOTICE = (
     "SAMPLE PLACEHOLDER — Swap all default GMD figures with actual stamped "
     "pro-forma invoices from Brikama / Westfield / Kairaba Ave suppliers before submitting."
 )
 
-PRINT_HUB_DEFINITION_V1: Dict[str, Any] = {
-    "schema": "sweetbrier.gambia.printhub.11d.v1",
+PRINT_HUB_NON_EFFECTS: Tuple[str, ...] = (
+    "hold_funds",
+    "forward_funds",
+    "hold_payment_creds",
+    "unilateral_fund_freeze",
+    "self_release",
+    "off_book_amend",
+)
+
+PRINT_HUB_DEFINITION_V2: Dict[str, Any] = {
+    "schema": "sweetbrier.gambia.printhub.11d.v2",
+    "non_custodial_mode": "VIRTUAL_PLEDGE_AND_RECEIPT_BOOK_ONLY",
+    "minor_unit": "butut",
+    "minor_units_per_gmd": 100,
     "zero_riba_required": True,
-    "admin_skim_allowed_gmd": 0.0,
+    "admin_skim_allowed_bututs": 0,
     "commingling_allowed": False,
-    "settlement_requires": ["invoice_verified", "witness_released", "proof_ref"],
-    "delegation_seats_required": ["decision", "execution", "release", "accountability", "custody"],
+    "non_effects": list(PRINT_HUB_NON_EFFECTS),
+    "settlement_requires": [
+        "phase_eq_release",
+        "invoice_verified",
+        "witness_released",
+        "proof_ref",
+        "present_clear_true",
+        "summary_only_false",
+        "lease_unexpired",
+        "approver_neq_execution",
+        "artifact_hash_match",
+    ],
+    "delegation_seats_required": [
+        "decision",
+        "execution",
+        "release",
+        "accountability",
+        "record_custody",
+    ],
     "non_human_accountability_blocked": True,
+    "kettu_silence_renews": False,
+    "kettu_unsure_equals_no": True,
+    "kettu_summary_is_permission": False,
+    "sda_conversational_amend_allowed": False,
+    "exec_authorizes_release": False,
     "stage2_requires": ["b_star_sheltered_le_5pct", "all_active_stage1_settled"],
-    "forgiveness_requires": ["non_execution_authority", "forgiveness_reason"],
+    "forgiveness_requires": [
+        "non_execution_authority",
+        "forgiveness_reason",
+        "grants_delegate_authority_false",
+    ],
     "cycle_beta1_must_equal": 0,
 }
 
+# Legacy alias retained for callers importing PRINT_HUB_DEFINITION_V1
+PRINT_HUB_DEFINITION_V1 = PRINT_HUB_DEFINITION_V2
+
 DEFINITION_VERSION_SHA256: str = hashlib.sha256(
-    json.dumps(PRINT_HUB_DEFINITION_V1, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    json.dumps(PRINT_HUB_DEFINITION_V2, sort_keys=True, separators=(",", ":")).encode("utf-8")
 ).hexdigest()
 
 _DEFAULT_DELEGATION: Dict[str, str] = {
@@ -425,122 +477,185 @@ _DEFAULT_DELEGATION: Dict[str, str] = {
     "execution": "SHOP-OPERATOR",
     "release": "COOP-WITNESS",
     "accountability": "FOUNDER-LEAD",
-    "custody": "SHARED-11D-BOOK",
+    "record_custody": "LOCAL-OFFLINE-BOOK",
 }
 
+
+def _default_milestone(
+    mid: str,
+    title: str,
+    stage: int,
+    funding_source: str,
+    supplier_code: str,
+    amount_bututs: int,
+    cap_bututs: int,
+    state: str = "PLEDGED",
+) -> Dict[str, Any]:
+    return {
+        "milestone_id": mid,
+        "title": title,
+        "stage": stage,
+        "funding_source": funding_source,
+        "supplier_code": supplier_code,
+        "amount_bututs": amount_bututs,
+        "cap_bututs": cap_bututs,
+        "amount_gmd": round(amount_bututs / 100.0, 2),
+        "cap_gmd": round(cap_bututs / 100.0, 2),
+        "riba_apr_pct": 0.0,
+        "state": state,
+        "phase": "exec",
+        "invoice_verified": False,
+        "witness_released": False,
+        "proof_ref": "",
+        "artifact_sha256": "",
+        "approved_sha256": "",
+        "present_clear": False,
+        "summary_only": False,
+        "valid_until_unix": DEFAULT_VALID_UNTIL_UNIX,
+        "approver_seat": "COOP-WITNESS",
+        "claimed_effects": [],
+        "conversational_amend_attempt": False,
+        "external_rail_ref_sha256": "",
+        "is_placeholder": True,
+        "delegation": dict(_DEFAULT_DELEGATION),
+        "forgiven_by": None,
+        "forgiveness_reason": "",
+    }
+
+
 DEFAULT_PRINT_HUB_MILESTONES: List[Dict[str, Any]] = [
-    {
-        "milestone_id": "M0-QUOTES",
-        "title": "Milestone #0: Kairaba Ave & Brikama Stamped Quote Hunt",
-        "stage": 0,
-        "funding_source": "MICRO-BOUNTY-M0",
-        "supplier_code": "SCOUT-TEAM-FB",
-        "amount_gmd": 2_500.0,
-        "cap_gmd": 3_000.0,
-        "riba_apr_pct": 0.0,
-        "state": "ESCROWED",
-        "invoice_verified": False,
-        "witness_released": False,
-        "proof_ref": "",
-        "is_placeholder": True,
-        "delegation": dict(_DEFAULT_DELEGATION),
-        "forgiven_by": None,
-        "forgiveness_reason": "",
-    },
-    {
-        "milestone_id": "S1-COPIER",
-        "title": "Stage 1: Heavy-Duty A4/A3 Copier + Spare Toner + Paper Float",
-        "stage": 1,
-        "funding_source": "TEF-GRANT-2027",
-        "supplier_code": "KAIRABA-OFFICE-01",
-        "amount_gmd": 95_000.0,
-        "cap_gmd": 105_000.0,
-        "riba_apr_pct": 0.0,
-        "state": "PLEDGED",
-        "invoice_verified": False,
-        "witness_released": False,
-        "proof_ref": "",
-        "is_placeholder": True,
-        "delegation": dict(_DEFAULT_DELEGATION),
-        "forgiven_by": None,
-        "forgiveness_reason": "",
-    },
-    {
-        "milestone_id": "S1-FINISH",
-        "title": "Stage 1: Laminator + Spiral Comb Binder (School/USET Core)",
-        "stage": 1,
-        "funding_source": "TEF-GRANT-2027",
-        "supplier_code": "WESTFIELD-STAT-02",
-        "amount_gmd": 22_000.0,
-        "cap_gmd": 25_000.0,
-        "riba_apr_pct": 0.0,
-        "state": "PLEDGED",
-        "invoice_verified": False,
-        "witness_released": False,
-        "proof_ref": "",
-        "is_placeholder": True,
-        "delegation": dict(_DEFAULT_DELEGATION),
-        "forgiven_by": None,
-        "forgiveness_reason": "",
-    },
-    {
-        "milestone_id": "S1-HEATPRESS",
-        "title": "Stage 1: T-Shirt Heat Press + Sublimation Starter + Blank Tees",
-        "stage": 1,
-        "funding_source": "TEF-GRANT-2027",
-        "supplier_code": "FAJARA-APPAREL-03",
-        "amount_gmd": 58_000.0,
-        "cap_gmd": 65_000.0,
-        "riba_apr_pct": 0.0,
-        "state": "PLEDGED",
-        "invoice_verified": False,
-        "witness_released": False,
-        "proof_ref": "",
-        "is_placeholder": True,
-        "delegation": dict(_DEFAULT_DELEGATION),
-        "forgiven_by": None,
-        "forgiveness_reason": "",
-    },
-    {
-        "milestone_id": "S1-SOLAR",
-        "title": "Stage 1: Solar + LiFePO4 Battery + Inverter Backup (NAWEC Shield)",
-        "stage": 1,
-        "funding_source": "TEF-GRANT-2027",
-        "supplier_code": "BRIKAMA-SOLAR-04",
-        "amount_gmd": 115_000.0,
-        "cap_gmd": 125_000.0,
-        "riba_apr_pct": 0.0,
-        "state": "PLEDGED",
-        "invoice_verified": False,
-        "witness_released": False,
-        "proof_ref": "",
-        "is_placeholder": True,
-        "delegation": dict(_DEFAULT_DELEGATION),
-        "forgiven_by": None,
-        "forgiveness_reason": "",
-    },
-    {
-        "milestone_id": "S2-BANNER",
-        "title": "Stage 2: Large-Format Banner & Vinyl Printer (Outsource Wholesale First)",
-        "stage": 2,
-        "funding_source": "WIDU-MATCH-2027",
-        "supplier_code": "KAIRABA-MEDIA-05",
-        "amount_gmd": 180_000.0,
-        "cap_gmd": 200_000.0,
-        "riba_apr_pct": 0.0,
-        "state": "PLEDGED",
-        "invoice_verified": False,
-        "witness_released": False,
-        "proof_ref": "",
-        "is_placeholder": True,
-        "delegation": dict(_DEFAULT_DELEGATION),
-        "forgiven_by": None,
-        "forgiveness_reason": "",
-    },
+    _default_milestone(
+        "M0-QUOTES",
+        "Milestone #0: Kairaba Ave & Brikama Stamped Quote Hunt",
+        0,
+        "MICRO-BOUNTY-M0",
+        "SCOUT-TEAM-FB",
+        250_000,
+        300_000,
+        state="PLEDGE_HELD_BY_SENDER",
+    ),
+    _default_milestone(
+        "S1-COPIER",
+        "Stage 1: Heavy-Duty A4/A3 Copier + Spare Toner + Paper Float",
+        1,
+        "TEF-GRANT-2027",
+        "KAIRABA-OFFICE-01",
+        9_500_000,
+        10_500_000,
+    ),
+    _default_milestone(
+        "S1-FINISH",
+        "Stage 1: Laminator + Spiral Comb Binder (School/USET Core)",
+        1,
+        "TEF-GRANT-2027",
+        "WESTFIELD-STAT-02",
+        2_200_000,
+        2_500_000,
+    ),
+    _default_milestone(
+        "S1-HEATPRESS",
+        "Stage 1: T-Shirt Heat Press + Sublimation Starter + Blank Tees",
+        1,
+        "TEF-GRANT-2027",
+        "FAJARA-APPAREL-03",
+        5_800_000,
+        6_500_000,
+    ),
+    _default_milestone(
+        "S1-SOLAR",
+        "Stage 1: Solar + LiFePO4 Battery + Inverter Backup (NAWEC Shield)",
+        1,
+        "TEF-GRANT-2027",
+        "BRIKAMA-SOLAR-04",
+        11_500_000,
+        12_500_000,
+    ),
+    _default_milestone(
+        "S2-BANNER",
+        "Stage 2: Large-Format Banner & Vinyl Printer (Outsource Wholesale First)",
+        2,
+        "WIDU-MATCH-2027",
+        "KAIRABA-MEDIA-05",
+        18_000_000,
+        20_000_000,
+    ),
 ]
 
-_REQUIRED_SEATS = ("decision", "execution", "release", "accountability", "custody")
-_FORBIDDEN_ACCOUNTABILITY = {"", "ai", "llm", "bot", "agent", "model", "llm-agent", "ai-agent", "none", "n/a", "unnamed"}
+_REQUIRED_SEATS = ("decision", "execution", "release", "accountability", "record_custody")
+_NON_EFFECTS_SET = frozenset(PRINT_HUB_NON_EFFECTS)
+_FORBIDDEN_AUTHORITY_ACTORS = frozenset(
+    {
+        "",
+        "ai",
+        "llm",
+        "bot",
+        "agent",
+        "model",
+        "llm-agent",
+        "ai-agent",
+        "none",
+        "null",
+        "n/a",
+        "unnamed",
+        "sock",
+        "tool",
+        "self",
+        "assistant",
+        "automation",
+        "vivian",
+        "christopher",
+        "vivian-duguay",
+        "christopher-vivian-duguay",
+        "sweetbrier",
+        "uh-oh-technique",
+        "sofia",
+    }
+)
+
+
+def _canonical_sha256(obj: Any) -> str:
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _safe_float(raw: Any, default: float = math.nan) -> float:
+    if raw is None or isinstance(raw, bool):
+        return default
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return default
+
+
+def _parse_bututs(bututs_raw: Any, gmd_raw: Any) -> Optional[int]:
+    result: Optional[int] = None
+    if bututs_raw is not None and not isinstance(bututs_raw, bool):
+        if isinstance(bututs_raw, int):
+            result = bututs_raw
+    elif gmd_raw is not None and not isinstance(gmd_raw, bool):
+        fval = _safe_float(gmd_raw)
+        if math.isfinite(fval):
+            result = int(round(fval * 100.0))
+    return result
+
+
+def _parse_optional_unix(raw: Any) -> Optional[int]:
+    result: Optional[int] = None
+    if raw is not None and not isinstance(raw, bool):
+        if isinstance(raw, int):
+            result = raw
+        elif isinstance(raw, float) and math.isfinite(raw) and raw.is_integer():
+            result = int(raw)
+    return result
+
+
+def _is_hex64(value: str) -> bool:
+    return bool(HEX64_RE.match(value))
+
+
+def _is_forbidden_authority(value: str) -> bool:
+    low = value.strip().lower()
+    return low in _FORBIDDEN_AUTHORITY_ACTORS or low.startswith(("llm-", "ai-", "bot-", "agent-"))
 
 
 def detect_cycle_beta1(edges: Sequence[tuple]) -> int:
@@ -554,17 +669,15 @@ def detect_cycle_beta1(edges: Sequence[tuple]) -> int:
     for src_raw, dst_raw in edges:
         src = str(src_raw).strip()
         dst = str(dst_raw).strip()
-        if not src or not dst:
-            continue
-        nodes.add(src)
-        nodes.add(dst)
-        if src == dst:
-            self_loops += 1
-        adj.setdefault(src, []).append(dst)
+        if src and dst:
+            nodes.add(src)
+            nodes.add(dst)
+            if src == dst:
+                self_loops += 1
+            adj.setdefault(src, []).append(dst)
 
-    # Kahn's topological sort counts nodes participating in directed cycles
     in_deg: Dict[str, int] = {n: 0 for n in nodes}
-    for u, nbrs in adj.items():
+    for nbrs in adj.values():
         for v in nbrs:
             in_deg[v] = in_deg.get(v, 0) + 1
 
@@ -581,22 +694,326 @@ def detect_cycle_beta1(edges: Sequence[tuple]) -> int:
     cyclic_nodes = len(nodes) - visited
     if cyclic_nodes == 0:
         return self_loops
-    # At least 1 cycle whenever cyclic_nodes > 0 or self_loops > 0
-    return max(1, self_loops + (1 if cyclic_nodes > 0 else 0))
+    return max(1, self_loops + 1)
 
 
-def _check_delegation_seats(delegation: Any) -> List[str]:
+def _find_cyclic_nodes(edges: Sequence[tuple]) -> set:
+    adj_map: Dict[str, set] = {}
+    all_nodes: set = set()
+    for u, v in edges:
+        all_nodes.add(u)
+        all_nodes.add(v)
+        adj_map.setdefault(u, set()).add(v)
+    cyclic_nodes: set = set()
+    for node in all_nodes:
+        stack = list(adj_map.get(node, ()))
+        visited: set = set()
+        found = False
+        while stack and not found:
+            cur = stack.pop()
+            if cur == node:
+                found = True
+            elif cur not in visited:
+                visited.add(cur)
+                stack.extend(adj_map.get(cur, ()))
+        if found:
+            cyclic_nodes.add(node)
+    return cyclic_nodes
+
+
+def _check_delegation_seats_v2(delegation: Any) -> List[str]:
     flags: List[str] = []
     if not isinstance(delegation, dict):
-        return ["DELEGATION_MISSING"]
-    for seat in _REQUIRED_SEATS:
-        val = str(delegation.get(seat, "") or "").strip()
-        if not val:
-            flags.append(f"DELEGATION_SEAT_MISSING:{seat}")
-    acct = str(delegation.get("accountability", "") or "").strip().lower()
-    if acct in _FORBIDDEN_ACCOUNTABILITY or acct.startswith("llm-") or acct.startswith("ai-"):
-        flags.append("ACCOUNTABILITY_INVALID_SEAT")
+        flags.append("DELEGATION_MISSING")
+    else:
+        for seat in _REQUIRED_SEATS:
+            val = str(delegation.get(seat, "") or "").strip()
+            if not val:
+                flags.append(f"DELEGATION_SEAT_MISSING:{seat}")
+        acct = str(delegation.get("accountability", "") or "").strip()
+        if _is_forbidden_authority(acct):
+            flags.append("ACCOUNTABILITY_INVALID_SEAT")
+        dec = str(delegation.get("decision", "") or "").strip()
+        rel = str(delegation.get("release", "") or "").strip()
+        if (dec and _is_forbidden_authority(dec)) or (rel and _is_forbidden_authority(rel)):
+            flags.append("OUTSIDER_OR_AI_AUTHORITY_BLOCKED")
     return flags
+
+
+def _check_non_effects(claimed_effects: Any) -> List[str]:
+    flags: List[str] = []
+    if isinstance(claimed_effects, (list, tuple)):
+        for eff in claimed_effects:
+            norm = str(eff or "").strip().lower()
+            if norm in _NON_EFFECTS_SET:
+                flags.append(f"NON_EFFECT_BREACH:{norm}")
+    return flags
+
+
+def _check_milestone_hard_flags(
+    m: Dict[str, Any],
+    amt_bututs: Optional[int],
+    cap_bututs: Optional[int],
+    riba: float,
+    phase: str,
+    req_state: str,
+    cyclic_nodes: set,
+) -> List[str]:
+    flags: List[str] = []
+    if amt_bututs is None or amt_bututs <= 0:
+        flags.append("INVALID_AMOUNT")
+    if cap_bututs is None or cap_bututs <= 0:
+        flags.append("INVALID_CAP")
+    elif amt_bututs is not None and amt_bututs > cap_bututs:
+        flags.append("OVER_CAP")
+    if not math.isfinite(riba) or riba != 0.0:
+        flags.append("RIBA_BLOCKED")
+
+    flags.extend(_check_delegation_seats_v2(m.get("delegation")))
+    flags.extend(_check_non_effects(m.get("claimed_effects")))
+
+    fs = str(m.get("funding_source", "")).strip()
+    sc = str(m.get("supplier_code", "")).strip()
+    if fs and sc and (fs == sc or (fs in cyclic_nodes and sc in cyclic_nodes)):
+        flags.append("CIRCULAR_FLOW_BLOCKED")
+
+    if phase not in ("exec", "release"):
+        flags.append("INVALID_PHASE")
+    if m.get("conversational_amend_attempt") is True:
+        flags.append("SDA_CONVERSATIONAL_AMEND_BLOCKED")
+
+    art_hash = str(m.get("artifact_sha256", "") or "").strip()
+    app_hash = str(m.get("approved_sha256", "") or "").strip()
+    rail_hash = str(m.get("external_rail_ref_sha256", "") or "").strip()
+    if art_hash and not _is_hex64(art_hash):
+        flags.append("INVALID_ARTIFACT_HASH")
+    if app_hash and not _is_hex64(app_hash):
+        flags.append("INVALID_APPROVED_HASH")
+    if art_hash and app_hash and _is_hex64(art_hash) and _is_hex64(app_hash) and art_hash != app_hash:
+        flags.append("ARTIFACT_HASH_MISMATCH")
+    if rail_hash and not _is_hex64(rail_hash):
+        flags.append("INVALID_EXTERNAL_RAIL_REF_HASH")
+
+    if (phase == "release" or req_state == "SETTLED") and m.get("summary_only") is True:
+        flags.append("KETTU_SUMMARY_NOT_PERMISSION")
+
+    del_map = m.get("delegation") if isinstance(m.get("delegation"), dict) else {}
+    approver = str(m.get("approver_seat", "") or "").strip()
+    exec_seat = str(del_map.get("execution", "") or "").strip()
+    dec_seat = str(del_map.get("decision", "") or "").strip()
+    rel_seat = str(del_map.get("release", "") or "").strip()
+    if (phase == "release" or req_state == "SETTLED") and approver:
+        if approver == exec_seat:
+            flags.append("SELF_RELEASE_BLOCKED")
+        elif approver not in {dec_seat, rel_seat} or _is_forbidden_authority(approver):
+            flags.append("APPROVER_NOT_AUTHORIZED")
+
+    return flags
+
+
+def _build_discharge_record(mid: str, actor: str, reason: str) -> Dict[str, Any]:
+    payload: Dict[str, Any] = {
+        "attestation": "probabilistic_structural",
+        "book_entry_kind": "OUT_OF_LANGUAGE_PRINCIPAL_DISCHARGE",
+        "milestone_id": mid,
+        "actor": actor,
+        "reason": reason,
+        "grants_delegate_authority": False,
+        "valid": True,
+    }
+    payload["entry_sha256"] = _canonical_sha256(payload)
+    return payload
+
+
+def _compute_milestone_ir_sha256(
+    mid: str,
+    stage: int,
+    phase: str,
+    safe_amt_bututs: int,
+    safe_cap_bututs: int,
+    fs: str,
+    sc: str,
+    art_hash: str,
+    app_hash: str,
+    rail_hash: str,
+    present_clear: bool,
+    summary_only: bool,
+    valid_until_unix: int,
+    approver: str,
+    del_map: Dict[str, Any],
+    conversational_amend: bool,
+) -> str:
+    ir_obj = {
+        "schema": "sweetbrier.gambia.printhub.11d.v2",
+        "milestone_id": mid,
+        "stage": stage,
+        "phase": phase,
+        "amount_bututs": safe_amt_bututs,
+        "cap_bututs": safe_cap_bututs,
+        "funding_source": fs,
+        "supplier_code": sc,
+        "artifact_sha256": art_hash,
+        "approved_sha256": app_hash,
+        "external_rail_ref_sha256": rail_hash,
+        "present_clear": present_clear,
+        "summary_only": summary_only,
+        "valid_until_unix": valid_until_unix,
+        "approver_seat": approver,
+        "conversational_amend_attempt": conversational_amend,
+        "delegation": {seat: str(del_map.get(seat, "") or "").strip() for seat in _REQUIRED_SEATS},
+    }
+    return _canonical_sha256(ir_obj)
+
+
+def _settlement_hold_flags(
+    m: Dict[str, Any],
+    phase: str,
+    now_unix: int,
+) -> List[str]:
+    holds: List[str] = []
+    if phase != "release":
+        holds.append("EXEC_CANNOT_SETTLE")
+    proof_ref = str(m.get("proof_ref", "") or "").strip()
+    if not (m.get("invoice_verified") is True and m.get("witness_released") is True and proof_ref):
+        holds.append("HOLD_MISSING_PROOF")
+    art_hash = str(m.get("artifact_sha256", "") or "").strip()
+    app_hash = str(m.get("approved_sha256", "") or "").strip()
+    if not (art_hash and app_hash):
+        holds.append("HOLD_MISSING_ARTIFACT_HASH")
+    if not str(m.get("approver_seat", "") or "").strip():
+        holds.append("HOLD_MISSING_APPROVER_SEAT")
+    if m.get("present_clear") is not True:
+        holds.append("KETTU_UNSURE_NO")
+    valid_until = _parse_optional_unix(m.get("valid_until_unix"))
+    if valid_until is None or valid_until <= 0 or now_unix > valid_until:
+        holds.append("KETTU_LEASE_EXPIRED")
+    return holds
+
+
+def _resolve_state_v2(
+    m: Dict[str, Any],
+    mid: str,
+    req_state: str,
+    phase: str,
+    hard_flags: List[str],
+    now_unix: int,
+) -> Tuple[str, List[str], Optional[Dict[str, Any]]]:
+    flags = list(hard_flags)
+    discharge: Optional[Dict[str, Any]] = None
+    del_map = m.get("delegation") if isinstance(m.get("delegation"), dict) else {}
+
+    if hard_flags:
+        eff_state = "BLOCKED"
+    elif req_state == "FORGIVEN":
+        exec_seat = str(del_map.get("execution", "") or "").strip()
+        dec_seat = str(del_map.get("decision", "") or "").strip()
+        rel_seat = str(del_map.get("release", "") or "").strip()
+        forgiven_by = str(m.get("forgiven_by", "") or "").strip()
+        reason = str(m.get("forgiveness_reason", "") or "").strip()
+        if not reason:
+            flags.append("FORGIVENESS_REASON_MISSING")
+            eff_state = "BLOCKED"
+        elif not forgiven_by or forgiven_by == exec_seat or forgiven_by not in {dec_seat, rel_seat} or _is_forbidden_authority(forgiven_by):
+            flags.append("SELF_FORGIVENESS_BLOCKED")
+            eff_state = "BLOCKED"
+        else:
+            eff_state = "FORGIVEN"
+            discharge = _build_discharge_record(mid, forgiven_by, reason)
+    elif req_state == "SETTLED":
+        holds = _settlement_hold_flags(m, phase, now_unix)
+        if holds:
+            flags.extend(holds)
+            eff_state = "PLEDGE_HELD_BY_SENDER"
+        else:
+            eff_state = "SETTLED"
+    elif req_state == "PLEDGE_HELD_BY_SENDER":
+        eff_state = "PLEDGE_HELD_BY_SENDER"
+    else:
+        eff_state = "PLEDGED"
+
+    return eff_state, flags, discharge
+
+
+def _evaluate_milestone_v2(
+    m: Dict[str, Any],
+    seen_ids: set,
+    cyclic_nodes: set,
+    now_unix: int,
+) -> Dict[str, Any]:
+    mid = str(m.get("milestone_id", "")).strip()
+    stage = int(m.get("stage", 1))
+    fs = str(m.get("funding_source", "")).strip()
+    sc = str(m.get("supplier_code", "")).strip()
+    raw_state = str(m.get("state", "PLEDGED")).strip().upper()
+    req_state = "PLEDGE_HELD_BY_SENDER" if raw_state == "ESCROWED" else raw_state
+    phase = str(m.get("phase", "exec") or "exec").strip().lower()
+    amt_bututs = _parse_bututs(m.get("amount_bututs"), m.get("amount_gmd"))
+    cap_bututs = _parse_bututs(m.get("cap_bututs"), m.get("cap_gmd"))
+    riba = _safe_float(m.get("riba_apr_pct", 0.0), default=math.nan)
+    safe_amt_bututs = amt_bututs if (amt_bututs is not None and amt_bututs > 0) else 0
+    safe_cap_bututs = cap_bututs if (cap_bututs is not None and cap_bututs > 0) else 0
+
+    art_hash = str(m.get("artifact_sha256", "") or "").strip()
+    app_hash = str(m.get("approved_sha256", "") or "").strip()
+    rail_hash = str(m.get("external_rail_ref_sha256", "") or "").strip()
+    approver = str(m.get("approver_seat", "") or "").strip()
+    valid_until = _parse_optional_unix(m.get("valid_until_unix"))
+    valid_until_int = valid_until if (valid_until is not None and valid_until > 0) else 0
+    del_map = m.get("delegation") if isinstance(m.get("delegation"), dict) else {}
+
+    ir_sha256 = _compute_milestone_ir_sha256(
+        mid=mid,
+        stage=stage,
+        phase=phase,
+        safe_amt_bututs=safe_amt_bututs,
+        safe_cap_bututs=safe_cap_bututs,
+        fs=fs,
+        sc=sc,
+        art_hash=art_hash,
+        app_hash=app_hash,
+        rail_hash=rail_hash,
+        present_clear=m.get("present_clear") is True,
+        summary_only=m.get("summary_only") is True,
+        valid_until_unix=valid_until_int,
+        approver=approver,
+        del_map=del_map,
+        conversational_amend=m.get("conversational_amend_attempt") is True,
+    )
+
+    discharge: Optional[Dict[str, Any]] = None
+    if mid and mid in seen_ids:
+        eff_state = "CONTRADICTORY"
+        flags = ["DUPLICATE_MILESTONE_ID"]
+    else:
+        if mid:
+            seen_ids.add(mid)
+        hard_flags = _check_milestone_hard_flags(m, amt_bututs, cap_bututs, riba, phase, req_state, cyclic_nodes)
+        eff_state, flags, discharge = _resolve_state_v2(m, mid, req_state, phase, hard_flags, now_unix)
+
+    row = dict(m)
+    row.update(
+        {
+            "milestone_id": mid,
+            "stage": stage,
+            "phase": phase,
+            "funding_source": fs,
+            "supplier_code": sc,
+            "artifact_sha256": art_hash,
+            "approved_sha256": app_hash,
+            "external_rail_ref_sha256": rail_hash,
+            "approver_seat": approver,
+            "valid_until_unix": valid_until_int,
+            "effective_state": eff_state,
+            "flags": flags,
+            "safe_amount_bututs": safe_amt_bututs,
+            "safe_amount_gmd": round(safe_amt_bututs / 100.0, 2),
+            "cap_bututs": safe_cap_bututs,
+            "cap_gmd": round(safe_cap_bututs / 100.0, 2),
+            "ir_sha256": ir_sha256,
+            "discharge_record": discharge,
+        }
+    )
+    return row
 
 
 def audit_11d_print_hub_pool(
@@ -607,26 +1024,38 @@ def audit_11d_print_hub_pool(
     safe_float_gmd: float = 95_000.0,
     admin_skim_gmd: float = 0.0,
     definition_version_sha256: str = DEFINITION_VERSION_SHA256,
+    *,
+    pool_budget_bututs: Optional[int] = None,
+    admin_skim_bututs: Optional[int] = None,
+    now_unix: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
-    Audit a ring-fenced 11D Print Hub Grant / Diaspora Milestone Pool.
+    Audit a non-custodial 11D Print Hub Virtual Pledge & Receipt Book (v2).
     Enforces:
-      - Exact cent zero-skim proof (admin_skim_gmd == 0)
-      - Duplicate milestone_id quarantine (CONTRADICTORY)
-      - 5-seat Booked Delegation + human accountability guard
-      - Zero-riba, positive finite amount, and approved cap checks
-      - Invoice + witness release + proof_ref gate (clamps unverified SETTLED -> ESCROWED)
-      - Topological cycle-genus beta_1 == 0 check (funding_source -> supplier_code)
-      - Stage 2 expansion gate (B* sheltered <= 5% AND all active Stage 1 milestones SETTLED)
-      - Explicit non-erasing Axis 11 FORGIVEN discharge (no self-forgiveness, reason required)
+      - Exact integer minor-unit (`bututs`) zero-skim proof (`admin_skim_bututs == 0`)
+      - Zero-custody firewall (`non_effects`, `PLEDGE_HELD_BY_SENDER`, `record_custody`)
+      - Duplicate `milestone_id` quarantine (`CONTRADICTORY`)
+      - 5-seat Booked Delegation + human accountability & anti-outsider authority guard
+      - 7-field `DELEGATION_IR_V1` / Kettu gate (`EXEC != RELEASE`, `artifact_sha256 == approved_sha256`,
+        `present_clear=True`, `summary_only=False`, unexpired `valid_until_unix`, `approver != execution`)
+      - Cisneros SDA invariant (`conversational_amend_attempt == False`)
+      - Topological cycle-genus beta_1 == 0 check (`funding_source -> supplier_code`)
+      - Stage 2 expansion gate (`B*` sheltered <= 5% AND all active Stage 1 milestones `SETTLED`)
+      - Explicit non-erasing Q4 `FORGIVEN` `discharge_record` (`grants_delegate_authority = False`)
     """
     errors: List[str] = []
-    zero_skim_ok = math.isfinite(float(admin_skim_gmd)) and round(float(admin_skim_gmd) * 100) == 0
+    budget_b = _parse_bututs(pool_budget_bututs, pool_budget_gmd)
+    if budget_b is None or budget_b < 0:
+        budget_b = 0
+        errors.append("INVALID_POOL_BUDGET")
+
+    skim_b = _parse_bututs(admin_skim_bututs, admin_skim_gmd)
+    zero_skim_ok = skim_b is not None and skim_b == 0
     if not zero_skim_ok:
         errors.append("ZERO_SKIM_VIOLATION")
 
-    # Build flow graph for cycle detection (funding_source -> supplier_code)
-    seen_ids: set = set()
+    now_ts = int(time.time()) if now_unix is None else int(now_unix)
+
     edges: List[tuple] = []
     for m in milestones:
         fs = str(m.get("funding_source", "")).strip()
@@ -635,137 +1064,20 @@ def audit_11d_print_hub_pool(
             edges.append((fs, sc))
 
     cycle_beta1 = detect_cycle_beta1(edges)
-    # Identify nodes participating in any cycle so only affected edges/rows get flagged
     cyclic_nodes: set = set()
     if cycle_beta1 > 0:
         errors.append("CIRCULAR_FLOW_BLOCKED")
-        adj_map: Dict[str, set] = {}
-        all_nodes: set = set()
-        for u, v in edges:
-            all_nodes.add(u)
-            all_nodes.add(v)
-            adj_map.setdefault(u, set()).add(v)
-        for node in all_nodes:
-            # BFS/DFS to check if node can reach itself
-            stack = list(adj_map.get(node, ()))
-            visited: set = set()
-            while stack:
-                cur = stack.pop()
-                if cur == node:
-                    cyclic_nodes.add(node)
-                    break
-                if cur not in visited:
-                    visited.add(cur)
-                    stack.extend(adj_map.get(cur, ()))
+        cyclic_nodes = _find_cyclic_nodes(edges)
 
-    # First pass: evaluate Stage 0/1/2 rows independently of Stage 2 lock
-    prelim: List[Dict[str, Any]] = []
-    for m in milestones:
-        mid = str(m.get("milestone_id", "")).strip()
-        stage = int(m.get("stage", 1))
-        fs = str(m.get("funding_source", "")).strip()
-        sc = str(m.get("supplier_code", "")).strip()
-        req_state = str(m.get("state", "PLEDGED")).strip().upper()
-        delegation = m.get("delegation")
-        proof_ref = str(m.get("proof_ref", "") or "").strip()
-        invoice_ok = m.get("invoice_verified") is True
-        witness_ok = m.get("witness_released") is True
-        forgiven_by = str(m.get("forgiven_by", "") or "").strip()
-        forgiveness_reason = str(m.get("forgiveness_reason", "") or "").strip()
-        flags: List[str] = []
+    seen_ids: set = set()
+    prelim = [_evaluate_milestone_v2(m, seen_ids, cyclic_nodes, now_ts) for m in milestones]
 
-        raw_amt = m.get("amount_gmd")
-        try:
-            amt = float(raw_amt) if raw_amt is not None else math.nan
-        except (TypeError, ValueError):
-            amt = math.nan
-        raw_cap = m.get("cap_gmd")
-        try:
-            cap = float(raw_cap) if raw_cap is not None else math.nan
-        except (TypeError, ValueError):
-            cap = math.nan
-        raw_riba = m.get("riba_apr_pct", 0.0)
-        try:
-            riba = float(raw_riba) if raw_riba is not None else 0.0
-        except (TypeError, ValueError):
-            riba = math.nan
-
-        if mid and mid in seen_ids:
-            flags.append("DUPLICATE_MILESTONE_ID")
-            eff_state = "CONTRADICTORY"
-            safe_amt = amt if (math.isfinite(amt) and amt > 0) else 0.0
-            row = dict(m)
-            row.update({"effective_state": eff_state, "flags": flags, "safe_amount_gmd": round(safe_amt, 2)})
-            prelim.append(row)
-            continue
-        if mid:
-            seen_ids.add(mid)
-
-        # Numeric, zero-riba, and cap validation
-        if not math.isfinite(amt) or amt <= 0.0:
-            flags.append("INVALID_AMOUNT")
-        if not math.isfinite(cap) or cap <= 0.0:
-            flags.append("INVALID_CAP")
-        elif math.isfinite(amt) and amt > cap:
-            flags.append("OVER_CAP")
-        if not math.isfinite(riba) or riba != 0.0:
-            flags.append("RIBA_BLOCKED")
-
-        # Delegation & accountability checks
-        flags.extend(_check_delegation_seats(delegation))
-
-        # Cycle check
-        if fs and sc and (fs == sc or (fs in cyclic_nodes and sc in cyclic_nodes)):
-            flags.append("CIRCULAR_FLOW_BLOCKED")
-
-        if any(
-            f.startswith(("INVALID_", "OVER_CAP", "RIBA_BLOCKED", "DELEGATION_", "ACCOUNTABILITY_", "CIRCULAR_FLOW_BLOCKED"))
-            for f in flags
-        ):
-            eff_state = "BLOCKED"
-        elif req_state == "FORGIVEN":
-            exec_seat = str((delegation or {}).get("execution", "") or "").strip()
-            dec_seat = str((delegation or {}).get("decision", "") or "").strip()
-            rel_seat = str((delegation or {}).get("release", "") or "").strip()
-            if not forgiveness_reason:
-                flags.append("FORGIVENESS_REASON_MISSING")
-                eff_state = "BLOCKED"
-            elif not forgiven_by or forgiven_by == exec_seat or forgiven_by not in {dec_seat, rel_seat}:
-                flags.append("SELF_FORGIVENESS_BLOCKED")
-                eff_state = "BLOCKED"
-            else:
-                eff_state = "FORGIVEN"
-        elif req_state == "SETTLED":
-            if invoice_ok and witness_ok and proof_ref:
-                eff_state = "SETTLED"
-            else:
-                flags.append("HOLD_MISSING_PROOF")
-                eff_state = "ESCROWED"
-        elif req_state == "ESCROWED":
-            eff_state = "ESCROWED"
-        else:
-            eff_state = "PLEDGED"
-
-        safe_amt = amt if (math.isfinite(amt) and amt > 0.0) else 0.0
-        row = dict(m)
-        row.update(
-            {
-                "stage": stage,
-                "effective_state": eff_state,
-                "flags": flags,
-                "safe_amount_gmd": round(safe_amt, 2),
-            }
-        )
-        prelim.append(row)
-
-    # Check Stage 2 expansion gate: B* sheltered AND all active (non-FORGIVEN, non-quarantined duplicate) Stage 1 rows SETTLED
     active_stage1 = [r for r in prelim if r["stage"] == 1 and r["effective_state"] not in ("FORGIVEN", "CONTRADICTORY")]
     stage1_complete = all(r["effective_state"] == "SETTLED" for r in active_stage1)
     stage2_unlocked = bool(b_star_sheltered) and stage1_complete
 
-    # Second pass: apply Stage 2 lock if gate is closed
     evaluated: List[Dict[str, Any]] = []
-    settled_gmd = escrowed_gmd = pledged_gmd = forgiven_gmd = blocked_gmd = 0.0
+    settled_b = pledge_held_b = pledged_b = forgiven_b = blocked_b = 0
     contradictory_count = 0
     has_placeholder = False
 
@@ -775,72 +1087,87 @@ def audit_11d_print_hub_pool(
         eff = r["effective_state"]
         flags = list(r["flags"])
         if r["stage"] == 2 and eff == "SETTLED" and not stage2_unlocked:
-            eff = "ESCROWED"
+            eff = "PLEDGE_HELD_BY_SENDER"
             flags.append("STAGE2_LOCKED")
         r["effective_state"] = eff
         r["flags"] = flags
-        amt = float(r["safe_amount_gmd"])
+        amt_b = int(r["safe_amount_bututs"])
         if eff == "SETTLED":
-            settled_gmd += amt
-        elif eff == "ESCROWED":
-            escrowed_gmd += amt
+            settled_b += amt_b
+        elif eff == "PLEDGE_HELD_BY_SENDER":
+            pledge_held_b += amt_b
         elif eff == "PLEDGED":
-            pledged_gmd += amt
+            pledged_b += amt_b
         elif eff == "FORGIVEN":
-            forgiven_gmd += amt
+            forgiven_b += amt_b
         elif eff == "CONTRADICTORY":
             contradictory_count += 1
         else:
-            blocked_gmd += amt
+            blocked_b += amt_b
         evaluated.append(r)
 
-    committed_gmd = settled_gmd + escrowed_gmd
-    over_pool_budget = committed_gmd > float(pool_budget_gmd)
+    committed_b = settled_b + pledge_held_b
+    over_pool_budget = committed_b > budget_b
     if over_pool_budget:
         errors.append("OVER_POOL_BUDGET")
-    remaining_pool_gmd = float(pool_budget_gmd) - committed_gmd
+    remaining_b = budget_b - committed_b
 
     digest_payload = {
+        "schema": "sweetbrier.gambia.printhub.11d.v2",
         "definition_version_sha256": definition_version_sha256,
-        "pool_budget_gmd": round(float(pool_budget_gmd), 2),
-        "admin_skim_gmd": round(float(admin_skim_gmd), 2),
+        "pool_budget_bututs": budget_b,
+        "admin_skim_bututs": skim_b if skim_b is not None else -1,
         "b_star_sheltered": bool(b_star_sheltered),
         "stage2_unlocked": stage2_unlocked,
         "records": [
             {
-                "milestone_id": r.get("milestone_id"),
-                "stage": r.get("stage"),
-                "effective_state": r.get("effective_state"),
-                "safe_amount_gmd": r.get("safe_amount_gmd"),
-                "funding_source": r.get("funding_source"),
-                "supplier_code": r.get("supplier_code"),
-                "flags": r.get("flags"),
+                "milestone_id": r["milestone_id"],
+                "stage": r["stage"],
+                "phase": r["phase"],
+                "effective_state": r["effective_state"],
+                "safe_amount_bututs": r["safe_amount_bututs"],
+                "funding_source": r["funding_source"],
+                "supplier_code": r["supplier_code"],
+                "artifact_sha256": r["artifact_sha256"],
+                "approved_sha256": r["approved_sha256"],
+                "external_rail_ref_sha256": r["external_rail_ref_sha256"],
+                "ir_sha256": r["ir_sha256"],
+                "flags": r["flags"],
             }
             for r in evaluated
         ],
     }
-    pool_sha256 = hashlib.sha256(
-        json.dumps(digest_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    pool_sha256 = _canonical_sha256(digest_payload)
 
     return {
-        "pool_budget_gmd": round(float(pool_budget_gmd), 2),
+        "schema": "sweetbrier.gambia.printhub.11d.v2",
+        "non_custodial_mode": "VIRTUAL_PLEDGE_AND_RECEIPT_BOOK_ONLY",
+        "non_effects": list(PRINT_HUB_NON_EFFECTS),
+        "pool_budget_bututs": budget_b,
+        "pool_budget_gmd": round(budget_b / 100.0, 2),
         "b_star_gmd": round(float(b_star_gmd), 2),
         "safe_float_gmd": round(float(safe_float_gmd), 2),
         "b_star_sheltered": bool(b_star_sheltered),
         "stage1_complete": stage1_complete,
         "stage2_unlocked": stage2_unlocked,
-        "admin_skim_gmd": round(float(admin_skim_gmd), 2),
+        "admin_skim_bututs": skim_b,
+        "admin_skim_gmd": None if skim_b is None else round(skim_b / 100.0, 2),
         "zero_skim_ok": zero_skim_ok,
         "commingling_blocked": True,
         "cycle_beta1": cycle_beta1,
-        "settled_gmd": round(settled_gmd, 2),
-        "escrowed_gmd": round(escrowed_gmd, 2),
-        "pledged_gmd": round(pledged_gmd, 2),
-        "forgiven_gmd": round(forgiven_gmd, 2),
-        "blocked_gmd": round(blocked_gmd, 2),
+        "settled_bututs": settled_b,
+        "settled_gmd": round(settled_b / 100.0, 2),
+        "pledge_held_bututs": pledge_held_b,
+        "pledge_held_gmd": round(pledge_held_b / 100.0, 2),
+        "pledged_bututs": pledged_b,
+        "pledged_gmd": round(pledged_b / 100.0, 2),
+        "forgiven_bututs": forgiven_b,
+        "forgiven_gmd": round(forgiven_b / 100.0, 2),
+        "blocked_bututs": blocked_b,
+        "blocked_gmd": round(blocked_b / 100.0, 2),
         "contradictory_count": contradictory_count,
-        "remaining_pool_gmd": round(remaining_pool_gmd, 2),
+        "remaining_pool_bututs": remaining_b,
+        "remaining_pool_gmd": round(remaining_b / 100.0, 2),
         "over_pool_budget": over_pool_budget,
         "has_placeholder_quotes": has_placeholder,
         "definition_version_sha256": definition_version_sha256,
@@ -858,7 +1185,7 @@ def build_grant_controls_pack(
     fx_usd: float = 72.0,
     has_real_quotes: bool = False,
 ) -> Dict[str, Any]:
-    """Generate copy-ready, founder-voice grant financial controls narratives."""
+    """Generate copy-ready, founder-voice grant financial controls narratives (100% non-custodial v2)."""
     b_gmd = round(float(b_star_audit.get("compound_sanctuary_b_star_gmd", 0)))
     b_usd = round(b_gmd / fx_usd) if fx_usd > 0 else 0
     flt_gmd = round(float(b_star_audit.get("max_safe_working_float_gmd", 0)))
@@ -866,21 +1193,17 @@ def build_grant_controls_pack(
     p_risk_pct = float(b_star_audit.get("p_compound_shortfall_6m", 0.0)) * 100.0
     pool_gmd = round(float(pool_audit.get("pool_budget_gmd", 360_000)))
     settled_gmd = round(float(pool_audit.get("settled_gmd", 0)))
-    escrowed_gmd = round(float(pool_audit.get("escrowed_gmd", 0)))
+    held_gmd = round(float(pool_audit.get("pledge_held_gmd", 0)))
     short_hash = str(pool_audit.get("pool_sha256", ""))[:16]
     def_hash = str(pool_audit.get("definition_version_sha256", ""))[:12]
     stage2_txt = "UNLOCKED" if pool_audit.get("stage2_unlocked") else "LOCKED until B* <= 5% risk & Stage 1 settled"
 
-    banner = ""
-    if not has_real_quotes:
-        banner = (
-            f"[{PRINT_HUB_PLACEHOLDER_NOTICE}]\n\n"
-        )
+    banner = "" if has_real_quotes else f"[{PRINT_HUB_PLACEHOLDER_NOTICE}]\n\n"
 
     tef_text = (
         f"{banner}{shop_name} — {location}\n"
         "TARGET: Tony Elumelu Foundation (TEFConnect 2027, $5,000 USD Seed Grant)\n"
-        "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00%\n\n"
+        "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00% | Non-Custodial Receipt Book\n\n"
         "1. Staged Multi-Service Business Model\n"
         "We launch in two disciplined stages instead of overloading Day-1 equipment spend. "
         "Stage 1 serves immediate everyday demand from USET/local students, clinics, and shops: "
@@ -892,52 +1215,57 @@ def build_grant_controls_pack(
         "2. Why Our Financial Controls Lower Risk vs. an Average Print Shop\n"
         f"- Three Segregated Cash Envelopes (No Commingling): We separate our untouchable Compound & "
         f"Household Sanctuary Reserve B* (D{b_gmd:,} GMD / ~${b_usd:,} USD, {p_risk_pct:.1f}% 6-month shortfall risk) "
-        f"from daily working float (D{flt_gmd:,} GMD / ~${flt_usd:,} USD) and our ring-fenced grant equipment pool "
-        f"(D{pool_gmd:,} GMD budget; D{settled_gmd:,} settled; D{escrowed_gmd:,} escrowed). Rainy-season or "
+        f"from daily working float (D{flt_gmd:,} GMD / ~${flt_usd:,} USD) and our ring-fenced virtual grant pledge book "
+        f"(D{pool_gmd:,} GMD budget; D{settled_gmd:,} settled; D{held_gmd:,} pledge held by sender). Rainy-season or "
         "late-payment dips cannot silently consume equipment money.\n"
-        "- Receipt-Gated 11-Entry Offline Book (0.00% Skim): Every payout requires a unique receipt ID, "
-        "zero-riba terms, a stamped supplier pro-forma invoice, and separate witness release across 5 named roles "
-        "(Decision, Execution, Release, Accountability, Custody). Duplicate IDs and circular supplier loops "
-        "(beta_1 > 0) are automatically quarantined; unfulfilled obligations are restructured explicitly on record "
-        "as FORGIVEN rather than erased.\n"
+        "- Non-Custodial 11-Entry Offline Receipt Book (0.00% Skim, Zero Intermediary Custody): "
+        "The software holds D0 of client funds; money moves directly from grantmaker/founder to Gambian suppliers "
+        "over regulated rails (bank, Wave, AfriMoney, QMoney). Every milestone tracks exact integer bututs, "
+        "zero-riba terms, a stamped supplier pro-forma SHA-256 hash match, Kettu clear-present confirmation "
+        "(unsure = no; summary != permission), and separate witness release across 5 named roles "
+        "(Decision, Execution, Release, Accountability, Record Custody — EXEC != RELEASE). Duplicate IDs and circular "
+        "supplier loops (beta_1 > 0) are automatically quarantined; unfulfilled obligations are restructured explicitly "
+        "on record as FORGIVEN (principal-only discharge) rather than erased.\n"
         f"- Stage 2 Expansion Gate: {stage2_txt}\n"
-        f"- Verifiable Offline Receipt: Definition v1 hash {def_hash}... | Pool SHA-256 {short_hash}..."
+        f"- Verifiable Offline Receipt: Definition v2 hash {def_hash}... | Pool SHA-256 {short_hash}..."
     )
 
     widu_text = (
         f"{banner}{shop_name} — {location}\n"
         "TARGET: WIDU Africa via GYIN Gambia (Brusubi) — 25% Founder + 25% Diaspora + 50% Grant\n"
-        "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00%\n\n"
+        "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00% | Non-Custodial Receipt Book\n\n"
         "Every dalasi in the 25% founder, 25% Europe-based diaspora co-sponsor, and 50% WIDU grant match "
-        "sits in a ring-fenced, milestone-locked offline 11-entry ledger (zero commingling with household cash "
-        f"reserve B* = D{b_gmd:,} GMD / ~${b_usd:,} USD, {p_risk_pct:.1f}% 6-month shortfall risk).\n"
-        "Diaspora co-sponsors can verify each milestone without traveling: no tranche flips from ESCROWED to "
-        "SETTLED without (1) stamped supplier pro-forma invoice, (2) equipment/delivery photo proof, "
-        "(3) separate witness release, and (4) a deterministic SHA-256 audit pack export. "
-        "Stage 1 covers school/USET documents, photocopying, lamination/binding, heat-press shirts, and solar backup; "
-        "large-format banners are fulfilled wholesale via Kairaba Avenue until Stage 2 unlocks "
-        f"(currently {stage2_txt}).\n"
-        f"Audit Anchor: Definition {def_hash}... | Pool SHA-256 {short_hash}... | 0.00% skim."
+        "is tracked in a 100% non-custodial offline 11-entry pledge & receipt book (separate from household cash "
+        f"reserve B* = D{b_gmd:,} GMD / ~${b_usd:,} USD, {p_risk_pct:.1f}% 6-month shortfall risk). "
+        "No software operator ever holds or forwards remittance funds.\n"
+        "Diaspora co-sponsors keep their own funds (PLEDGE_HELD_BY_SENDER) and pay directly over regulated rails "
+        "(WIDU official rail / bank / Wave / AfriMoney / direct supplier) ONLY AFTER verifying: (1) stamped supplier "
+        "pro-forma SHA-256 hash match, (2) equipment/delivery photo proof (full proof, never a chat summary), "
+        "(3) separate human witness release (EXEC != RELEASE), and (4) a deterministic SHA-256 audit pack export "
+        "recording the opaque external TX reference hash. Stage 1 covers school/USET documents, photocopying, "
+        "lamination/binding, heat-press shirts, and solar backup; large-format banners are fulfilled wholesale via "
+        f"Kairaba Avenue until Stage 2 unlocks (currently {stage2_txt}).\n"
+        f"Audit Anchor: Definition v2 {def_hash}... | Pool SHA-256 {short_hash}... | 0.00% skim."
     )
 
     sie_text = (
         f"{banner}{shop_name} — {location}\n"
         "TARGET: MoHERST SIE Fund (Window 3) — ICT & Community Print Services\n"
-        "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00%\n\n"
+        "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00% | Non-Custodial Receipt Book\n\n"
         "Operational Resilience & Auditable Controls:\n"
-        f"- Zero-SaaS offline phone/laptop ledger running through NAWEC outages, paired with solar + LiFePO4 sizing.\n"
-        f"- Monte Carlo cash buffer separates D{b_gmd:,} GMD (~${b_usd:,} USD) household/school-fee floor from "
-        f"D{flt_gmd:,} GMD (~${flt_usd:,} USD) shop float and D{pool_gmd:,} GMD equipment pool.\n"
+        "- Zero-SaaS offline phone/laptop receipt book running through NAWEC outages, paired with solar + LiFePO4 sizing.\n"
+        f"- Monte Carlo reserve separates D{b_gmd:,} GMD (~${b_usd:,} USD) household/school-fee floor from "
+        f"D{flt_gmd:,} GMD (~${flt_usd:,} USD) shop float and D{pool_gmd:,} GMD virtual equipment pledge book.\n"
         "- Stage 1 validates everyday print/copy/heat-press revenue and wholesale banner brokering via Kairaba Avenue; "
         f"Stage 2 wide-format capex remains gated ({stage2_txt}).\n"
-        f"- Deterministic 11-entry audit trail (zero-riba, duplicate/cycle rejection, non-erasing FORGIVEN reversals). "
-        f"Pool SHA-256: {short_hash}..."
+        "- Deterministic integer-butut 11-entry audit trail (zero-riba, zero custody, EXEC != RELEASE, Kettu "
+        f"unsure=no, duplicate/cycle rejection, non-erasing Q4 FORGIVEN reversals). Pool SHA-256: {short_hash}..."
     )
 
     m0_script = (
         "Before we write the grant applications (TEF opens Jan 1), the grant reviewers need real Gambian "
-        "supplier prices—not guesses. So I'd like to hire you for our very first paid job (Milestone #0): "
-        "a 1-day quote hunt in Brikama and along Westfield / Kairaba Avenue.\n\n"
+        "supplier prices—not guesses. Let's start with Milestone #0: a 1-day stamped pro-forma quote hunt "
+        "in Brikama and along Westfield / Kairaba Avenue (and test our offline phone receipt book in Airplane Mode).\n\n"
         "What to bring back (free written 'pro-forma invoices' from 2-3 shops):\n"
         "1. Heavy-duty photocopier / document printer + spare toner + 1 box A4 paper\n"
         "2. Laminator + spiral binder\n"
@@ -950,8 +1278,8 @@ def build_grant_controls_pack(
         "- A clear photo of the written, stamped pro-forma invoice (shop name, phone, model, GMD price)\n"
         "- A quick photo of the shopfront or machine\n"
         "- 3 answers: (1) local warranty/spare parts? (2) wattage? (3) replacement toner/ink cost?\n\n"
-        "Once you send the stamped quote photos, I'll release D[AMOUNT] for your transport + scouting work "
-        "right away, and we'll put your real numbers straight into the grant budget."
+        "Money stays 100% direct on normal regulated rails (Wave / AfriMoney / QMoney / bank) with 0% software cut—the "
+        "offline page only hashes and verifies the quote before anyone pays, then logs the receipt hash."
     )
 
     return {
@@ -972,7 +1300,7 @@ def main() -> None:
     cor = rep["corridor_fx_audit"]
     cmp = rep["compound_sanctuary_audit"]
     ph = rep["print_hub_11d_audit"]
-    print("=== DOSSIER #013: GAMBIA (FARATO-BRIKAMA) CO-OP & CORRIDOR AUDIT ===")
+    print("=== DOSSIER #013: GAMBIA (FARATO-BRIKAMA) CO-OP & CORRIDOR AUDIT (v2 NON-CUSTODIAL) ===")
     print(
         f"[1] Zero-Riba Gate: Cleared = D{led['cleared_true_gmd']:,.0f} | "
         f"Hold = D{led['unknown_hold_gmd']:,.0f} | Blocked = D{led['false_blocked_gmd']:,.0f} | "
@@ -991,11 +1319,12 @@ def main() -> None:
         f"Shortfall Risk: {cmp['p_compound_shortfall_6m']*100:.1f}%"
     )
     print(
-        f"[4] 11D Print Hub Pool: Budget = D{ph['pool_budget_gmd']:,.0f} | "
-        f"Settled = D{ph['settled_gmd']:,.0f} | Escrowed = D{ph['escrowed_gmd']:,.0f} | "
+        f"[4] 11D Print Hub Virtual Pledge Book (v2): Budget = D{ph['pool_budget_gmd']:,.0f} ({ph['pool_budget_bututs']} bututs) | "
+        f"Settled = D{ph['settled_gmd']:,.0f} | Pledge Held By Sender = D{ph['pledge_held_gmd']:,.0f} | "
         f"Pledged = D{ph['pledged_gmd']:,.0f} | Stage 2 Unlocked = {ph['stage2_unlocked']} | "
         f"Zero-Skim OK = {ph['zero_skim_ok']} | beta_1 = {ph['cycle_beta1']}\n"
-        f"    Pool SHA-256: {ph['pool_sha256']}"
+        f"    Def v2 SHA-256: {ph['definition_version_sha256']}\n"
+        f"    Pool SHA-256:   {ph['pool_sha256']}"
     )
 
 

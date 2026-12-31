@@ -132,7 +132,7 @@
   }
   button.btn-sm { min-height: 30px; padding: 4px 8px; font-size: 11px; border-radius: 6px; }
   .badge.SETTLED { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-border); }
-  .badge.ESCROWED, .badge.PLEDGED { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge.PLEDGE_HELD_BY_SENDER, .badge.ESCROWED, .badge.PLEDGED { background: var(--amber-tint); color: var(--amber); border: 1px solid var(--amber-border); }
   .badge.BLOCKED { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red-border); }
   .badge.FORGIVEN { background: var(--blue-tint); color: var(--blue); border: 1px solid var(--blue-border); }
   .notice-amber {
@@ -240,10 +240,10 @@
       <div class="panel-in">
         <strong style="font-size:13.8px;display:block;margin-bottom:5px;">What Each of the 4 Tabs Below Does in Everyday Words</strong>
         <div class="small" style="color:var(--ink-soft);">
-          <strong>1. Tab 1 (4 Honest Ledger Buckets — Zero Interest / Zero Guesswork):</strong> Sorts <em>osusu / kafo</em> rotating savings, shop expenses, and diaspora building/solar milestones into 4 clear buckets: <strong>🟢 Green</strong> = verified receipt &amp; zero interest; <strong>🟡 Yellow</strong> = hold in escrow until supplier invoice/photo arrives; <strong>🔴 Red</strong> = blocked (predatory interest loan or over budget cap); <strong>🟣 Purple</strong> = duplicate receipt tag.<br/><br/>
+          <strong>1. Tab 1 (4 Honest Ledger Buckets — Zero Interest / Zero Guesswork):</strong> Sorts <em>osusu / kafo</em> rotating savings, shop expenses, and diaspora building/solar milestones into 4 clear buckets: <strong>🟢 Green</strong> = verified receipt &amp; zero interest; <strong>🟡 Yellow</strong> = hold unverified until supplier invoice/photo arrives; <strong>🔴 Red</strong> = blocked (predatory interest loan or over budget cap); <strong>🟣 Purple</strong> = duplicate receipt tag.<br/><br/>
           <strong>2. Tab 2 (Brikama &harr; Casamance Border Money Radar):</strong> Shows exactly how many Dalasi you lose to informal Seleti border money-changers and downloads a 2-language (English + French <code>SYSCOHADA</code>) trade receipt.<br/><br/>
           <strong>3. Tab 3 (Two Cash Envelopes + Grant Controls Pack):</strong> Protects the <strong>🛡️ Family Compound Rice, CashPower &amp; School-Fee Envelope (<code>B*</code>)</strong> first, exports a <strong>26-Week Financial Projection CSV</strong>, and generates copy-ready answers for <code>TEFConnect</code>, <code>WIDU</code> &amp; <code>SIE</code>.<br/><br/>
-          <strong>4. Tab 4 (Print Hub <code>11D</code> Pool &amp; Milestone #0):</strong> Keeps grant/diaspora equipment funds strictly separate from daily cash—enforcing <code>0.00%</code> skim, 5-seat authority, stamped supplier invoices, Stage 2 expansion gating, and explicit <code>FORGIVEN</code> reversals.
+          <strong>4. Tab 4 (Non-Custodial Print Hub <code>11D v2</code> Virtual Pledge Book &amp; Milestone #0):</strong> Tracks grant/diaspora equipment pledges separately from daily cash with <strong>zero custody</strong> (software holds <code>D0</code>; money moves directly on Wave / AfriMoney / QMoney / Bank / WIDU)—enforcing <code>0.00%</code> skim, integer <code>bututs</code>, 5-seat authority (<code>record_custody</code>), <code>EXEC &ne; RELEASE</code>, Kettu clear-present checks (<code>unsure = no</code>), invoice SHA-256 matching, Stage 2 gating, and Q4 <code>FORGIVEN</code> reversals.
         </div>
       </div>
     </div>
@@ -251,10 +251,10 @@
 
   <!-- TAB BAR -->
   <div class="tab-bar">
-    <button type="button" class="tab-btn active" id="tbtn-1">1. Zero-Riba Osusu, Shop &amp; Escrow Books (4 Buckets)</button>
+    <button type="button" class="tab-btn active" id="tbtn-1">1. Zero-Riba Osusu, Shop &amp; Milestone Books (4 Buckets)</button>
     <button type="button" class="tab-btn" id="tbtn-2">2. Brikama &harr; Casamance (GMD &harr; CFA) Trade Radar</button>
     <button type="button" class="tab-btn" id="tbtn-3">3. Compound Floor (B*) &amp; Jan 2027 Grant Readiness</button>
-    <button type="button" class="tab-btn" id="tbtn-4">4. Print Hub 11D Pool &amp; Milestone #0</button>
+    <button type="button" class="tab-btn" id="tbtn-4">4. Print Hub 11D v2 Pledge Book &amp; Milestone #0</button>
   </div>
 
   <!-- ==================== TAB 1: BELNAP ZERO-RIBA & ESCROW GATE ==================== -->
@@ -280,7 +280,7 @@
         <div class="small" id="kpi-true-usd">~$792 USD · Verified &amp; zero-riba</div>
       </div>
       <div class="panel-in" style="border-left:4px solid var(--amber);">
-        <div class="small"><strong>🟡 YELLOW BUCKET</strong> · Hold Escrow (<code>0</code>)</div>
+        <div class="small"><strong>🟡 YELLOW BUCKET</strong> · Hold Unverified (<code>0</code>)</div>
         <div class="kpi amber" id="kpi-unk-gmd">D28,000</div>
         <div class="small">Waiting on supplier invoice / photo</div>
       </div>
@@ -484,12 +484,18 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: PRINT HUB 11D POOL & MILESTONE #0 ==================== -->
+  <!-- ==================== TAB 4: NON-CUSTODIAL 11D v2 PRINT HUB PLEDGE BOOK & MILESTONE #0 ==================== -->
   <section class="card hidden" id="tab-4">
     <h2>
-      <span>Tab 4 — Ring-Fenced <code>11D</code> Print Hub Project Pool &amp; Milestone #0</span>
-      <span class="badge blue">0.00% SKIM · NO COMMINGLING</span>
+      <span>Tab 4 — Non-Custodial <code>11D v2</code> Print Hub Virtual Pledge &amp; Receipt Book</span>
+      <span class="badge blue">0.00% SKIM · ZERO FUNDS HELD · EXEC &ne; RELEASE</span>
     </h2>
+
+    <div class="notice-green" id="ph-noncustodial-banner">
+      <strong>TWO-RAIL NON-CUSTODIAL FIREWALL (VIRTUAL PLEDGE &amp; RECEIPT BOOK ONLY):</strong>
+      This offline page <strong>never holds, pools, or forwards money</strong> (<code>non_effects</code>: <code>hold_funds</code>, <code>forward_funds</code>, <code>hold_payment_creds</code>, <code>unilateral_fund_freeze</code>, <code>self_release</code>, <code>off_book_amend</code>).
+      Money stays with the diaspora sender or grantmaker (<code>PLEDGE_HELD_BY_SENDER</code>) and moves <strong>directly on regulated rails</strong> (<strong>Wave / AfriMoney / QMoney / Bank / Direct Gambian Supplier / WIDU</strong>) <em>only after</em> invoice SHA-256 verification and human witness release. <em>(Engineering guardrails only — not legal counsel.)</em>
+    </div>
 
     <div class="notice-amber" id="ph-placeholder-banner">
       <strong>SAMPLE PLACEHOLDER NOTICE:</strong> Default GMD amounts below are editable starter estimates—<strong>NOT verified supplier prices</strong>. Run <strong>Milestone #0</strong> (stamped pro-forma quotes along Brikama / Westfield / Kairaba Ave) and swap in real figures before submitting any grant application.
@@ -507,9 +513,9 @@
         <div class="small" id="ph-env2-sub">Synced live from Tab 3 · Paper, toner &amp; routine ops</div>
       </div>
       <div class="panel-in" style="border-left:4px solid var(--violet);">
-        <div class="small"><strong>ENVELOPE 3:</strong> Ring-Fenced <code>11D</code> Pool</div>
+        <div class="small"><strong>ENVELOPE 3:</strong> Virtual <code>11D v2</code> Pledge Book</div>
         <div class="kpi violet" id="ph-env3-gmd">D360,000 GMD</div>
-        <div class="small" id="ph-env3-sub">Settled D0 · Escrowed D2,500 · Remaining D357,500</div>
+        <div class="small" id="ph-env3-sub">Settled D0 · Pledge Held By Sender D2,500 · Remaining D357,500</div>
       </div>
     </div>
 
@@ -520,14 +526,14 @@
     <div class="grid2" style="margin-bottom:12px;">
       <div class="panel-in">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <strong style="font-size:14px;">Pool Limits &amp; Add / Update <code>11D</code> Milestone</strong>
+          <strong style="font-size:14px;">Book Limits &amp; Add <code>11D v2</code> Milestone</strong>
           <div class="btns" style="margin:0;">
             <button type="button" class="btn-sm" id="btn-ph-undo">↩ Undo</button>
             <button type="button" class="btn-sm" id="btn-ph-reset">Reset Print-Hub Defaults</button>
           </div>
         </div>
         <div class="form-grid" style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
-          <div class="field"><label>Grant / WIDU Pool Budget (GMD)</label><input type="number" id="ph-pool-budget" step="5000" value="360000"/></div>
+          <div class="field"><label>Virtual Grant / WIDU Budget (GMD)</label><input type="number" id="ph-pool-budget" step="5000" value="360000"/></div>
           <div class="field"><label>Platform / Admin Skim (Must Be 0)</label><input type="number" id="ph-admin-skim" step="100" value="0"/></div>
         </div>
         <div class="form-grid">
@@ -542,46 +548,90 @@
           <div class="field" style="grid-column:1 / -1;"><label>Description / Title</label><input type="text" id="ph-title" value="Stage 1: Extra A4 Paper &amp; Sublimation Ink Stock"/></div>
           <div class="field"><label>Funding Source Code</label><input type="text" id="ph-fs" value="TEF-GRANT-2027"/></div>
           <div class="field"><label>Supplier Code (No Self-Loop)</label><input type="text" id="ph-sup" value="KAIRABA-PAPER-06"/></div>
-          <div class="field"><label>Amount (GMD)</label><input type="number" id="ph-amt" step="500" value="18000"/></div>
+          <div class="field"><label>Amount (GMD &rarr; exact integer bututs)</label><input type="number" id="ph-amt" step="500" value="18000"/></div>
           <div class="field"><label>Approved Cap (GMD)</label><input type="number" id="ph-cap" step="500" value="20000"/></div>
           <div class="field"><label>Interest APR % (Must Be 0%)</label><input type="number" id="ph-riba" step="0.5" value="0"/></div>
-          <div class="field"><label>Invoice / Photo Proof Ref</label><input type="text" id="ph-proof" placeholder="e.g., PROFORMA-2027-01.jpg"/></div>
+          <div class="field"><label>Invoice / Photo Proof Ref (No PII)</label><input type="text" id="ph-proof" placeholder="e.g., PROFORMA-2027-01.jpg"/></div>
         </div>
         <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-          <div class="small" style="font-weight:800;margin-bottom:5px;color:var(--ink);">5-Seat Booked Delegation (No AI/LLM Accountability Seat)</div>
+          <div class="small" style="font-weight:800;margin-bottom:5px;color:var(--ink);">7-Field <code>DELEGATION_IR_V1</code> / Kettu Gate (<code>EXEC &ne; RELEASE</code>)</div>
+          <div class="form-grid">
+            <div class="field"><label>Phase (exec Cannot Settle)</label>
+              <select id="ph-phase">
+                <option value="exec" selected>exec — Quote Proposal Only (Holds)</option>
+                <option value="release">release — Verified Direct-Rail Payout</option>
+              </select>
+            </div>
+            <div class="field"><label>Approver Seat (&ne; Execution)</label><input type="text" id="ph-approver" value="COOP-WITNESS"/></div>
+            <div class="field"><label>Lease Valid Until (UTC Date; silence &ne; renew)</label><input type="date" id="ph-valid-until" value="2027-03-03"/></div>
+            <div class="field"><label>Hash Local Invoice Photo (100% Offline)</label><input type="file" id="ph-file-hash" accept="image/*,.pdf"/></div>
+            <div class="field" style="grid-column:1 / -1;"><label>Invoice / Photo SHA-256 (<code>artifact_sha256</code>)</label><input type="text" id="ph-art-hash" placeholder="64-hex SHA-256 (pick local photo above or click Hash Proof Ref)"/></div>
+            <div class="field" style="grid-column:1 / -1;"><label>Principal-Approved SHA-256 (<code>approved_sha256</code>)</label><input type="text" id="ph-app-hash" placeholder="Must match artifact_sha256 byte-for-byte on release"/></div>
+            <div class="field"><label>Raw External TX Ref (Hashed Locally Only)</label><input type="text" id="ph-rail-raw" placeholder="Wave / Bank ref (never saved raw)"/></div>
+            <div class="field"><label>Opaque Rail Ref Hash (<code>external_rail_ref_sha256</code>)</label><input type="text" id="ph-rail-hash" placeholder="64-hex hash only (zero phone/acct PII)"/></div>
+          </div>
+          <div class="btns" style="margin-top:6px;">
+            <button type="button" class="btn-sm" id="btn-ph-hash-ref">Hash Proof Ref &rarr; artifact_sha256</button>
+            <button type="button" class="btn-sm" id="btn-ph-copy-hash">Confirm Approved Hash = Artifact</button>
+            <button type="button" class="btn-sm" id="btn-ph-hash-rail">Hash TX Ref (Zero PII)</button>
+          </div>
+        </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+          <div class="small" style="font-weight:800;margin-bottom:5px;color:var(--ink);">5-Seat Booked Delegation (Human Accountability · Zero AI/Outsider Authority)</div>
           <div class="form-grid">
             <div class="field"><label>Decision Seat</label><input type="text" id="ph-dec" value="FOUNDER-LEAD"/></div>
             <div class="field"><label>Execution Seat</label><input type="text" id="ph-exec" value="SHOP-OPERATOR"/></div>
             <div class="field"><label>Release Witness Seat</label><input type="text" id="ph-rel" value="COOP-WITNESS"/></div>
             <div class="field"><label>Accountability Seat (Human)</label><input type="text" id="ph-acct" value="FOUNDER-LEAD"/></div>
-            <div class="field" style="grid-column:1 / -1;"><label>Record Custody Seat</label><input type="text" id="ph-cust" value="SHARED-11D-BOOK"/></div>
+            <div class="field" style="grid-column:1 / -1;"><label>Record Custody Seat (<code>record_custody</code> — Book Only)</label><input type="text" id="ph-cust" value="LOCAL-OFFLINE-BOOK"/></div>
           </div>
         </div>
         <div style="margin:8px 0;font-size:12.4px;display:flex;flex-direction:column;gap:4px;">
           <label><input type="checkbox" id="ph-inv"/> Stamped Supplier Pro-Forma Invoice / Photo Verified</label>
           <label><input type="checkbox" id="ph-wit"/> Separate Witness Release Confirmed</label>
+          <label><input type="checkbox" id="ph-present"/> <strong>Kettu Present Clear</strong> (<code>present_clear=true</code>; unchecked = <code>unsure = no</code> holds)</label>
+          <label><input type="checkbox" id="ph-summary"/> Summary-Only Approval (<code>summary_only=true</code> &rarr; <strong>BLOCKED</strong> on release)</label>
+          <label><input type="checkbox" id="ph-amend"/> Conversational Chat Amend Attempt (Cisneros SDA &rarr; <strong>BLOCKED</strong>)</label>
           <label><input type="checkbox" id="ph-placeholder" checked/> Mark as Sample Placeholder (uncheck once real supplier quote is entered)</label>
         </div>
-        <button type="button" class="btn-green" id="btn-ph-add" style="width:100%;">+ Gate &amp; Post Milestone to 11D Pool</button>
+        <button type="button" class="btn-green" id="btn-ph-add" style="width:100%;">+ Gate &amp; Post Milestone to Virtual Pledge Book</button>
       </div>
 
       <div class="panel-in" style="overflow-x:auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="font-size:14px;">11D Print Hub Milestone Journal</strong>
+          <strong style="font-size:14px;">11D v2 Virtual Pledge &amp; Receipt Journal</strong>
           <div class="btns" style="margin:0;">
-            <button type="button" class="btn-sm btn-blue" id="btn-dl-11d-json">⬇ Export 11D Audit JSON</button>
+            <button type="button" class="btn-sm btn-blue" id="btn-dl-11d-json">⬇ Export 11D v2 Audit JSON</button>
             <button type="button" class="btn-sm" id="btn-dl-11d-csv">⬇ Export CSV</button>
           </div>
         </div>
-        <div class="small" style="font-family:var(--mono);margin:5px 0 2px;" id="ph-def-line">Axis 9 Definition v1 SHA-256: 0362f9307ba3...</div>
-        <div class="small" style="font-family:var(--mono);margin:0 0 4px;" id="ph-sha-line">Pool SHA-256: computing...</div>
+        <div class="small" style="font-family:var(--mono);margin:5px 0 2px;" id="ph-def-line">Axis 9 Definition v2 SHA-256: ecb6b69a443e...</div>
+        <div class="small" style="font-family:var(--mono);margin:0 0 4px;" id="ph-sha-line">Pool SHA-256 (integer bututs): computing...</div>
         <div class="small" style="font-family:var(--mono);margin:0 0 6px;color:var(--red-dark);font-weight:800;" id="ph-err-line"></div>
 
+        <div id="ph-settle-panel" class="panel-in hidden" style="background:var(--green-tint);border-color:var(--green-border);margin-bottom:8px;">
+          <strong style="font-size:12.6px;display:block;margin-bottom:6px;">Release Gate — Verify Full Proof &amp; Log Direct-Rail Settlement (<span id="ph-st-target"></span>)</strong>
+          <div class="form-grid">
+            <div class="field"><label>Stamped Invoice / Photo Ref</label><input type="text" id="ph-st-proof" placeholder="PROFORMA-M0-QUOTES.jpg"/></div>
+            <div class="field"><label>Approver Seat (&ne; Execution)</label><input type="text" id="ph-st-approver" value="COOP-WITNESS"/></div>
+            <div class="field"><label>Hash Local Photo File (Optional Offline)</label><input type="file" id="ph-st-file" accept="image/*,.pdf"/></div>
+            <div class="field"><label>External Rail TX Ref (Hashed Locally Only)</label><input type="text" id="ph-st-rail-raw" placeholder="Optional Wave / Bank TX ID"/></div>
+            <div class="field" style="grid-column:1 / -1;"><label>Verified Invoice SHA-256 (<code>artifact_sha256 == approved_sha256</code>)</label><input type="text" id="ph-st-hash" placeholder="Auto-filled from photo or proof ref on confirm"/></div>
+          </div>
+          <div style="margin:6px 0;font-size:12.2px;">
+            <label><input type="checkbox" id="ph-st-clear"/> I inspected the full invoice/photo (<code>summary_only=false</code>) and my present consent signal is clear (<code>present_clear=true</code>); direct regulated-rail payment is human-executed.</label>
+          </div>
+          <div class="btns" style="margin-top:6px;">
+            <button type="button" class="btn-sm btn-green" id="btn-ph-st-confirm">Confirm Release &amp; Settle Book Entry</button>
+            <button type="button" class="btn-sm" id="btn-ph-st-cancel">Cancel</button>
+          </div>
+        </div>
+
         <div id="ph-forgive-panel" class="panel-in hidden" style="background:var(--blue-tint);border-color:var(--blue-border);margin-bottom:8px;">
-          <strong style="font-size:12.6px;display:block;margin-bottom:6px;">Axis 11 — Record Non-Erasing <code>FORGIVEN</code> Reversal (<span id="ph-fg-target"></span>)</strong>
+          <strong style="font-size:12.6px;display:block;margin-bottom:6px;">Q4 / Axis 11 — Principal-Only <code>FORGIVEN</code> Discharge (<span id="ph-fg-target"></span> · <code>grants_delegate_authority=false</code>)</strong>
           <div class="form-grid">
             <div class="field"><label>Authorized By (Decision / Release Seat)</label><input type="text" id="ph-fg-by" value="COOP-WITNESS"/></div>
-            <div class="field"><label>Reason (Required, Preserved on Record)</label><input type="text" id="ph-fg-reason" placeholder="e.g., Supplier cancelled; tranche returned to pool"/></div>
+            <div class="field"><label>Reason (Required, Preserved on Record)</label><input type="text" id="ph-fg-reason" placeholder="e.g., Supplier cancelled; pledge released back to sender"/></div>
           </div>
           <div class="btns" style="margin-top:6px;">
             <button type="button" class="btn-sm btn-blue" id="btn-ph-fg-confirm">Confirm FORGIVEN</button>
@@ -591,7 +641,7 @@
 
         <table>
           <thead>
-            <tr><th>ID / Stage / Flow</th><th>Amount / Cap</th><th>Status &amp; Flags</th><th>Actions</th></tr>
+            <tr><th>ID / Stage / Phase / Flow</th><th>Amount / Cap (Bututs)</th><th>Status &amp; Flags</th><th>Actions</th></tr>
           </thead>
           <tbody id="ph-tbody"></tbody>
         </table>
@@ -987,31 +1037,151 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_26wk_grant_projections.csv"; a.click();
   });
 
-  // --- TAB 4: RING-FENCED 11D PRINT HUB POOL & GRANT CONTROLS PACK ---
-  var PH_DEF_SHA = "0362f9307ba3c869e317c91e33a3d98db51009a73b6f3cfd26916ca94303f31f";
+  // --- TAB 4: NON-CUSTODIAL 11D v2 PRINT HUB VIRTUAL PLEDGE BOOK & GRANT CONTROLS PACK ---
+  /* __GAMBIA_V2_CORE_START__ */
+  var PH_DEF_SHA = "ecb6b69a443e4956a3f98d0ac6ba918a241b79d47ecf6ce5d20d8f47dcf6d14b";
+  var PH_DEFAULT_VALID_UNTIL_UNIX = 1804032000;
   var PH_PLACEHOLDER_NOTICE = "SAMPLE PLACEHOLDER — Swap all default GMD figures with actual stamped pro-forma invoices from Brikama / Westfield / Kairaba Ave suppliers before submitting.";
-  var PH_REQUIRED_SEATS = ["decision", "execution", "release", "accountability", "custody"];
-  var PH_FORBIDDEN_ACCT = { "": 1, "ai": 1, "llm": 1, "bot": 1, "agent": 1, "model": 1, "llm-agent": 1, "ai-agent": 1, "none": 1, "n/a": 1, "unnamed": 1 };
+  var PH_NON_EFFECTS = ["hold_funds", "forward_funds", "hold_payment_creds", "unilateral_fund_freeze", "self_release", "off_book_amend"];
+  var PH_NON_EFFECTS_SET = { hold_funds: 1, forward_funds: 1, hold_payment_creds: 1, unilateral_fund_freeze: 1, self_release: 1, off_book_amend: 1 };
+  var PH_REQUIRED_SEATS = ["decision", "execution", "release", "accountability", "record_custody"];
+  var PH_HEX64_RE = /^[0-9a-f]{64}$/;
+  var PH_FORBIDDEN_AUTH = {
+    "": 1, "ai": 1, "llm": 1, "bot": 1, "agent": 1, "model": 1, "llm-agent": 1, "ai-agent": 1,
+    "none": 1, "null": 1, "n/a": 1, "unnamed": 1, "sock": 1, "tool": 1, "self": 1,
+    "assistant": 1, "automation": 1, "vivian": 1, "christopher": 1, "vivian-duguay": 1,
+    "christopher-vivian-duguay": 1, "sweetbrier": 1, "uh-oh-technique": 1, "sofia": 1
+  };
+
+  var SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function sha256Bytes(bytes) {
+    var len = bytes.length;
+    var bitLenHi = Math.floor((len * 8) / 4294967296);
+    var bitLenLo = (len * 8) >>> 0;
+    var padLen = ((len + 9 + 63) >> 6) << 6;
+    var buf = new Uint8Array(padLen);
+    buf.set(bytes);
+    buf[len] = 0x80;
+    buf[padLen - 8] = (bitLenHi >>> 24) & 255;
+    buf[padLen - 7] = (bitLenHi >>> 16) & 255;
+    buf[padLen - 6] = (bitLenHi >>> 8) & 255;
+    buf[padLen - 5] = bitLenHi & 255;
+    buf[padLen - 4] = (bitLenLo >>> 24) & 255;
+    buf[padLen - 3] = (bitLenLo >>> 16) & 255;
+    buf[padLen - 2] = (bitLenLo >>> 8) & 255;
+    buf[padLen - 1] = bitLenLo & 255;
+
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var w = new Int32Array(64);
+    for (var off = 0; off < padLen; off += 64) {
+      for (var i = 0; i < 16; i++) {
+        var j = off + i * 4;
+        w[i] = ((buf[j] << 24) | (buf[j + 1] << 16) | (buf[j + 2] << 8) | buf[j + 3]) | 0;
+      }
+      for (var i2 = 16; i2 < 64; i2++) {
+        var x0 = w[i2 - 15], x1 = w[i2 - 2];
+        var s0 = ((x0 >>> 7) | (x0 << 25)) ^ ((x0 >>> 18) | (x0 << 14)) ^ (x0 >>> 3);
+        var s1 = ((x1 >>> 17) | (x1 << 15)) ^ ((x1 >>> 19) | (x1 << 13)) ^ (x1 >>> 10);
+        w[i2] = (w[i2 - 16] + s0 + w[i2 - 7] + s1) | 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (var r = 0; r < 64; r++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ ((~e) & g);
+        var t1 = (h + S1 + ch + SHA256_K[r] + w[r]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(function(v) {
+      return (v >>> 0).toString(16).padStart(8, "0");
+    }).join("");
+  }
+
+  function sha256Hex(str) {
+    return sha256Bytes(new TextEncoder().encode(String(str)));
+  }
+
+  function jsonStrAscii(s) {
+    return JSON.stringify(s).replace(/[\u007f-\uffff]/g, function(ch) {
+      return "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0");
+    });
+  }
+
+  function canonicalJsonJs(val) {
+    if (typeof val === "string") return jsonStrAscii(val);
+    if (val === null || typeof val !== "object") return JSON.stringify(val);
+    if (Array.isArray(val)) return "[" + val.map(canonicalJsonJs).join(",") + "]";
+    var keys = Object.keys(val).sort();
+    return "{" + keys.map(function(k) { return jsonStrAscii(k) + ":" + canonicalJsonJs(val[k]); }).join(",") + "}";
+  }
+
+  function isForbiddenAuthJs(val) {
+    var low = String(val || "").trim().toLowerCase();
+    return Boolean(PH_FORBIDDEN_AUTH[low]) || low.indexOf("llm-") === 0 || low.indexOf("ai-") === 0 || low.indexOf("bot-") === 0 || low.indexOf("agent-") === 0;
+  }
+
+  function parseBututsJs(bututsRaw, gmdRaw) {
+    if (bututsRaw !== undefined && bututsRaw !== null && typeof bututsRaw !== "boolean") {
+      if (typeof bututsRaw === "number" && Number.isInteger(bututsRaw)) return bututsRaw;
+      return null;
+    }
+    if (gmdRaw !== undefined && gmdRaw !== null && typeof gmdRaw !== "boolean") {
+      var fv = Number(gmdRaw);
+      if (Number.isFinite(fv)) return Math.round(fv * 100);
+    }
+    return null;
+  }
+
+  function parseOptUnixJs(raw) {
+    if (raw !== undefined && raw !== null && typeof raw !== "boolean") {
+      var n = Number(raw);
+      if (Number.isFinite(n) && Number.isInteger(n)) return n;
+    }
+    return null;
+  }
 
   function defaultDel() {
-    return { decision: "FOUNDER-LEAD", execution: "SHOP-OPERATOR", release: "COOP-WITNESS", accountability: "FOUNDER-LEAD", custody: "SHARED-11D-BOOK" };
+    return { decision: "FOUNDER-LEAD", execution: "SHOP-OPERATOR", release: "COOP-WITNESS", accountability: "FOUNDER-LEAD", record_custody: "LOCAL-OFFLINE-BOOK" };
+  }
+  function makeDefaultMilestone(mid, title, stage, fs, sup, amtB, capB, state) {
+    return {
+      milestone_id: mid, title: title, stage: stage, funding_source: fs, supplier_code: sup,
+      amount_bututs: amtB, cap_bututs: capB, amount_gmd: amtB / 100, cap_gmd: capB / 100,
+      riba_apr_pct: 0, state: state || "PLEDGED", phase: "exec",
+      invoice_verified: false, witness_released: false, proof_ref: "",
+      artifact_sha256: "", approved_sha256: "", present_clear: false, summary_only: false,
+      valid_until_unix: PH_DEFAULT_VALID_UNTIL_UNIX, approver_seat: "COOP-WITNESS",
+      claimed_effects: [], conversational_amend_attempt: false, external_rail_ref_sha256: "",
+      is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: ""
+    };
   }
   function defaultPhMilestones() {
     return [
-      { milestone_id: "M0-QUOTES", title: "Milestone #0: Kairaba Ave & Brikama Stamped Quote Hunt", stage: 0, funding_source: "MICRO-BOUNTY-M0", supplier_code: "SCOUT-TEAM-FB", amount_gmd: 2500, cap_gmd: 3000, riba_apr_pct: 0, state: "ESCROWED", invoice_verified: false, witness_released: false, proof_ref: "", is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: "" },
-      { milestone_id: "S1-COPIER", title: "Stage 1: Heavy-Duty A4/A3 Copier + Spare Toner + Paper Float", stage: 1, funding_source: "TEF-GRANT-2027", supplier_code: "KAIRABA-OFFICE-01", amount_gmd: 95000, cap_gmd: 105000, riba_apr_pct: 0, state: "PLEDGED", invoice_verified: false, witness_released: false, proof_ref: "", is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: "" },
-      { milestone_id: "S1-FINISH", title: "Stage 1: Laminator + Spiral Comb Binder (School/USET Core)", stage: 1, funding_source: "TEF-GRANT-2027", supplier_code: "WESTFIELD-STAT-02", amount_gmd: 22000, cap_gmd: 25000, riba_apr_pct: 0, state: "PLEDGED", invoice_verified: false, witness_released: false, proof_ref: "", is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: "" },
-      { milestone_id: "S1-HEATPRESS", title: "Stage 1: T-Shirt Heat Press + Sublimation Starter + Blank Tees", stage: 1, funding_source: "TEF-GRANT-2027", supplier_code: "FAJARA-APPAREL-03", amount_gmd: 58000, cap_gmd: 65000, riba_apr_pct: 0, state: "PLEDGED", invoice_verified: false, witness_released: false, proof_ref: "", is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: "" },
-      { milestone_id: "S1-SOLAR", title: "Stage 1: Solar + LiFePO4 Battery + Inverter Backup (NAWEC Shield)", stage: 1, funding_source: "TEF-GRANT-2027", supplier_code: "BRIKAMA-SOLAR-04", amount_gmd: 115000, cap_gmd: 125000, riba_apr_pct: 0, state: "PLEDGED", invoice_verified: false, witness_released: false, proof_ref: "", is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: "" },
-      { milestone_id: "S2-BANNER", title: "Stage 2: Large-Format Banner & Vinyl Printer (Outsource Wholesale First)", stage: 2, funding_source: "WIDU-MATCH-2027", supplier_code: "KAIRABA-MEDIA-05", amount_gmd: 180000, cap_gmd: 200000, riba_apr_pct: 0, state: "PLEDGED", invoice_verified: false, witness_released: false, proof_ref: "", is_placeholder: true, delegation: defaultDel(), forgiven_by: null, forgiveness_reason: "" }
+      makeDefaultMilestone("M0-QUOTES", "Milestone #0: Kairaba Ave & Brikama Stamped Quote Hunt", 0, "MICRO-BOUNTY-M0", "SCOUT-TEAM-FB", 250000, 300000, "PLEDGE_HELD_BY_SENDER"),
+      makeDefaultMilestone("S1-COPIER", "Stage 1: Heavy-Duty A4/A3 Copier + Spare Toner + Paper Float", 1, "TEF-GRANT-2027", "KAIRABA-OFFICE-01", 9500000, 10500000, "PLEDGED"),
+      makeDefaultMilestone("S1-FINISH", "Stage 1: Laminator + Spiral Comb Binder (School/USET Core)", 1, "TEF-GRANT-2027", "WESTFIELD-STAT-02", 2200000, 2500000, "PLEDGED"),
+      makeDefaultMilestone("S1-HEATPRESS", "Stage 1: T-Shirt Heat Press + Sublimation Starter + Blank Tees", 1, "TEF-GRANT-2027", "FAJARA-APPAREL-03", 5800000, 6500000, "PLEDGED"),
+      makeDefaultMilestone("S1-SOLAR", "Stage 1: Solar + LiFePO4 Battery + Inverter Backup (NAWEC Shield)", 1, "TEF-GRANT-2027", "BRIKAMA-SOLAR-04", 11500000, 12500000, "PLEDGED"),
+      makeDefaultMilestone("S2-BANNER", "Stage 2: Large-Format Banner & Vinyl Printer (Outsource Wholesale First)", 2, "WIDU-MATCH-2027", "KAIRABA-MEDIA-05", 18000000, 20000000, "PLEDGED")
     ];
   }
-
-  var phMilestones = defaultPhMilestones();
-  var phUndoStack = [];
-  var phLastAudit = null;
-  var phForgiveIdx = -1;
-  var gpActiveMode = "tef";
 
   function detectCycleBeta1Js(edges) {
     var adj = {}, nodes = {}, selfLoops = 0;
@@ -1055,18 +1225,24 @@
     return cyc;
   }
 
-  function auditPrintHubPoolJs() {
-    var gp = lastGrantParams || { bStar: 50000, safeFloat: 95000, pShort: 0.0, isSheltered: true };
-    var poolBudget = parseFloat(document.getElementById("ph-pool-budget").value);
-    if (!Number.isFinite(poolBudget) || poolBudget < 0) poolBudget = 360000;
-    var skim = parseFloat(document.getElementById("ph-admin-skim").value);
-    if (!Number.isFinite(skim)) skim = NaN;
+  function auditPrintHubPoolCore(milestones, opts) {
+    var o = opts || {};
+    var bStarGmd = Number.isFinite(Number(o.b_star_gmd)) ? Number(o.b_star_gmd) : 50000;
+    var safeFloatGmd = Number.isFinite(Number(o.safe_float_gmd)) ? Number(o.safe_float_gmd) : 95000;
+    var bStarSheltered = o.b_star_sheltered !== undefined ? Boolean(o.b_star_sheltered) : true;
+    var pShortPct = Number.isFinite(Number(o.p_short_pct)) ? Number(o.p_short_pct) : 0.0;
+    var defSha = o.definition_version_sha256 || PH_DEF_SHA;
+    var nowUnix = o.now_unix !== undefined && o.now_unix !== null ? Math.floor(Number(o.now_unix)) : Math.floor(Date.now() / 1000);
+
     var errors = [];
-    var zeroSkimOk = Number.isFinite(skim) && Math.round(skim * 100) === 0;
+    var budgetB = parseBututsJs(o.pool_budget_bututs, o.pool_budget_gmd !== undefined ? o.pool_budget_gmd : 360000);
+    if (budgetB === null || budgetB < 0) { budgetB = 0; errors.push("INVALID_POOL_BUDGET"); }
+    var skimB = parseBututsJs(o.admin_skim_bututs, o.admin_skim_gmd !== undefined ? o.admin_skim_gmd : 0);
+    var zeroSkimOk = skimB !== null && skimB === 0;
     if (!zeroSkimOk) errors.push("ZERO_SKIM_VIOLATION");
 
     var edges = [];
-    phMilestones.forEach(function(m) {
+    milestones.forEach(function(m) {
       var fs = String(m.funding_source || "").trim(), sc = String(m.supplier_code || "").trim();
       if (fs && sc) edges.push([fs, sc]);
     });
@@ -1075,112 +1251,256 @@
     if (beta1 > 0) errors.push("CIRCULAR_FLOW_BLOCKED");
 
     var seenIds = {};
-    var prelim = phMilestones.map(function(m) {
+    var prelim = milestones.map(function(m) {
       var row = Object.assign({}, m);
       var mid = String(m.milestone_id || "").trim();
+      var stage = parseInt(m.stage !== undefined ? m.stage : 1, 10);
       var fs = String(m.funding_source || "").trim();
       var sc = String(m.supplier_code || "").trim();
-      var req = String(m.state || "PLEDGED").toUpperCase();
-      var del = m.delegation || {};
+      var rawState = String(m.state || "PLEDGED").trim().toUpperCase();
+      var req = rawState === "ESCROWED" ? "PLEDGE_HELD_BY_SENDER" : rawState;
+      var phase = String(m.phase || "exec").trim().toLowerCase();
+      var del = (m.delegation && typeof m.delegation === "object" && !Array.isArray(m.delegation)) ? m.delegation : null;
+      var delMap = del || {};
+      var amtB = parseBututsJs(m.amount_bututs, m.amount_gmd);
+      var capB = parseBututsJs(m.cap_bututs, m.cap_gmd);
+      var riba = (m.riba_apr_pct === undefined || m.riba_apr_pct === null) ? 0 : (typeof m.riba_apr_pct === "boolean" ? NaN : Number(m.riba_apr_pct));
+      var safeAmtB = (amtB !== null && amtB > 0) ? amtB : 0;
+      var safeCapB = (capB !== null && capB > 0) ? capB : 0;
+      var artHash = String(m.artifact_sha256 || "").trim();
+      var appHash = String(m.approved_sha256 || "").trim();
+      var railHash = String(m.external_rail_ref_sha256 || "").trim();
+      var approver = String(m.approver_seat || "").trim();
+      var validUntil = parseOptUnixJs(m.valid_until_unix);
+      var validUntilInt = (validUntil !== null && validUntil > 0) ? validUntil : 0;
+      var presentClear = m.present_clear === true;
+      var summaryOnly = m.summary_only === true;
+      var convAmend = m.conversational_amend_attempt === true;
+
+      var delCanon = {};
+      PH_REQUIRED_SEATS.forEach(function(s) { delCanon[s] = String(delMap[s] || "").trim(); });
+      var irSha = sha256Hex(canonicalJsonJs({
+        schema: "sweetbrier.gambia.printhub.11d.v2",
+        milestone_id: mid, stage: stage, phase: phase,
+        amount_bututs: safeAmtB, cap_bututs: safeCapB,
+        funding_source: fs, supplier_code: sc,
+        artifact_sha256: artHash, approved_sha256: appHash,
+        external_rail_ref_sha256: railHash,
+        present_clear: presentClear, summary_only: summaryOnly,
+        valid_until_unix: validUntilInt, approver_seat: approver,
+        conversational_amend_attempt: convAmend,
+        delegation: delCanon
+      }));
+
       var flags = [];
-      var amt = Number(m.amount_gmd), cap = Number(m.cap_gmd), riba = Number(m.riba_apr_pct || 0);
-      var safeAmt = (Number.isFinite(amt) && amt > 0) ? amt : 0;
+      var effState = "PLEDGED";
+      var discharge = null;
 
       if (mid && seenIds[mid]) {
-        flags.push("DUPLICATE_MILESTONE_ID");
-        row.effective_state = "CONTRADICTORY";
-        row.flags = flags;
-        row.safe_amount_gmd = Math.round(safeAmt * 100) / 100;
-        return row;
-      }
-      if (mid) seenIds[mid] = true;
-
-      if (!Number.isFinite(amt) || amt <= 0) flags.push("INVALID_AMOUNT");
-      if (!Number.isFinite(cap) || cap <= 0) flags.push("INVALID_CAP");
-      else if (Number.isFinite(amt) && amt > cap) flags.push("OVER_CAP");
-      if (!Number.isFinite(riba) || riba !== 0) flags.push("RIBA_BLOCKED");
-
-      PH_REQUIRED_SEATS.forEach(function(s) {
-        if (!String(del[s] || "").trim()) flags.push("DELEGATION_SEAT_MISSING:" + s);
-      });
-      var acct = String(del.accountability || "").trim().toLowerCase();
-      if (PH_FORBIDDEN_ACCT[acct] || acct.indexOf("llm-") === 0 || acct.indexOf("ai-") === 0) flags.push("ACCOUNTABILITY_INVALID_SEAT");
-      if (fs && sc && (fs === sc || (cyclicNodes[fs] && cyclicNodes[sc]))) flags.push("CIRCULAR_FLOW_BLOCKED");
-
-      var hardBad = flags.some(function(f) {
-        return /^(INVALID_|OVER_CAP|RIBA_BLOCKED|DELEGATION_|ACCOUNTABILITY_|CIRCULAR_FLOW_BLOCKED)/.test(f);
-      });
-      if (hardBad) {
-        row.effective_state = "BLOCKED";
-      } else if (req === "FORGIVEN") {
-        var rsn = String(m.forgiveness_reason || "").trim();
-        var by = String(m.forgiven_by || "").trim();
-        var ex = String(del.execution || "").trim(), dec = String(del.decision || "").trim(), rel = String(del.release || "").trim();
-        if (!rsn) { flags.push("FORGIVENESS_REASON_MISSING"); row.effective_state = "BLOCKED"; }
-        else if (!by || by === ex || (by !== dec && by !== rel)) { flags.push("SELF_FORGIVENESS_BLOCKED"); row.effective_state = "BLOCKED"; }
-        else { row.effective_state = "FORGIVEN"; }
-      } else if (req === "SETTLED") {
-        if (m.invoice_verified === true && m.witness_released === true && String(m.proof_ref || "").trim()) row.effective_state = "SETTLED";
-        else { flags.push("HOLD_MISSING_PROOF"); row.effective_state = "ESCROWED"; }
-      } else if (req === "ESCROWED") {
-        row.effective_state = "ESCROWED";
+        flags = ["DUPLICATE_MILESTONE_ID"];
+        effState = "CONTRADICTORY";
       } else {
-        row.effective_state = "PLEDGED";
+        if (mid) seenIds[mid] = true;
+        if (amtB === null || amtB <= 0) flags.push("INVALID_AMOUNT");
+        if (capB === null || capB <= 0) flags.push("INVALID_CAP");
+        else if (amtB !== null && amtB > capB) flags.push("OVER_CAP");
+        if (!Number.isFinite(riba) || riba !== 0) flags.push("RIBA_BLOCKED");
+
+        if (!del) {
+          flags.push("DELEGATION_MISSING");
+        } else {
+          PH_REQUIRED_SEATS.forEach(function(s) {
+            if (!String(del[s] || "").trim()) flags.push("DELEGATION_SEAT_MISSING:" + s);
+          });
+          if (isForbiddenAuthJs(del.accountability)) flags.push("ACCOUNTABILITY_INVALID_SEAT");
+          var decS = String(del.decision || "").trim(), relS = String(del.release || "").trim();
+          if ((decS && isForbiddenAuthJs(decS)) || (relS && isForbiddenAuthJs(relS))) flags.push("OUTSIDER_OR_AI_AUTHORITY_BLOCKED");
+        }
+
+        if (Array.isArray(m.claimed_effects)) {
+          m.claimed_effects.forEach(function(ef) {
+            var norm = String(ef || "").trim().toLowerCase();
+            if (PH_NON_EFFECTS_SET[norm]) flags.push("NON_EFFECT_BREACH:" + norm);
+          });
+        }
+
+        if (fs && sc && (fs === sc || (cyclicNodes[fs] && cyclicNodes[sc]))) flags.push("CIRCULAR_FLOW_BLOCKED");
+        if (phase !== "exec" && phase !== "release") flags.push("INVALID_PHASE");
+        if (convAmend) flags.push("SDA_CONVERSATIONAL_AMEND_BLOCKED");
+        if (artHash && !PH_HEX64_RE.test(artHash)) flags.push("INVALID_ARTIFACT_HASH");
+        if (appHash && !PH_HEX64_RE.test(appHash)) flags.push("INVALID_APPROVED_HASH");
+        if (artHash && appHash && PH_HEX64_RE.test(artHash) && PH_HEX64_RE.test(appHash) && artHash !== appHash) flags.push("ARTIFACT_HASH_MISMATCH");
+        if (railHash && !PH_HEX64_RE.test(railHash)) flags.push("INVALID_EXTERNAL_RAIL_REF_HASH");
+        if ((phase === "release" || req === "SETTLED") && summaryOnly) flags.push("KETTU_SUMMARY_NOT_PERMISSION");
+
+        var exSeat = String(delMap.execution || "").trim();
+        var decSeat = String(delMap.decision || "").trim();
+        var relSeat = String(delMap.release || "").trim();
+        if ((phase === "release" || req === "SETTLED") && approver) {
+          if (approver === exSeat) flags.push("SELF_RELEASE_BLOCKED");
+          else if ((approver !== decSeat && approver !== relSeat) || isForbiddenAuthJs(approver)) flags.push("APPROVER_NOT_AUTHORIZED");
+        }
+
+        if (flags.length > 0) {
+          effState = "BLOCKED";
+        } else if (req === "FORGIVEN") {
+          var rsn = String(m.forgiveness_reason || "").trim();
+          var by = String(m.forgiven_by || "").trim();
+          if (!rsn) { flags.push("FORGIVENESS_REASON_MISSING"); effState = "BLOCKED"; }
+          else if (!by || by === exSeat || (by !== decSeat && by !== relSeat) || isForbiddenAuthJs(by)) { flags.push("SELF_FORGIVENESS_BLOCKED"); effState = "BLOCKED"; }
+          else {
+            effState = "FORGIVEN";
+            var dPayload = {
+              attestation: "probabilistic_structural",
+              book_entry_kind: "OUT_OF_LANGUAGE_PRINCIPAL_DISCHARGE",
+              milestone_id: mid, actor: by, reason: rsn,
+              grants_delegate_authority: false, valid: true
+            };
+            dPayload.entry_sha256 = sha256Hex(canonicalJsonJs(dPayload));
+            discharge = dPayload;
+          }
+        } else if (req === "SETTLED") {
+          var holds = [];
+          if (phase !== "release") holds.push("EXEC_CANNOT_SETTLE");
+          if (!(m.invoice_verified === true && m.witness_released === true && String(m.proof_ref || "").trim())) holds.push("HOLD_MISSING_PROOF");
+          if (!(artHash && appHash)) holds.push("HOLD_MISSING_ARTIFACT_HASH");
+          if (!approver) holds.push("HOLD_MISSING_APPROVER_SEAT");
+          if (!presentClear) holds.push("KETTU_UNSURE_NO");
+          if (validUntil === null || validUntil <= 0 || nowUnix > validUntil) holds.push("KETTU_LEASE_EXPIRED");
+          if (holds.length > 0) { flags = flags.concat(holds); effState = "PLEDGE_HELD_BY_SENDER"; }
+          else effState = "SETTLED";
+        } else if (req === "PLEDGE_HELD_BY_SENDER") {
+          effState = "PLEDGE_HELD_BY_SENDER";
+        } else {
+          effState = "PLEDGED";
+        }
       }
+
+      row.milestone_id = mid;
+      row.stage = stage;
+      row.phase = phase;
+      row.funding_source = fs;
+      row.supplier_code = sc;
+      row.artifact_sha256 = artHash;
+      row.approved_sha256 = appHash;
+      row.external_rail_ref_sha256 = railHash;
+      row.approver_seat = approver;
+      row.valid_until_unix = validUntilInt;
+      row.effective_state = effState;
       row.flags = flags;
-      row.safe_amount_gmd = Math.round(safeAmt * 100) / 100;
+      row.safe_amount_bututs = safeAmtB;
+      row.safe_amount_gmd = Math.round(safeAmtB) / 100;
+      row.cap_bututs = safeCapB;
+      row.cap_gmd = Math.round(safeCapB) / 100;
+      row.ir_sha256 = irSha;
+      row.discharge_record = discharge;
       return row;
     });
 
-    var activeS1 = prelim.filter(function(r) { return Number(r.stage) === 1 && r.effective_state !== "FORGIVEN" && r.effective_state !== "CONTRADICTORY"; });
+    var activeS1 = prelim.filter(function(r) { return r.stage === 1 && r.effective_state !== "FORGIVEN" && r.effective_state !== "CONTRADICTORY"; });
     var stage1Complete = activeS1.every(function(r) { return r.effective_state === "SETTLED"; });
-    var stage2Unlocked = Boolean(gp.isSheltered) && stage1Complete;
+    var stage2Unlocked = bStarSheltered && stage1Complete;
 
-    var settled = 0, escrowed = 0, pledged = 0, forgiven = 0, blocked = 0, dupCount = 0, hasPlaceholder = false;
+    var settledB = 0, pledgeHeldB = 0, pledgedB = 0, forgivenB = 0, blockedB = 0, dupCount = 0, hasPlaceholder = false;
     prelim.forEach(function(r) {
-      if (r.is_placeholder) hasPlaceholder = true;
-      if (Number(r.stage) === 2 && r.effective_state === "SETTLED" && !stage2Unlocked) {
-        r.effective_state = "ESCROWED";
+      if (r.is_placeholder === true) hasPlaceholder = true;
+      if (r.stage === 2 && r.effective_state === "SETTLED" && !stage2Unlocked) {
+        r.effective_state = "PLEDGE_HELD_BY_SENDER";
         r.flags.push("STAGE2_LOCKED");
       }
-      if (r.effective_state === "SETTLED") settled += r.safe_amount_gmd;
-      else if (r.effective_state === "ESCROWED") escrowed += r.safe_amount_gmd;
-      else if (r.effective_state === "PLEDGED") pledged += r.safe_amount_gmd;
-      else if (r.effective_state === "FORGIVEN") forgiven += r.safe_amount_gmd;
+      if (r.effective_state === "SETTLED") settledB += r.safe_amount_bututs;
+      else if (r.effective_state === "PLEDGE_HELD_BY_SENDER") pledgeHeldB += r.safe_amount_bututs;
+      else if (r.effective_state === "PLEDGED") pledgedB += r.safe_amount_bututs;
+      else if (r.effective_state === "FORGIVEN") forgivenB += r.safe_amount_bututs;
       else if (r.effective_state === "CONTRADICTORY") dupCount++;
-      else blocked += r.safe_amount_gmd;
+      else blockedB += r.safe_amount_bututs;
     });
 
-    var committed = settled + escrowed;
-    var overBudget = committed > poolBudget;
+    var committedB = settledB + pledgeHeldB;
+    var overBudget = committedB > budgetB;
     if (overBudget) errors.push("OVER_POOL_BUDGET");
+    var remainingB = budgetB - committedB;
+
+    var digestPayload = {
+      schema: "sweetbrier.gambia.printhub.11d.v2",
+      definition_version_sha256: defSha,
+      pool_budget_bututs: budgetB,
+      admin_skim_bututs: skimB !== null ? skimB : -1,
+      b_star_sheltered: bStarSheltered,
+      stage2_unlocked: stage2Unlocked,
+      records: prelim.map(function(r) {
+        return {
+          milestone_id: r.milestone_id, stage: r.stage, phase: r.phase,
+          effective_state: r.effective_state, safe_amount_bututs: r.safe_amount_bututs,
+          funding_source: r.funding_source, supplier_code: r.supplier_code,
+          artifact_sha256: r.artifact_sha256, approved_sha256: r.approved_sha256,
+          external_rail_ref_sha256: r.external_rail_ref_sha256,
+          ir_sha256: r.ir_sha256, flags: r.flags
+        };
+      })
+    };
+    var poolSha = sha256Hex(canonicalJsonJs(digestPayload));
 
     return {
-      pool_budget_gmd: Math.round(poolBudget * 100) / 100,
-      b_star_gmd: Math.round(gp.bStar),
-      safe_float_gmd: Math.round(gp.safeFloat),
-      b_star_sheltered: Boolean(gp.isSheltered),
-      p_short_pct: (gp.pShort || 0) * 100,
+      schema: "sweetbrier.gambia.printhub.11d.v2",
+      non_custodial_mode: "VIRTUAL_PLEDGE_AND_RECEIPT_BOOK_ONLY",
+      non_effects: PH_NON_EFFECTS.slice(),
+      pool_budget_bututs: budgetB,
+      pool_budget_gmd: budgetB / 100,
+      b_star_gmd: Math.round(bStarGmd),
+      safe_float_gmd: Math.round(safeFloatGmd),
+      b_star_sheltered: bStarSheltered,
+      p_short_pct: pShortPct,
       stage1_complete: stage1Complete,
       stage2_unlocked: stage2Unlocked,
-      admin_skim_gmd: Number.isFinite(skim) ? Math.round(skim * 100) / 100 : null,
+      admin_skim_bututs: skimB,
+      admin_skim_gmd: skimB === null ? null : skimB / 100,
       zero_skim_ok: zeroSkimOk,
       commingling_blocked: true,
       cycle_beta1: beta1,
-      settled_gmd: Math.round(settled * 100) / 100,
-      escrowed_gmd: Math.round(escrowed * 100) / 100,
-      pledged_gmd: Math.round(pledged * 100) / 100,
-      forgiven_gmd: Math.round(forgiven * 100) / 100,
-      blocked_gmd: Math.round(blocked * 100) / 100,
+      settled_bututs: settledB,
+      settled_gmd: settledB / 100,
+      pledge_held_bututs: pledgeHeldB,
+      pledge_held_gmd: pledgeHeldB / 100,
+      pledged_bututs: pledgedB,
+      pledged_gmd: pledgedB / 100,
+      forgiven_bututs: forgivenB,
+      forgiven_gmd: forgivenB / 100,
+      blocked_bututs: blockedB,
+      blocked_gmd: blockedB / 100,
       contradictory_count: dupCount,
-      remaining_pool_gmd: Math.round((poolBudget - committed) * 100) / 100,
+      remaining_pool_bututs: remainingB,
+      remaining_pool_gmd: remainingB / 100,
       over_pool_budget: overBudget,
       has_placeholder_quotes: hasPlaceholder,
-      definition_version_sha256: PH_DEF_SHA,
-      pool_sha256: (phLastAudit && phLastAudit.pool_sha256) ? phLastAudit.pool_sha256 : "computing",
+      definition_version_sha256: defSha,
+      pool_sha256: poolSha,
       errors: errors,
       evaluated_milestones: prelim
     };
+  }
+  /* __GAMBIA_V2_CORE_END__ */
+
+  var phMilestones = defaultPhMilestones();
+  var phUndoStack = [];
+  var phLastAudit = null;
+  var phSettleIdx = -1;
+  var phForgiveIdx = -1;
+  var gpActiveMode = "tef";
+
+  function auditPrintHubPoolJs() {
+    var gp = lastGrantParams || { bStar: 50000, safeFloat: 95000, pShort: 0.0, isSheltered: true };
+    var poolBudget = parseFloat(document.getElementById("ph-pool-budget").value);
+    if (!Number.isFinite(poolBudget) || poolBudget < 0) poolBudget = 360000;
+    var skim = parseFloat(document.getElementById("ph-admin-skim").value);
+    return auditPrintHubPoolCore(phMilestones, {
+      pool_budget_gmd: poolBudget,
+      admin_skim_gmd: Number.isFinite(skim) ? skim : NaN,
+      b_star_gmd: gp.bStar,
+      safe_float_gmd: gp.safeFloat,
+      b_star_sheltered: Boolean(gp.isSheltered),
+      p_short_pct: (gp.pShort || 0) * 100
+    });
   }
 
   function buildGrantTexts(audit) {
@@ -1190,8 +1510,8 @@
     var bGmd = Math.round(audit.b_star_gmd), bUsd = Math.round(bGmd / FX_USD);
     var fGmd = Math.round(audit.safe_float_gmd), fUsd = Math.round(fGmd / FX_USD);
     var pGmd = Math.round(audit.pool_budget_gmd);
-    var setGmd = Math.round(audit.settled_gmd), escGmd = Math.round(audit.escrowed_gmd);
-    var shortHash = String(audit.pool_sha256 || "computing").slice(0, 16);
+    var setGmd = Math.round(audit.settled_gmd), heldGmd = Math.round(audit.pledge_held_gmd);
+    var shortHash = String(audit.pool_sha256 || "").slice(0, 16);
     var defHash = PH_DEF_SHA.slice(0, 12);
     var s2Txt = audit.stage2_unlocked ? "UNLOCKED" : "LOCKED until B* <= 5% risk & Stage 1 settled";
     var banner = hasReal ? "" : ("[" + PH_PLACEHOLDER_NOTICE + "]\n\n");
@@ -1199,29 +1519,29 @@
     return {
       tef: banner + shop + " — " + loc + "\n"
         + "TARGET: Tony Elumelu Foundation (TEFConnect 2027, $5,000 USD Seed Grant)\n"
-        + "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00%\n\n"
+        + "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00% | Non-Custodial Receipt Book\n\n"
         + "1. Staged Multi-Service Business Model\n"
         + "We launch in two disciplined stages instead of overloading Day-1 equipment spend. Stage 1 serves everyday demand from USET/local students, clinics, and shops: A4/A3 document printing, photocopying, lamination/binding, and T-shirt heat-press printing, backed by solar + LiFePO4 battery storage against NAWEC outages. For large-format banners and signage during Stage 1, we take customer orders locally and outsource printing wholesale per square meter to established Kairaba Avenue banner houses—proving real demand before purchasing our Stage 2 wide-format printer.\n\n"
         + "2. Why Our Financial Controls Lower Risk vs. an Average Print Shop\n"
-        + "- Three Segregated Cash Envelopes (No Commingling): We separate our untouchable Compound Sanctuary Reserve B* (D" + bGmd.toLocaleString() + " GMD / ~$" + bUsd.toLocaleString() + " USD, " + audit.p_short_pct.toFixed(1) + "% 6-month shortfall risk) from daily working float (D" + fGmd.toLocaleString() + " GMD / ~$" + fUsd.toLocaleString() + " USD) and our ring-fenced grant equipment pool (D" + pGmd.toLocaleString() + " GMD budget; D" + setGmd.toLocaleString() + " settled; D" + escGmd.toLocaleString() + " escrowed).\n"
-        + "- Receipt-Gated 11-Entry Offline Book (0.00% Skim): Every payout requires a unique receipt ID, zero-riba terms, a stamped supplier pro-forma invoice, and separate witness release across 5 named roles (Decision, Execution, Release, Accountability, Custody). Duplicate IDs and circular supplier loops (beta_1 > 0) are automatically quarantined; genuine shocks are restructured explicitly on record as FORGIVEN rather than erased.\n"
+        + "- Three Segregated Cash Envelopes (No Commingling): We separate our untouchable Compound Sanctuary Reserve B* (D" + bGmd.toLocaleString() + " GMD / ~$" + bUsd.toLocaleString() + " USD, " + audit.p_short_pct.toFixed(1) + "% 6-month shortfall risk) from daily working float (D" + fGmd.toLocaleString() + " GMD / ~$" + fUsd.toLocaleString() + " USD) and our ring-fenced virtual grant pledge book (D" + pGmd.toLocaleString() + " GMD budget; D" + setGmd.toLocaleString() + " settled; D" + heldGmd.toLocaleString() + " pledge held by sender).\n"
+        + "- Non-Custodial 11-Entry Offline Receipt Book (0.00% Skim, Zero Intermediary Custody): The software holds D0 of client funds; money moves directly from grantmaker/founder to Gambian suppliers over regulated rails (bank, Wave, AfriMoney, QMoney). Every milestone tracks exact integer bututs, zero-riba terms, a stamped supplier pro-forma SHA-256 hash match, Kettu clear-present confirmation (unsure = no; summary != permission), and separate witness release across 5 named roles (Decision, Execution, Release, Accountability, Record Custody — EXEC != RELEASE). Duplicate IDs and circular supplier loops (beta_1 > 0) are automatically quarantined; genuine shocks are restructured explicitly on record as FORGIVEN (principal-only discharge) rather than erased.\n"
         + "- Stage 2 Expansion Gate: " + s2Txt + "\n"
-        + "- Verifiable Offline Receipt: Definition v1 hash " + defHash + "... | Pool SHA-256 " + shortHash + "...",
+        + "- Verifiable Offline Receipt: Definition v2 hash " + defHash + "... | Pool SHA-256 " + shortHash + "...",
       widu: banner + shop + " — " + loc + "\n"
         + "TARGET: WIDU Africa via GYIN Gambia (Brusubi) — 25% Founder + 25% Diaspora + 50% Grant\n"
-        + "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00%\n\n"
-        + "Every dalasi in the 25% founder, 25% Europe-based diaspora co-sponsor, and 50% WIDU grant match sits in a ring-fenced, milestone-locked offline 11-entry ledger (separate from household reserve B* = D" + bGmd.toLocaleString() + " GMD / ~$" + bUsd.toLocaleString() + " USD, " + audit.p_short_pct.toFixed(1) + "% 6-month shortfall risk).\n"
-        + "Diaspora co-sponsors can verify each milestone remotely: no tranche flips from ESCROWED to SETTLED without (1) stamped supplier pro-forma invoice, (2) equipment/delivery photo proof, (3) separate witness release, and (4) a downloadable SHA-256 audit pack. Stage 1 covers documents, photocopying, lamination/binding, heat-press shirts, and solar backup; banners are fulfilled wholesale via Kairaba Avenue until Stage 2 unlocks (" + s2Txt + ").\n"
-        + "Audit Anchor: Definition " + defHash + "... | Pool SHA-256 " + shortHash + "... | 0.00% skim.",
+        + "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00% | Non-Custodial Receipt Book\n\n"
+        + "Every dalasi in the 25% founder, 25% Europe-based diaspora co-sponsor, and 50% WIDU grant match is tracked in a 100% non-custodial offline 11-entry pledge & receipt book (separate from household reserve B* = D" + bGmd.toLocaleString() + " GMD / ~$" + bUsd.toLocaleString() + " USD, " + audit.p_short_pct.toFixed(1) + "% 6-month shortfall risk). No software operator ever holds or forwards remittance funds.\n"
+        + "Diaspora co-sponsors keep their own funds (PLEDGE_HELD_BY_SENDER) and pay directly over regulated rails (WIDU official rail / bank / Wave / AfriMoney / direct supplier) ONLY AFTER verifying: (1) stamped supplier pro-forma SHA-256 hash match, (2) equipment/delivery photo proof (full proof, never a chat summary), (3) separate human witness release (EXEC != RELEASE), and (4) a deterministic SHA-256 audit pack export recording the opaque external TX reference hash. Stage 1 covers documents, photocopying, lamination/binding, heat-press shirts, and solar backup; banners are fulfilled wholesale via Kairaba Avenue until Stage 2 unlocks (" + s2Txt + ").\n"
+        + "Audit Anchor: Definition v2 " + defHash + "... | Pool SHA-256 " + shortHash + "... | 0.00% skim.",
       sie: banner + shop + " — " + loc + "\n"
         + "TARGET: MoHERST SIE Fund (Window 3) — ICT & Community Print Services\n"
-        + "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00%\n\n"
+        + "OWNERSHIP: 100% Gambian founder-owned | Platform / Admin Skim: 0.00% | Non-Custodial Receipt Book\n\n"
         + "Operational Resilience & Auditable Controls:\n"
-        + "- Zero-SaaS offline phone/laptop ledger running through NAWEC outages, paired with solar + LiFePO4 sizing.\n"
-        + "- Monte Carlo reserve separates D" + bGmd.toLocaleString() + " GMD (~$" + bUsd.toLocaleString() + " USD) household/school-fee floor from D" + fGmd.toLocaleString() + " GMD (~$" + fUsd.toLocaleString() + " USD) shop float and D" + pGmd.toLocaleString() + " GMD equipment pool.\n"
+        + "- Zero-SaaS offline phone/laptop receipt book running through NAWEC outages, paired with solar + LiFePO4 sizing.\n"
+        + "- Monte Carlo reserve separates D" + bGmd.toLocaleString() + " GMD (~$" + bUsd.toLocaleString() + " USD) household/school-fee floor from D" + fGmd.toLocaleString() + " GMD (~$" + fUsd.toLocaleString() + " USD) shop float and D" + pGmd.toLocaleString() + " GMD virtual equipment pledge book.\n"
         + "- Stage 1 validates everyday print/copy/heat-press revenue and wholesale banner brokering via Kairaba Avenue; Stage 2 wide-format capex stays gated (" + s2Txt + ").\n"
-        + "- Deterministic 11-entry audit trail (zero-riba, duplicate/cycle rejection, non-erasing FORGIVEN reversals). Pool SHA-256: " + shortHash + "...",
-      m0: "Before we write the grant applications (TEF opens Jan 1), the grant reviewers need real Gambian supplier prices—not guesses. So I'd like to hire you for our very first paid job (Milestone #0): a 1-day quote hunt in Brikama and along Westfield / Kairaba Avenue.\n\n"
+        + "- Deterministic integer-butut 11-entry audit trail (zero-riba, zero custody, EXEC != RELEASE, Kettu unsure=no, duplicate/cycle rejection, non-erasing Q4 FORGIVEN reversals). Pool SHA-256: " + shortHash + "...",
+      m0: "Before we write the grant applications (TEF opens Jan 1), the grant reviewers need real Gambian supplier prices—not guesses. Let's start with Milestone #0: a 1-day stamped pro-forma quote hunt in Brikama and along Westfield / Kairaba Avenue (and test our offline phone receipt book in Airplane Mode).\n\n"
         + "What to bring back (free written 'pro-forma invoices' from 2-3 shops):\n"
         + "1. Heavy-duty photocopier / document printer + spare toner + 1 box A4 paper\n"
         + "2. Laminator + spiral binder\n"
@@ -1233,7 +1553,7 @@
         + "- A clear photo of the written, stamped pro-forma invoice (shop name, phone, model, GMD price)\n"
         + "- A quick photo of the shopfront or machine\n"
         + "- 3 answers: (1) local warranty/spare parts? (2) wattage? (3) replacement toner/ink cost?\n\n"
-        + "Once you send the stamped quote photos, I'll release D[AMOUNT] for your transport + scouting work right away, and we'll put your real numbers straight into the grant budget."
+        + "Money stays 100% direct on normal regulated rails (Wave / AfriMoney / QMoney / bank) with 0% software cut—the offline page only hashes and verifies the quote before anyone pays, then logs the receipt hash."
     };
   }
 
@@ -1244,7 +1564,7 @@
     if (out) out.value = texts[gpActiveMode] || texts.tef;
   }
 
-  async function renderPrintHub() {
+  function renderPrintHub() {
     var audit = auditPrintHubPoolJs();
     phLastAudit = audit;
 
@@ -1255,7 +1575,7 @@
     document.getElementById("ph-env2-gmd").textContent = "D" + Math.round(audit.safe_float_gmd).toLocaleString() + " GMD";
     document.getElementById("ph-env3-gmd").textContent = "D" + Math.round(audit.pool_budget_gmd).toLocaleString() + " GMD";
     document.getElementById("ph-env3-sub").textContent = "Settled D" + Math.round(audit.settled_gmd).toLocaleString()
-      + " · Escrowed D" + Math.round(audit.escrowed_gmd).toLocaleString()
+      + " · Pledge Held By Sender D" + Math.round(audit.pledge_held_gmd).toLocaleString()
       + " · Remaining D" + Math.round(audit.remaining_pool_gmd).toLocaleString();
 
     var phBanner = document.getElementById("ph-placeholder-banner");
@@ -1279,17 +1599,20 @@
       s2Banner.innerHTML = "<strong>Stage 2 Expansion Gate: LOCKED</strong> (" + esc(why.join(" &amp; ")) + "). Meanwhile, take customer banner orders on Day 1 and outsource wholesale per m&sup2; to Kairaba Ave banner houses.";
     }
 
-    document.getElementById("ph-def-line").textContent = "Axis 9 Definition v1 SHA-256: " + PH_DEF_SHA.slice(0, 28) + "...";
+    document.getElementById("ph-def-line").textContent = "Axis 9 Definition v2 SHA-256: " + PH_DEF_SHA.slice(0, 28) + "...";
+    document.getElementById("ph-sha-line").textContent = "Pool SHA-256 (0 butut skim, beta_1=" + audit.cycle_beta1 + "): " + audit.pool_sha256.slice(0, 28) + "...";
     document.getElementById("ph-err-line").textContent = audit.errors.length > 0 ? ("POOL GATE ERRORS: " + audit.errors.join(" | ")) : "";
 
     var tb = document.getElementById("ph-tbody");
     tb.innerHTML = "";
     audit.evaluated_milestones.forEach(function(r, idx) {
       var badgeCls = r.effective_state;
-      if (badgeCls === "CONTRADICTORY") badgeCls = "CONTRADICTORY";
       var flagTxt = (r.flags && r.flags.length) ? ("<div class='small' style='color:#991b1b;font-family:var(--mono);'>" + esc(r.flags.join(", ")) + "</div>") : "";
       var phTag = r.is_placeholder ? " <span class='badge amber'>SAMPLE</span>" : "";
-      var forgTxt = (r.effective_state === "FORGIVEN" && r.forgiveness_reason) ? ("<div class='small'>Forgiven by <code>" + esc(r.forgiven_by) + "</code>: " + esc(r.forgiveness_reason) + "</div>") : "";
+      var forgTxt = (r.effective_state === "FORGIVEN" && r.discharge_record)
+        ? ("<div class='small'>Q4 Discharged by <code>" + esc(r.discharge_record.actor) + "</code>: " + esc(r.discharge_record.reason) + " (<code>" + esc(r.discharge_record.entry_sha256.slice(0, 12)) + "...</code>)</div>")
+        : "";
+      var railTxt = r.external_rail_ref_sha256 ? ("<br/><span class='small'>Rail TX Hash: <code>" + esc(r.external_rail_ref_sha256.slice(0, 12)) + "...</code></span>") : "";
       var acts = "";
       if (r.effective_state !== "SETTLED" && r.effective_state !== "FORGIVEN" && r.effective_state !== "CONTRADICTORY") {
         acts += "<button type='button' class='btn-sm btn-green' data-action='settle' data-idx='" + idx + "'>Verify &amp; Settle</button> ";
@@ -1298,39 +1621,45 @@
         acts = "<span class='small'><em>Finalized</em></span>";
       }
       var tr = document.createElement("tr");
-      tr.innerHTML = "<td><strong>" + esc(r.milestone_id) + "</strong>" + phTag + "<br/><span class='small'>Stage " + Number(r.stage) + " · " + esc(r.title) + "</span><br/><span class='small' style='font-family:var(--mono);'>" + esc(r.funding_source) + " &rarr; " + esc(r.supplier_code) + "</span></td>"
-        + "<td><strong>D" + Math.round(r.safe_amount_gmd).toLocaleString() + "</strong><br/><span class='small'>Cap D" + Math.round(Number(r.cap_gmd) || 0).toLocaleString() + "</span>" + (r.proof_ref ? ("<br/><span class='small'>Ref: <code>" + esc(r.proof_ref) + "</code></span>") : "") + "</td>"
+      tr.innerHTML = "<td><strong>" + esc(r.milestone_id) + "</strong>" + phTag + " <span class='badge blue'>" + esc(r.phase) + "</span><br/><span class='small'>Stage " + Number(r.stage) + " · " + esc(r.title) + "</span><br/><span class='small' style='font-family:var(--mono);'>" + esc(r.funding_source) + " &rarr; " + esc(r.supplier_code) + " · IR:" + esc(r.ir_sha256.slice(0, 10)) + "</span></td>"
+        + "<td><strong>D" + Math.round(r.safe_amount_gmd).toLocaleString() + "</strong><br/><span class='small'>" + r.safe_amount_bututs.toLocaleString() + " bututs · Cap D" + Math.round(Number(r.cap_gmd) || 0).toLocaleString() + "</span>" + (r.proof_ref ? ("<br/><span class='small'>Ref: <code>" + esc(r.proof_ref) + "</code></span>") : "") + railTxt + "</td>"
         + "<td><span class='badge " + esc(badgeCls) + "'>" + esc(r.effective_state) + "</span>" + flagTxt + forgTxt + "</td>"
         + "<td>" + acts + "</td>";
       tb.appendChild(tr);
     });
 
-    if (window.crypto && crypto.subtle) {
-      var canon = {
-        admin_skim_gmd: audit.admin_skim_gmd,
-        b_star_sheltered: audit.b_star_sheltered,
-        definition_version_sha256: PH_DEF_SHA,
-        pool_budget_gmd: audit.pool_budget_gmd,
-        records: audit.evaluated_milestones.map(function(r) {
-          return {
-            effective_state: r.effective_state,
-            flags: r.flags,
-            funding_source: r.funding_source,
-            milestone_id: r.milestone_id,
-            safe_amount_gmd: r.safe_amount_gmd,
-            stage: Number(r.stage),
-            supplier_code: r.supplier_code
-          };
-        }),
-        stage2_unlocked: audit.stage2_unlocked
-      };
-      var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(canon)));
-      var hex = Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
-      audit.pool_sha256 = hex;
-      document.getElementById("ph-sha-line").textContent = "Pool SHA-256 (0% skim, beta_1=" + audit.cycle_beta1 + "): " + hex.slice(0, 28) + "...";
-    }
     renderGrantPack();
   }
+
+  document.getElementById("ph-file-hash").addEventListener("change", async function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var ab = await f.arrayBuffer();
+    var h = sha256Bytes(new Uint8Array(ab));
+    document.getElementById("ph-art-hash").value = h;
+    if (!document.getElementById("ph-proof").value.trim()) document.getElementById("ph-proof").value = f.name;
+  });
+  document.getElementById("btn-ph-hash-ref").addEventListener("click", function() {
+    var ref = document.getElementById("ph-proof").value.trim() || document.getElementById("ph-mid").value.trim();
+    if (ref) document.getElementById("ph-art-hash").value = sha256Hex(ref);
+  });
+  document.getElementById("btn-ph-copy-hash").addEventListener("click", function() {
+    document.getElementById("ph-app-hash").value = document.getElementById("ph-art-hash").value.trim();
+  });
+  document.getElementById("btn-ph-hash-rail").addEventListener("click", function() {
+    var raw = document.getElementById("ph-rail-raw").value.trim();
+    if (raw) {
+      document.getElementById("ph-rail-hash").value = sha256Hex(raw);
+      document.getElementById("ph-rail-raw").value = "";
+    }
+  });
+  document.getElementById("ph-st-file").addEventListener("change", async function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var ab = await f.arrayBuffer();
+    document.getElementById("ph-st-hash").value = sha256Bytes(new Uint8Array(ab));
+    if (!document.getElementById("ph-st-proof").value.trim()) document.getElementById("ph-st-proof").value = f.name;
+  });
 
   document.getElementById("ph-tbody").addEventListener("click", function(ev) {
     var btn = ev.target.closest("button[data-action]");
@@ -1339,20 +1668,51 @@
     var action = btn.getAttribute("data-action");
     if (!Number.isInteger(idx) || idx < 0 || idx >= phMilestones.length) return;
     if (action === "settle") {
-      phUndoStack.push(JSON.parse(JSON.stringify(phMilestones)));
+      phSettleIdx = idx;
       var m = phMilestones[idx];
-      if (!m.proof_ref) m.proof_ref = "PROFORMA-" + m.milestone_id + ".jpg";
-      m.invoice_verified = true;
-      m.witness_released = true;
-      m.state = "SETTLED";
-      renderPrintHub();
+      document.getElementById("ph-st-target").textContent = m.milestone_id;
+      document.getElementById("ph-st-proof").value = m.proof_ref || ("PROFORMA-" + m.milestone_id + ".jpg");
+      document.getElementById("ph-st-approver").value = (m.delegation && m.delegation.release) || "COOP-WITNESS";
+      document.getElementById("ph-st-hash").value = m.artifact_sha256 || "";
+      document.getElementById("ph-st-rail-raw").value = "";
+      document.getElementById("ph-st-clear").checked = false;
+      document.getElementById("ph-forgive-panel").classList.add("hidden");
+      document.getElementById("ph-settle-panel").classList.remove("hidden");
     } else if (action === "forgive") {
       phForgiveIdx = idx;
       document.getElementById("ph-fg-target").textContent = phMilestones[idx].milestone_id;
       document.getElementById("ph-fg-by").value = (phMilestones[idx].delegation && phMilestones[idx].delegation.release) || "COOP-WITNESS";
       document.getElementById("ph-fg-reason").value = "";
+      document.getElementById("ph-settle-panel").classList.add("hidden");
       document.getElementById("ph-forgive-panel").classList.remove("hidden");
     }
+  });
+
+  document.getElementById("btn-ph-st-confirm").addEventListener("click", function() {
+    if (phSettleIdx < 0 || phSettleIdx >= phMilestones.length) return;
+    phUndoStack.push(JSON.parse(JSON.stringify(phMilestones)));
+    var m = phMilestones[phSettleIdx];
+    var proof = document.getElementById("ph-st-proof").value.trim();
+    var h = document.getElementById("ph-st-hash").value.trim() || (proof ? sha256Hex(proof) : "");
+    var rawRail = document.getElementById("ph-st-rail-raw").value.trim();
+    m.proof_ref = proof;
+    m.phase = "release";
+    m.approver_seat = document.getElementById("ph-st-approver").value.trim();
+    m.artifact_sha256 = h;
+    m.approved_sha256 = h;
+    m.invoice_verified = Boolean(proof);
+    m.witness_released = true;
+    m.present_clear = document.getElementById("ph-st-clear").checked;
+    m.summary_only = false;
+    if (rawRail) m.external_rail_ref_sha256 = sha256Hex(rawRail);
+    m.state = "SETTLED";
+    phSettleIdx = -1;
+    document.getElementById("ph-settle-panel").classList.add("hidden");
+    renderPrintHub();
+  });
+  document.getElementById("btn-ph-st-cancel").addEventListener("click", function() {
+    phSettleIdx = -1;
+    document.getElementById("ph-settle-panel").classList.add("hidden");
   });
 
   document.getElementById("btn-ph-fg-confirm").addEventListener("click", function() {
@@ -1376,28 +1736,49 @@
     var amt = parseFloat(document.getElementById("ph-amt").value);
     var cap = parseFloat(document.getElementById("ph-cap").value);
     var riba = parseFloat(document.getElementById("ph-riba").value);
+    var amtB = Number.isFinite(amt) ? Math.round(amt * 100) : 0;
+    var capB = Number.isFinite(cap) ? Math.round(cap * 100) : 0;
     var inv = document.getElementById("ph-inv").checked;
     var wit = document.getElementById("ph-wit").checked;
+    var phase = document.getElementById("ph-phase").value;
+    var validDateStr = document.getElementById("ph-valid-until").value;
+    var validUnix = validDateStr ? Math.floor(Date.parse(validDateStr + "T23:59:59Z") / 1000) : PH_DEFAULT_VALID_UNTIL_UNIX;
+    if (!Number.isFinite(validUnix)) validUnix = PH_DEFAULT_VALID_UNTIL_UNIX;
+    var rawRail = document.getElementById("ph-rail-raw").value.trim();
+    var railHash = document.getElementById("ph-rail-hash").value.trim() || (rawRail ? sha256Hex(rawRail) : "");
+    document.getElementById("ph-rail-raw").value = "";
     phMilestones.push({
       milestone_id: document.getElementById("ph-mid").value.trim() || ("M-" + (phMilestones.length + 1)),
       title: document.getElementById("ph-title").value.trim() || "Print Hub Milestone",
       stage: parseInt(document.getElementById("ph-stage").value, 10) || 0,
       funding_source: document.getElementById("ph-fs").value.trim(),
       supplier_code: document.getElementById("ph-sup").value.trim(),
-      amount_gmd: Number.isFinite(amt) ? amt : 0,
-      cap_gmd: Number.isFinite(cap) ? cap : 0,
+      amount_bututs: amtB,
+      cap_bututs: capB,
+      amount_gmd: amtB / 100,
+      cap_gmd: capB / 100,
       riba_apr_pct: Number.isFinite(riba) ? riba : 0,
-      state: (inv && wit) ? "SETTLED" : "ESCROWED",
+      state: (phase === "release" && inv && wit) ? "SETTLED" : "PLEDGE_HELD_BY_SENDER",
+      phase: phase,
       invoice_verified: inv,
       witness_released: wit,
       proof_ref: document.getElementById("ph-proof").value.trim(),
+      artifact_sha256: document.getElementById("ph-art-hash").value.trim(),
+      approved_sha256: document.getElementById("ph-app-hash").value.trim(),
+      present_clear: document.getElementById("ph-present").checked,
+      summary_only: document.getElementById("ph-summary").checked,
+      valid_until_unix: validUnix,
+      approver_seat: document.getElementById("ph-approver").value.trim(),
+      claimed_effects: [],
+      conversational_amend_attempt: document.getElementById("ph-amend").checked,
+      external_rail_ref_sha256: railHash,
       is_placeholder: document.getElementById("ph-placeholder").checked,
       delegation: {
         decision: document.getElementById("ph-dec").value.trim(),
         execution: document.getElementById("ph-exec").value.trim(),
         release: document.getElementById("ph-rel").value.trim(),
         accountability: document.getElementById("ph-acct").value.trim(),
-        custody: document.getElementById("ph-cust").value.trim()
+        record_custody: document.getElementById("ph-cust").value.trim()
       },
       forgiven_by: null,
       forgiveness_reason: ""
@@ -1422,21 +1803,22 @@
   document.getElementById("btn-dl-11d-json").addEventListener("click", function() {
     var audit = phLastAudit || auditPrintHubPoolJs();
     var blob = new Blob([JSON.stringify(audit, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_11d_printhub_audit.json"; a.click();
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_11d_v2_printhub_audit.json"; a.click();
   });
   document.getElementById("btn-dl-11d-csv").addEventListener("click", function() {
     var audit = phLastAudit || auditPrintHubPoolJs();
-    var lines = ["Milestone_ID,Stage,Title,Funding_Source,Supplier_Code,Amount_GMD,Cap_GMD,Riba_APR_Pct,Effective_State,Flags,Proof_Ref,Is_Placeholder,Forgiven_By,Forgiveness_Reason"];
+    var lines = ["Milestone_ID,Stage,Phase,Title,Funding_Source,Supplier_Code,Amount_Bututs,Amount_GMD,Cap_Bututs,Riba_APR_Pct,Effective_State,Flags,Proof_Ref,Artifact_SHA256,External_Rail_Ref_SHA256,IR_SHA256,Is_Placeholder,Forgiven_By,Forgiveness_Reason"];
     audit.evaluated_milestones.forEach(function(r) {
       lines.push([
-        csvCell(r.milestone_id), r.stage, csvCell(r.title), csvCell(r.funding_source), csvCell(r.supplier_code),
-        Number(r.safe_amount_gmd || 0).toFixed(2), Number(r.cap_gmd || 0).toFixed(2), Number(r.riba_apr_pct || 0).toFixed(2),
+        csvCell(r.milestone_id), r.stage, csvCell(r.phase), csvCell(r.title), csvCell(r.funding_source), csvCell(r.supplier_code),
+        r.safe_amount_bututs, Number(r.safe_amount_gmd || 0).toFixed(2), r.cap_bututs, Number(r.riba_apr_pct || 0).toFixed(2),
         csvCell(r.effective_state), csvCell((r.flags || []).join(";")), csvCell(r.proof_ref || ""),
+        csvCell(r.artifact_sha256 || ""), csvCell(r.external_rail_ref_sha256 || ""), csvCell(r.ir_sha256 || ""),
         r.is_placeholder ? "true" : "false", csvCell(r.forgiven_by || ""), csvCell(r.forgiveness_reason || "")
       ].join(","));
     });
     var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_11d_milestones.csv"; a.click();
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "farato_brikama_11d_v2_milestones.csv"; a.click();
   });
 
   [["tef", "gp-mode-tef"], ["widu", "gp-mode-widu"], ["sie", "gp-mode-sie"], ["m0", "gp-mode-m0"]].forEach(function(pair) {
