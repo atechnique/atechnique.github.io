@@ -1,0 +1,11 @@
+{
+  "schema": "sweetbrier.explainer.manifest.v1",
+  "slug": "graphs-that-dont-lie",
+  "attestation": "probabilistic_structural",
+  "files": {
+    "index.html": "899187dc184f45fac4cd039ec92383c8782c5ae8039554160d3c832383f128dc"
+  },
+  "bytes": {
+    "index.html": 55368
+  }
+}

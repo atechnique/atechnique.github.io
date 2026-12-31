@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (c) 2026 Christopher Vivian Duguay (uh-oh! TECHNIQUE / Sweetbrier) -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"/>
+<title>Graphs That Don't Lie — 3-Minute Guide to Structural &amp; Epistemic Boundaries | uh-oh! TECHNIQUE</title>
+<link rel="canonical" href="https://atechnique.github.io/graphs-that-dont-lie/"/>
+<meta name="description" content="A plain-English, 3-minute visual explainer connecting graph topology (Tarjan SCC cycles, Duffin K4 knots, unbooked exits) and 4-valued Belnap epistemic wire rules to visual MIMO FSM graphs like unit."/>
+<link rel="stylesheet" href="../uhoh-theme.css"/>
+<style>
+  :root {
+    --gt-bg: #ffffff;
+    --gt-surface: #faf9f7;
+    --gt-surface-2: #f3f2ee;
+    --gt-border: #e5e7eb;
+    --gt-border-strong: #d1d5db;
+    --gt-ink: #111111;
+    --gt-ink-soft: #374151;
+    --gt-muted: #52525b;
+    --gt-red: #cc1f1f;
+    --gt-red-dark: #991b1b;
+    --gt-red-tint: #fef2f2;
+    --gt-red-border: #fecaca;
+    --gt-green: #047857;
+    --gt-green-tint: #ecfdf5;
+    --gt-green-border: #a7f3d0;
+    --gt-amber: #b45309;
+    --gt-amber-tint: #fffbeb;
+    --gt-amber-border: #fde68a;
+    --gt-slate: #475569;
+    --gt-slate-tint: #f1f5f9;
+    --gt-slate-border: #cbd5e1;
+    --gt-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--gt-bg);
+    color: var(--gt-ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.58;
+    overflow-x: hidden;
+  }
+  .gt-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .gt-hero {
+    background: var(--gt-surface);
+    border: 1px solid var(--gt-border);
+    border-top: 4px solid var(--gt-red);
+    border-radius: 14px;
+    padding: 28px 30px;
+  }
+  .gt-eyebrow {
+    font-family: var(--gt-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--gt-red);
+  }
+  .gt-hero h1 {
+    margin: 8px 0 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--gt-ink);
+  }
+  .gt-sub {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--gt-ink-soft);
+    max-width: 780px;
+  }
+  .gt-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .gt-pill {
+    font-family: var(--gt-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--gt-border-strong);
+    color: var(--gt-ink-soft);
+  }
+  .gt-pill-red {
+    background: var(--gt-red-tint);
+    border-color: var(--gt-red-border);
+    color: var(--gt-red-dark);
+  }
+
+  .gt-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-margin-top: 64px;
+  }
+  .gt-sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 2px solid var(--gt-ink);
+    padding-bottom: 6px;
+  }
+  .gt-sec-head h2 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--gt-ink);
+  }
+  .gt-time {
+    font-family: var(--gt-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--gt-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .gt-intro {
+    margin: 0;
+    font-size: 15px;
+    color: var(--gt-ink-soft);
+    max-width: 820px;
+  }
+
+  .gt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gt-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .gt-card {
+    background: var(--gt-surface);
+    border: 1px solid var(--gt-border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .gt-card-good {
+    background: var(--gt-green-tint);
+    border-color: var(--gt-green-border);
+  }
+  .gt-card-muted {
+    background: var(--gt-surface);
+    border-color: var(--gt-border-strong);
+  }
+  .gt-card h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--gt-ink);
+  }
+  .gt-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--gt-ink-soft);
+  }
+  .gt-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.8px;
+    color: var(--gt-ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .gt-tag {
+    align-self: flex-start;
+    font-family: var(--gt-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--gt-border-strong);
+    background: #ffffff;
+    color: var(--gt-ink);
+  }
+  .gt-tag-red { background: var(--gt-red-tint); border-color: var(--gt-red-border); color: var(--gt-red-dark); }
+  .gt-tag-amber { background: var(--gt-amber-tint); border-color: var(--gt-amber-border); color: var(--gt-amber); }
+  .gt-tag-green { background: var(--gt-green-tint); border-color: var(--gt-green-border); color: var(--gt-green); }
+
+  .gt-takeaway {
+    background: #ffffff;
+    border: 1px solid var(--gt-border-strong);
+    border-left: 4px solid var(--gt-red);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14.5px;
+    color: var(--gt-ink);
+  }
+
+  .gt-svg-box {
+    background: #ffffff;
+    border: 1px solid var(--gt-border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .gt-svg-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* 4-Color Belnap cards */
+  .gt-b4 {
+    border-radius: 11px;
+    padding: 14px;
+    border: 1.5px solid var(--gt-border);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gt-b4-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 14.5px;
+    color: var(--gt-ink);
+  }
+  .gt-swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .gt-b4-code {
+    font-family: var(--gt-mono);
+    font-size: 11px;
+    color: var(--gt-muted);
+  }
+  .gt-b4 p { margin: 0; font-size: 13.3px; color: var(--gt-ink-soft); }
+  .gt-b4-v { border-color: var(--gt-green-border); background: var(--gt-green-tint); }
+  .gt-b4-u { border-color: var(--gt-amber-border); background: var(--gt-amber-tint); }
+  .gt-b4-f { border-color: var(--gt-slate-border); background: var(--gt-slate-tint); }
+  .gt-b4-c { border-color: var(--gt-red-border); background: var(--gt-red-tint); }
+
+  .gt-rules {
+    background: var(--gt-surface);
+    border: 1px solid var(--gt-border-strong);
+    border-left: 4px solid var(--gt-green);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gt-rules strong { display: block; font-size: 14px; color: var(--gt-ink); margin-bottom: 3px; }
+  .gt-rules span { font-size: 13.5px; color: var(--gt-ink-soft); }
+
+  /* Interactive Sandbox */
+  .gt-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .gt-preset-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gt-border-strong);
+    background: #ffffff;
+    color: var(--gt-ink);
+    transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  }
+  .gt-preset-btn:hover {
+    border-color: var(--gt-red);
+    color: var(--gt-red);
+  }
+  .gt-preset-btn.is-active {
+    background: var(--gt-ink);
+    border-color: var(--gt-ink);
+    color: #ffffff;
+  }
+  .gt-sandbox-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .gt-canvas-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  #mimoCanvas {
+    display: block;
+    width: 100%;
+    height: 380px;
+    background: #141923;
+    border: 1.5px solid #111111;
+    border-radius: 10px;
+  }
+  .gt-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--gt-mono);
+    font-size: 11px;
+    color: var(--gt-muted);
+    align-items: center;
+  }
+  .gt-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .gt-dot-lg {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .gt-ring-lg {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 2px dashed #f87171;
+    display: inline-block;
+  }
+
+  .gt-readout {
+    background: var(--gt-surface);
+    border: 1.5px solid var(--gt-border-strong);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .gt-verdict {
+    border-radius: 9px;
+    padding: 11px 13px;
+    border: 1.5px solid var(--gt-border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .gt-verdict-pass { background: var(--gt-green-tint); border-color: var(--gt-green-border); color: var(--gt-green); }
+  .gt-verdict-fail { background: var(--gt-red-tint); border-color: var(--gt-red-border); color: var(--gt-red-dark); }
+  .gt-verdict-label {
+    font-family: var(--gt-mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .gt-verdict-badge {
+    font-family: var(--gt-mono);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid currentColor;
+  }
+  .gt-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gt-metric {
+    background: #ffffff;
+    border: 1px solid var(--gt-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .gt-metric-k {
+    font-family: var(--gt-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--gt-muted);
+    letter-spacing: 0.05em;
+  }
+  .gt-metric-v {
+    font-family: var(--gt-mono);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--gt-ink);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+  .gt-metric-v.is-ok { color: var(--gt-green); }
+  .gt-metric-v.is-warn { color: var(--gt-amber); }
+  .gt-metric-v.is-bad { color: var(--gt-red-dark); }
+
+  .gt-reasons {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 12.8px;
+    color: var(--gt-ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .gt-toggles {
+    border-top: 1px solid var(--gt-border);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .gt-toggles-title {
+    font-family: var(--gt-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gt-muted);
+  }
+  .gt-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.8px;
+    color: var(--gt-ink);
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .gt-toggle input {
+    margin-top: 2px;
+    accent-color: var(--gt-red);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Deeper Links */
+  .gt-links-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    border: 1px solid var(--gt-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .gt-links-table th, .gt-links-table td {
+    text-align: left;
+    padding: 11px 14px;
+    vertical-align: top;
+  }
+  .gt-links-table th {
+    font-family: var(--gt-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .gt-links-table a { font-weight: 700; }
+
+  .gt-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+  }
+
+  .gt-footer {
+    padding-top: 18px;
+    font-size: 13px;
+    color: var(--gt-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media (max-width: 920px) {
+    .gt-sandbox-grid { grid-template-columns: minmax(0, 1fr); }
+    .gt-grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .gt-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gt-rules { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .gt-grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .gt-grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .gt-hero { padding: 20px; }
+    #mimoCanvas { height: 320px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="uhoh-global-bar" aria-label="Site navigation">
+  <div class="uhoh-global-inner">
+    <a class="uhoh-brand" href="../index.html">
+      <span class="uhoh-dot">A</span>
+      <span>uh-oh! <span class="uhoh-tech-word">TECHNIQUE</span></span>
+    </a>
+    <div class="uhoh-nav">
+      <a href="#why">Why Graphs</a>
+      <a href="#three-bugs">3 Graph Bugs</a>
+      <a href="#four-colors">4-Color Wires</a>
+      <a href="#sandbox" class="uhoh-nav-red">Live Sandbox</a>
+      <a href="#deeper">Deeper Reading</a>
+    </div>
+  </div>
+</nav>
+
+<main class="gt-wrap">
+
+  <!-- HERO -->
+  <section class="gt-hero">
+    <div class="gt-eyebrow">3-Minute Visual Explainer &middot; Graph Theory &times; Epistemic Boundaries</div>
+    <h1>Graphs That Don&rsquo;t Lie</h1>
+    <p class="gt-sub">
+      A plain-English answer to <em>&ldquo;what is your graph theory + epistemology, and how does it apply to visual MIMO finite-state-machine graphs like <code>unit</code>?&rdquo;</em> No jargon wall &mdash; just three shape bugs, four wire colors, and one live toy graph you can break yourself.
+    </p>
+    <div class="gt-pill-row">
+      <span class="gt-pill gt-pill-red">~3 min read</span>
+      <span class="gt-pill">0 external CDNs</span>
+      <span class="gt-pill">live Tarjan SCC + Duffin K<sub>4</sub> + Belnap B<sub>4</sub></span>
+    </div>
+  </section>
+
+  <!-- BEAT 1: WHY GRAPHS -->
+  <section id="why" class="gt-section">
+    <div class="gt-sec-head">
+      <h2>1. Why Graphs Instead of Prose?</h2>
+      <span class="gt-time">~30 sec</span>
+    </div>
+    <div class="gt-grid-2">
+      <div class="gt-card gt-card-muted">
+        <span class="gt-tag">Text Code &amp; AI Agents</span>
+        <h3>Hidden Wires</h3>
+        <ul>
+          <li>A function can quietly run <code>import requests</code> or mutate global state halfway down its body.</li>
+          <li>An AI agent mixes drafting, reasoning, and external tool calls inside one stream of text.</li>
+          <li>To know what it actually touches, you have to run it &mdash; or trust someone&rsquo;s summary.</li>
+        </ul>
+      </div>
+      <div class="gt-card gt-card-good">
+        <span class="gt-tag gt-tag-green">Visual MIMO FSM Graphs (like unit)</span>
+        <h3>Explicit Wires</h3>
+        <ul>
+          <li>Every node is a small Multi-Input, Multi-Output finite state machine (a <code>GraphSpec</code> of <code>units</code> and <code>merges</code>).</li>
+          <li>Every pin is a visible boundary contract: what can enter, and what can leave.</li>
+          <li>Every wire is a visible causal edge &mdash; nothing happens off-canvas unless someone cheats.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="gt-takeaway">
+      <strong>The punchline:</strong> once a program (or an AI workflow) is drawn as a graph, you can check its <strong>shape</strong> and its <strong>trust rules</strong> automatically &mdash; before a single side effect fires.
+    </div>
+  </section>
+
+  <!-- BEAT 2: 3 GRAPH BUGS -->
+  <section id="three-bugs" class="gt-section">
+    <div class="gt-sec-head">
+      <h2>2. Three Graph Bugs You Can Catch Without Running It</h2>
+      <span class="gt-time">~60 sec</span>
+    </div>
+    <p class="gt-intro">
+      Before asking whether a node&rsquo;s answer is clever, a tiny static checker asks three yes/no questions about the wiring itself.
+    </p>
+
+    <div class="gt-grid-3">
+      <!-- Card 1: Hidden Exits -->
+      <article class="gt-card">
+        <span class="gt-tag gt-tag-red">Bug 1 &middot; Boundary</span>
+        <h3>Hidden Exits (Unbooked Sinks)</h3>
+        <div class="gt-svg-box">
+          <svg viewBox="0 0 280 140" role="img" aria-label="Diagram showing a node with a hidden dashed red arrow leaving outside the graph boundary">
+            <rect x="14" y="14" width="210" height="112" rx="10" fill="#faf9f7" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="24" y="30" font-size="10" font-family="ui-monospace, monospace" fill="#64748b" font-weight="700">DECLARED GRAPH</text>
+            <rect x="30" y="54" width="60" height="36" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+            <text x="60" y="76" font-size="11" text-anchor="middle" font-weight="700" fill="#111111">Parse</text>
+            <rect x="130" y="54" width="70" height="36" rx="6" fill="#fef2f2" stroke="#cc1f1f" stroke-width="1.8"/>
+            <text x="165" y="76" font-size="11" text-anchor="middle" font-weight="700" fill="#991b1b">Worker</text>
+            <line x1="90" y1="72" x2="128" y2="72" stroke="#047857" stroke-width="2"/>
+            <polygon points="130,72 122,68 122,76" fill="#047857"/>
+            <line x1="200" y1="72" x2="262" y2="72" stroke="#cc1f1f" stroke-width="2.2" stroke-dasharray="5,3"/>
+            <polygon points="266,72 257,67 257,77" fill="#cc1f1f"/>
+            <text x="244" y="58" font-size="9.5" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="800" fill="#991b1b">UNBOOKED</text>
+            <text x="244" y="92" font-size="9.5" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" fill="#991b1b">net / eval</text>
+          </svg>
+        </div>
+        <p>A node quietly calls the network, filesystem, or <code>eval()</code> without declaring an output pin.</p>
+        <p><strong>Fix:</strong> every external side effect must leave through a named, booked boundary pin.</p>
+      </article>
+
+      <!-- Card 2: Infinite Traps -->
+      <article class="gt-card">
+        <span class="gt-tag gt-tag-amber">Bug 2 &middot; Time</span>
+        <h3>Infinite Traps (Tarjan SCC Cycles)</h3>
+        <div class="gt-svg-box">
+          <svg viewBox="0 0 280 140" role="img" aria-label="Diagram showing a three-node feedback cycle A to B to C back to A">
+            <rect x="24" y="16" width="232" height="108" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="140" y="33" font-size="10" text-anchor="middle" font-family="ui-monospace, monospace" fill="#b45309" font-weight="800">STRONGLY CONNECTED COMPONENT (&Omega;)</text>
+            <circle cx="80" cy="64" r="19" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+            <text x="80" y="68" font-size="12" text-anchor="middle" font-weight="800" fill="#111111">A</text>
+            <circle cx="200" cy="64" r="19" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+            <text x="200" y="68" font-size="12" text-anchor="middle" font-weight="800" fill="#111111">B</text>
+            <circle cx="140" cy="100" r="18" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+            <text x="140" y="104" font-size="12" text-anchor="middle" font-weight="800" fill="#111111">C</text>
+            <line x1="99" y1="64" x2="178" y2="64" stroke="#b45309" stroke-width="2"/>
+            <polygon points="181,64 173,60 173,68" fill="#b45309"/>
+            <line x1="184" y1="76" x2="156" y2="91" stroke="#b45309" stroke-width="2"/>
+            <polygon points="154,92 163,92 159,85" fill="#b45309"/>
+            <line x1="124" y1="91" x2="96" y2="76" stroke="#b45309" stroke-width="2"/>
+            <polygon points="94,75 99,82 103,75" fill="#b45309"/>
+          </svg>
+        </div>
+        <p>A feedback loop (<code>A &rarr; B &rarr; C &rarr; A</code>) with no explicit exit guard or step budget can spin forever.</p>
+        <p><strong>Fix:</strong> Tarjan&rsquo;s algorithm finds every cycle in linear time <code>O(V + E)</code> before execution.</p>
+      </article>
+
+      <!-- Card 3: Spaghetti Knots -->
+      <article class="gt-card">
+        <span class="gt-tag gt-tag-red">Bug 3 &middot; Topology</span>
+        <h3>Spaghetti Knots (Duffin K<sub>4</sub> Minor)</h3>
+        <div class="gt-svg-box">
+          <svg viewBox="0 0 280 140" role="img" aria-label="Diagram comparing a clean series-parallel graph with a tangled 4-node K4 clique">
+            <!-- Clean SP on left -->
+            <text x="64" y="22" font-size="10" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="800" fill="#047857">CLEAN (SP)</text>
+            <line x1="28" y1="72" x2="64" y2="46" stroke="#047857" stroke-width="2"/>
+            <line x1="28" y1="72" x2="64" y2="98" stroke="#047857" stroke-width="2"/>
+            <line x1="64" y1="46" x2="100" y2="72" stroke="#047857" stroke-width="2"/>
+            <line x1="64" y1="98" x2="100" y2="72" stroke="#047857" stroke-width="2"/>
+            <circle cx="28" cy="72" r="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+            <circle cx="64" cy="46" r="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+            <circle cx="64" cy="98" r="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+            <circle cx="100" cy="72" r="9" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+
+            <line x1="136" y1="24" x2="136" y2="118" stroke="#e5e7eb" stroke-width="1.5"/>
+
+            <!-- K4 on right -->
+            <text x="208" y="22" font-size="10" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="800" fill="#991b1b">K4 KNOT</text>
+            <line x1="176" y1="46" x2="240" y2="46" stroke="#cc1f1f" stroke-width="2"/>
+            <line x1="176" y1="100" x2="240" y2="100" stroke="#cc1f1f" stroke-width="2"/>
+            <line x1="176" y1="46" x2="176" y2="100" stroke="#cc1f1f" stroke-width="2"/>
+            <line x1="240" y1="46" x2="240" y2="100" stroke="#cc1f1f" stroke-width="2"/>
+            <line x1="176" y1="46" x2="240" y2="100" stroke="#cc1f1f" stroke-width="2"/>
+            <line x1="240" y1="46" x2="176" y2="100" stroke="#cc1f1f" stroke-width="2"/>
+            <circle cx="176" cy="46" r="9" fill="#fef2f2" stroke="#cc1f1f" stroke-width="1.8"/>
+            <circle cx="240" cy="46" r="9" fill="#fef2f2" stroke="#cc1f1f" stroke-width="1.8"/>
+            <circle cx="176" cy="100" r="9" fill="#fef2f2" stroke="#cc1f1f" stroke-width="1.8"/>
+            <circle cx="240" cy="100" r="9" fill="#fef2f2" stroke="#cc1f1f" stroke-width="1.8"/>
+            <text x="208" y="126" font-size="9.5" text-anchor="middle" font-family="ui-monospace, monospace" fill="#64748b">won&rsquo;t collapse</text>
+            <text x="64" y="126" font-size="9.5" text-anchor="middle" font-family="ui-monospace, monospace" fill="#64748b">peels to 0</text>
+          </svg>
+        </div>
+        <p>By Duffin&rsquo;s Theorem (1965), clean <strong>series-parallel</strong> graphs vanish when you peel leaves and contract chains. A 4-node K<sub>4</sub> cross-wire never does.</p>
+        <p><strong>Fix:</strong> spot the exact knot where a visual graph stops being cleanly decomposable.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- BEAT 3: 4-COLOR WIRES -->
+  <section id="four-colors" class="gt-section">
+    <div class="gt-sec-head">
+      <h2>3. The 4-Color Wire Rule (Epistemology Without Philosophy Jargon)</h2>
+      <span class="gt-time">~45 sec</span>
+    </div>
+    <p class="gt-intro">
+      Most software pretends every value is either <em>true</em> or <em>false</em>. Our epistemology borrows Belnap&rsquo;s four-valued logic (<strong>B<sub>4</sub></strong>) so a wire can carry its <strong>trust status</strong> right alongside its data.
+    </p>
+    <div class="gt-grid-4">
+      <div class="gt-b4 gt-b4-v">
+        <div class="gt-b4-head"><span class="gt-swatch" style="background:#047857;"></span>Verified</div>
+        <div class="gt-b4-code">RED / &exist; &middot; bit = (1, 0)</div>
+        <p>Checked by a deterministic test, proof, or exact SHA-256 hash.</p>
+      </div>
+      <div class="gt-b4 gt-b4-u">
+        <div class="gt-b4-head"><span class="gt-swatch" style="background:#b45309;"></span>Unconfirmed</div>
+        <div class="gt-b4-code">EMPTY / &perp; &middot; draft</div>
+        <p>A guess, summary, or LLM synthesis. Useful to read &mdash; never trusted as fact.</p>
+      </div>
+      <div class="gt-b4 gt-b4-f">
+        <div class="gt-b4-head"><span class="gt-swatch" style="background:#475569;"></span>Falsified</div>
+        <div class="gt-b4-code">GREY / &empty; &middot; bit = (0, 1)</div>
+        <p>Explicitly refuted or blocked by a counterexample or rule check.</p>
+      </div>
+      <div class="gt-b4 gt-b4-c">
+        <div class="gt-b4-head"><span class="gt-swatch" style="background:#cc1f1f;"></span>Conflict</div>
+        <div class="gt-b4-code">CONFLICT / &top; &middot; bit = (1, 1)</div>
+        <p><em>Verified</em> meets <em>Falsified</em>. Halt and quarantine instead of averaging them away.</p>
+      </div>
+    </div>
+    <div class="gt-rules">
+      <div>
+        <strong>Rule A &mdash; No Self-Certification</strong>
+        <span>An untrusted or LLM node cannot paint its own output green. Only a separate deterministic verifier outside the generator can upgrade <em>Unconfirmed</em> &rarr; <em>Verified</em> (see <code>honesty-layer</code>).</span>
+      </div>
+      <div>
+        <strong>Rule B &mdash; Draft Wires Never Hit Release Pins</strong>
+        <span>&ldquo;Draft/compute&rdquo; and &ldquo;send/pay/release&rdquo; are syntactically disjoint edges. Silence never renews permission, and a summary is never an approval (proved with 9 zero-<code>sorry</code> Lean 4 theorems in <code>delegation-recognizer</code>).</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 4: INTERACTIVE SANDBOX -->
+  <section id="sandbox" class="gt-section">
+    <div class="gt-sec-head">
+      <h2>4. Try It: Live 6-Node MIMO Graph Sandbox</h2>
+      <span class="gt-time">~45 sec</span>
+    </div>
+    <p class="gt-intro">
+      Every verdict below is computed live in your browser by real <strong>Tarjan SCC</strong>, <strong>Duffin K<sub>4</sub> reduction</strong>, and <strong>Belnap B<sub>4</sub> propagation</strong> &mdash; no canned answers. Click a preset or flip individual wires to see what breaks.
+    </p>
+
+    <div class="gt-preset-bar" role="group" aria-label="Graph presets">
+      <button type="button" class="gt-preset-btn is-active" data-preset="clean">Clean Series-Parallel</button>
+      <button type="button" class="gt-preset-btn" data-preset="cycle">Feedback Cycle Trap</button>
+      <button type="button" class="gt-preset-btn" data-preset="k4">Spaghetti Knot (K4)</button>
+      <button type="button" class="gt-preset-btn" data-preset="boundary">Boundary Bypass + Hidden Exit</button>
+    </div>
+
+    <div class="gt-sandbox-grid">
+      <div class="gt-canvas-card">
+        <canvas id="mimoCanvas" width="740" height="380" aria-label="Interactive 6-node MIMO FSM graph canvas"></canvas>
+        <div class="gt-legend">
+          <span class="gt-legend-item"><span class="gt-dot-lg" style="background:#10b981;"></span>Verified</span>
+          <span class="gt-legend-item"><span class="gt-dot-lg" style="background:#f59e0b;"></span>Unconfirmed</span>
+          <span class="gt-legend-item"><span class="gt-dot-lg" style="background:#94a3b8;"></span>Falsified</span>
+          <span class="gt-legend-item"><span class="gt-dot-lg" style="background:#ef4444;"></span>Conflict</span>
+          <span class="gt-legend-item"><span class="gt-ring-lg"></span>SCC / K<sub>4</sub> Core</span>
+        </div>
+      </div>
+
+      <aside class="gt-readout" aria-live="polite">
+        <div id="verdictBox" class="gt-verdict gt-verdict-pass">
+          <div>
+            <div class="gt-verdict-label">Static + Epistemic Gate</div>
+            <div id="verdictSub" style="font-size:12.2px;font-weight:600;margin-top:1px;">Safe to compose</div>
+          </div>
+          <span id="verdictBadge" class="gt-verdict-badge">PASS</span>
+        </div>
+
+        <div class="gt-metrics">
+          <div class="gt-metric">
+            <div class="gt-metric-k">Tarjan SCC Cycles</div>
+            <div id="metricScc" class="gt-metric-v is-ok">0</div>
+          </div>
+          <div class="gt-metric">
+            <div class="gt-metric-k">Duffin K<sub>4</sub> Knot</div>
+            <div id="metricK4" class="gt-metric-v is-ok">No (SP)</div>
+          </div>
+          <div class="gt-metric">
+            <div class="gt-metric-k">Unbooked Exits</div>
+            <div id="metricExit" class="gt-metric-v is-ok">0</div>
+          </div>
+          <div class="gt-metric">
+            <div class="gt-metric-k">N5 Release Pin</div>
+            <div id="metricRelease" class="gt-metric-v is-ok">VERIFIED</div>
+          </div>
+        </div>
+
+        <ul id="reasonList" class="gt-reasons"></ul>
+
+        <div class="gt-toggles">
+          <div class="gt-toggles-title">Flip Individual Wires &amp; Rules</div>
+          <label class="gt-toggle">
+            <input type="checkbox" id="togCycle"/>
+            <span>Feedback wire <code>N3 &rarr; N1</code> (Tarjan cycle)</span>
+          </label>
+          <label class="gt-toggle">
+            <input type="checkbox" id="togK4"/>
+            <span>Cross-wires <code>N1&rarr;N3, N2&rarr;N4, N3&rarr;N4</code> (K<sub>4</sub> knot)</span>
+          </label>
+          <label class="gt-toggle">
+            <input type="checkbox" id="togBypass"/>
+            <span>Bypass wire <code>N2 &rarr; N5</code> (draft &rarr; release)</span>
+          </label>
+          <label class="gt-toggle">
+            <input type="checkbox" id="togHiddenExit"/>
+            <span>Hidden exit on <code>N2</code> (unbooked network sink)</span>
+          </label>
+          <label class="gt-toggle">
+            <input type="checkbox" id="togN4Falsified"/>
+            <span><code>N4</code> flags <em>Falsified</em> (triggers Belnap <code>CONFLICT</code>)</span>
+          </label>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FOOTER: DEEPER LINKS -->
+  <section id="deeper" class="gt-section">
+    <div class="gt-sec-head">
+      <h2>Want the Math &amp; Code Underneath?</h2>
+      <span class="gt-time">Optional rabbit holes</span>
+    </div>
+    <div class="gt-table-wrap">
+      <table class="gt-links-table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>What It Checks</th>
+            <th>Stack</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/VivienSweetbrier/sofia-auditor" rel="noopener noreferrer">sofia-auditor</a></td>
+            <td>Deterministic CI gate: raw AST unbooked sinks, Tarjan SCC cycles, Duffin K<sub>4</sub> minors, Lean 4 &amp; Z3 checks.</td>
+            <td>Pure Python stdlib (Apache-2.0)</td>
+          </tr>
+          <tr>
+            <td><a href="../honesty-layer/index.html">honesty-layer</a></td>
+            <td>4-valued Belnap commit firewall preventing untrusted nodes from self-certifying <code>VERIFIED</code>.</td>
+            <td>Python + browser sandbox (AGPL-3.0)</td>
+          </tr>
+          <tr>
+            <td><a href="../delegation-recognizer/index.html">delegation-recognizer</a></td>
+            <td>Disjoint <code>EXEC</code> vs. <code>RELEASE</code> grammar, monotonic sub-delegation, and absorbing halt states.</td>
+            <td>9 Lean 4.37.1 theorems + Python + JS</td>
+          </tr>
+          <tr>
+            <td><a href="../vass-hardness/index.html">vass-hardness</a></td>
+            <td>Why checking a bounded trace stays cheap while searching unbounded state graphs explodes (Petri nets / VASS).</td>
+            <td>Interactive witness portal</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="gt-intro" style="font-size:13.2px;color:var(--gt-muted);">
+      Inspired by visual MIMO finite-state-machine graph programming such as <a href="https://github.com/samuelmtimbo/unit" rel="noopener noreferrer">unit.software</a> (<code>samuelmtimbo/unit</code>). Every check in the sandbox above runs locally in your browser with zero tracking and zero network calls.
+    </p>
+  </section>
+
+  <footer class="gt-footer">
+    <span><a href="../index.html">&larr; uh-oh! TECHNIQUE</a> &middot; Christopher &ldquo;Topher&rdquo; Duguay</span>
+    <span>SPDX-License-Identifier: AGPL-3.0-or-later &middot; Attestation: <code>probabilistic_structural</code></span>
+  </footer>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // Fixed 6-node MIMO FSM layout (normalized to 740x380 logical canvas)
+  const NODES = [
+    { id: 'N0', label: 'Input',     role: 'trusted',   sub: 'source',     x: 84,  y: 190 },
+    { id: 'N1', label: 'Parse',     role: 'transform', sub: 'pure fn',    x: 214, y: 190 },
+    { id: 'N2', label: 'LLM Draft', role: 'untrusted', sub: 'clamped',    x: 368, y: 102 },
+    { id: 'N3', label: 'Check',     role: 'verifier',  sub: 'upgrades',   x: 522, y: 102 },
+    { id: 'N4', label: 'Audit Log', role: 'audit',     sub: 'checks',     x: 445, y: 282 },
+    { id: 'N5', label: 'Send',      role: 'release',   sub: 'effect pin', x: 654, y: 190 },
+  ];
+
+  const BASE_EDGES = [
+    ['N0', 'N1'],
+    ['N1', 'N2'],
+    ['N2', 'N3'],
+    ['N1', 'N4'],
+    ['N3', 'N5'],
+    ['N4', 'N5'],
+  ];
+
+  const PRESETS = {
+    clean:    { cycle: false, k4: false, bypass: false, hiddenExit: false, n4Falsified: false },
+    cycle:    { cycle: true,  k4: false, bypass: false, hiddenExit: false, n4Falsified: false },
+    k4:       { cycle: false, k4: true,  bypass: false, hiddenExit: false, n4Falsified: false },
+    boundary: { cycle: false, k4: false, bypass: true,  hiddenExit: true,  n4Falsified: false },
+  };
+
+  function buildEdges(opts) {
+    const seen = new Set();
+    const out = [];
+    const add = (u, v) => {
+      const k = u + '->' + v;
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push([u, v]);
+      }
+    };
+    for (const [u, v] of BASE_EDGES) add(u, v);
+    if (opts.cycle) add('N3', 'N1');
+    if (opts.k4) {
+      add('N1', 'N3');
+      add('N2', 'N4');
+      add('N3', 'N4');
+    }
+    if (opts.bypass) add('N2', 'N5');
+    return out;
+  }
+
+  // Exact Tarjan Strongly Connected Components (O(V + E))
+  function tarjanSCC(nodes, directedEdges) {
+    const adj = new Map();
+    const selfLoops = new Set();
+    for (const n of nodes) adj.set(n.id, []);
+    for (const [u, v] of directedEdges) {
+      if (u === v) selfLoops.add(u);
+      adj.get(u).push(v);
+    }
+    let idx = 0;
+    const indexMap = new Map();
+    const lowMap = new Map();
+    const onStack = new Set();
+    const stack = [];
+    const sccs = [];
+
+    function strongConnect(v) {
+      indexMap.set(v, idx);
+      lowMap.set(v, idx);
+      idx++;
+      stack.push(v);
+      onStack.add(v);
+
+      for (const w of adj.get(v) || []) {
+        if (!indexMap.has(w)) {
+          strongConnect(w);
+          lowMap.set(v, Math.min(lowMap.get(v), lowMap.get(w)));
+        } else if (onStack.has(w)) {
+          lowMap.set(v, Math.min(lowMap.get(v), indexMap.get(w)));
+        }
+      }
+
+      if (lowMap.get(v) === indexMap.get(v)) {
+        const comp = [];
+        while (true) {
+          const w = stack.pop();
+          onStack.delete(w);
+          comp.push(w);
+          if (w === v) break;
+        }
+        if (comp.length > 1 || selfLoops.has(comp[0])) {
+          sccs.push(comp.sort());
+        }
+      }
+    }
+
+    for (const n of nodes) {
+      if (!indexMap.has(n.id)) strongConnect(n.id);
+    }
+    return sccs;
+  }
+
+  // Exact Duffin (1965) Series-Parallel Reduction -> detects K4 minor
+  function duffinK4(nodes, directedEdges) {
+    const adj = new Map();
+    for (const n of nodes) adj.set(n.id, new Set());
+    for (const [u, v] of directedEdges) {
+      if (u === v) continue;
+      adj.get(u).add(v);
+      adj.get(v).add(u);
+    }
+
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const [v, nbrs] of Array.from(adj.entries())) {
+        if (!adj.has(v)) continue;
+        if (nbrs.size <= 1) {
+          for (const w of nbrs) {
+            if (adj.has(w)) adj.get(w).delete(v);
+          }
+          adj.delete(v);
+          changed = true;
+        } else if (nbrs.size === 2) {
+          const arr = Array.from(nbrs);
+          const a = arr[0], b = arr[1];
+          adj.get(a).delete(v);
+          adj.get(b).delete(v);
+          if (a !== b) {
+            adj.get(a).add(b);
+            adj.get(b).add(a);
+          }
+          adj.delete(v);
+          changed = true;
+        }
+      }
+    }
+
+    let edgeCount = 0;
+    const coreNodes = [];
+    for (const [v, nbrs] of adj.entries()) {
+      edgeCount += nbrs.size;
+      if (nbrs.size > 0) coreNodes.push(v);
+    }
+    coreNodes.sort();
+    return {
+      hasK4: edgeCount > 0,
+      coreNodes: edgeCount > 0 ? coreNodes : [],
+    };
+  }
+
+  // Belnap B4 + Unconfirmed draft evidence-set propagation
+  function evLabel(ev) {
+    if (ev.t && ev.f) return 'CONFLICT';
+    if (ev.u) return 'UNCONFIRMED';
+    if (ev.f) return 'FALSIFIED';
+    if (ev.t) return 'VERIFIED';
+    return 'EMPTY';
+  }
+
+  function evEq(a, b) {
+    return a.t === b.t && a.f === b.f && a.u === b.u;
+  }
+
+  function propagateBelnap(nodes, directedEdges, opts) {
+    const incoming = new Map();
+    const roleMap = new Map();
+    const state = new Map();
+    for (const n of nodes) {
+      incoming.set(n.id, []);
+      roleMap.set(n.id, n.role);
+      state.set(n.id, n.role === 'trusted'
+        ? { t: true, f: false, u: false }
+        : { t: false, f: false, u: false });
+    }
+    for (const [u, v] of directedEdges) {
+      incoming.get(v).push(u);
+    }
+
+    for (let iter = 0; iter < 24; iter++) {
+      let changed = false;
+      for (const n of nodes) {
+        const preds = incoming.get(n.id);
+        const j = { t: false, f: false, u: false };
+        for (const p of preds) {
+          const pe = state.get(p);
+          j.t = j.t || pe.t;
+          j.f = j.f || pe.f;
+          j.u = j.u || pe.u;
+        }
+        let next;
+        if (n.role === 'trusted') {
+          next = { t: true, f: false, u: false };
+        } else if (n.role === 'transform') {
+          next = j;
+        } else if (n.role === 'untrusted') {
+          if (j.t && j.f) next = { t: true, f: true, u: false };
+          else if (j.f) next = { t: false, f: true, u: false };
+          else next = { t: false, f: false, u: true }; // LLM synthesis clamped!
+        } else if (n.role === 'verifier') {
+          if (j.t && j.f) next = { t: true, f: true, u: false };
+          else if (j.f) next = { t: false, f: true, u: false };
+          else if (j.u || j.t) next = { t: true, f: false, u: false };
+          else next = { t: false, f: false, u: false };
+        } else if (n.role === 'audit') {
+          if (opts.n4Falsified) next = { t: false, f: true, u: false };
+          else if (j.t && j.f) next = { t: true, f: true, u: false };
+          else if (j.f) next = { t: false, f: true, u: false };
+          else if (j.u || j.t) next = { t: true, f: false, u: false };
+          else next = { t: false, f: false, u: false };
+        } else {
+          // Release pin (N5): strict join, zero auto-upgrade
+          next = j;
+        }
+        if (!evEq(next, state.get(n.id))) {
+          state.set(n.id, next);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+
+    const nodeLabels = {};
+    for (const n of nodes) nodeLabels[n.id] = evLabel(state.get(n.id));
+    const edgeLabels = {};
+    for (const [u, v] of directedEdges) edgeLabels[u + '->' + v] = nodeLabels[u];
+
+    const rawN5 = nodeLabels.N5;
+    let releaseState = rawN5;
+    if (rawN5 === 'UNCONFIRMED') releaseState = 'UNCONFIRMED_BREACH';
+    else if (rawN5 === 'FALSIFIED') releaseState = 'FALSIFIED_BLOCKED';
+
+    return { nodeLabels, edgeLabels, releaseState };
+  }
+
+  function analyzeGraph(opts) {
+    const edges = buildEdges(opts);
+    const sccs = tarjanSCC(NODES, edges);
+    const k4 = duffinK4(NODES, edges);
+    const belnap = propagateBelnap(NODES, edges, opts);
+    const unbooked = opts.hiddenExit ? 1 : 0;
+    const pass =
+      sccs.length === 0 &&
+      !k4.hasK4 &&
+      unbooked === 0 &&
+      belnap.releaseState === 'VERIFIED';
+
+    return {
+      edges,
+      sccs,
+      k4,
+      belnap,
+      unbooked,
+      overall: pass ? 'PASS' : 'FAIL',
+    };
+  }
+
+  // Expose pure functions for Node verification / inspection
+  if (typeof window !== 'undefined') {
+    window.__GRAPHS_ENGINE__ = { NODES, PRESETS, buildEdges, tarjanSCC, duffinK4, propagateBelnap, analyzeGraph };
+  }
+
+  // --- Rendering ---
+  const COLORS = {
+    VERIFIED:    { stroke: '#10b981', badgeBg: '#064e3b', badgeInk: '#6ee7b7', nodeBorder: '#10b981' },
+    UNCONFIRMED: { stroke: '#f59e0b', badgeBg: '#451a03', badgeInk: '#fcd34d', nodeBorder: '#f59e0b' },
+    FALSIFIED:   { stroke: '#94a3b8', badgeBg: '#1e293b', badgeInk: '#cbd5e1', nodeBorder: '#94a3b8' },
+    CONFLICT:    { stroke: '#ef4444', badgeBg: '#450a0a', badgeInk: '#fca5a5', nodeBorder: '#ef4444' },
+    EMPTY:       { stroke: '#64748b', badgeBg: '#1e293b', badgeInk: '#94a3b8', nodeBorder: '#64748b' },
+  };
+
+  const NODE_W = 104;
+  const NODE_H = 54;
+  const canvas = document.getElementById('mimoCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const nodeById = new Map(NODES.map((n) => [n.id, n]));
+
+  function edgeCurveControl(u, v) {
+    const key = u.id + '->' + v.id;
+    const mx = (u.x + v.x) / 2;
+    const my = (u.y + v.y) / 2;
+    if (key === 'N3->N1') return { cx: mx - 6, cy: -18 }; // high feedback arc cleanly above N2
+    if (key === 'N1->N3') return { cx: mx, cy: 196 };     // lower chord cleanly below N2
+    if (key === 'N2->N5') return { cx: mx + 12, cy: -38 }; // bypass arc cleanly above N3
+    return { cx: mx, cy: my };
+  }
+
+  function quadPoint(p0, pc, p1, t) {
+    const cx = pc.x !== undefined ? pc.x : pc.cx;
+    const cy = pc.y !== undefined ? pc.y : pc.cy;
+    const mt = 1 - t;
+    return {
+      x: mt * mt * p0.x + 2 * mt * t * cx + t * t * p1.x,
+      y: mt * mt * p0.y + 2 * mt * t * cy + t * t * p1.y,
+    };
+  }
+
+  function drawArrowHead(x, y, angle, color) {
+    const len = 9;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-len, -4.6);
+    ctx.lineTo(-len, 4.6);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function rectBoundaryPoint(node, targetX, targetY) {
+    const dx = targetX - node.x;
+    const dy = targetY - node.y;
+    const hw = NODE_W / 2 + 4;
+    const hh = NODE_H / 2 + 4;
+    const sx = dx === 0 ? Infinity : hw / Math.abs(dx);
+    const sy = dy === 0 ? Infinity : hh / Math.abs(dy);
+    const s = Math.min(sx, sy);
+    return { x: node.x + dx * s, y: node.y + dy * s };
+  }
+
+  function drawRoundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function render(opts, result) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(300, rect.width || 740);
+    const cssH = Math.max(260, rect.height || 380);
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Uniform scale preserving aspect ratio of logical 740x380 board
+    const scale = Math.min(cssW / 740, cssH / 380);
+    const offsetX = (cssW - 740 * scale) / 2;
+    const offsetY = (cssH - 380 * scale) / 2;
+
+    // Background
+    ctx.fillStyle = '#141923';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle engineering dot grid
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+    for (let gx = 16; gx < cssW; gx += 26) {
+      for (let gy = 16; gy < cssH; gy += 26) {
+        ctx.fillRect(gx, gy, 1.5, 1.5);
+      }
+    }
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // Highlight sets
+    const sccSet = new Set();
+    for (const c of result.sccs) for (const id of c) sccSet.add(id);
+    const k4Set = new Set(result.k4.coreNodes);
+
+    // Draw subtle declared-boundary box
+    drawRoundRect(16, 16, 708, 348, 14);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '700 10px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+    ctx.textAlign = 'left';
+    ctx.fillText('DECLARED MIMO GRAPH BOUNDARY', 28, 35);
+
+    // Draw edges
+    for (const [uId, vId] of result.edges) {
+      const u = nodeById.get(uId);
+      const v = nodeById.get(vId);
+      const key = uId + '->' + vId;
+      const eState = result.belnap.edgeLabels[key] || 'EMPTY';
+      const isSccEdge = sccSet.has(uId) && sccSet.has(vId) && key === 'N3->N1';
+      const isK4Edge = result.k4.hasK4 && k4Set.has(uId) && k4Set.has(vId);
+      const isBypass = key === 'N2->N5' && eState === 'UNCONFIRMED';
+
+      const color = isBypass
+        ? '#ef4444'
+        : (COLORS[eState] ? COLORS[eState].stroke : '#64748b');
+
+      const ctrl = edgeCurveControl(u, v);
+      const start = rectBoundaryPoint(u, ctrl.cx, ctrl.cy);
+      const end = rectBoundaryPoint(v, ctrl.cx, ctrl.cy);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.quadraticCurveTo(ctrl.cx, ctrl.cy, end.x, end.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = (isSccEdge || isK4Edge || isBypass) ? 2.8 : 2.1;
+      if (isSccEdge || isBypass) ctx.setLineDash([7, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tangent angle at t=1
+      const pPrev = quadPoint(start, ctrl, end, 0.92);
+      const angle = Math.atan2(end.y - pPrev.y, end.x - pPrev.x);
+      drawArrowHead(end.x, end.y, angle, color);
+
+      // Compact edge tag for key toggled wires
+      if (key === 'N3->N1') {
+        const mid = quadPoint(start, ctrl, end, 0.32);
+        ctx.fillStyle = '#451a03';
+        drawRoundRect(mid.x - 44, mid.y - 11, 88, 18, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = '800 9.5px ui-monospace, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CYCLE N3->N1', mid.x, mid.y + 1.5);
+      } else if (key === 'N2->N5') {
+        const mid = quadPoint(start, ctrl, end, 0.52);
+        ctx.fillStyle = '#450a0a';
+        drawRoundRect(mid.x - 46, mid.y - 11, 92, 18, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '800 9.5px ui-monospace, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('DRAFT BYPASS', mid.x, mid.y + 1.5);
+      }
+      ctx.restore();
+    }
+
+    // Hidden exit (unbooked sink) arrow escaping top-center from N2
+    if (opts.hiddenExit) {
+      const n2 = nodeById.get('N2');
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(n2.x, n2.y - NODE_H / 2 - 2);
+      ctx.lineTo(n2.x, 4);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawArrowHead(n2.x, 4, -Math.PI / 2, '#ef4444');
+      ctx.fillStyle = '#450a0a';
+      drawRoundRect(n2.x - 128, 26, 118, 20, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = '800 9.5px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('UNBOOKED SINK!', n2.x - 120, 39.5);
+      ctx.restore();
+    }
+
+    // Draw nodes (rounded MIMO FSM boxes with input/output pin circles)
+    for (const n of NODES) {
+      const label = result.belnap.nodeLabels[n.id] || 'EMPTY';
+      const theme = COLORS[label] || COLORS.EMPTY;
+      const inHighlight = sccSet.has(n.id) || k4Set.has(n.id);
+
+      const x0 = n.x - NODE_W / 2;
+      const y0 = n.y - NODE_H / 2;
+
+      if (inHighlight) {
+        ctx.save();
+        drawRoundRect(x0 - 6, y0 - 6, NODE_W + 12, NODE_H + 12, 13);
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Node body
+      drawRoundRect(x0, y0, NODE_W, NODE_H, 9);
+      ctx.fillStyle = '#1e2532';
+      ctx.fill();
+      ctx.strokeStyle = theme.nodeBorder;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // MIMO pin dots on left (input) & right (output)
+      if (n.id !== 'N0') {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(x0, n.y - 10, 3.3, 0, Math.PI * 2);
+        ctx.arc(x0, n.y + 10, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (n.id !== 'N5') {
+        ctx.fillStyle = theme.stroke;
+        ctx.beginPath();
+        ctx.arc(x0 + NODE_W, n.y - 10, 3.3, 0, Math.PI * 2);
+        ctx.arc(x0 + NODE_W, n.y + 10, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Node ID + Title
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 9.5px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(n.id, x0 + 9, y0 + 14);
+
+      ctx.fillStyle = theme.badgeInk;
+      ctx.font = '800 8.5px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(label === 'UNCONFIRMED' ? 'DRAFT' : label, x0 + NODE_W - 8, y0 + 14);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 13px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.label, n.x, n.y + 4);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9.5px ui-monospace, Consolas, monospace';
+      ctx.fillText(n.sub, n.x, n.y + 18);
+    }
+
+    ctx.restore();
+  }
+
+  // --- UI wiring ---
+  const elCycle = document.getElementById('togCycle');
+  const elK4 = document.getElementById('togK4');
+  const elBypass = document.getElementById('togBypass');
+  const elHidden = document.getElementById('togHiddenExit');
+  const elN4F = document.getElementById('togN4Falsified');
+  const presetBtns = Array.from(document.querySelectorAll('.gt-preset-btn'));
+
+  function currentOpts() {
+    return {
+      cycle: elCycle.checked,
+      k4: elK4.checked,
+      bypass: elBypass.checked,
+      hiddenExit: elHidden.checked,
+      n4Falsified: elN4F.checked,
+    };
+  }
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    elCycle.checked = p.cycle;
+    elK4.checked = p.k4;
+    elBypass.checked = p.bypass;
+    elHidden.checked = p.hiddenExit;
+    elN4F.checked = p.n4Falsified;
+    update();
+  }
+
+  function syncActivePreset(opts) {
+    for (const btn of presetBtns) {
+      const p = PRESETS[btn.dataset.preset];
+      const match = p &&
+        p.cycle === opts.cycle &&
+        p.k4 === opts.k4 &&
+        p.bypass === opts.bypass &&
+        p.hiddenExit === opts.hiddenExit &&
+        p.n4Falsified === opts.n4Falsified;
+      btn.classList.toggle('is-active', match);
+    }
+  }
+
+  function update() {
+    const opts = currentOpts();
+    syncActivePreset(opts);
+    const res = analyzeGraph(opts);
+    render(opts, res);
+
+    // Verdict header
+    const vBox = document.getElementById('verdictBox');
+    const vBadge = document.getElementById('verdictBadge');
+    const vSub = document.getElementById('verdictSub');
+    vBox.className = 'gt-verdict ' + (res.overall === 'PASS' ? 'gt-verdict-pass' : 'gt-verdict-fail');
+    vBadge.textContent = res.overall;
+    vSub.textContent = res.overall === 'PASS'
+      ? 'Clean shape + verified release pin'
+      : 'Blocked by static or epistemic rule';
+
+    // Metrics
+    const mScc = document.getElementById('metricScc');
+    mScc.textContent = res.sccs.length === 0
+      ? '0'
+      : res.sccs.length + ' {' + res.sccs[0].join(',') + '}';
+    mScc.className = 'gt-metric-v ' + (res.sccs.length === 0 ? 'is-ok' : 'is-warn');
+
+    const mK4 = document.getElementById('metricK4');
+    mK4.textContent = res.k4.hasK4
+      ? 'YES {' + res.k4.coreNodes.join(',') + '}'
+      : 'No (SP)';
+    mK4.className = 'gt-metric-v ' + (res.k4.hasK4 ? 'is-bad' : 'is-ok');
+
+    const mExit = document.getElementById('metricExit');
+    mExit.textContent = String(res.unbooked);
+    mExit.className = 'gt-metric-v ' + (res.unbooked === 0 ? 'is-ok' : 'is-bad');
+
+    const mRel = document.getElementById('metricRelease');
+    const rs = res.belnap.releaseState;
+    mRel.textContent = rs === 'UNCONFIRMED_BREACH'
+      ? 'UNCONFIRMED'
+      : rs === 'FALSIFIED_BLOCKED'
+        ? 'FALSIFIED'
+        : rs;
+    mRel.className = 'gt-metric-v ' + (rs === 'VERIFIED' ? 'is-ok' : rs === 'UNCONFIRMED_BREACH' ? 'is-warn' : 'is-bad');
+
+    // Reasons
+    const rList = document.getElementById('reasonList');
+    const items = [];
+    if (res.sccs.length > 0) {
+      items.push('Tarjan SCC cycle detected across {' + res.sccs[0].join(', ') + '}: add a guarded exit or step cap.');
+    }
+    if (res.k4.hasK4) {
+      items.push('Duffin reduction stopped at K4 core {' + res.k4.coreNodes.join(', ') + '}: graph is acyclic yet non-series-parallel.');
+    }
+    if (res.unbooked > 0) {
+      items.push('N2 has an unbooked side-channel leaving the declared graph boundary.');
+    }
+    if (rs === 'UNCONFIRMED_BREACH') {
+      items.push('Draft wire N2 -> N5 leaked UNCONFIRMED output onto the external release pin.');
+    } else if (rs === 'CONFLICT') {
+      items.push('Belnap join at N5 hit VERIFIED + FALSIFIED = CONFLICT: halted and quarantined.');
+    } else if (rs === 'FALSIFIED_BLOCKED') {
+      items.push('Falsified evidence reached N5: release blocked.');
+    }
+    if (items.length === 0) {
+      items.push('Zero cycles, reduces cleanly (series-parallel), zero hidden exits, and N5 receives only VERIFIED wires.');
+    }
+    rList.innerHTML = items.map((t) => '<li>' + t + '</li>').join('');
+  }
+
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  }
+  for (const cb of [elCycle, elK4, elBypass, elHidden, elN4F]) {
+    cb.addEventListener('change', update);
+  }
+  window.addEventListener('resize', update);
+
+  applyPreset('clean');
+})();
+</script>
+</body>
+</html>
